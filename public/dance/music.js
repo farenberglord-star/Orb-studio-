@@ -1,5 +1,5 @@
 // Background music: our own Suno instrumental "Cold Meridian" (loop), via Web Audio. Starts only after a tap. Decoration only.
-export const TRACK = { title: "Cold Meridian", by: "Orb Studio (made with Suno, 22.11.2026)", url: "cold-meridian-loop.mp3", bpm: 152, halfTime: 2, loopSec: 50.526, measured: "librosa 0.11 beat_track + tempo, median inter-beat interval 0.395 s" };
+export const TRACK = { title: "Cold Meridian", by: "Orb Studio (made with Suno, 22.11.2026)", url: "/dance/cold-meridian-loop.mp3", bpm: 152, halfTime: 2, loopSec: 50.526, measured: "librosa 0.11 beat_track + tempo, median inter-beat interval 0.395 s" };
 export function createMusic(track = TRACK) {
   let ctx = null, buf = null, src = null, loading = null, on = false, muted = false, t0 = 0, lastAccent = -1;
   const N = {}, cache = new Map(), period = (60 / track.bpm) * track.halfTime; // seconds per dance beat (half-time, 76/min)
