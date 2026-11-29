@@ -596,3 +596,11 @@
 ## Партия 69 (Лиана, 16 строк)
 - 9 карточек (все needs_idea) и новый мостик grain_changes_the_answer; 6 мостиков расширены. Повторы библиотеки: Hägerstrand, Weitzman, Jaynes, Herdan, Ellegård. Charnes и Vickery — в memory-waiting.
 - Кандидаты в датчики (ждут «да» владельца): доля показаний индекса радара на границах 0/100 (Тобин); индекс Аткинсона при ε 0,5 и 2 по долям изданий (расширение Брэдфорда); Пилу J' по изданиям истории.
+
+## 29.11.2026 — «Танец паспорта» (/tools/dance, ветка feat/dance-passport)
+- Страницы ru/de/en (tools/dance_pages.py), public/dance/ (three.js 0.170 MIT локально, app/dancer/score/music, Cold Meridian — только по кнопке), /api/v1/dance/score[?state=], MCP get_dance_score, карточка в «Инструментах», sitemap, llms.txt, agent.json, share-x.
+- Настоящие паспорта: проверка ссылки через /api/v1/passport; пяти состояниям соответствуют эталонные оценки (reference: true), вымышленных новостей нет.
+- Лицензии сторонних проектов (danse-macabre, robot-laban, DancenotationMCP) не проверены — в страницу не вносились.
+- Бэкап: тег отклонён прокси (403), сделана ветка backup/main-before-dance-2026-11-29.
+- Встроенная константа AGENT_JSON в worker.js и без того устарела (нет многих инструментов) — не трогал.
+- Тесты: test/dance.test.mjs; в `node --test` падают только 2 теста scripts/x402-buy (нет viem, было и до правок).

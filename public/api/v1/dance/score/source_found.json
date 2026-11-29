@@ -1,0 +1,328 @@
+{
+  "format": "orb-dance-score/0.1",
+  "state": "source_found",
+  "state_rule": {
+    "passport_fields": "status, final.verdict, final.counts, freshness.old_as_new, original_source",
+    "why": "original_source.url present, link_verified != false",
+    "order": "no_data > old_as_new > exaggerated > source_found > confirmed"
+  },
+  "label": {
+    "ru": "Первоисточник найден",
+    "de": "Ursprungsquelle gefunden",
+    "en": "Original source found"
+  },
+  "news_source": null,
+  "passport_verdict": "mostly_confirmed",
+  "effort": {
+    "time": {
+      "value": -0.6,
+      "means": "-1 sustained ... +1 sudden",
+      "passport_field": "final.counts.exaggerated + contradicted / checkable",
+      "passport_value": {
+        "exaggerated": 0,
+        "contradicted": 0,
+        "checkable": 3
+      },
+      "rule": "-0.6 + 1.6 * share",
+      "source": {
+        "name": "Orb Studio news passport, method",
+        "link": "https://orbstudio.org/tools/method"
+      }
+    },
+    "weight": {
+      "value": -0.4,
+      "means": "-1 light ... +1 strong",
+      "passport_field": "final.counts.exaggerated + contradicted / checkable",
+      "passport_value": 0,
+      "rule": "-0.4 + 1.2 * share",
+      "source": {
+        "name": "Orb Studio news passport, method",
+        "link": "https://orbstudio.org/tools/method"
+      }
+    },
+    "space": {
+      "value": 0.9,
+      "means": "-1 indirect ... +1 direct",
+      "passport_field": "original_source.url",
+      "passport_value": "<URL of the original source in the checked passport>",
+      "rule": "source found -> 0.9 (direct, points at it)",
+      "source": {
+        "name": "Orb Studio news passport, method",
+        "link": "https://orbstudio.org/tools/method"
+      }
+    },
+    "flow": {
+      "value": -0.6,
+      "means": "-1 free ... +1 bound",
+      "passport_field": "final.counts.unverified / checkable",
+      "passport_value": 0,
+      "rule": "-0.6 + 1.2 * unverified share",
+      "source": {
+        "name": "Orb Studio news passport, method",
+        "link": "https://orbstudio.org/tools/method"
+      }
+    }
+  },
+  "playback": {
+    "speed": {
+      "value": 1.2,
+      "passport_field": "final.counts.confirmed / checkable",
+      "passport_value": 1,
+      "rule": "0.8 + 0.4 * confirmed share (even tempo)",
+      "source": {
+        "name": "Orb Studio news passport, method",
+        "link": "https://orbstudio.org/tools/method"
+      }
+    },
+    "amplitude": {
+      "value": 0.35,
+      "passport_field": "final.counts.exaggerated + contradicted / checkable",
+      "passport_value": 0,
+      "rule": "0.35 + 0.65 * share",
+      "source": {
+        "name": "Orb Studio news passport, method",
+        "link": "https://orbstudio.org/tools/method"
+      }
+    },
+    "smoothness": {
+      "value": 0.8,
+      "passport_field": "derived from effort.time",
+      "passport_value": null,
+      "rule": "1 - (effort.time + 1) / 2",
+      "source": {
+        "name": "Orb Studio news passport, method",
+        "link": "https://orbstudio.org/tools/method"
+      }
+    }
+  },
+  "body": {
+    "pattern": {
+      "value": "step_toward_source",
+      "passport_field": "state (see state_rule)",
+      "passport_value": "source_found",
+      "rule": "one lower-body pattern per state: legs, hips and torso",
+      "source": {
+        "name": "Orb Studio news passport, method",
+        "link": "https://orbstudio.org/tools/method"
+      }
+    },
+    "stride": {
+      "value": 0.22,
+      "passport_field": "original_source.url",
+      "passport_value": "<URL of the original source in the checked passport>",
+      "rule": "source found -> 0.22 m step toward the source panel",
+      "source": {
+        "name": "Orb Studio news passport, method",
+        "link": "https://orbstudio.org/tools/method"
+      }
+    },
+    "knee_bend": {
+      "value": 0.08,
+      "passport_field": "final.counts (confirmed and exaggerated shares)",
+      "passport_value": {
+        "confirmed": 1,
+        "exaggerated": 0
+      },
+      "rule": "0.03 + 0.05 * confirmed + 0.1 * exaggerated (metres of hip drop)",
+      "source": {
+        "name": "Orb Studio news passport, method",
+        "link": "https://orbstudio.org/tools/method"
+      }
+    },
+    "torso_turn": {
+      "value": 0.35,
+      "passport_field": "original_source.url",
+      "passport_value": "<URL of the original source in the checked passport>",
+      "rule": "source found -> torso turns 0.35 rad toward the source panel",
+      "source": {
+        "name": "Orb Studio news passport, method",
+        "link": "https://orbstudio.org/tools/method"
+      }
+    }
+  },
+  "echo": {
+    "on": false,
+    "passport_field": "freshness.old_as_new",
+    "passport_value": false,
+    "source": {
+      "name": "Orb Studio news passport, method",
+      "link": "https://orbstudio.org/tools/method"
+    }
+  },
+  "gesture_target": {
+    "to": "source_panel",
+    "side": "dancer_left_screen_right",
+    "passport_field": "original_source.url",
+    "passport_value": "<URL of the original source in the checked passport>",
+    "link_verified": true,
+    "source": {
+      "name": "Orb Studio news passport, method",
+      "link": "https://orbstudio.org/tools/method"
+    }
+  },
+  "keyframes_unit": "ms at speed 1 (1 beat = 667 ms; with music on, 1 beat = one half-time beat of the track, 76 per minute)",
+  "keyframes_note": "keyframes = upper body (Microsoft format: head, elbows, wrists). Legs, hips and torso follow body.pattern with stride, knee_bend and torso_turn.",
+  "keyframes": [
+    {
+      "time": 0,
+      "head": {
+        "dur": 1,
+        "dir": "Forward",
+        "lvl": "Normal"
+      },
+      "relbow": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "rwrist": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "lelbow": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "lwrist": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      }
+    },
+    {
+      "time": 1334,
+      "head": {
+        "dur": 1,
+        "dir": "LeftForward",
+        "lvl": "Normal"
+      },
+      "relbow": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "rwrist": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "lelbow": {
+        "dur": 1,
+        "dir": "Left",
+        "lvl": "Normal"
+      },
+      "lwrist": {
+        "dur": 1,
+        "dir": "Left",
+        "lvl": "Normal"
+      }
+    },
+    {
+      "time": 2668,
+      "head": {
+        "dur": 1,
+        "dir": "LeftForward",
+        "lvl": "Normal"
+      },
+      "relbow": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "rwrist": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "lelbow": {
+        "dur": 1,
+        "dir": "Left",
+        "lvl": "Normal"
+      },
+      "lwrist": {
+        "dur": 1,
+        "dir": "Left",
+        "lvl": "Normal"
+      }
+    },
+    {
+      "time": 3335,
+      "head": {
+        "dur": 1,
+        "dir": "Forward",
+        "lvl": "Normal"
+      },
+      "relbow": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "rwrist": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "lelbow": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "lwrist": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      }
+    },
+    {
+      "time": 4002,
+      "head": {
+        "dur": 1,
+        "dir": "Forward",
+        "lvl": "Normal"
+      },
+      "relbow": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "rwrist": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "lelbow": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      },
+      "lwrist": {
+        "dur": 1,
+        "dir": "Place",
+        "lvl": "Low"
+      }
+    }
+  ],
+  "based_on": [
+    {
+      "name": "Microsoft LabanotationSuite gesture JSON (time + head/elbow/wrist dir/lvl)",
+      "url": "https://github.com/microsoft/LabanotationSuite",
+      "license": "MIT",
+      "spec": "https://github.com/microsoft/gestureBotDesignKit/blob/main/src/Labanotation/GestureFormat.json"
+    },
+    {
+      "name": "Laban Effort factors: Weight, Space, Time, Flow (Laban Movement Analysis)",
+      "url": "https://en.wikipedia.org/wiki/Laban_movement_analysis",
+      "license": "theory, no code"
+    },
+    {
+      "name": "threejs-osc-dance: control dance by small JSON messages (idea only, no code copied)",
+      "url": "https://github.com/bntre/threejs-osc-dance",
+      "license": "MIT"
+    }
+  ],
+  "note": "The dance shows how well the news held up in the passport. It is a second channel next to the text, not a verdict on truth. Reference score: what this state looks like. It is computed by the same open code as a live score, from a reference passport with typical counts, not from any real news story. To score a real article, take its passport (GET /api/v1/passport?url=) and run it through the same mapping: the page orbstudio.org/tools/dance does exactly that.",
+  "generated": "2026-11-29T11:38:18Z",
+  "reference": true
+}

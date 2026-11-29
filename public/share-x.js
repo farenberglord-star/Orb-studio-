@@ -1,6 +1,7 @@
 // «Поделиться в X»: у каждого инструмента Orb Studio — готовый текст на английском (решение автора 22.11.2026).
 // Обычная ссылка x.com/intent/post: без ключей, без скриптов X, без слежки. Новый инструмент без своего текста получает общий.
 export const SHARE_X = {
+  get_dance_score: { text: "Passport dance: a robot dancer shows how a news story held up in the Orb Studio news passport – confirmed, exaggerated, no data, original source found, old news presented as new. Open JSON score for AI agents, free.", path: "/en/tools/dance" },
   get_hamilton: { text: "Hamilton sensor: what in Orb Studio works fully, what was set aside to keep the main things running, and why. In honour of Margaret Hamilton (1936–2026), who led the Apollo flight software team.", path: "/en/tools/hamilton" },
   get_fuel_hamburg: { text: "Fuel prices for Hamburg and suburbs: diesel, E5, E10 – with a data passport that drops closed stations, empty and impossible prices and flags outliers. Free for people and AI agents. Data: Tankerkoenig.de, CC BY 4.0.", path: "/en/tools/fuel" },
   get_impulse: { text: "Impulse: which sensors in honour of scientists outside AI agents actually use this week. The main sensor of the Orb Studio scientists portal; free via API and MCP.", path: "/en/tools/impulse" },
