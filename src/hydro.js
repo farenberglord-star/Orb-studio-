@@ -33,6 +33,7 @@ export function parseStations(j, which = "all", table = STATIONS) {
       storm_surge_state: cm.stateNswHsw || null,
       water_temp_c: wt == null ? null : wt,
       observed_change: levelChange(W.history),
+      high_water_vs_mean: st.excess || null,
     });
   }
   if (!out.length) return { ok: false };

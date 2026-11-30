@@ -117,6 +117,7 @@ import { diceReport } from "./dice.js";
 import { mendenhallReport } from "./mendenhall.js";
 import { boiteuxReport, BOITEUX_ZONES } from "./boiteux.js";
 import { hirshleiferReport } from "./hirshleifer.js";
+import { gasVsPast, highWaterExcess, pickMeanHigh, vsOwn30Days, appendHist } from "./context-norms.js";
 import { kendallReport } from "./kendall_dg.js";
 import { omoriReport } from "./omori.js";
 import { shiskinReport } from "./shiskin.js";
@@ -629,7 +630,7 @@ const FR_KEY = "freshness-obs-v1", FR_RECHECK_MS = 10 * 60e3, FR_PER_CALL = 6;
 const FR_LOADERS = {
   radars: (env, ctx, origin) => allRadars(env, ctx, origin),
   sensors: (env) => sharedGet(env, "sensors-v8", 2 * 86400e3),   // только сохранённая копия: пересчёт всех датчиков здесь слишком тяжёл
-  quakes: () => quakesData(), disasters: () => disastersData(), food: () => foodPricesData(), chokepoints: (env, ctx) => chokepointsData(env, null), outbreaks: () => outbreaksData(), displacement: () => displacementData(), space: () => spaceData(), radiation: () => radiationData(), flood: () => lhpData(), elbe: () => hydroData(), weather_at: () => weatherAtData(),
+  quakes: () => quakesData(), disasters: () => disastersData(), food: () => foodPricesData(), chokepoints: (env, ctx) => chokepointsData(env, null), outbreaks: () => outbreaksData(), displacement: () => displacementData(), space: () => spaceData(), radiation: (env) => radiationData(undefined, undefined, env), flood: () => lhpData(), elbe: () => hydroData(), weather_at: () => weatherAtData(),
   gas: (env) => gasData(env), polls: () => pollsData(), parties: () => partyPollsData(), party: () => partyAttentionData(), roads: (env) => roadsData(env), parking: () => parkingData(),
   aviation: (env, ctx) => aviationData(env, ctx), bafin: () => bafinData(), prices: (env) => pricesRadar(env, "hamburg"), tariffs: (env, ctx, origin) => tariffsData(env, origin),
   safeworld: async (env, ctx, origin) => { const r = await env.ASSETS.fetch(new Request(origin + "/safeworld-data.json")); return r.ok ? r.json() : null; },
@@ -2826,6 +2827,17 @@ async function hydroData(station) {
           if (r2.ok) { const m = await r2.json(); if (m && m.trend != null) W.currentMeasurement.trend = m.trend; }
         } catch (e) {}
       }));
+      await Promise.all(feed.map(async (st) => { // высокая вода за 13 часов против среднего высокого уровня станции (MThw/MHW); без значения поле остаётся null
+        st.excess = null; if (!st.uuid) return;
+        try {
+          const mreq = new Request("https://orbstudio.org/__cache/hydro-mhw-v1-" + st.uuid); let mhw = null; const mhit = await caches.default.match(mreq);
+          if (mhit) mhw = await mhit.json();
+          if (!Number.isFinite(mhw)) { const r3 = await fetch(`https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/${encodeURIComponent(st.uuid)}/W.json?includeCharacteristicValues=true`, { signal: AbortSignal.timeout(6000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/api/v1/hydro/sea)", Accept: "application/json" } });
+            if (r3.ok) { mhw = pickMeanHigh(await r3.json()); if (Number.isFinite(mhw)) await caches.default.put(mreq, new Response(JSON.stringify(mhw), { headers: { "Cache-Control": "max-age=86400" } })); } }
+          const h13 = await fetch(`https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/${encodeURIComponent(st.uuid)}/W/measurements.json?start=PT13H`, { signal: AbortSignal.timeout(6000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/api/v1/hydro/sea)", Accept: "application/json" } });
+          if (h13.ok) { const arr = await h13.json(); st.excess = highWaterExcess((Array.isArray(arr) ? arr : []).map((m) => ({ t: m.timestamp, v: m.value })), mhw); }
+        } catch (e) {}
+      }));
       await c.put(fresh, new Response(JSON.stringify(feed), { headers: { "Cache-Control": "max-age=300" } }));
       await c.put(stale, new Response(JSON.stringify(feed), { headers: { "Cache-Control": "max-age=21600" } }));
     } catch (e) {
@@ -2883,6 +2895,14 @@ async function rhineData(station) {
     page: "https://orbstudio.org/api/v1/hydro/rhine" };
 }
 // ================= Газовые хранилища Германии (GIE AGSI+): /api/v1/gas/storage, MCP get_gas_storage =================
+async function gasPastYears(env, key, gasDay) { // то же число и месяц прошлых лет (AGSI+), копия на сутки; по одному запросу на год
+  const md = gasDay.slice(5), y = +gasDay.slice(0, 4), ck = "gas-past-v1-" + md, c = await sharedGet(env, ck, 24 * 3600e3).catch(() => null); if (c) return c;
+  const out = [];
+  for (let yy = y - 5; yy < y; yy++) { const d = yy + "-" + md;
+    try { const r = await fetch(`https://agsi.gie.eu/api?country=DE&from=${d}&to=${d}&size=5`, { signal: AbortSignal.timeout(8000), headers: { "x-key": key, "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/api/v1/gas/storage)" } });
+      if (r.ok) { const j = await r.json(), row = (j && j.data || [])[0], v = row && row.full != null && row.full !== "" && row.full !== "-" ? +row.full : NaN; if (Number.isFinite(v)) out.push({ year: yy, full: v }); } } catch {} }
+  if (out.length >= 3) await sharedPut(env, ck, out).catch(() => {}); return out;
+}
 async function gasData(env) {
   const base = { free: true, source: "GIE AGSI+ (Gas Infrastructure Europe, https://agsi.gie.eu), transparency data under EU Regulation 1227/2011", page: "https://orbstudio.org/api/v1/gas/storage",
     scope_note: "Fill level of German gas storage as published by AGSI+ (percent of working gas volume, TWh, injection and withdrawal); the block eu has the same figures for the whole European Union (null if AGSI+ does not answer for it). Not a supply forecast and not a statement about security of supply; for that see the Bundesnetzagentur." };
@@ -2907,8 +2927,9 @@ async function gasData(env) {
       feed = await old.json(); status = "degraded";
     }
   }
-  const eu = await gasEuData(env, key);
-  return { ...base, status, ...parseGas(feed), area: "Germany, all storage sites combined", eu };
+  const eu = await gasEuData(env, key), pg = parseGas(feed);
+  let vs_same_day_past_years = null; try { if (pg.ok) vs_same_day_past_years = gasVsPast(pg.gas_day, pg.full_percent, await gasPastYears(env, key, pg.gas_day)); } catch {}
+  return { ...base, status, ...pg, area: "Germany, all storage sites combined", eu, vs_same_day_past_years };
 }
 // EU total from the same AGSI+ API (type=eu). Separate cache: if it fails, the German fields above are unaffected and eu is null.
 async function gasEuData(env, key) {
@@ -3084,7 +3105,7 @@ async function lhpData() {
   return { ...base, status, ...parseLhp(feed) };
 }
 // ================= Гамма-фон Германии (BfS ODL, open data): /api/v1/radiation, MCP get_radiation_dose_rate =================
-async function radiationData(latP, lonP) {
+async function radiationData(latP, lonP, env) {
   const pp = parsePointParams(latP, lonP);
   if (pp.error) return { status: "bad_request", http: 400, error: pp.error };
   const fresh = new Request("https://orbstudio.org/__cache/odl-v1"), stale = new Request("https://orbstudio.org/__cache/odl-v1-stale"), c = caches.default;
@@ -3106,7 +3127,10 @@ async function radiationData(latP, lonP) {
     }
   }
   const sm = summarize(feed, pp.point, 3);
-  return { status, ...sm, area: "Germany (BfS ODL network)", free: true, context_note: ODL_NOTE, attribution: ODL_ATTRIBUTION,
+  let vs_own_30_days = null; // часовые медианы по сети копятся сами; сравнение с собственными 30 сутками
+  try { if (sm.ok && sm.germany && Number.isFinite(sm.germany.median)) { const k = "odl-hist-v1", hist = (await sharedGet(env, k, 40 * 864e5).catch(() => null)) || [];
+    vs_own_30_days = vsOwn30Days(hist, sm.germany.median); if (status === "ok") await sharedPut(env, k, appendHist(hist, sm.germany.median)).catch(() => {}); } } catch {}
+  return { status, ...sm, vs_own_30_days, area: "Germany (BfS ODL network)", free: true, context_note: ODL_NOTE, attribution: ODL_ATTRIBUTION,
     source: "Bundesamt für Strahlenschutz (BfS), ODL-Messnetz, open data (https://odlinfo.bfs.de)",
     scope_note: "Hourly mean ambient gamma dose rate in µSv/h as published by BfS: how many stations report, national median / minimum / maximum, and the stations nearest to a point (default Hamburg). Values are unchanged measurements; Orb Studio only aggregates. No thresholds, no alarm and no assessment of health effects; for official information see odlinfo.bfs.de.",
     page: "https://orbstudio.org/api/v1/radiation" };
@@ -3195,7 +3219,7 @@ async function podcastTopicData(topic, env, ctx, origin) {
   if (SENSOR_KEY[topic]) return ((await sensorsData(env, ctx)) || {})[SENSOR_KEY[topic]] || null;
   if (topic === "space") return spaceData();
   if (topic === "elbe") return hydroData("all");
-  if (topic === "radiation") return radiationData();
+  if (topic === "radiation") return radiationData(undefined, undefined, env);
   if (topic === "polls") return pollsData();
   if (topic === "party_attention") return partyAttentionData();
   if (topic === "roads") return roadsData(env);
@@ -9612,7 +9636,7 @@ async function mcpTool(name, args, env, ctx, origin, request) {
   if (name === "get_freshness") return { ...(await freshnessData(env, ctx, origin)), referral: ref };
   if (name === "get_party_attention") { const { http, ...d } = await partyAttentionData(); return { ...d, referral: ref }; }
   if (name === "get_german_polls") { const { http, ...d } = await pollsData(args.parliament); return { ...d, referral: ref }; }
-  if (name === "get_radiation_dose_rate") { const { http, ...d } = await radiationData(args.lat, args.lon); return { ...d, referral: ref }; }
+  if (name === "get_radiation_dose_rate") { const { http, ...d } = await radiationData(args.lat, args.lon, env); return { ...d, referral: ref }; }
   if (name === "get_flood_warnings") { const { http, ...d } = await lhpData(); return { ...d, referral: ref }; }
   if (name === "get_bafin_measures") { const { http, ...d } = await bafinData(); return { ...d, referral: ref }; }
   if (name === "get_parking_de") { const { http, ...d } = await parkingData(args && args.city, !!(args && args.live_only)); return { ...d, referral: ref }; }
@@ -10394,7 +10418,7 @@ async function handleRequest(request, env, ctx) {
       return json(d, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" }, http || 200);
     }
     if (url.pathname === "/api/v1/radiation") {
-      const { http, ...d } = await radiationData(url.searchParams.get("lat"), url.searchParams.get("lon"));
+      const { http, ...d } = await radiationData(url.searchParams.get("lat"), url.searchParams.get("lon"), env);
       return json(d, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" }, http || 200);
     }
     if (url.pathname === "/api/v1/hydro/flood-warnings") {
