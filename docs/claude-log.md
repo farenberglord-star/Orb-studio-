@@ -637,3 +637,6 @@
 
 ## Датчик «Буато» (30.11.2026, по «да» владельца)
 - src/boiteux.js, /api/v1/boiteux, MCP get_boiteux: цена пика (будни 08–20 по Берлину) против вне пика и сдвиг часа с максимальной ценой между блоками суток (ночь/утро/день/вечер), зоны DE-LU, FR, NL, AT, 30 дней, Energy-Charts. Кэш 60 мин (sharedGet boiteux-v1). Мостик peak_price_pays_capacity → sensor; карточки boiteux_m, steiner_po → covered. В NEW_TOOLS, llms.txt, agent.json, MCP_INSTRUCTIONS, портал /tools/scientists (AGENT_ONLY). Живой запрос к Energy-Charts из песочницы не проверялся (сеть закрыта): после выкладки открыть /api/v1/boiteux; в эфир — только с отдельным «да».
+
+## 30.11.2026 — мостики без number: первая десятка
+Вписан number у 10 мостиков, где число уже считается (level_vs_30d, run_vs_mean, null/no_signal, скачок радара, ruin-блок паспорта, Reiss, Bradford/Lyberg, голоса паспорта): measure_depends_on_set, run_rule, loss_off_target, edge_of_the_table, null_not_zero, tampering, balanced_sample, ruin_vs_share, tests_survived, conflicting_sources. Осталось 42 (docs/bridges-without-number.txt). Формулировки number взяты из текста line; частоту и источник для balanced_sample, tests_survived, conflicting_sources стоит сверить с кодом.
