@@ -613,3 +613,6 @@
 
 ## Партия 72 (Лиана, 5 строк)
 - 2 карточки (houthakker_hs, okun_am, needs_idea), новый мостик outside_the_fitted_range (idea); Stigler и Leamer — повторы, Wald не взят (военное происхождение метода).
+
+## Партия 73 (Лиана, 4 строки)
+- bakhtin_mm (из memory-waiting) в независимые голоса, bogatyrev_pg в старую историю в пересказе; Trubetzkoy в memory-waiting; Winkler не взят.

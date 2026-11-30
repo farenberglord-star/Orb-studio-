@@ -2252,6 +2252,16 @@ C = [
  '«Potential GNP: Its Measurement and Significance» (1962): закон Окуна - наблюдаемая закономерность, и он сам оговорил, что она верна только в диапазоне безработицы (примерно от 3 до 7,5 процента), на котором измерена.',
  '„Potential GNP: Its Measurement and Significance“ (1962): Das Okunsche Gesetz ist eine beobachtete Regelmäßigkeit, und er sagte selbst, dass es nur innerhalb des Bereichs der Arbeitslosenquote (etwa 3 bis 7,5 Prozent) gilt, in dem es gemessen wurde.',
  'A relation measured on one range of values is not a rule for values outside it; name the range it was fitted on.'),
+('bakhtin_mm', 'Mikhail Bakhtin', 'Михаил Бахтин', '1895–1975', 'https://en.wikipedia.org/wiki/Mikhail_Bakhtin', 'one_model',
+ "'Problems of Dostoevsky's Poetics' (1929, revised 1963): a polyphonic work keeps autonomous voices side by side; when one author's voice sets the frame for all the others, it is monological.",
+ '«Проблемы поэтики Достоевского» (1929, переработано 1963): полифоническое произведение сохраняет рядом самостоятельные голоса; когда голос одного автора задаёт рамку всем остальным, оно монологично.',
+ '„Probleme der Poetik Dostojewskijs“ (1929, überarbeitet 1963): Ein polyphones Werk lässt selbständige Stimmen nebeneinander bestehen; setzt die Stimme eines Autors den Rahmen für alle anderen, ist es monologisch.',
+ 'Many outlets are many voices only when each speaks for itself; a story whose outlets share one framing is one voice.'),
+('bogatyrev_pg', 'Pyotr Bogatyrev', 'Пётр Богатырёв', '1893–1971', 'https://en.wikipedia.org/wiki/Pyotr_Bogatyrev', 'stale_data',
+ "'Folklore as a Special Form of Creation' (1929, with R. Jakobson): a work of folklore exists only after the community has adopted and sanctioned it, so each retelling is shaped by what the community accepts.",
+ '«Фольклор как особая форма творчества» (1929, с Р. Якобсоном): произведение фольклора существует только после того, как община его приняла и санкционировала, поэтому каждый пересказ формируется тем, что община принимает.',
+ '„Die Folklore als eine besondere Form des Schaffens“ (1929, mit R. Jakobson): Ein folkloristisches Werk existiert erst, nachdem die Gemeinschaft es angenommen und gebilligt hat; jede Nacherzählung wird von dem geformt, was die Gemeinschaft akzeptiert.',
+ 'A story passed from outlet to outlet is shaped by what the next outlet will accept; compare it with the first telling.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -2947,3 +2957,6 @@ NEEDS['holsti_or'] = ('needs_idea', 'per same-event group: raw share of outlet p
 
 NEEDS['houthakker_hs'] = ('needs_idea', 'per bank or energy tariff: share of the long-run move to the market price seen after 1 week, 4 weeks and 12 weeks (short-run against long-run response); needs a market price series and the tariffs history to grow; joins the shelf-price bridge next to Nerlove; not computed yet')
 NEEDS['okun_am'] = ('needs_idea', 'per radar: share of the last 24 h of 30-minute index readings that lie outside the minimum-maximum range of the same radar over the previous 30 days (the range on which a typical-day comparison was fitted); radar feeds every 30 minutes; joins the outside-the-fitted-range bridge; not computed yet')
+
+NEEDS['bakhtin_mm'] = ('needs_idea', 'per radar story: share of outlet pairs whose headlines share the same framing words (Dice sensor, common stems) against the Kish effective number of outlets; radar feeds every 30 minutes; joins the independent-voices bridge, which waits for ~10.12')
+NEEDS['bogatyrev_pg'] = ('needs_idea', 'per retold story: edit distance (Damerau count) of each later outlet headline from the earliest one, by outlet order of appearance; radar feeds every 30 minutes; joins the old-story-retold bridge')

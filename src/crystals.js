@@ -16264,6 +16264,42 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "per radar: share of the last 24 h of 30-minute index readings that lie outside the minimum-maximum range of the same radar over the previous 30 days (the range on which a typical-day comparison was fitted); radar feeds every 30 minutes; joins the outside-the-fitted-range bridge; not computed yet"
 }
+},
+{
+"id": "bakhtin_mm",
+"name": "Mikhail Bakhtin",
+"name_ru": "Михаил Бахтин",
+"years": "1895–1975",
+"wiki": "https://en.wikipedia.org/wiki/Mikhail_Bakhtin",
+"zone": "one_model",
+"idea": {
+"en": "'Problems of Dostoevsky's Poetics' (1929, revised 1963): a polyphonic work keeps autonomous voices side by side; when one author's voice sets the frame for all the others, it is monological.",
+"ru": "«Проблемы поэтики Достоевского» (1929, переработано 1963): полифоническое произведение сохраняет рядом самостоятельные голоса; когда голос одного автора задаёт рамку всем остальным, оно монологично.",
+"de": "„Probleme der Poetik Dostojewskijs“ (1929, überarbeitet 1963): Ein polyphones Werk lässt selbständige Stimmen nebeneinander bestehen; setzt die Stimme eines Autors den Rahmen für alle anderen, ist es monologisch."
+},
+"rule": "Many outlets are many voices only when each speaks for itself; a story whose outlets share one framing is one voice.",
+"needs": {
+"code": "needs_idea",
+"note": "per radar story: share of outlet pairs whose headlines share the same framing words (Dice sensor, common stems) against the Kish effective number of outlets; radar feeds every 30 minutes; joins the independent-voices bridge, which waits for ~10.12"
+}
+},
+{
+"id": "bogatyrev_pg",
+"name": "Pyotr Bogatyrev",
+"name_ru": "Пётр Богатырёв",
+"years": "1893–1971",
+"wiki": "https://en.wikipedia.org/wiki/Pyotr_Bogatyrev",
+"zone": "stale_data",
+"idea": {
+"en": "'Folklore as a Special Form of Creation' (1929, with R. Jakobson): a work of folklore exists only after the community has adopted and sanctioned it, so each retelling is shaped by what the community accepts.",
+"ru": "«Фольклор как особая форма творчества» (1929, с Р. Якобсоном): произведение фольклора существует только после того, как община его приняла и санкционировала, поэтому каждый пересказ формируется тем, что община принимает.",
+"de": "„Die Folklore als eine besondere Form des Schaffens“ (1929, mit R. Jakobson): Ein folkloristisches Werk existiert erst, nachdem die Gemeinschaft es angenommen und gebilligt hat; jede Nacherzählung wird von dem geformt, was die Gemeinschaft akzeptiert."
+},
+"rule": "A story passed from outlet to outlet is shaped by what the next outlet will accept; compare it with the first telling.",
+"needs": {
+"code": "needs_idea",
+"note": "per retold story: edit distance (Damerau count) of each later outlet headline from the earliest one, by outlet order of appearance; radar feeds every 30 minutes; joins the old-story-retold bridge"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
