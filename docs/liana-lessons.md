@@ -301,3 +301,8 @@ Wardrop (Wikipedia; Transportation 16, 1989); Lynch K (Wikipedia, MIT)
 - Верно: все 4 новые; даты смерти: Boiteux †6.9.2023 (Elysée, Econometric Society), Steiner †26.6.2010 (AAUP, Wikipedia), Strickler 25.7.1887–1.2.1963 (HLS), Junge 2.7.1912–1996 (Springer 2022); названия работ верны.
 - Оговорки: у Юнге день смерти (18.6.1996) не нашёл в открытом тексте, год подтверждён; формула Штриклера в версии Грока — это формула Гоклера–Мэннинга–Штриклера, его собственная часть — связь шероховатости с размером зёрен дна, карточка написана так; упомянутый мостик airport_way_there_now существует.
 - Итог: 4 карточки (boiteux_m, steiner_po, junge_c, strickler_a), 3 новых мостика (peak_price_pays_capacity, reading_lifetime_from_spread, rating_curve_slope), все idea.
+
+## Партия Грока 82 (Дейл, Оноре, Буземан, Каде)
+- Верно: Dale †8.3.1985 (Wikipedia, SNAC), формула 1948 с Чолл; Busemann (психолог) 15.5.1887–5.6.1967 (Нидерсаксонская библиография/GND), Aktionsquotient; Kade 28.3.1927–2.11.1980 (Wikipedia), четыре типа эквивалентности (1968).
+- Ошибки/оговорки: Honoré — личность автора статистики не подтверждена как оксфордский юрист Tony Honoré (†26.2.2019); не взят, в memory-waiting. У Busemann Грок назвал диссертацию 1925 «Über die kategorial-emotionale Rhythmik der Jugend»: источник (Spektrum) говорит, что коэффициент развит в 1950-х; название работы в карточку не вошло. Тёзка: аэродинамик Adolf Busemann (1901–1986) — другой человек, карточка busemann_ap.
+- Итог: 3 карточки (dale_e, busemann_ap, kade_o), 2 новых мостика (headline_hard_words, verbs_or_adjectives), one_event_many_labels +kade_o.

@@ -2332,6 +2332,21 @@ C = [
  'Работа о 34 формулах течения (1923): шероховатость русла описывается одним коэффициентом, связанным с размером зёрен дна (формула Гоклера — Мэннинга — Штриклера).',
  'Bericht über 34 Fließformeln (1923): Die Rauheit eines Gerinnes lässt sich mit einem Beiwert beschreiben, der an die Korngröße der Sohle gebunden ist.',
  'One roughness coefficient describes a channel only while the bed stays the same; when the level-flow relation drifts, the model no longer fits.'),
+('dale_e', 'Edgar Dale', 'Эдгар Дейл', '1900–1985', 'https://en.wikipedia.org/wiki/Edgar_Dale', 'answer_cost',
+ "'A Formula for Predicting Readability' (Dale and Chall, 1948): the difficulty of a text comes from the share of words outside a list of familiar words and from the average sentence length.",
+ '«A Formula for Predicting Readability» (Дейл и Чолл, 1948): трудность текста складывается из доли слов, которых нет в списке знакомых слов, и средней длины предложения.',
+ '„A Formula for Predicting Readability“ (Dale und Chall, 1948): Die Schwierigkeit eines Textes ergibt sich aus dem Anteil unbekannter Wörter und der mittleren Satzlänge.',
+ 'A headline full of uncommon words costs the reader more; say how hard it is to read, not only what it says.'),
+('busemann_ap', 'Adolf Busemann (Psychologe)', 'Адольф Буземан (психолог)', '1887–1967', 'https://de.wikipedia.org/wiki/Adolf_Busemann_(Psychologe)', 'rumour_vs_fact',
+ 'Aktionsquotient (Busemann): the ratio of verbs to adjectives in a text; more verbs make a text active, more adjectives make it descriptive.',
+ 'Коэффициент действия, Aktionsquotient (Буземан): отношение числа глаголов к числу прилагательных в тексте; больше глаголов — текст активный, больше прилагательных — описательный.',
+ 'Aktionsquotient (Busemann): Verhältnis von Verben zu Adjektiven in einem Text; mehr Verben wirken aktiv, mehr Adjektive beschreibend.',
+ 'When headlines about one event shift from verbs to adjectives, the event is being replaced by a judgement.'),
+('kade_o', 'Otto Kade', 'Отто Каде', '1927–1980', 'https://en.wikipedia.org/wiki/Otto_Adolf_Wenzel_Kade', 'look_alike',
+ "'Zufall und Gesetzmäßigkeit in der Übersetzung' (1968): four kinds of equivalence between languages: total 1:1, optional 1:many, approximate 1:part and zero 1:0.",
+ '«Zufall und Gesetzmäßigkeit in der Übersetzung» (1968): четыре типа эквивалентности между языками: полная 1:1, факультативная 1:много, приблизительная 1:часть и нулевая 1:0.',
+ '„Zufall und Gesetzmäßigkeit in der Übersetzung“ (1968): vier Äquivalenztypen zwischen Sprachen: total 1:1, fakultativ 1:viele, approximativ 1:Teil und null 1:0.',
+ 'Names and numbers carry over 1:1 between languages; if a headline in another language lacks them, it is not the same report.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3045,3 +3060,6 @@ NEEDS['boiteux_m'] = ('needs_idea', 'day-ahead hourly prices per bidding zone: r
 NEEDS['steiner_po'] = ('needs_idea', 'per bidding zone: in how many of the last 30 days the highest-price hour moved to another block of the day; joins peak_price_pays_capacity; not computed yet')
 NEEDS['junge_c'] = ('needs_idea', 'UBA hourly values per station and pollutant: coefficient of variation sigma/C, daily, and from it a lifetime of the reading tau = 0.14/(sigma/C); joins reading_lifetime_from_spread; not computed yet')
 NEEDS['strickler_a'] = ('needs_idea', 'gauges that publish both level and discharge: slope of log discharge against log level, weekly (about 5/3 for a wide channel); a drift away means one coefficient no longer fits; joins rating_curve_slope; not computed yet')
+NEEDS['dale_e'] = ('needs_idea', 'share of headline words outside the 3000 most frequent words of the language (our stand-in for the Dale list), per outlet, daily; joins headline_hard_words; not computed yet')
+NEEDS['busemann_ap'] = ('needs_idea', 'verbs divided by adjectives in headlines of different outlets about one event, daily; a shift to adjectives means the event is replaced by a judgement; joins verbs_or_adjectives; not computed yet')
+NEEDS['kade_o'] = ('needs_idea', 'per same-event group: share of meaningful headline words (names, numbers, places, key words) with no full 1:1 counterpart in the headline in another language, daily; joins one_event_many_labels; not computed yet')

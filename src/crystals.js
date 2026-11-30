@@ -16552,6 +16552,60 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "gauges that publish both level and discharge: slope of log discharge against log level, weekly (about 5/3 for a wide channel); a drift away means one coefficient no longer fits; joins rating_curve_slope; not computed yet"
 }
+},
+{
+"id": "dale_e",
+"name": "Edgar Dale",
+"name_ru": "Эдгар Дейл",
+"years": "1900–1985",
+"wiki": "https://en.wikipedia.org/wiki/Edgar_Dale",
+"zone": "answer_cost",
+"idea": {
+"en": "'A Formula for Predicting Readability' (Dale and Chall, 1948): the difficulty of a text comes from the share of words outside a list of familiar words and from the average sentence length.",
+"ru": "«A Formula for Predicting Readability» (Дейл и Чолл, 1948): трудность текста складывается из доли слов, которых нет в списке знакомых слов, и средней длины предложения.",
+"de": "„A Formula for Predicting Readability“ (Dale und Chall, 1948): Die Schwierigkeit eines Textes ergibt sich aus dem Anteil unbekannter Wörter und der mittleren Satzlänge."
+},
+"rule": "A headline full of uncommon words costs the reader more; say how hard it is to read, not only what it says.",
+"needs": {
+"code": "needs_idea",
+"note": "share of headline words outside the 3000 most frequent words of the language (our stand-in for the Dale list), per outlet, daily; joins headline_hard_words; not computed yet"
+}
+},
+{
+"id": "busemann_ap",
+"name": "Adolf Busemann (Psychologe)",
+"name_ru": "Адольф Буземан (психолог)",
+"years": "1887–1967",
+"wiki": "https://de.wikipedia.org/wiki/Adolf_Busemann_(Psychologe)",
+"zone": "rumour_vs_fact",
+"idea": {
+"en": "Aktionsquotient (Busemann): the ratio of verbs to adjectives in a text; more verbs make a text active, more adjectives make it descriptive.",
+"ru": "Коэффициент действия, Aktionsquotient (Буземан): отношение числа глаголов к числу прилагательных в тексте; больше глаголов — текст активный, больше прилагательных — описательный.",
+"de": "Aktionsquotient (Busemann): Verhältnis von Verben zu Adjektiven in einem Text; mehr Verben wirken aktiv, mehr Adjektive beschreibend."
+},
+"rule": "When headlines about one event shift from verbs to adjectives, the event is being replaced by a judgement.",
+"needs": {
+"code": "needs_idea",
+"note": "verbs divided by adjectives in headlines of different outlets about one event, daily; a shift to adjectives means the event is replaced by a judgement; joins verbs_or_adjectives; not computed yet"
+}
+},
+{
+"id": "kade_o",
+"name": "Otto Kade",
+"name_ru": "Отто Каде",
+"years": "1927–1980",
+"wiki": "https://en.wikipedia.org/wiki/Otto_Adolf_Wenzel_Kade",
+"zone": "look_alike",
+"idea": {
+"en": "'Zufall und Gesetzmäßigkeit in der Übersetzung' (1968): four kinds of equivalence between languages: total 1:1, optional 1:many, approximate 1:part and zero 1:0.",
+"ru": "«Zufall und Gesetzmäßigkeit in der Übersetzung» (1968): четыре типа эквивалентности между языками: полная 1:1, факультативная 1:много, приблизительная 1:часть и нулевая 1:0.",
+"de": "„Zufall und Gesetzmäßigkeit in der Übersetzung“ (1968): vier Äquivalenztypen zwischen Sprachen: total 1:1, fakultativ 1:viele, approximativ 1:Teil und null 1:0."
+},
+"rule": "Names and numbers carry over 1:1 between languages; if a headline in another language lacks them, it is not the same report.",
+"needs": {
+"code": "needs_idea",
+"note": "per same-event group: share of meaningful headline words (names, numbers, places, key words) with no full 1:1 counterpart in the headline in another language, daily; joins one_event_many_labels; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

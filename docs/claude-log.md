@@ -631,3 +631,6 @@
 
 ## Партия Грока 81
 - 4 карточки (boiteux_m, steiner_po, junge_c, strickler_a); мостики peak_price_pays_capacity, reading_lifetime_from_spread, rating_curve_slope (idea). Данные для первого уже читает /de/strompreis-morgen.
+
+## Партия Грока 82
+- 3 карточки (dale_e, busemann_ap, kade_o); мостики headline_hard_words, verbs_or_adjectives (idea), one_event_many_labels +kade_o; Honoré в memory-waiting (личность не подтверждена).
