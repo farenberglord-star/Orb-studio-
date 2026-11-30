@@ -16,7 +16,7 @@ const age = (ts, now) => (Number.isFinite(ts) && ts > 0 ? now - ts : null);
 // in: { health, sens: {stories, rejected, ts}, radarTs, regionTs, healthTs, air, now }
 export function hamiltonReport(inp) {
   const now = inp.now || Date.now(), h = (inp.health && typeof inp.health === "object") ? inp.health : {}, info = h.info || {}, probs = Array.isArray(h.problems) ? h.problems : [];
-  const out = [], add = (id, state, dropped, why, ts) => out.push({ id, priority: HAMILTON_ORDER.indexOf(id) + 1, state, dropped: dropped || [], why: why || [], updated: ts ? new Date(ts).toISOString() : null });
+  const out = [], add = (id, state, dropped, why, ts, detail) => out.push({ id, priority: HAMILTON_ORDER.indexOf(id) + 1, state, dropped: dropped || [], why: why || [], ...(detail ? { detail: String(detail).slice(0, 200) } : {}), updated: ts ? new Date(ts).toISOString() : null });
   const missing = probs.filter((p) => p.startsWith("track_missing:")).map((p) => p.slice(14));
   add("music", missing.length ? "degraded" : h.checked_at ? "full" : "unknown", missing, missing.length ? ["track_missing"] : [], inp.healthTs);
   const used = +info.voice_used, lim = +info.voice_limit;
@@ -27,9 +27,9 @@ export function hamiltonReport(inp) {
   add("dj", !links ? (probs.includes("dj_no_links") ? "down" : "unknown") : lack ? "degraded" : "full", lack ? ["dj_audio:" + (links - voiced)] : [], lack ? ["dj_unvoiced"] : voiced < links ? ["voiced_on_first_listener"] : [], inp.healthTs);
   const s = inp.sens || {}, st = (s.stories && s.stories[inp.air]) || {}, rj = (s.rejected && s.rejected[inp.air]) || {};
   const dropped = Object.keys(rj), sa = age(s.ts, now);
-  add("sensor_news", !Object.keys(st).length ? (dropped.length ? "down" : "unknown") : sa != null && sa > HAMILTON_STALE.sensor_news ? "stale" : dropped.length ? "degraded" : "full", dropped, dropped.map((k) => String(rj[k]).split(":")[0]), s.ts);
+  add("sensor_news", !Object.keys(st).length ? (dropped.length ? "down" : "unknown") : sa != null && sa > HAMILTON_STALE.sensor_news ? "stale" : dropped.length ? "degraded" : "full", dropped, dropped.map((k) => String(rj[k]).split(":")[0]), s.ts, dropped.map((k) => String(rj[k]).split(":").slice(1).join(":")).filter(Boolean).join("; ") || null); // причина от API (баланс, модель, обрыв) — открыто, не прячем
   for (const [id, ts] of [["radar_news", inp.radarTs], ["regional", inp.regionTs], ["self_check", inp.healthTs]]) { const a = age(ts, now);
-    add(id, a == null ? "unknown" : a > HAMILTON_STALE[id] ? "stale" : "full", [], a != null && a > HAMILTON_STALE[id] ? ["not_updated"] : [], ts); }
+    const late = a != null && a > HAMILTON_STALE[id], f = late && inp.fails && inp.fails[id]; add(id, a == null ? "unknown" : late ? "stale" : "full", [], late ? ["not_updated"] : [], ts, f ? f.why + (f.at ? " (" + f.at + ")" : "") : null); }
   const worst = ["down", "degraded", "stale"].find((x) => out.some((c) => c.state === x)) || (out.every((c) => c.state === "full") ? "full" : "partial");
   return { sensor: "hamilton", status: worst, checked_at: new Date(now).toISOString(), air_language: inp.air, components: out, listeners_today: inp.listeners || null, honour: HAMILTON,
     how_to_read: "Components in priority order. full = works completely; degraded = works, something was dropped to keep it running (see dropped/why); stale = data older than its limit; down = not working now; unknown = no measurement yet." };

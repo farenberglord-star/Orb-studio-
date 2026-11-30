@@ -1796,7 +1796,8 @@ async function radioRadarWarm(env, ctx) {
   if (await sharedGet(env, "radio-radar-lock", 20 * 60e3)) return; await sharedPut(env, "radio-radar-lock", { t: Date.now() });
   const origin = "https://" + (env.MAIN_HOST || "orbstudio.org"), radars = await allRadars(env, ctx, origin);
   const cands = radarCandidates(radars, new Set((await sharedGet(env, "radio-region-used", 1e15)) || [])); if (!cands.length) return;
-  const items = checkRadarNews(await radioClaudeTool(env, RADAR_NEWS_SYSTEM, radarNewsUser(cands), RADAR_NEWS_TOOL, 1600), cands, stripInvisible); if (!items.length) return;
+  const d1 = {}, raw = await radioClaudeTool(env, RADAR_NEWS_SYSTEM, radarNewsUser(cands), RADAR_NEWS_TOOL, 1600, d1), items = checkRadarNews(raw, cands, stripInvisible);
+  if (!items.length) { await sharedPut(env, "radio-radar-fail", { at: new Date().toISOString(), why: raw ? "no_line_passed_check" : (d1.why || "claude_no_answer") }).catch(() => {}); return; } // причину видно у Гамильтона
   for (const x of items) { const tr = RADAR_TITLE_I18N[x.radar] || []; x.titles = { ru: x.title, de: tr[0] || x.title, en: tr[1] || x.title }; }
   await sharedPut(env, "radio-radar-v1", { generated_at: new Date().toISOString(), items });
 }
@@ -1851,7 +1852,7 @@ async function hamiltonNow(env) {
   const rj = await sharedGet(env, "radio-sens-rej", 24 * 3600e3).catch(() => null); // неудачная попытка новее выпуска: Гамильтон покажет её причину
   if (sens && rj && rj.rejected && Date.parse(rj.at) > (ts["radio-sens-v2"] || 0)) sens.rejected = { ...(sens.rejected || {}), ...rj.rejected };
   let listeners = null; try { const rs = (await env.DB.prepare("SELECT name, n FROM hits WHERE page='radio-air' AND day=?1").bind(today()).all()).results || []; listeners = Object.fromEntries(rs.map((r) => [r.name, r.n])); } catch {}
-  return hamiltonReport({ health, sens: sens ? { stories: sens.stories, rejected: sens.rejected, ts: ts["radio-sens-v2"] } : null, radarTs: ts["radio-radar-v1"], regionTs: ts["radio-region-v5-eu"], healthTs: ts["radio-health-v1"], air: RADIO_AIR, listeners });
+  return hamiltonReport({ health, sens: sens ? { stories: sens.stories, rejected: sens.rejected, ts: ts["radio-sens-v2"] } : null, radarTs: ts["radio-radar-v1"], fails: { radar_news: await sharedGet(env, "radio-radar-fail", 12 * 3600e3).catch(() => null) }, regionTs: ts["radio-region-v5-eu"], healthTs: ts["radio-health-v1"], air: RADIO_AIR, listeners });
 }
 // Когда реплика получила голос: время записи в кеше озвучки (тихий режим — без синтеза)
 async function voicedAt(env, origin, text, lg) {

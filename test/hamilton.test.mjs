@@ -26,3 +26,11 @@ test("Hamilton sensor: honour, sources and pages in three languages, wired into 
   assert.match(w, /p === "\/api\/v1\/hamilton"/); assert.match(w, /name: "get_hamilton"/); assert.match(w, /if \(name === "get_hamilton"\)/); assert.match(w, /"tools\/clips", "tools\/hamilton"/);
   for (const p of ["tools.html", "de/tools.html", "en/tools.html"]) assert.match(readFileSync(new URL("../public/" + p, import.meta.url), "utf8"), /<h3>get_hamilton<\/h3>/);
 });
+
+test("failure reasons are shown, not hidden", () => {
+  const now = Date.now(), m = 60e3;
+  const r = hamiltonReport({ air: "ru", now, health: { checked_at: "x", problems: [], info: {} }, sens: { stories: { ru: { a: 1 } }, rejected: { ru: { all: "claude_no_answer:http_400 invalid_request_error credit balance too low" } }, ts: now - 60 * m },
+    radarTs: now - 7 * 60 * m, fails: { radar_news: { at: "2026-11-30T12:00:00Z", why: "http_529 overloaded_error" } }, regionTs: now });
+  const sn = r.components.find((c) => c.id === "sensor_news"), rn = r.components.find((c) => c.id === "radar_news");
+  assert.match(sn.detail, /credit balance too low/); assert.match(rn.detail, /overloaded_error/); assert.equal(rn.state, "stale");
+});

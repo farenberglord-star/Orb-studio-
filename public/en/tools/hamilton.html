@@ -148,7 +148,7 @@ try{if(!sessionStorage.getItem("orbCounted_hamilton")){sessionStorage.setItem("o
 fetch("/api/v1/hamilton",{headers:{accept:"application/json"}}).then((r)=>r.ok?r.json():null).then((d)=>{if(!d||!Array.isArray(d.components)){document.getElementById("hmStatus").textContent=HM.err;return;}
   document.getElementById("hmStatus").textContent=HM.status_h[d.status]||d.status;
   document.getElementById("hmRows").innerHTML=d.components.map((c)=>{const what=(c.dropped||[]).map((x)=>HM.topic[x]||x).join(", "),why=(c.why||[]).map((x)=>HM.why[x]||x).join("; ");
-    return "<li><span class=\"n\">"+c.priority+"</span><b>"+esc(HM.comp[c.id]||c.id)+"</b><span class=\"s\">"+esc(HM.state[c.state]||c.state)+"</span>"+(what||why?"<span class=\"w\">"+esc(what)+(what&&why?" — ":"")+esc(why)+"</span>":"")+"<span class=\"u\">"+esc(HM.upd)+": "+esc(tm(c.updated))+"</span></li>";}).join("");;try{const t=document.getElementById("hmStatus").textContent;if(t)document.getElementById("ansLive").textContent=t;}catch(e){}}).catch(()=>{document.getElementById("hmStatus").textContent=HM.err;});
+    return "<li><span class=\"n\">"+c.priority+"</span><b>"+esc(HM.comp[c.id]||c.id)+"</b><span class=\"s\">"+esc(HM.state[c.state]||c.state)+"</span>"+(what||why?"<span class=\"w\">"+esc(what)+(what&&why?" — ":"")+esc(why)+"</span>":"")+(c.detail?"<span class=\"w\">"+esc(c.detail)+"</span>":"")+"<span class=\"u\">"+esc(HM.upd)+": "+esc(tm(c.updated))+"</span></li>";}).join("");;try{const t=document.getElementById("hmStatus").textContent;if(t)document.getElementById("ansLive").textContent=t;}catch(e){}}).catch(()=>{document.getElementById("hmStatus").textContent=HM.err;});
 </script>
 <script type="module" src="/share-x.js"></script>
 <script src="/backnav.js" defer></script>
