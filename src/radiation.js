@@ -22,7 +22,7 @@ export function reduceFeed(j) {
     const p = (f && f.properties) || {}, c = f && f.geometry && f.geometry.coordinates;
     const lon = Array.isArray(c) ? num(c[0]) : null, lat = Array.isArray(c) ? num(c[1]) : null;
     const k = unitFactor(p.unit), v = num(p.value);
-    out.push({ id: p.id || null, name: p.name || null, plz: p.plz || null, lat, lon, status: num(p.site_status), v: v == null || k == null ? null : Math.round(v * k * 1e5) / 1e5, end: p.end_measure || null, ok_val: num(p.validated) });
+    out.push({ id: p.id || null, kenn: p.kenn || null, name: p.name || null, plz: p.plz || null, lat, lon, status: num(p.site_status), v: v == null || k == null ? null : Math.round(v * k * 1e5) / 1e5, end: p.end_measure || null, ok_val: num(p.validated) });
   }
   return out;
 }
@@ -47,7 +47,7 @@ export function summarize(stations, point, k = 3) {
   const vals = live.map((s) => s.v);
   const lo = live.reduce((a, s) => (s.v < a.v ? s : a)), hi = live.reduce((a, s) => (s.v > a.v ? s : a));
   const ends = live.map((s) => Date.parse(s.end)).filter(Number.isFinite);
-  const pick = (s) => ({ station: s.name, station_id: s.id, dose_rate_usv_h: s.v, measured_at: s.end });
+  const pick = (s) => ({ station: s.name, station_id: s.id, kenn: s.kenn || null, dose_rate_usv_h: s.v, measured_at: s.end });
   const near = live.filter((s) => s.lat != null && s.lon != null).map((s) => ({ s, d: haversineKm(point, s) })).sort((a, b) => a.d - b.d).slice(0, Math.max(1, Math.min(5, k)))
     .map(({ s, d }) => ({ ...pick(s), plz: s.plz, distance_km: Math.round(d * 10) / 10, validated: s.ok_val === 1 ? true : s.ok_val === 2 ? false : null }));
   return {

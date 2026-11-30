@@ -3161,7 +3161,7 @@ async function radiationData(latP, lonP, env) {
   let vs_own_30_days = null; // часовые медианы по сети копятся сами; сравнение с собственными 30 сутками
   try { if (sm.ok && sm.germany && Number.isFinite(sm.germany.median)) { const k = "odl-hist-v1", hist = (await sharedGet(env, k, 40 * 864e5).catch(() => null)) || [];
     vs_own_30_days = vsOwn30Days(hist, sm.germany.median); if (vs_own_30_days) vs_own_30_days.basis = "national_median_own_history";
-    try { const near = sm.nearest && sm.nearest[0]; if (near && near.station_id != null) { const st = await odlStationDaily(env, String(near.station_id)); const sv = stationVs30Days(st, near.dose_rate_usv_h, near.station);
+    try { const near = sm.nearest && sm.nearest[0]; if (near && near.kenn) { const st = await odlStationDaily(env, String(near.kenn)); const sv = stationVs30Days(st, near.dose_rate_usv_h, near.station);
       if (sv && sv.days === 0 && globalThis.__odlDbg) sv.debug = globalThis.__odlDbg;
       if (sv && (sv.verdict === "measured" || !vs_own_30_days || vs_own_30_days.verdict !== "measured")) vs_own_30_days = sv; } } catch {}
     if (status === "ok") await sharedPut(env, k, appendHist(hist, sm.germany.median)).catch(() => {}); } } catch {}
