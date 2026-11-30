@@ -646,3 +646,6 @@
 
 ## 30.11.2026 — датчик «Хиршлейфер» (race_to_publish → sensor)
 src/hirshleifer.js, /api/v1/hirshleifer, get_hirshleifer: за 24 ч события, о которых написали ≥3 издания (группировка sameStory из duo.js); доля изданий в первые 15 минут после первого заголовка, минуты до последнего; вердикт collecting (<5 событий) или measured. Допущения (15 мин, 3 издания, 5 событий) — рабочие, не пороги. Подключён в NEW_TOOLS, MCP_INSTRUCTIONS, llms.txt, agent.json, AGENT_ONLY. Упоминание в эфире — только с «да» владельца.
+
+## 30.11.2026 — мостики без number: вторая восьмёрка (42 → 34)
+number вписан там, где число уже выдаёт паспорт или Reiss: one_story_three_languages, translation_shift, rare_anchor_weighs (поля /api/v1/reiss), evidence_chain, tone, first_source, catch_at_source, extraordinary (поля паспорта новости). Осталось 34. Из них ~12 — правила ведущих и строки паспорта без числа (risk_thermostat, no_memory, cause_classes, qualifier_and_rebuttal, certain_answers, rule_conflict и др.): вопрос владельцу — ввести для них отдельный статус без требования number.
