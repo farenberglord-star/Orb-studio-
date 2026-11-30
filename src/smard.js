@@ -9,5 +9,5 @@ export function yearOnYear(months, now = Date.now()) {
   const a = mean(last), b = mean(prev), iso = (m) => new Date(m.t).toISOString().slice(0, 7);
   return { verdict: "measured", zone: "DE-LU", unit: "EUR/MWh", last_12_months: { from: iso(last[0]), to: iso(last[11]), mean_eur_mwh: r2(a) }, previous_12_months: { from: iso(prev[0]), to: iso(prev[11]), mean_eur_mwh: r2(b) },
     diff_eur_mwh: r2(a - b), change_percent: b > 0 ? r2(((a - b) / b) * 100) : null,
-    note: "Mean of the monthly average day-ahead wholesale prices (SMARD, Bundesnetzagentur), last 12 complete months against the 12 before. A wholesale price is not a household tariff and says nothing about the next bill." };
+    note: "Mean of the monthly average day-ahead wholesale prices (SMARD, Bundesnetzagentur), last 12 complete months against the 12 before. A wholesale price is not a household tariff and says nothing about the next bill. Source: Bundesnetzagentur | SMARD.de (CC BY 4.0; the licence for wholesale prices is under review)." };
 }

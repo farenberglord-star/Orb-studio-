@@ -38,3 +38,17 @@ export function appendHist(hist, now, tNow = Date.now()) {
   const hour = Math.floor(tNow / 3600e3) * 3600e3, out = (hist || []).filter(([t]) => t > tNow - 31 * 864e5 && t !== hour);
   if (Number.isFinite(now)) out.push([hour, now]); return out;
 }
+// Станция против собственных суточных значений за 30 суток (слой BfS odlinfo_timeseries_odl_24h): работает сразу, без накопления.
+export const STATION_MIN_DAYS = 20;
+export function parseOdl24(json) { // GeoJSON FeatureCollection → [{ t, v }]
+  return ((json && json.features) || []).map((f) => f && f.properties || {}).map((p) => ({ t: Date.parse(p.end_measure || p.endMeasure || p.start_measure || p.startMeasure || ""), v: Number(p.value) }))
+    .filter((x) => Number.isFinite(x.t) && Number.isFinite(x.v) && x.v >= 0);
+}
+export function stationVs30Days(daily, nowVal, station, tNow = Date.now()) {
+  const d = (daily || []).filter((x) => x.t > tNow - 30 * 864e5 && x.t <= tNow + 864e5);
+  if (!Number.isFinite(nowVal)) return null;
+  if (d.length < STATION_MIN_DAYS) return { verdict: "collecting", basis: "station_daily", station, days: d.length, needed: STATION_MIN_DAYS };
+  const med = median(d.map((x) => x.v)), lo = Math.min(...d.map((x) => x.v)), hi = Math.max(...d.map((x) => x.v)), q = (v) => Math.round(v * 1e4) / 1e4;
+  return { verdict: "measured", basis: "station_daily", station, days: d.length, median_30d_usv_h: q(med), min_30d_usv_h: q(lo), max_30d_usv_h: q(hi), now_usv_h: nowVal, diff_usv_h: q(nowVal - med), ratio: med > 0 ? r2(nowVal / med) : null,
+    note: "The nearest station's latest hourly value against the median of its own daily means of the last 30 days (BfS ODL). A comparison of measurements; no threshold, no alarm." };
+}

@@ -21,3 +21,11 @@ test("radiation: own 30 days collect first, then compare; history keeps one valu
   const h2 = appendHist(appendHist([], 0.08, now), 0.09, now); assert.equal(h2.length, 1); assert.equal(h2[0][1], 0.09);
   assert.equal(vsOwn30Days(hist, NaN, now), null);
 });
+import { parseOdl24, stationVs30Days } from "../src/context-norms.js";
+test("radiation: nearest station against the median of its own 30 daily means", () => {
+  const now = Date.UTC(2026, 10, 30, 12), day = 864e5, feats = [];
+  for (let i = 0; i < 40; i++) feats.push({ properties: { end_measure: new Date(now - i * day).toISOString(), value: 0.09 + (i % 2) * 0.01 } });
+  const daily = parseOdl24({ features: feats }); assert.equal(daily.length, 40);
+  const r = stationVs30Days(daily, 0.12, "Hamburg-Finkenwerder", now); assert.equal(r.verdict, "measured"); assert.ok(r.days >= 30 && r.diff_usv_h > 0.02);
+  assert.equal(stationVs30Days(daily.slice(0, 5), 0.12, "x", now).verdict, "collecting"); assert.deepEqual(parseOdl24({}), []);
+});

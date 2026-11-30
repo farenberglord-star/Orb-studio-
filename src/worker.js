@@ -119,7 +119,7 @@ import { boiteuxReport, BOITEUX_ZONES } from "./boiteux.js";
 import { hirshleiferReport } from "./hirshleifer.js";
 import { METEOALARM_COUNTRIES, meteoalarmUrl, parseMeteoalarm } from "./meteoalarm.js";
 import { SMARD_INDEX, smardFile, parseSmard, yearOnYear } from "./smard.js";
-import { gasVsPast, highWaterExcess, pickMeanHigh, vsOwn30Days, appendHist } from "./context-norms.js";
+import { gasVsPast, highWaterExcess, pickMeanHigh, vsOwn30Days, appendHist, parseOdl24, stationVs30Days } from "./context-norms.js";
 import { kendallReport } from "./kendall_dg.js";
 import { omoriReport } from "./omori.js";
 import { shiskinReport } from "./shiskin.js";
@@ -2300,7 +2300,7 @@ async function meteoalarmData(country) {
     } catch (e) { const old = await c.match(stale);
       if (!old) return { status: "unavailable", http: 503, ok: false, country: cn, error: String(e.message || e).slice(0, 80), note: "Meteoalarm did not answer and there is no recent copy. Nothing is estimated.", source: "Meteoalarm (EUMETNET)" };
       feed = await old.json(); status = "degraded"; } }
-  return { status, ...parseMeteoalarm(feed, cn), free: true, generated_at: new Date().toISOString(), source: "Meteoalarm (EUMETNET), warnings of the national weather services, https://meteoalarm.org", page: "https://orbstudio.org/api/v1/meteoalarm?country=" + cn };
+  return { status, ...parseMeteoalarm(feed, cn), free: true, generated_at: new Date().toISOString(), source: "Meteoalarm (EUMETNET), warnings of the national weather services, https://meteoalarm.org", licence: "Terms equivalent to CC BY 4.0 plus Meteoalarm's own conditions for republishing (https://meteoalarm.org); attribution to Meteoalarm and the national service.", page: "https://orbstudio.org/api/v1/meteoalarm?country=" + cn };
 }
 async function boiteuxNow(env) { // «Буато»: цена пика против цены вне пика и сдвиг часа с максимальной ценой, по зонам (Energy-Charts, 31 день)
   // Источник даёт мало запросов в минуту на адрес: за один вызов читаем не больше одной зоны, у которой нет свежей копии (2 ч); остальное берём из копий (до 12 ч).
@@ -3129,6 +3129,13 @@ async function lhpData() {
   return { ...base, status, ...parseLhp(feed) };
 }
 // ================= Гамма-фон Германии (BfS ODL, open data): /api/v1/radiation, MCP get_radiation_dose_rate =================
+async function odlStationDaily(env, kenn) { // суточные значения станции за год (BfS WFS), копия на сутки
+  if (!/^[0-9A-Za-z]{6,12}$/.test(kenn)) return [];
+  const ck = "odl-24h-v1-" + kenn, c = await sharedGet(env, ck, 24 * 3600e3).catch(() => null); if (c) return c;
+  const r = await fetch(`https://www.imis.bfs.de/ogc/opendata/ows?service=WFS&version=1.1.0&request=GetFeature&outputFormat=application/json&typeName=opendata:odlinfo_timeseries_odl_24h&viewparams=kenn:${kenn}&maxFeatures=400`, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/api/v1/radiation)" } });
+  if (!r.ok) throw new Error("bfs 24h http " + r.status);
+  const out = parseOdl24(await r.json()); if (out.length >= 20) await sharedPut(env, ck, out).catch(() => {}); return out;
+}
 async function radiationData(latP, lonP, env) {
   const pp = parsePointParams(latP, lonP);
   if (pp.error) return { status: "bad_request", http: 400, error: pp.error };
@@ -3153,7 +3160,10 @@ async function radiationData(latP, lonP, env) {
   const sm = summarize(feed, pp.point, 3);
   let vs_own_30_days = null; // часовые медианы по сети копятся сами; сравнение с собственными 30 сутками
   try { if (sm.ok && sm.germany && Number.isFinite(sm.germany.median)) { const k = "odl-hist-v1", hist = (await sharedGet(env, k, 40 * 864e5).catch(() => null)) || [];
-    vs_own_30_days = vsOwn30Days(hist, sm.germany.median); if (status === "ok") await sharedPut(env, k, appendHist(hist, sm.germany.median)).catch(() => {}); } } catch {}
+    vs_own_30_days = vsOwn30Days(hist, sm.germany.median); if (vs_own_30_days) vs_own_30_days.basis = "national_median_own_history";
+    try { const near = sm.nearest && sm.nearest[0]; if (near && near.station_id != null) { const st = await odlStationDaily(env, String(near.station_id)); const sv = stationVs30Days(st, near.dose_rate_usv_h, near.station);
+      if (sv && (sv.verdict === "measured" || !vs_own_30_days || vs_own_30_days.verdict !== "measured")) vs_own_30_days = sv; } } catch {}
+    if (status === "ok") await sharedPut(env, k, appendHist(hist, sm.germany.median)).catch(() => {}); } } catch {}
   return { status, ...sm, vs_own_30_days, area: "Germany (BfS ODL network)", free: true, context_note: ODL_NOTE, attribution: ODL_ATTRIBUTION,
     source: "Bundesamt für Strahlenschutz (BfS), ODL-Messnetz, open data (https://odlinfo.bfs.de)",
     scope_note: "Hourly mean ambient gamma dose rate in µSv/h as published by BfS: how many stations report, national median / minimum / maximum, and the stations nearest to a point (default Hamburg). Values are unchanged measurements; Orb Studio only aggregates. No thresholds, no alarm and no assessment of health effects; for official information see odlinfo.bfs.de.",
