@@ -219,7 +219,7 @@ bias_or_noise | waiting | youden_wj,baird,lyberg
 new_info_not_paraphrase | idea | schreider_ya,flesch_r,searle
 many_checks_some_lucky | idea | spjotvoll_e,schweder,shewhart,cohen
 when_to_stop_reading | idea | mccall_jj,dynkin_eb,degroot_mh,chernoff_h,stigler_gj,howard,weitzman_ml,schlaifer_r
-shelf_price_lags_market | idea | rotemberg_jj,hicks_jr,braudel_f,nerlove_m
+shelf_price_lags_market | idea | rotemberg_jj,hicks_jr,braudel_f,nerlove_m,houthakker_hs
 map_card_hours_disagree | sensor | rotemberg_jj,garcia_molina_h
 rating_needs_its_count | sensor | cohen,shewhart
 review_age_and_bursts | sensor | hinkley_dv,campbell_dt
@@ -260,6 +260,7 @@ fraud_three_conditions | idea | cressey_d,newcomb,hume,sutherland_eh
 detail_not_verdict | idea | undeutsch_u,searle,walton_d
 old_story_retold | idea | vansina_j,goody_j,kasperson,halbwachs_m,wagenaar_wa,line_mb,brookes_bc,lempel_a,bar_hillel_y
 numbers_differ | idea | kruskal_w,jaynes_et,krippendorff_k,wilcoxon_f,fano_rm
+outside_the_fitted_range | idea | okun_am,tobin_j,leamer
 grain_changes_the_answer | idea | simpson,openshaw_s,theil_h
 wrong_hand_in_feed | sensor | mendenhall_tc,herdan_g,ellegard_a,mosteller_f,guiraud_p,muller_c,burrows_jf
 borrowed_text_in_feed | idea | dice_lr,mendenhall_tc,guiraud_p

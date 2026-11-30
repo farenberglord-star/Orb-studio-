@@ -2242,6 +2242,16 @@ C = [
  '«Content Analysis for the Social Sciences and Humanities» (1969): согласие двух кодировщиков CR = 2M / (N1 + N2), где M - общие суждения.',
  '„Content Analysis for the Social Sciences and Humanities“ (1969): Die Übereinstimmung zweier Codierer ist CR = 2M / (N1 + N2), M sind die gemeinsamen Urteile.',
  'Count how often two outlets put the same story in the same class; the raw agreement comes first, chance correction after.'),
+('houthakker_hs', 'Hendrik S. Houthakker', 'Хендрик С. Хаутаккер', '1924–2008', 'https://en.wikipedia.org/wiki/Hendrik_S._Houthakker', 'stale_data',
+ "'Consumer Demand in the United States' (1966, with L. D. Taylor): demand reacts to a price change slowly because past consumption builds a habit and a stock, so the short-run response is smaller than the long-run one.",
+ '«Consumer Demand in the United States» (1966, с Л. Д. Тейлором): спрос на изменение цены откликается медленно, потому что прошлое потребление создаёт привычку и запас, поэтому отклик в краткосрочном периоде меньше долгосрочного.',
+ '„Consumer Demand in the United States“ (1966, mit L. D. Taylor): Die Nachfrage reagiert auf eine Preisänderung langsam, weil früherer Verbrauch Gewohnheit und Bestand aufbaut; die kurzfristige Reaktion ist kleiner als die langfristige.',
+ 'After a price jump, the first week shows only part of the final change in use; do not read a quiet week as no effect.'),
+('okun_am', 'Arthur M. Okun', 'Артур М. Окун', '1928–1980', 'https://en.wikipedia.org/wiki/Arthur_Melvin_Okun', 'one_model',
+ "'Potential GNP: Its Measurement and Significance' (1962): Okun's law is an observed regularity, and he said it holds only inside the range of unemployment rates (about 3 to 7.5 percent) on which it was measured.",
+ '«Potential GNP: Its Measurement and Significance» (1962): закон Окуна - наблюдаемая закономерность, и он сам оговорил, что она верна только в диапазоне безработицы (примерно от 3 до 7,5 процента), на котором измерена.',
+ '„Potential GNP: Its Measurement and Significance“ (1962): Das Okunsche Gesetz ist eine beobachtete Regelmäßigkeit, und er sagte selbst, dass es nur innerhalb des Bereichs der Arbeitslosenquote (etwa 3 bis 7,5 Prozent) gilt, in dem es gemessen wurde.',
+ 'A relation measured on one range of values is not a rule for values outside it; name the range it was fitted on.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -2934,3 +2944,6 @@ NEEDS['atkinson_ab'] = ('needs_idea', 'per 7 days of radar headlines: Atkinson i
 NEEDS['tobin_j'] = ('needs_idea', 'per radar: share of 30-minute index readings sitting at 0 or at 100 over the last 24 h; needs the stored index values; joins the model-not-world bridge; not computed yet')
 NEEDS['vendler_z'] = ('needs_idea', 'per live radar headline: whether its main verb names a reached endpoint (accomplishment, achievement) or a process or state; splits the hedge share of the Searle sensor; word lists in de/en/ru needed; not computed yet')
 NEEDS['holsti_or'] = ('needs_idea', 'per same-event group: raw share of outlet pairs that give the story the same speech-act label (2M / (N1 + N2)) next to the Krippendorff alpha; radar feeds every 30 minutes; joins the outlets-agree bridge')
+
+NEEDS['houthakker_hs'] = ('needs_idea', 'per bank or energy tariff: share of the long-run move to the market price seen after 1 week, 4 weeks and 12 weeks (short-run against long-run response); needs a market price series and the tariffs history to grow; joins the shelf-price bridge next to Nerlove; not computed yet')
+NEEDS['okun_am'] = ('needs_idea', 'per radar: share of the last 24 h of 30-minute index readings that lie outside the minimum-maximum range of the same radar over the previous 30 days (the range on which a typical-day comparison was fitted); radar feeds every 30 minutes; joins the outside-the-fitted-range bridge; not computed yet')

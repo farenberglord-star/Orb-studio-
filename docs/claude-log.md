@@ -610,3 +610,6 @@
 - Бэрд: eth_funding, eth_open_interest, xrp_funding, xrp_open_interest со своим источником (поле src/url в BAIRD_ITEMS).
 - Потоки XRP-ETF по дням не сделаны: бесплатного открытого источника нет (etf_flows и по BTC not_connected).
 - Вопрос владельцу: в паспорте крипторынка проверка derivatives читает derivatives.change_24h_pct как «изменение открытого интереса», но у Kraken change24h — изменение цены за 24 ч. Не менял.
+
+## Партия 72 (Лиана, 5 строк)
+- 2 карточки (houthakker_hs, okun_am, needs_idea), новый мостик outside_the_fitted_range (idea); Stigler и Leamer — повторы, Wald не взят (военное происхождение метода).

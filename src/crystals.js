@@ -16228,6 +16228,42 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "per same-event group: raw share of outlet pairs that give the story the same speech-act label (2M / (N1 + N2)) next to the Krippendorff alpha; radar feeds every 30 minutes; joins the outlets-agree bridge"
 }
+},
+{
+"id": "houthakker_hs",
+"name": "Hendrik S. Houthakker",
+"name_ru": "Хендрик С. Хаутаккер",
+"years": "1924–2008",
+"wiki": "https://en.wikipedia.org/wiki/Hendrik_S._Houthakker",
+"zone": "stale_data",
+"idea": {
+"en": "'Consumer Demand in the United States' (1966, with L. D. Taylor): demand reacts to a price change slowly because past consumption builds a habit and a stock, so the short-run response is smaller than the long-run one.",
+"ru": "«Consumer Demand in the United States» (1966, с Л. Д. Тейлором): спрос на изменение цены откликается медленно, потому что прошлое потребление создаёт привычку и запас, поэтому отклик в краткосрочном периоде меньше долгосрочного.",
+"de": "„Consumer Demand in the United States“ (1966, mit L. D. Taylor): Die Nachfrage reagiert auf eine Preisänderung langsam, weil früherer Verbrauch Gewohnheit und Bestand aufbaut; die kurzfristige Reaktion ist kleiner als die langfristige."
+},
+"rule": "After a price jump, the first week shows only part of the final change in use; do not read a quiet week as no effect.",
+"needs": {
+"code": "needs_idea",
+"note": "per bank or energy tariff: share of the long-run move to the market price seen after 1 week, 4 weeks and 12 weeks (short-run against long-run response); needs a market price series and the tariffs history to grow; joins the shelf-price bridge next to Nerlove; not computed yet"
+}
+},
+{
+"id": "okun_am",
+"name": "Arthur M. Okun",
+"name_ru": "Артур М. Окун",
+"years": "1928–1980",
+"wiki": "https://en.wikipedia.org/wiki/Arthur_Melvin_Okun",
+"zone": "one_model",
+"idea": {
+"en": "'Potential GNP: Its Measurement and Significance' (1962): Okun's law is an observed regularity, and he said it holds only inside the range of unemployment rates (about 3 to 7.5 percent) on which it was measured.",
+"ru": "«Potential GNP: Its Measurement and Significance» (1962): закон Окуна - наблюдаемая закономерность, и он сам оговорил, что она верна только в диапазоне безработицы (примерно от 3 до 7,5 процента), на котором измерена.",
+"de": "„Potential GNP: Its Measurement and Significance“ (1962): Das Okunsche Gesetz ist eine beobachtete Regelmäßigkeit, und er sagte selbst, dass es nur innerhalb des Bereichs der Arbeitslosenquote (etwa 3 bis 7,5 Prozent) gilt, in dem es gemessen wurde."
+},
+"rule": "A relation measured on one range of values is not a rule for values outside it; name the range it was fitted on.",
+"needs": {
+"code": "needs_idea",
+"note": "per radar: share of the last 24 h of 30-minute index readings that lie outside the minimum-maximum range of the same radar over the previous 30 days (the range on which a typical-day comparison was fitted); radar feeds every 30 minutes; joins the outside-the-fitted-range bridge; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
