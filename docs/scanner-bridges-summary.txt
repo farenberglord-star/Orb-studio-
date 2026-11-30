@@ -267,6 +267,9 @@ near_things_agree | idea | tobler_w,hagerstrand_t,galtung,matern_b
 stated_error_too_small | idea | birge_rt,youden_wj,baird,bessel
 century_claim_check | idea | hazen_a,gumbel,borel,laplace
 bunching_feeds_itself | idea | newell_gf,erlang_ak,forrester,goldratt
+peak_price_pays_capacity | idea | boiteux_m,steiner_po,lerner_a,koopmans_t
+reading_lifetime_from_spread | idea | junge_c,kalman,lexis
+rating_curve_slope | idea | strickler_a,thom_r,hurst_he
 grain_changes_the_answer | idea | simpson,openshaw_s,theil_h
 wrong_hand_in_feed | sensor | mendenhall_tc,herdan_g,ellegard_a,mosteller_f,guiraud_p,muller_c,burrows_jf
 borrowed_text_in_feed | idea | dice_lr,mendenhall_tc,guiraud_p

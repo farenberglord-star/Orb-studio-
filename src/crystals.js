@@ -16480,6 +16480,78 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "share of a basin area resting on a gauge with a gap or on a single gauge, every 30 minutes; joins place_air_nearest_station and near_things_agree; not computed yet"
 }
+},
+{
+"id": "boiteux_m",
+"name": "Marcel Boiteux",
+"name_ru": "Марсель Буато",
+"years": "1922–2023",
+"wiki": "https://en.wikipedia.org/wiki/Marcel_Boiteux",
+"zone": "answer_cost",
+"idea": {
+"en": "'La tarification des demandes en pointe' (1949): at peak hours, when capacity is fully used, the price covers running cost plus the cost of capacity; off peak it covers running cost only.",
+"ru": "«La tarification des demandes en pointe» (1949): в часы пика, когда мощность загружена полностью, цена покрывает текущие затраты плюс стоимость мощности, а вне пика только текущие затраты.",
+"de": "„La tarification des demandes en pointe“ (1949): In Spitzenzeiten deckt der Preis laufende Kosten plus Kapazitätskosten, außerhalb der Spitze nur die laufenden Kosten."
+},
+"rule": "A high price at the peak is not a sign of a broken market: it pays for the capacity that only the peak needs.",
+"needs": {
+"code": "needs_idea",
+"note": "day-ahead hourly prices per bidding zone: ratio of the mean price in peak hours to off-peak, daily; joins peak_price_pays_capacity; not computed yet"
+}
+},
+{
+"id": "steiner_po",
+"name": "Peter O. Steiner",
+"name_ru": "Питер Штайнер",
+"years": "1922–2010",
+"wiki": "https://en.wikipedia.org/wiki/Peter_O._Steiner",
+"zone": "side_effects",
+"idea": {
+"en": "'Peak Loads and Efficient Pricing' (1957): if the off-peak price is too low, demand moves there and the peak shifts; then both periods run at the limit and the cost of capacity is shared between them.",
+"ru": "«Peak Loads and Efficient Pricing» (1957): если цена вне пика слишком низкая, спрос перетекает туда и пик сдвигается; тогда оба периода работают на пределе, и стоимость мощности делится между ними.",
+"de": "„Peak Loads and Efficient Pricing“ (1957): Ist der Preis außerhalb der Spitze zu niedrig, wandert die Nachfrage dorthin und die Spitze verschiebt sich."
+},
+"rule": "A cheap off-peak hour can become the new peak: watch where the highest price moves, not only how high it is.",
+"needs": {
+"code": "needs_idea",
+"note": "per bidding zone: in how many of the last 30 days the highest-price hour moved to another block of the day; joins peak_price_pays_capacity; not computed yet"
+}
+},
+{
+"id": "junge_c",
+"name": "Christian Junge",
+"name_ru": "Кристиан Юнге",
+"years": "1912–1996",
+"wiki": "https://de.wikipedia.org/wiki/Christian_Junge",
+"zone": "stale_data",
+"idea": {
+"en": "'Residence time and variability of tropospheric trace gases' (1974): the relative spread of a substance's concentration falls as its lifetime in the air grows (about 0.14 divided by the lifetime in years).",
+"ru": "«Residence time and variability of tropospheric trace gases» (1974): относительный разброс концентрации вещества падает с ростом времени его жизни в воздухе (около 0,14, делённого на срок жизни в годах).",
+"de": "„Residence time and variability of tropospheric trace gases“ (1974): Die relative Streuung der Konzentration sinkt mit der Lebensdauer des Stoffes in der Luft."
+},
+"rule": "How fast a reading goes stale depends on how long the substance lives: a jumpy value lives briefly, a steady one long.",
+"needs": {
+"code": "needs_idea",
+"note": "UBA hourly values per station and pollutant: coefficient of variation sigma/C, daily, and from it a lifetime of the reading tau = 0.14/(sigma/C); joins reading_lifetime_from_spread; not computed yet"
+}
+},
+{
+"id": "strickler_a",
+"name": "Albert Strickler",
+"name_ru": "Альберт Штриклер",
+"years": "1887–1963",
+"wiki": "https://en.wikipedia.org/wiki/Albert_Strickler",
+"zone": "one_model",
+"idea": {
+"en": "Report on 34 flow formulas (1923): roughness of a channel can be described by one coefficient tied to the grain size of its bed (the Gauckler-Manning-Strickler formula).",
+"ru": "Работа о 34 формулах течения (1923): шероховатость русла описывается одним коэффициентом, связанным с размером зёрен дна (формула Гоклера — Мэннинга — Штриклера).",
+"de": "Bericht über 34 Fließformeln (1923): Die Rauheit eines Gerinnes lässt sich mit einem Beiwert beschreiben, der an die Korngröße der Sohle gebunden ist."
+},
+"rule": "One roughness coefficient describes a channel only while the bed stays the same; when the level-flow relation drifts, the model no longer fits.",
+"needs": {
+"code": "needs_idea",
+"note": "gauges that publish both level and discharge: slope of log discharge against log level, weekly (about 5/3 for a wide channel); a drift away means one coefficient no longer fits; joins rating_curve_slope; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

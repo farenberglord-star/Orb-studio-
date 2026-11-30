@@ -296,3 +296,8 @@ Wardrop (Wikipedia; Transportation 16, 1989); Lynch K (Wikipedia, MIT)
 - Верно: все 5 новые; даты смерти сошлись с источниками (Birge †22.3.1980 AIP/NAS; Hazen †26.7.1930; Newell †16.2.2001 в аварии, SIAM/Transportation Science; Matérn †6.11.2007 по Wikipedia, у Wiley StatsRef 13.11.2007 — год один; Thiessen †7.6.1956); названия работ и мера совпали. Формат строк соблюдён, без мыслей вслух; названия мостиков и карточек из нашего списка.
 - Мелочи: Matérn — две даты дня смерти в источниках; страницы Хейзена 1547–1550 не сверены.
 - Итог: 5 карточек (birge_rt, hazen_a, newell_gf, matern_b, thiessen_ah), 3 новых мостика (stated_error_too_small, century_claim_check, bunching_feeds_itself), near_things_agree +matern_b, place_air_nearest_station +thiessen_ah. Грок с живым поиском даёт заметно чище Лианы.
+
+## Партия Грока 81 (Буато, Штайнер, Юнге, Штриклер)
+- Верно: все 4 новые; даты смерти: Boiteux †6.9.2023 (Elysée, Econometric Society), Steiner †26.6.2010 (AAUP, Wikipedia), Strickler 25.7.1887–1.2.1963 (HLS), Junge 2.7.1912–1996 (Springer 2022); названия работ верны.
+- Оговорки: у Юнге день смерти (18.6.1996) не нашёл в открытом тексте, год подтверждён; формула Штриклера в версии Грока — это формула Гоклера–Мэннинга–Штриклера, его собственная часть — связь шероховатости с размером зёрен дна, карточка написана так; упомянутый мостик airport_way_there_now существует.
+- Итог: 4 карточки (boiteux_m, steiner_po, junge_c, strickler_a), 3 новых мостика (peak_price_pays_capacity, reading_lifetime_from_spread, rating_curve_slope), все idea.

@@ -628,3 +628,6 @@
 
 ## Партия Грока 80
 - 5 карточек (birge_rt, hazen_a, newell_gf, matern_b, thiessen_ah); новые мостики: stated_error_too_small, century_claim_check, bunching_feeds_itself (все idea); near_things_agree и place_air_nearest_station дополнены.
+
+## Партия Грока 81
+- 4 карточки (boiteux_m, steiner_po, junge_c, strickler_a); мостики peak_price_pays_capacity, reading_lifetime_from_spread, rating_curve_slope (idea). Данные для первого уже читает /de/strompreis-morgen.
