@@ -3134,7 +3134,7 @@ async function odlStationDaily(env, kenn) { // суточные значения
   const ck = "odl-24h-v1-" + kenn, c = await sharedGet(env, ck, 24 * 3600e3).catch(() => null); if (c) return c;
   const r = await fetch(`https://www.imis.bfs.de/ogc/opendata/ows?service=WFS&version=1.1.0&request=GetFeature&outputFormat=application/json&typeName=opendata:odlinfo_timeseries_odl_24h&viewparams=kenn:${kenn}&maxFeatures=400`, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/api/v1/radiation)" } });
   if (!r.ok) throw new Error("bfs 24h http " + r.status);
-  const out = parseOdl24(await r.json()); if (out.length >= 20) await sharedPut(env, ck, out).catch(() => {}); return out;
+  const j24 = await r.json(), out = parseOdl24(j24); globalThis.__odlDbg = { kenn, features: (j24 && j24.features || []).length, keys: Object.keys(((j24 && j24.features || [])[0] || {}).properties || {}).slice(0, 14), sample: JSON.stringify(((j24 && j24.features || [])[0] || {}).properties || {}).slice(0, 300) }; if (out.length >= 20) await sharedPut(env, ck, out).catch(() => {}); return out;
 }
 async function radiationData(latP, lonP, env) {
   const pp = parsePointParams(latP, lonP);
@@ -3162,6 +3162,7 @@ async function radiationData(latP, lonP, env) {
   try { if (sm.ok && sm.germany && Number.isFinite(sm.germany.median)) { const k = "odl-hist-v1", hist = (await sharedGet(env, k, 40 * 864e5).catch(() => null)) || [];
     vs_own_30_days = vsOwn30Days(hist, sm.germany.median); if (vs_own_30_days) vs_own_30_days.basis = "national_median_own_history";
     try { const near = sm.nearest && sm.nearest[0]; if (near && near.station_id != null) { const st = await odlStationDaily(env, String(near.station_id)); const sv = stationVs30Days(st, near.dose_rate_usv_h, near.station);
+      if (sv && sv.days === 0 && globalThis.__odlDbg) sv.debug = globalThis.__odlDbg;
       if (sv && (sv.verdict === "measured" || !vs_own_30_days || vs_own_30_days.verdict !== "measured")) vs_own_30_days = sv; } } catch {}
     if (status === "ok") await sharedPut(env, k, appendHist(hist, sm.germany.median)).catch(() => {}); } } catch {}
   return { status, ...sm, vs_own_30_days, area: "Germany (BfS ODL network)", free: true, context_note: ODL_NOTE, attribution: ODL_ATTRIBUTION,
