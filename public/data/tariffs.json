@@ -1,6 +1,6 @@
 {
  "schema": "orbstudio.tariffs.v1",
- "updated_at": "2026-11-23",
+ "updated_at": "2026-11-30",
  "method": "Read automatically from banks' own official pages and fee documents (Germany: Entgeltinformation under the Payment Accounts Act ZKG, Preis- und Leistungsverzeichnis; USA: fee schedules and rate pages). US baseline from FDIC National Rates and Rate Caps via FRED. Every card carries source_url and checked_at. If a source cannot be read, the card keeps the last verified values and gets status 'stale' or 'blocked' instead of a guessed number.",
  "disclaimer": "Information only, not financial advice. Conditions change; check with the bank before opening an account.",
  "baseline": {
@@ -25,7 +25,7 @@
      "date": "2026-10-01"
     }
    },
-   "checked_at": "2026-11-23"
+   "checked_at": "2026-11-30"
   }
  },
  "cards": [
@@ -60,7 +60,7 @@
    "doc_date": "2026-06-01",
    "source_type": "html",
    "source_url": "https://www.ing.de/girokonto/konditionen/",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "ok"
   },
   {
@@ -121,7 +121,7 @@
    "doc_date": null,
    "source_type": "html",
    "source_url": "https://www.haspa.de/de/home/privatkunden/girokonto/haspajoker.html",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "ok"
   },
   {
@@ -137,7 +137,7 @@
    ],
    "source_type": "pdf",
    "source_url": "https://dok.dkb.de/pdf/plv_pk_konten.pdf",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "blocked"
   },
   {
@@ -162,7 +162,7 @@
    "deposit_insurance": "DE statutory, 100,000 EUR",
    "source_type": "html",
    "source_url": "https://www.ing.de/sparen-anlegen/sparen/tagesgeld/konditionen/",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "ok"
   },
   {
@@ -179,7 +179,7 @@
    "conditions": [
     "Advertised on unlimited cash",
     "Page gives no date for the rate",
-    "Not re-verified on 2026-11-23: the page could not be fetched; value from 2026-11-16"
+    "Not re-verified on 2026-11-30: the page could not be fetched; value from 2026-11-16"
    ],
    "source_type": "html",
    "source_url": "https://traderepublic.com/de-de/zinsen",
@@ -205,7 +205,7 @@
    ],
    "source_type": "html",
    "source_url": "https://www.chase.com/personal/checking/total-checking",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "ok"
   },
   {
@@ -232,7 +232,7 @@
    "doc_date": "2023-05",
    "source_type": "pdf",
    "source_url": "https://www.bankofamerica.com/content/documents/deposits/service/pdf/docrepo/BofA_CoreChecking_en_ADA.pdf",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "ok"
   },
   {
@@ -250,10 +250,10 @@
     "No minimum balance to open or earn APY"
    ],
    "deposit_insurance": "FDIC, $250,000",
-   "doc_date": "2026-11-19",
+   "doc_date": "2026-11-24",
    "source_type": "html",
    "source_url": "https://www.ally.com/bank/savings-account-rates/",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "ok"
   },
   {
@@ -279,16 +279,16 @@
     "other_banks": "1% of amount, min 3.95 EUR where the operator charges a direct fee"
    },
    "fx_fee_pct": null,
-   "overdraft_rate": 11.66,
+   "overdraft_rate": 11.49,
    "notes": [
     "Sparkassen-Card included in the package",
     "Card payments in foreign currency outside the EEA: 1% plus currency conversion fee; inside the EEA 0%",
     "Agreed and tolerated overdraft both 11.66% p.a."
    ],
-   "doc_date": "2025-10-01",
+   "doc_date": "2026-11-23",
    "source_type": "pdf",
    "source_url": "https://www.spkhb.de/content/dam/myif/sk-harburg-buxtehude/work/dokumente/pdf/preise-leistungen/entgeltinformation-girokonto-online.pdf",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "ok"
   },
   {
@@ -350,7 +350,7 @@
    "doc_date": "2026-05-05",
    "source_type": "pdf",
    "source_url": "https://api.c24.de/api/documents/c24giro_fees/download/",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "ok"
   },
   {
@@ -370,7 +370,7 @@
    ],
    "source_type": "html",
    "source_url": "https://n26.com/de-de/geld-abheben-im-ausland",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "check"
   },
   {
@@ -421,7 +421,7 @@
    ],
    "source_type": "html",
    "source_url": "https://www.wellsfargo.com/checking/everyday/",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "ok"
   },
   {
@@ -436,16 +436,26 @@
    "fee_monthly": 0,
    "conditions": [
     "No minimum balance",
-    "Rates effective 2026-11-20 per the page, but the APY figure loads by script and could not be read (page and disclosure show 'NaN')"
+    "Rates effective 2026-11-25 per the page, but the APY figure loads by script and could not be read (page and disclosure show 'NaN')"
    ],
    "deposit_insurance": "FDIC, $250,000",
    "source_type": "html",
    "source_url": "https://www.capitalone.com/bank/savings-accounts/online-performance-savings-account/",
-   "checked_at": "2026-11-23",
+   "checked_at": "2026-11-30",
    "status": "check"
   }
  ],
  "changes": [
+  {
+   "date": "2026-11-30",
+   "bank": "Sparkasse Harburg-Buxtehude",
+   "card": "de-spkhb-girobest",
+   "field": "overdraft_rate",
+   "old": 11.66,
+   "new": 11.49,
+   "text": "Agreed overdraft rate lowered from 11.66% to 11.49% p.a. (fee information dated 23.11.2026)",
+   "text_ru": "Ставка Dispo снижена с 11,66% до 11,49% годовых (документ от 23.11.2026)"
+  },
   {
    "date": "2026-11-16",
    "bank": "Bank of America",
