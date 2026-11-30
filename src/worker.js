@@ -2271,11 +2271,20 @@ async function mendenhallNow(env) { // «Менденхолл»: не отлич
   const r = mendenhallReport(rows); if (rows.length) await sharedPut(env, "mendenhall-v1", r).catch(() => {}); return r;
 }
 async function boiteuxNow(env) { // «Буато»: цена пика против цены вне пика и сдвиг часа с максимальной ценой, по зонам (Energy-Charts, 31 день)
-  const c = await sharedGet(env, "boiteux-v1", 60 * 60e3).catch(() => null); if (c) return c;
+  // Источник даёт мало запросов в минуту на адрес: за один вызов читаем не больше одной зоны, у которой нет свежей копии (2 ч); остальное берём из копий (до 12 ч).
   const d0 = new Date(Date.now() - 32 * 864e5).toISOString().slice(0, 10), d1 = new Date(Date.now() + 864e5).toISOString().slice(0, 10), zones = {};
-  await Promise.all(BOITEUX_ZONES.map(async (z) => { try { const pr = await sensorsFetchJson(`https://api.energy-charts.info/price?bzn=${z}&start=${d0}&end=${d1}`, 12000);
-    zones[z] = (pr.unix_seconds || []).map((t, i) => ({ t: t * 1000, p: pr.price[i] })).filter((x) => typeof x.p === "number"); } catch {} }));
-  const r = boiteuxReport(zones); if (Object.values(zones).some((a) => a && a.length)) await sharedPut(env, "boiteux-v1", r).catch(() => {}); return r;
+  let fetched = false;
+  for (const z of BOITEUX_ZONES) {
+    const key = "boiteux-z-" + z, fresh = await sharedGet(env, key, 2 * 3600e3);
+    if (fresh) { zones[z] = fresh.map(([t, p]) => ({ t, p })); continue; }
+    if (!fetched) { fetched = true;
+      try { const pr = await sensorsFetchJson(`https://api.energy-charts.info/price?bzn=${z}&start=${d0}&end=${d1}`, 15000);
+        const by = new Map(); (pr.unix_seconds || []).forEach((t, k) => { if (typeof pr.price[k] !== "number") return; const h = Math.floor(t / 3600), a = by.get(h) || []; a.push(pr.price[k]); by.set(h, a); });
+        const hourly = [...by.entries()].sort((a, b) => a[0] - b[0]).map(([h, a]) => [h * 3600e3 + 1800e3, +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)]);
+        if (hourly.length) { await sharedPut(env, key, hourly); zones[z] = hourly.map(([t, p]) => ({ t, p })); continue; } } catch {} }
+    const old = await sharedGet(env, key, 12 * 3600e3); if (old) zones[z] = old.map(([t, p]) => ({ t, p }));
+  }
+  return boiteuxReport(zones);
 }
 async function kendallDgNow(env) { // «Кендалл» (Д. Г.): истории, которые перестали набирать издания, оставаясь заявлением или обещанием
   const c = await sharedGet(env, "kendall-dg-v1", 30 * 60e3).catch(() => null); if (c) return c;
