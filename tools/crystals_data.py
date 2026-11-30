@@ -2282,6 +2282,11 @@ C = [
  '«Типы языковых значений: Оценка. Событие. Факт» (1988): книга рассматривает оценку, событие и факт как разные типы значений и изучает отношение модуса говорящего к пропозиции.',
  '„Типы языковых значений: Оценка. Событие. Факт“ (1988): Das Buch behandelt Bewertung, Ereignis und Tatsache als verschiedene Bedeutungstypen und untersucht, wie sich der Modus des Sprechers zur Proposition verhält.',
  'An evaluation, an event report and a verified fact are three different things; label which one a headline gives.'),
+('tobler_w', 'Waldo R. Tobler', 'Уолдо Тоблер', '1930–2018', 'https://en.wikipedia.org/wiki/Waldo_R._Tobler', 'stale_data',
+ "'A Computer Movie Simulating Urban Growth in the Detroit Region' (1970): everything is related to everything else, but near things are more related than distant things.",
+ '«A Computer Movie Simulating Urban Growth in the Detroit Region» (1970): всё связано со всем, но близкое связано сильнее далёкого.',
+ '„A Computer Movie Simulating Urban Growth in the Detroit Region“ (1970): Alles hängt mit allem zusammen, aber Nahes stärker als Fernes.',
+ 'A reading from a nearby place says more about here than one from far away; check how fast agreement falls with distance before using a neighbour as a stand-in.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -2985,3 +2990,4 @@ NEEDS['bally_c'] = ('needs_idea', 'per same-event group (Krippendorff grouping):
 NEEDS['mathesius_v'] = ('needs_idea', 'per later headline of a story: share of its stems (words beyond the shared ones in the first headline) that already stood in earlier headlines of the same story in the radar history; radar feeds every 30 minutes; joins the old-story-retold bridge; not computed yet')
 NEEDS['karcevskij_s'] = ('needs_idea', 'per same-event group: pairs of outlets with the same numbers but low Dice overlap of their other words (one event, several labels), and headlines where one word covers events with different numbers; radar feeds every 30 minutes; joins the one-event-many-labels bridge; not computed yet')
 NEEDS['arutyunova_nd'] = ('needs_idea', 'per live headline: whether it reports an observation (witness, footage), an evaluation or a verified fact (official or documentary source named); extends the Searle speech-act labels; word lists in de/en/ru needed; joins the same-fact-other-attitude bridge; not computed yet')
+NEEDS['tobler_w'] = ('needs_idea', 'per station pair (river gauges, price zones): correlation of hourly changes against distance in km; needs station coordinates; joins near_things_agree; not computed yet')

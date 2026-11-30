@@ -16372,6 +16372,24 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "per live headline: whether it reports an observation (witness, footage), an evaluation or a verified fact (official or documentary source named); extends the Searle speech-act labels; word lists in de/en/ru needed; joins the same-fact-other-attitude bridge; not computed yet"
 }
+},
+{
+"id": "tobler_w",
+"name": "Waldo R. Tobler",
+"name_ru": "Уолдо Тоблер",
+"years": "1930–2018",
+"wiki": "https://en.wikipedia.org/wiki/Waldo_R._Tobler",
+"zone": "stale_data",
+"idea": {
+"en": "'A Computer Movie Simulating Urban Growth in the Detroit Region' (1970): everything is related to everything else, but near things are more related than distant things.",
+"ru": "«A Computer Movie Simulating Urban Growth in the Detroit Region» (1970): всё связано со всем, но близкое связано сильнее далёкого.",
+"de": "„A Computer Movie Simulating Urban Growth in the Detroit Region“ (1970): Alles hängt mit allem zusammen, aber Nahes stärker als Fernes."
+},
+"rule": "A reading from a nearby place says more about here than one from far away; check how fast agreement falls with distance before using a neighbour as a stand-in.",
+"needs": {
+"code": "needs_idea",
+"note": "per station pair (river gauges, price zones): correlation of hourly changes against distance in km; needs station coordinates; joins near_things_agree; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
