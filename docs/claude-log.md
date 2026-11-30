@@ -649,3 +649,6 @@ src/hirshleifer.js, /api/v1/hirshleifer, get_hirshleifer: за 24 ч событ�
 
 ## 30.11.2026 — мостики без number: вторая восьмёрка (42 → 34)
 number вписан там, где число уже выдаёт паспорт или Reiss: one_story_three_languages, translation_shift, rare_anchor_weighs (поля /api/v1/reiss), evidence_chain, tone, first_source, catch_at_source, extraordinary (поля паспорта новости). Осталось 34. Из них ~12 — правила ведущих и строки паспорта без числа (risk_thermostat, no_memory, cause_classes, qualifier_and_rebuttal, certain_answers, rule_conflict и др.): вопрос владельцу — ввести для них отдельный статус без требования number.
+
+## 30.11.2026 — статус мостика «rule» (решение владельца)
+34 рабочих мостика без числа — это правила ведущих и строки паспорта (рабочие, но числа у них нет, выдумывать нельзя). Им присвоен статус `rule` (входит в «работающие», number не требуется). Хвост docs/bridges-without-number.txt пуст. Новые рабочие мостики по-прежнему обязаны называть number, если они sensor / line / covered. Если у `rule`-мостика появится число (например доля заголовков с опросом), поднять его до line или sensor с number.
