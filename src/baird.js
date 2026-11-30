@@ -15,6 +15,10 @@ export const BAIRD_ITEMS = [
   { id: "btc_futures_mark", group: "derivatives", path: "derivatives.mark_usd", at: "derivatives.at", unit: "USD per BTC", range: [1000, 1e6], max_h: 1, kind: "primary" },
   { id: "btc_funding", group: "derivatives", path: "derivatives.funding_relative_pct", at: "derivatives.at", unit: "% per funding period", range: [-1, 1], max_h: 1, kind: "primary" },
   { id: "btc_open_interest", group: "derivatives", path: "derivatives.open_interest_btc", at: "derivatives.at", unit: "BTC", range: [10, 1e6], max_h: 1, kind: "primary" },
+  { id: "eth_funding", group: "derivatives", path: "derivatives.coins.ETH.funding_relative_pct", at: "derivatives.coins.ETH.at", unit: "% per funding period (ETH perpetual)", range: [-1, 1], max_h: 1, kind: "primary", src: "Kraken Futures, ETH perpetual (PF_ETHUSD)", url: "derivatives.coins.ETH.source_url" },
+  { id: "eth_open_interest", group: "derivatives", path: "derivatives.coins.ETH.open_interest", at: "derivatives.coins.ETH.at", unit: "ETH", range: [100, 1e8], max_h: 1, kind: "primary", src: "Kraken Futures, ETH perpetual (PF_ETHUSD)", url: "derivatives.coins.ETH.source_url" },
+  { id: "xrp_funding", group: "derivatives", path: "derivatives.coins.XRP.funding_relative_pct", at: "derivatives.coins.XRP.at", unit: "% per funding period (XRP perpetual)", range: [-1, 1], max_h: 1, kind: "primary", src: "Kraken Futures, XRP perpetual (PF_XRPUSD)", url: "derivatives.coins.XRP.source_url" },
+  { id: "xrp_open_interest", group: "derivatives", path: "derivatives.coins.XRP.open_interest", at: "derivatives.coins.XRP.at", unit: "XRP", range: [1e4, 1e11], max_h: 1, kind: "primary", src: "Kraken Futures, XRP perpetual (PF_XRPUSD)", url: "derivatives.coins.XRP.source_url" },
   { id: "btc_spot_eur", group: "volatility", path: "volatility.coins.BTC.price_eur", at: "volatility.coins.BTC.hour_end", unit: "EUR per BTC (hourly close)", range: [1000, 1e6], max_h: 2, kind: "primary" },
   { id: "btc_move_z", group: "volatility", path: "volatility.coins.BTC.z_1h", at: "volatility.coins.BTC.hour_end", unit: "standard deviations (1 h move vs 30 days)", range: [-30, 30], max_h: 2, kind: "derived" },
   { id: "usdc_usd", group: "usdc", path: "usdc.usdc_usd", at: "usdc.at", unit: "USD per USDC", range: [0.8, 1.2], max_h: 1, kind: "primary" },
@@ -50,7 +54,7 @@ export function bairdTime(v) {
 const r1 = (x) => Math.round(x * 10) / 10;
 export function bairdItem(d, it, now) {
   const v = get(d, it.path), t = bairdTime(get(d, it.at)), g = d[it.group] || {};
-  const out = { id: it.id, value: typeof v === "number" ? v : null, unit: it.unit, kind: it.kind, source: g.source || (g.uk_ships && g.uk_ships.source) || null, source_url: g.source_url || (g.uk_ships && g.uk_ships.source_url) || null,
+  const out = { id: it.id, value: typeof v === "number" ? v : null, unit: it.unit, kind: it.kind, source: it.src || g.source || (g.uk_ships && g.uk_ships.source) || null, source_url: (it.url && get(d, it.url)) || g.source_url || (g.uk_ships && g.uk_ships.source_url) || null,
     measured_at: t ? new Date(t).toISOString() : null, age_h: t ? r1(Math.max(0, now - t) / 3600e3) : null, max_age_h: it.max_h };
   const problems = [];
   if (out.value == null) problems.push("missing");

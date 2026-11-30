@@ -6381,11 +6381,21 @@ async function sensorsCompute(prev, env) {
         coins, spikes_24h: spikes.slice(0, 12), spike_now: spikes.some((x) => Date.now() - Date.parse(x.hour_end) < 2 * 3600e3), at: new Date().toISOString() };
     },
     derivatives: async () => {
-      const t = (await sensorsFetchJson("https://futures.kraken.com/derivatives/api/v3/tickers/PF_XBTUSD")).ticker;
+      const tick = (sym) => sensorsFetchJson("https://futures.kraken.com/derivatives/api/v3/tickers/" + sym).then((j) => j.ticker);
+      // ETH и XRP — по просьбе криптофинансиста (30.11.2026): фандинг и открытый интерес; сбой одной монеты не роняет блок BTC
+      const ALTS = { ETH: "PF_ETHUSD", XRP: "PF_XRPUSD" };
+      const [t, ...alts] = await Promise.all([tick("PF_XBTUSD"), ...Object.values(ALTS).map((sym) => tick(sym).catch(() => null))]);
+      const coins = {};
+      Object.entries(ALTS).forEach(([c, sym], i) => { const a = alts[i];
+        coins[c] = a && Number.isFinite(+a.markPrice) ? { symbol: sym, source_url: "https://futures.kraken.com/trade/futures/" + sym, mark_usd: a.markPrice,
+          funding_relative_pct: a.relativeFundingRate * 100, funding_relative_next_pct: a.relativeFundingRatePrediction * 100,
+          open_interest: a.openInterest, open_interest_unit: c, open_interest_usd: Math.round(a.openInterest * a.markPrice), price_change_24h_pct: a.change24h, at: a.lastTime }
+          : { symbol: sym, status: "not_read" }; });
       return { source: "Kraken Futures, BTC perpetual (PF_XBTUSD)", source_url: "https://futures.kraken.com/trade/futures/PF_XBTUSD",
         mark_usd: t.markPrice, funding_relative_pct: t.relativeFundingRate * 100, funding_relative_next_pct: t.relativeFundingRatePrediction * 100,
         funding_note: "Relative funding rate per funding period as reported by Kraken. Positive: long positions pay shorts.",
-        open_interest_btc: t.openInterest, open_interest_usd: Math.round(t.openInterest * t.markPrice), change_24h_pct: t.change24h, at: t.lastTime };
+        open_interest_btc: t.openInterest, open_interest_usd: Math.round(t.openInterest * t.markPrice), change_24h_pct: t.change24h, at: t.lastTime,
+        coins, coins_note: "ETH and XRP perpetuals on Kraken Futures (PF_ETHUSD, PF_XRPUSD): funding per funding period, open interest in coins and USD, 24 h price change. A coin that could not be read has status not_read, never zero." };
     },
     bitcoin: async () => {
       const [f, m, h] = await Promise.all([sensorsFetchJson("https://mempool.space/api/v1/fees/recommended"), sensorsFetchJson("https://mempool.space/api/mempool"),

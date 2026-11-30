@@ -604,3 +604,9 @@
 - Бэкап: тег отклонён прокси (403), сделана ветка backup/main-before-dance-2026-11-29.
 - Встроенная константа AGENT_JSON в worker.js и без того устарела (нет многих инструментов) — не трогал.
 - Тесты: test/dance.test.mjs; в `node --test` падают только 2 теста scripts/x402-buy (нет viem, было и до правок).
+
+## 30.11.2026 — фандинг и открытый интерес ETH и XRP (просьба Грока, «да» владельца)
+- /api/v1/sensors → derivatives.coins.ETH / XRP (Kraken Futures PF_ETHUSD, PF_XRPUSD): mark_usd, funding_relative_pct (+next), open_interest (в монетах), open_interest_usd, price_change_24h_pct, at. Монета не прочиталась → status not_read, не ноль; BTC-блок от сбоя не зависит.
+- Бэрд: eth_funding, eth_open_interest, xrp_funding, xrp_open_interest со своим источником (поле src/url в BAIRD_ITEMS).
+- Потоки XRP-ETF по дням не сделаны: бесплатного открытого источника нет (etf_flows и по BTC not_connected).
+- Вопрос владельцу: в паспорте крипторынка проверка derivatives читает derivatives.change_24h_pct как «изменение открытого интереса», но у Kraken change24h — изменение цены за 24 ч. Не менял.
