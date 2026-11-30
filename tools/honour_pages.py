@@ -115,7 +115,7 @@ def task_title(sid, lg, c):
 HAMILTON_RENDER = '''if(!d||!Array.isArray(d.components)){document.getElementById("hmStatus").textContent=HM.err;return;}
   document.getElementById("hmStatus").textContent=HM.status_h[d.status]||d.status;
   document.getElementById("hmRows").innerHTML=d.components.map((c)=>{const what=(c.dropped||[]).map((x)=>HM.topic[x]||x).join(", "),why=(c.why||[]).map((x)=>HM.why[x]||x).join("; ");
-    return "<li><span class=\\"n\\">"+c.priority+"</span><b>"+esc(HM.comp[c.id]||c.id)+"</b><span class=\\"s\\">"+esc(HM.state[c.state]||c.state)+"</span>"+(what||why?"<span class=\\"w\\">"+esc(what)+(what&&why?" — ":"")+esc(why)+"</span>":"")+"<span class=\\"u\\">"+esc(HM.upd)+": "+esc(tm(c.updated))+"</span></li>";}).join("");'''
+    return "<li><span class=\\"n\\">"+c.priority+"</span><b>"+esc(HM.comp[c.id]||c.id)+"</b><span class=\\"s\\">"+esc(HM.state[c.state]||c.state)+"</span>"+(what||why?"<span class=\\"w\\">"+esc(what)+(what&&why?" — ":"")+esc(why)+"</span>":"")+(c.detail?"<span class=\\"w\\">"+esc(c.detail)+"</span>":"")+"<span class=\\"u\\">"+esc(HM.upd)+": "+esc(tm(c.updated))+"</span></li>";}).join("");'''
 MIKRIN_RENDER = '''if(!d||!Array.isArray(d.blocks)){document.getElementById("hmStatus").textContent=HM.err;return;}
   const best=d.blocks.find((b)=>b.id===d.shortest_path);document.getElementById("hmStatus").textContent=best?HM.best+": "+(HM.comp[best.id]||best.id)+" — "+dur(best.steps[0].minutes_median):HM.nobest;
   document.getElementById("hmRows").innerHTML=d.blocks.map((b,i)=>{const s1=b.steps[0],s2=b.steps[1];
