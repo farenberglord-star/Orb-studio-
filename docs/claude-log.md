@@ -634,3 +634,6 @@
 
 ## Партия Грока 82
 - 3 карточки (dale_e, busemann_ap, kade_o); мостики headline_hard_words, verbs_or_adjectives (idea), one_event_many_labels +kade_o; Honoré в memory-waiting (личность не подтверждена).
+
+## Датчик «Буато» (30.11.2026, по «да» владельца)
+- src/boiteux.js, /api/v1/boiteux, MCP get_boiteux: цена пика (будни 08–20 по Берлину) против вне пика и сдвиг часа с максимальной ценой между блоками суток (ночь/утро/день/вечер), зоны DE-LU, FR, NL, AT, 30 дней, Energy-Charts. Кэш 60 мин (sharedGet boiteux-v1). Мостик peak_price_pays_capacity → sensor; карточки boiteux_m, steiner_po → covered. В NEW_TOOLS, llms.txt, agent.json, MCP_INSTRUCTIONS, портал /tools/scientists (AGENT_ONLY). Живой запрос к Energy-Charts из песочницы не проверялся (сеть закрыта): после выкладки открыть /api/v1/boiteux; в эфир — только с отдельным «да».

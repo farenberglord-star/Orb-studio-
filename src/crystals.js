@@ -16495,8 +16495,9 @@ export const CRYSTALS = [
 },
 "rule": "A high price at the peak is not a sign of a broken market: it pays for the capacity that only the peak needs.",
 "needs": {
-"code": "needs_idea",
-"note": "day-ahead hourly prices per bidding zone: ratio of the mean price in peak hours to off-peak, daily; joins peak_price_pays_capacity; not computed yet"
+"code": "covered",
+"note": "the Boiteux sensor (/api/v1/boiteux) shows, per price zone, the day-ahead price at peak hours against off peak",
+"covered_by": "boiteux"
 }
 },
 {
@@ -16513,8 +16514,9 @@ export const CRYSTALS = [
 },
 "rule": "A cheap off-peak hour can become the new peak: watch where the highest price moves, not only how high it is.",
 "needs": {
-"code": "needs_idea",
-"note": "per bidding zone: in how many of the last 30 days the highest-price hour moved to another block of the day; joins peak_price_pays_capacity; not computed yet"
+"code": "covered",
+"note": "the Boiteux sensor (/api/v1/boiteux) counts the days in which the highest-price hour moved to another block of the day",
+"covered_by": "boiteux"
 }
 },
 {

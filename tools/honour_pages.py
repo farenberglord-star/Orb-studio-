@@ -298,6 +298,8 @@ PORTAL_RENDER = """if(!d||!Array.isArray(d.sensors))return;for(const s of d.sens
   el.textContent=P.now+": "+t;}"""
 # Датчики в честь учёных без собственной страницы (работают для агентов через API и MCP) — строки на портале, чтобы ни один не потерялся.
 AGENT_ONLY = [
+  ("boiteux", "/api/v1/boiteux", "Marcel Boiteux (1922–2023), Peter O. Steiner (1922–2010)", "https://en.wikipedia.org/wiki/Marcel_Boiteux",
+   {"ru": "Насколько цена электричества в пик выше, чем вне пика, и не переезжает ли час с максимальной ценой в другой блок суток?", "de": "Wie viel teurer ist der Strompreis zur Spitzenzeit als außerhalb, und wandert die teuerste Stunde in einen anderen Tagesabschnitt?", "en": "How much dearer is the electricity price at peak hours than off peak, and does the highest-price hour move to another block of the day?"}),
   ("shewhart", "/api/v1/shewhart", "Walter A. Shewhart (1891–1967)", "https://en.wikipedia.org/wiki/Walter_A._Shewhart",
    {"ru": "Тихо ли сдвинулся уровень радара, шире ли стал разброс, держится ли подъём по инерции?", "de": "Hat sich das Niveau eines Radars still verschoben, ist die Streuung breiter geworden, hält sich ein Anstieg aus Trägheit?", "en": "Has a radar's level quietly shifted, has its spread widened, is a rise held by inertia?"}),
   ("mendenhall", "/api/v1/mendenhall", "Thomas Corwin Mendenhall (1841–1924)", "https://en.wikipedia.org/wiki/Thomas_Corwin_Mendenhall",
