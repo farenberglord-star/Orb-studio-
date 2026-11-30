@@ -16390,6 +16390,96 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "per station pair (river gauges, price zones): correlation of hourly changes against distance in km; needs station coordinates; joins near_things_agree; not computed yet"
 }
+},
+{
+"id": "birge_rt",
+"name": "Raymond Thayer Birge",
+"name_ru": "Реймонд Тейер Бирдж",
+"years": "1887–1980",
+"wiki": "https://en.wikipedia.org/wiki/Raymond_Thayer_Birge",
+"zone": "one_model",
+"idea": {
+"en": "'The Calculation of Errors by the Method of Least Squares' (1932): if the spread between sources is much larger than the error each source states, there is a systematic error and one common value with the stated errors does not hold.",
+"ru": "«The Calculation of Errors by the Method of Least Squares» (1932): если разброс между источниками намного больше заявленной каждым погрешности, есть систематическая ошибка, и одно общее значение с заявленными погрешностями не годится.",
+"de": "„The Calculation of Errors by the Method of Least Squares“ (1932): Ist die Streuung zwischen den Quellen viel größer als der von jeder angegebene Fehler, liegt ein systematischer Fehler vor."
+},
+"rule": "When sources disagree by more than their own stated errors, do not average them into one value; say that the stated errors are too small.",
+"needs": {
+"code": "needs_idea",
+"note": "per event with at least 3 values: Birge ratio r_e/r_i of earthquake magnitudes from several agencies against the uncertainty each states; joins stated_error_too_small; not computed yet"
+}
+},
+{
+"id": "hazen_a",
+"name": "Allen Hazen",
+"name_ru": "Аллен Хейзен",
+"years": "1869–1930",
+"wiki": "https://en.wikipedia.org/wiki/Allen_Hazen",
+"zone": "rumour_vs_fact",
+"idea": {
+"en": "'Storage to be provided in impounding reservoirs for municipal water supply' (1914): the probability of the k-th ranked value among n years is (k − 0.5)/n.",
+"ru": "«Storage to be provided in impounding reservoirs for municipal water supply» (1914): вероятность k-го по рангу значения из n лет оценивается как (k − 0,5)/n.",
+"de": "„Storage to be provided in impounding reservoirs for municipal water supply“ (1914): Die Wahrscheinlichkeit des k-ten Wertes aus n Jahren ist (k − 0,5)/n."
+},
+"rule": "A \"once in a century\" claim is only as good as the record behind it: count the years of data and the rank of this value.",
+"needs": {
+"code": "needs_idea",
+"note": "per headline with \"record flood\" or \"once in a century\": return period T = n/(k - 0.5) of the current river level from the gauge archive; joins century_claim_check; not computed yet"
+}
+},
+{
+"id": "newell_gf",
+"name": "Gordon F. Newell",
+"name_ru": "Гордон Ньюэлл",
+"years": "1925–2001",
+"wiki": "https://en.wikipedia.org/wiki/Gordon_F._Newell",
+"zone": "side_effects",
+"idea": {
+"en": "'Maintaining a bus schedule' (Newell and Potts, 1964): a small delay feeds itself, since a late bus collects more passengers and falls further behind, the next one catches up, and buses run in pairs.",
+"ru": "«Maintaining a bus schedule» (Ньюэлл и Поттс, 1964): небольшая задержка подпитывает себя: опоздавший автобус собирает больше пассажиров и отстаёт ещё сильнее, следующий его догоняет, и автобусы идут парами.",
+"de": "„Maintaining a bus schedule“ (Newell und Potts, 1964): Eine kleine Verspätung verstärkt sich selbst, die Busse fahren bald paarweise."
+},
+"rule": "When a line runs late, expect the next vehicle close behind it: the gap before the pair grows, not shrinks.",
+"needs": {
+"code": "needs_idea",
+"note": "per line: coefficient of variation of headways at the end of the line divided by that at the start, every 30 minutes; joins bunching_feeds_itself; not computed yet"
+}
+},
+{
+"id": "matern_b",
+"name": "Bertil Matérn",
+"name_ru": "Бертиль Матерн",
+"years": "1917–2007",
+"wiki": "https://en.wikipedia.org/wiki/Bertil_Mat%C3%A9rn",
+"zone": "look_alike",
+"idea": {
+"en": "'Spatial Variation' (1960): the correlation between two points falls with distance, so nearby points look alike through proximity alone.",
+"ru": "«Spatial Variation» (1960): корреляция между двумя точками убывает с расстоянием, поэтому близкие точки похожи просто из-за соседства.",
+"de": "„Spatial Variation“ (1960): Die Korrelation zwischen zwei Punkten nimmt mit der Entfernung ab, Nahes ähnelt sich schon durch die Nachbarschaft."
+},
+"rule": "Two nearby readings agreeing is not independent confirmation; measure how fast agreement drops with distance.",
+"needs": {
+"code": "needs_idea",
+"note": "distance in km at which the correlation of daily gauge changes drops below 0.5; needs gauge coordinates; joins near_things_agree; not computed yet"
+}
+},
+{
+"id": "thiessen_ah",
+"name": "Alfred H. Thiessen",
+"name_ru": "Альфред Тиссен",
+"years": "1872–1956",
+"wiki": "https://en.wikipedia.org/wiki/Alfred_H._Thiessen",
+"zone": "own_limits",
+"idea": {
+"en": "'Precipitation averages for large areas' (1911): each station is given the area closer to it than to any other, and the area average is weighted by these areas.",
+"ru": "«Precipitation averages for large areas» (1911): каждой станции приписывается площадь, которая ближе к ней, чем к любой другой, и среднее по области считается с весами этих площадей.",
+"de": "„Precipitation averages for large areas“ (1911): Jeder Station wird die Fläche zugeordnet, die ihr näher liegt als jeder anderen."
+},
+"rule": "Say how much of the area rests on a single station or on one with a gap.",
+"needs": {
+"code": "needs_idea",
+"note": "share of a basin area resting on a gauge with a gap or on a single gauge, every 30 minutes; joins place_air_nearest_station and near_things_agree; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

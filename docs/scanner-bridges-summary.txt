@@ -225,7 +225,7 @@ rating_needs_its_count | sensor | cohen,shewhart
 review_age_and_bursts | sensor | hinkley_dv,campbell_dt
 typical_is_not_now | idea | kalman,garcia_molina_h
 place_with_nearby_warnings | sensor | kasperson,rotemberg_jj
-outdoor_place_before_dark | sensor | kasperson,kalman
+outdoor_place_before_dark | sensor | kasperson,kalman,thiessen_ah
 place_name_in_two_cities | sensor | frege,newcombe_h
 place_air_nearest_station | sensor | kasperson,kalman
 place_charger_register_nearby | sensor | kalman,frege
@@ -263,7 +263,10 @@ numbers_differ | idea | kruskal_w,jaynes_et,krippendorff_k,wilcoxon_f,fano_rm
 outside_the_fitted_range | idea | okun_am,tobin_j,leamer
 same_fact_other_attitude | idea | bally_c,arutyunova_nd,palmer_fr,searle
 one_event_many_labels | idea | karcevskij_s,krippendorff_k,dice_lr
-near_things_agree | idea | tobler_w,hagerstrand_t,galtung
+near_things_agree | idea | tobler_w,hagerstrand_t,galtung,matern_b
+stated_error_too_small | idea | birge_rt,youden_wj,baird,bessel
+century_claim_check | idea | hazen_a,gumbel,borel,laplace
+bunching_feeds_itself | idea | newell_gf,erlang_ak,forrester,goldratt
 grain_changes_the_answer | idea | simpson,openshaw_s,theil_h
 wrong_hand_in_feed | sensor | mendenhall_tc,herdan_g,ellegard_a,mosteller_f,guiraud_p,muller_c,burrows_jf
 borrowed_text_in_feed | idea | dice_lr,mendenhall_tc,guiraud_p

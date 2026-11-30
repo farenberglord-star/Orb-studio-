@@ -2287,6 +2287,31 @@ C = [
  '«A Computer Movie Simulating Urban Growth in the Detroit Region» (1970): всё связано со всем, но близкое связано сильнее далёкого.',
  '„A Computer Movie Simulating Urban Growth in the Detroit Region“ (1970): Alles hängt mit allem zusammen, aber Nahes stärker als Fernes.',
  'A reading from a nearby place says more about here than one from far away; check how fast agreement falls with distance before using a neighbour as a stand-in.'),
+('birge_rt', 'Raymond Thayer Birge', 'Реймонд Тейер Бирдж', '1887–1980', 'https://en.wikipedia.org/wiki/Raymond_Thayer_Birge', 'one_model',
+ "'The Calculation of Errors by the Method of Least Squares' (1932): if the spread between sources is much larger than the error each source states, there is a systematic error and one common value with the stated errors does not hold.",
+ '«The Calculation of Errors by the Method of Least Squares» (1932): если разброс между источниками намного больше заявленной каждым погрешности, есть систематическая ошибка, и одно общее значение с заявленными погрешностями не годится.',
+ '„The Calculation of Errors by the Method of Least Squares“ (1932): Ist die Streuung zwischen den Quellen viel größer als der von jeder angegebene Fehler, liegt ein systematischer Fehler vor.',
+ 'When sources disagree by more than their own stated errors, do not average them into one value; say that the stated errors are too small.'),
+('hazen_a', 'Allen Hazen', 'Аллен Хейзен', '1869–1930', 'https://en.wikipedia.org/wiki/Allen_Hazen', 'rumour_vs_fact',
+ "'Storage to be provided in impounding reservoirs for municipal water supply' (1914): the probability of the k-th ranked value among n years is (k − 0.5)/n.",
+ '«Storage to be provided in impounding reservoirs for municipal water supply» (1914): вероятность k-го по рангу значения из n лет оценивается как (k − 0,5)/n.',
+ '„Storage to be provided in impounding reservoirs for municipal water supply“ (1914): Die Wahrscheinlichkeit des k-ten Wertes aus n Jahren ist (k − 0,5)/n.',
+ 'A "once in a century" claim is only as good as the record behind it: count the years of data and the rank of this value.'),
+('newell_gf', 'Gordon F. Newell', 'Гордон Ньюэлл', '1925–2001', 'https://en.wikipedia.org/wiki/Gordon_F._Newell', 'side_effects',
+ "'Maintaining a bus schedule' (Newell and Potts, 1964): a small delay feeds itself, since a late bus collects more passengers and falls further behind, the next one catches up, and buses run in pairs.",
+ '«Maintaining a bus schedule» (Ньюэлл и Поттс, 1964): небольшая задержка подпитывает себя: опоздавший автобус собирает больше пассажиров и отстаёт ещё сильнее, следующий его догоняет, и автобусы идут парами.',
+ '„Maintaining a bus schedule“ (Newell und Potts, 1964): Eine kleine Verspätung verstärkt sich selbst, die Busse fahren bald paarweise.',
+ 'When a line runs late, expect the next vehicle close behind it: the gap before the pair grows, not shrinks.'),
+('matern_b', 'Bertil Matérn', 'Бертиль Матерн', '1917–2007', 'https://en.wikipedia.org/wiki/Bertil_Mat%C3%A9rn', 'look_alike',
+ "'Spatial Variation' (1960): the correlation between two points falls with distance, so nearby points look alike through proximity alone.",
+ '«Spatial Variation» (1960): корреляция между двумя точками убывает с расстоянием, поэтому близкие точки похожи просто из-за соседства.',
+ '„Spatial Variation“ (1960): Die Korrelation zwischen zwei Punkten nimmt mit der Entfernung ab, Nahes ähnelt sich schon durch die Nachbarschaft.',
+ 'Two nearby readings agreeing is not independent confirmation; measure how fast agreement drops with distance.'),
+('thiessen_ah', 'Alfred H. Thiessen', 'Альфред Тиссен', '1872–1956', 'https://en.wikipedia.org/wiki/Alfred_H._Thiessen', 'own_limits',
+ "'Precipitation averages for large areas' (1911): each station is given the area closer to it than to any other, and the area average is weighted by these areas.",
+ '«Precipitation averages for large areas» (1911): каждой станции приписывается площадь, которая ближе к ней, чем к любой другой, и среднее по области считается с весами этих площадей.',
+ '„Precipitation averages for large areas“ (1911): Jeder Station wird die Fläche zugeordnet, die ihr näher liegt als jeder anderen.',
+ 'Say how much of the area rests on a single station or on one with a gap.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -2991,3 +3016,8 @@ NEEDS['mathesius_v'] = ('needs_idea', 'per later headline of a story: share of i
 NEEDS['karcevskij_s'] = ('needs_idea', 'per same-event group: pairs of outlets with the same numbers but low Dice overlap of their other words (one event, several labels), and headlines where one word covers events with different numbers; radar feeds every 30 minutes; joins the one-event-many-labels bridge; not computed yet')
 NEEDS['arutyunova_nd'] = ('needs_idea', 'per live headline: whether it reports an observation (witness, footage), an evaluation or a verified fact (official or documentary source named); extends the Searle speech-act labels; word lists in de/en/ru needed; joins the same-fact-other-attitude bridge; not computed yet')
 NEEDS['tobler_w'] = ('needs_idea', 'per station pair (river gauges, price zones): correlation of hourly changes against distance in km; needs station coordinates; joins near_things_agree; not computed yet')
+NEEDS['birge_rt'] = ('needs_idea', 'per event with at least 3 values: Birge ratio r_e/r_i of earthquake magnitudes from several agencies against the uncertainty each states; joins stated_error_too_small; not computed yet')
+NEEDS['hazen_a'] = ('needs_idea', 'per headline with "record flood" or "once in a century": return period T = n/(k - 0.5) of the current river level from the gauge archive; joins century_claim_check; not computed yet')
+NEEDS['newell_gf'] = ('needs_idea', 'per line: coefficient of variation of headways at the end of the line divided by that at the start, every 30 minutes; joins bunching_feeds_itself; not computed yet')
+NEEDS['matern_b'] = ('needs_idea', 'distance in km at which the correlation of daily gauge changes drops below 0.5; needs gauge coordinates; joins near_things_agree; not computed yet')
+NEEDS['thiessen_ah'] = ('needs_idea', 'share of a basin area resting on a gauge with a gap or on a single gauge, every 30 minutes; joins place_air_nearest_station and near_things_agree; not computed yet')

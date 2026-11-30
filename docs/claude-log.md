@@ -625,3 +625,6 @@
 
 ## Партии 76–79 (Лиана)
 - 76–78: только дубли, карточек нет. 79: tobler_w + мостик near_things_agree (stale_data, idea); Laakso не взят, Vickery = Brian (memory-waiting).
+
+## Партия Грока 80
+- 5 карточек (birge_rt, hazen_a, newell_gf, matern_b, thiessen_ah); новые мостики: stated_error_too_small, century_claim_check, bunching_feeds_itself (все idea); near_things_agree и place_air_nearest_station дополнены.

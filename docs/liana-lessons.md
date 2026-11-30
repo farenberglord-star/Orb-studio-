@@ -291,3 +291,8 @@ Wardrop (Wikipedia; Transportation 16, 1989); Lynch K (Wikipedia, MIT)
 - Верно: Tobler †20.2.2018 (Wikipedia, AAG), закон из статьи 1970 (Detroit).
 - Ошибки: Garfield — дубль; «Robert C. Vickery» — это Brian C. Vickery (уже в memory-waiting), закон рассеяния — Брэдфорда, не Викери; Laakso — годы не подтверждены, мера = эффективное число (обратный индекс Симпсона), у нас уже есть.
 - Итог: 1 карточка (tobler_w) и новый мостик near_things_agree (tobler_w, hagerstrand_t, galtung; idea).
+
+## Партия Грока 80 (Бирдж, Хейзен, Ньюэлл, Матерн, Тиссен) — первый ответ разведчика
+- Верно: все 5 новые; даты смерти сошлись с источниками (Birge †22.3.1980 AIP/NAS; Hazen †26.7.1930; Newell †16.2.2001 в аварии, SIAM/Transportation Science; Matérn †6.11.2007 по Wikipedia, у Wiley StatsRef 13.11.2007 — год один; Thiessen †7.6.1956); названия работ и мера совпали. Формат строк соблюдён, без мыслей вслух; названия мостиков и карточек из нашего списка.
+- Мелочи: Matérn — две даты дня смерти в источниках; страницы Хейзена 1547–1550 не сверены.
+- Итог: 5 карточек (birge_rt, hazen_a, newell_gf, matern_b, thiessen_ah), 3 новых мостика (stated_error_too_small, century_claim_check, bunching_feeds_itself), near_things_agree +matern_b, place_air_nearest_station +thiessen_ah. Грок с живым поиском даёт заметно чище Лианы.
