@@ -16677,8 +16677,9 @@ export const CRYSTALS = [
 },
 "rule": "The first headline pays its outlet, not the reader; check what the later headlines add, not how early they came.",
 "needs": {
-"code": "needs_idea",
-"note": "per event: share of outlets whose headline came within 15 minutes of the first headline; headlines with publication time are collected, the grouping by event exists; joins race_to_publish; not computed yet"
+"code": "covered",
+"note": "share of outlets within 15 minutes of the first headline about one event, last 24 hours; sensor hirshleifer, bridge race_to_publish",
+"covered_by": "hirshleifer"
 }
 },
 {

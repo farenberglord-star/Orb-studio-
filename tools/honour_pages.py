@@ -298,6 +298,8 @@ PORTAL_RENDER = """if(!d||!Array.isArray(d.sensors))return;for(const s of d.sens
   el.textContent=P.now+": "+t;}"""
 # Датчики в честь учёных без собственной страницы (работают для агентов через API и MCP) — строки на портале, чтобы ни один не потерялся.
 AGENT_ONLY = [
+  ("hirshleifer", "/api/v1/hirshleifer", "Jack Hirshleifer (1925–2005)", "https://en.wikipedia.org/wiki/Jack_Hirshleifer",
+   {"ru": "Сколько изданий вышло с заголовком о событии в первые 15 минут после первого, и сколько времени ушло до последнего?", "de": "Wie viele Medien brachten in den ersten 15 Minuten nach der ersten Schlagzeile zum selben Ereignis eine eigene, und wie lange bis zur letzten?", "en": "How many outlets ran a headline on one event within 15 minutes of the first, and how long until the last?"}),
   ("boiteux", "/api/v1/boiteux", "Marcel Boiteux (1922–2023), Peter O. Steiner (1922–2010)", "https://en.wikipedia.org/wiki/Marcel_Boiteux",
    {"ru": "Насколько цена электричества в пик выше, чем вне пика, и не переезжает ли час с максимальной ценой в другой блок суток?", "de": "Wie viel teurer ist der Strompreis zur Spitzenzeit als außerhalb, und wandert die teuerste Stunde in einen anderen Tagesabschnitt?", "en": "How much dearer is the electricity price at peak hours than off peak, and does the highest-price hour move to another block of the day?"}),
   ("shewhart", "/api/v1/shewhart", "Walter A. Shewhart (1891–1967)", "https://en.wikipedia.org/wiki/Walter_A._Shewhart",

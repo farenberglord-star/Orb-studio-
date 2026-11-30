@@ -643,3 +643,6 @@
 
 ## 30.11.2026 — партия Грока 84
 Карточки: hand_l, duncan_aj, peterson_ww, hirshleifer_j, walters_a. Новые мостики: connection_holds (idea; newell_gf, terada, feller_w, erlang_ak, hand_l), missing_run_vs_check (idea; peterson_ww, duncan_aj, shewhart, nelson_ls), race_to_publish (ready: данные есть, ждёт «да» владельца). walters_a добавлен в bunching_feeds_itself. mohring_h не заведён (карточки нет). Тесты 740/0.
+
+## 30.11.2026 — датчик «Хиршлейфер» (race_to_publish → sensor)
+src/hirshleifer.js, /api/v1/hirshleifer, get_hirshleifer: за 24 ч события, о которых написали ≥3 издания (группировка sameStory из duo.js); доля изданий в первые 15 минут после первого заголовка, минуты до последнего; вердикт collecting (<5 событий) или measured. Допущения (15 мин, 3 издания, 5 событий) — рабочие, не пороги. Подключён в NEW_TOOLS, MCP_INSTRUCTIONS, llms.txt, agent.json, AGENT_ONLY. Упоминание в эфире — только с «да» владельца.

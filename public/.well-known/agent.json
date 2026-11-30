@@ -138,6 +138,7 @@
     "shewhart": "https://orbstudio.org/api/v1/shewhart",
     "mendenhall": "https://orbstudio.org/api/v1/mendenhall",
     "boiteux": "https://orbstudio.org/api/v1/boiteux",
+    "hirshleifer": "https://orbstudio.org/api/v1/hirshleifer",
     "dice": "https://orbstudio.org/api/v1/dice",
     "krippendorff": "https://orbstudio.org/api/v1/krippendorff",
     "nyquist": "https://orbstudio.org/api/v1/nyquist",
