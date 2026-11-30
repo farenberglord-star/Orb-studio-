@@ -2347,6 +2347,31 @@ C = [
  '«Zufall und Gesetzmäßigkeit in der Übersetzung» (1968): четыре типа эквивалентности между языками: полная 1:1, факультативная 1:много, приблизительная 1:часть и нулевая 1:0.',
  '„Zufall und Gesetzmäßigkeit in der Übersetzung“ (1968): vier Äquivalenztypen zwischen Sprachen: total 1:1, fakultativ 1:viele, approximativ 1:Teil und null 1:0.',
  'Names and numbers carry over 1:1 between languages; if a headline in another language lacks them, it is not the same report.'),
+('hand_l', 'Learned Hand', 'Лёрнед Хэнд', '1872–1961', 'https://en.wikipedia.org/wiki/Learned_Hand', 'answer_cost',
+ "United States v. Carroll Towing Co. (1947, a judicial opinion, not a research paper): a precaution is owed when its burden B is less than the probability of harm P times the harm L.",
+ 'United States v. Carroll Towing Co. (1947, судебное решение, а не научная статья): предосторожность обязательна, если её цена B меньше вероятности ущерба P, умноженной на ущерб L.',
+ 'United States v. Carroll Towing Co. (1947, ein Urteil, keine Forschungsarbeit): Vorsorge ist geschuldet, wenn ihr Aufwand B kleiner ist als Schadenswahrscheinlichkeit P mal Schaden L.',
+ 'Leave early only if the cost of leaving early is less than the chance of a missed connection times what missing it costs.'),
+('duncan_aj', 'Acheson J. Duncan', 'Ачесон Дж. Дункан', '1904–1995', 'https://en.wikipedia.org/wiki/Acheson_J._Duncan', 'answer_cost',
+ "'The Economic Design of X-bar Charts Used to Maintain Current Control of a Process' (JASA, 1956): choose sample size and check interval to maximise net income, counting checks, false alarms and time spent out of control.",
+ '«The Economic Design of X-bar Charts Used to Maintain Current Control of a Process» (JASA, 1956): размер выборки и интервал проверок выбирают по максимуму чистого дохода с учётом проверок, ложных тревог и времени в разладке.',
+ '„The Economic Design of X-bar Charts Used to Maintain Current Control of a Process“ (JASA, 1956): Stichprobengröße und Prüfintervall nach maximalem Nettoertrag, mit Kosten für Prüfungen, Fehlalarme und Zeit außer Kontrolle.',
+ 'Check as often as the cost of checking is repaid by the time a fault stays unseen, not as often as possible.'),
+('peterson_ww', 'W. Wesley Peterson', 'У. Уэсли Питерсон', '1924–2009', 'https://en.wikipedia.org/wiki/W._Wesley_Peterson', 'answer_cost',
+ "'Cyclic Codes for Error Detection' (Peterson and Brown, Proceedings of the IRE, 1961): r check bits detect every burst of errors up to length r; longer bursts slip through with probability about 2^-r.",
+ '«Cyclic Codes for Error Detection» (Питерсон и Браун, Proceedings of the IRE, 1961): r контрольных бит ловят любую пачку ошибок длиной до r; более длинные ускользают с вероятностью около 2^−r.',
+ '„Cyclic Codes for Error Detection“ (Peterson und Brown, Proceedings of the IRE, 1961): r Prüfbits erkennen jedes Fehlerbündel bis zur Länge r; längere entgehen mit Wahrscheinlichkeit etwa 2^−r.',
+ 'A check catches gaps shorter than its window; a longer gap needs a wider check, or it passes unseen.'),
+('hirshleifer_j', 'Jack Hirshleifer', 'Джек Хиршлейфер', '1925–2005', 'https://en.wikipedia.org/wiki/Jack_Hirshleifer', 'answer_cost',
+ "'The Private and Social Value of Information and the Reward to Inventive Activity' (AER, 1971): knowing something earlier than others pays privately but adds nothing for society, and resources are spent on the race.",
+ '«The Private and Social Value of Information and the Reward to Inventive Activity» (AER, 1971): знать раньше других выгодно частно, но не даёт пользы обществу, и на гонку уходят лишние ресурсы.',
+ '„The Private and Social Value of Information and the Reward to Inventive Activity“ (AER, 1971): früher als andere zu wissen lohnt privat, nützt der Gesellschaft aber nicht, und für das Rennen werden Mittel verbraucht.',
+ 'The first headline pays its outlet, not the reader; check what the later headlines add, not how early they came.'),
+('walters_a', 'Alan Walters', 'Алан Уолтерс', '1926–2009', 'https://en.wikipedia.org/wiki/Alan_Walters', 'answer_cost',
+ "'The Theory and Measurement of Private and Social Cost of Highway Congestion' (Econometrica, 1961): each extra vehicle in a jam slows the others, so the social cost of a trip is above the private cost.",
+ '«The Theory and Measurement of Private and Social Cost of Highway Congestion» (Econometrica, 1961): каждая лишняя машина в пробке задерживает других, поэтому общественная цена поездки выше частной.',
+ '„The Theory and Measurement of Private and Social Cost of Highway Congestion“ (Econometrica, 1961): jedes zusätzliche Fahrzeug im Stau bremst die anderen, die gesellschaftlichen Kosten einer Fahrt liegen über den privaten.',
+ 'One delay costs more than its own minutes: count what it adds to the departures behind it.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3063,3 +3088,8 @@ NEEDS['strickler_a'] = ('needs_idea', 'gauges that publish both level and discha
 NEEDS['dale_e'] = ('needs_idea', 'share of headline words outside the 3000 most frequent words of the language (our stand-in for the Dale list), per outlet, daily; joins headline_hard_words; not computed yet')
 NEEDS['busemann_ap'] = ('needs_idea', 'verbs divided by adjectives in headlines of different outlets about one event, daily; a shift to adjectives means the event is replaced by a judgement; joins verbs_or_adjectives; not computed yet')
 NEEDS['kade_o'] = ('needs_idea', 'per same-event group: share of meaningful headline words (names, numbers, places, key words) with no full 1:1 counterpart in the headline in another language, daily; joins one_event_many_labels; not computed yet')
+NEEDS['hand_l'] = ('needs_idea', 'per interchange: share where the arrival delay eats the minimum transfer time, P from the line cancellation and delay share over 30 days, L from minutes to the next departure; HVV, VBB, rail realtime, every 30 minutes; joins connection_holds; not computed yet')
+NEEDS['duncan_aj'] = ('needs_idea', 'mean time from the start of a null run or outlier in a radar or sensor series to its detection, against checks per day; needs a stored detection time; joins missing_run_vs_check; not computed yet')
+NEEDS['peterson_ww'] = ('needs_idea', 'share of null runs in radar and sensor series that are longer than the check window, daily; joins missing_run_vs_check; not computed yet')
+NEEDS['hirshleifer_j'] = ('needs_idea', 'per event: share of outlets whose headline came within 15 minutes of the first headline; headlines with publication time are collected, the grouping by event exists; joins race_to_publish; not computed yet')
+NEEDS['walters_a'] = ('needs_idea', 'minutes of delay of the next departures of a line in the hour after one delay, divided by minutes of that delay; HVV, VBB, rail realtime, every 30 minutes; joins bunching_feeds_itself; not computed yet')

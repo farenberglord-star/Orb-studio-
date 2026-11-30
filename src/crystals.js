@@ -16608,6 +16608,96 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "per same-event group: share of meaningful headline words (names, numbers, places, key words) with no full 1:1 counterpart in the headline in another language, daily; joins one_event_many_labels; not computed yet"
 }
+},
+{
+"id": "hand_l",
+"name": "Learned Hand",
+"name_ru": "Лёрнед Хэнд",
+"years": "1872–1961",
+"wiki": "https://en.wikipedia.org/wiki/Learned_Hand",
+"zone": "answer_cost",
+"idea": {
+"en": "United States v. Carroll Towing Co. (1947, a judicial opinion, not a research paper): a precaution is owed when its burden B is less than the probability of harm P times the harm L.",
+"ru": "United States v. Carroll Towing Co. (1947, судебное решение, а не научная статья): предосторожность обязательна, если её цена B меньше вероятности ущерба P, умноженной на ущерб L.",
+"de": "United States v. Carroll Towing Co. (1947, ein Urteil, keine Forschungsarbeit): Vorsorge ist geschuldet, wenn ihr Aufwand B kleiner ist als Schadenswahrscheinlichkeit P mal Schaden L."
+},
+"rule": "Leave early only if the cost of leaving early is less than the chance of a missed connection times what missing it costs.",
+"needs": {
+"code": "needs_idea",
+"note": "per interchange: share where the arrival delay eats the minimum transfer time, P from the line cancellation and delay share over 30 days, L from minutes to the next departure; HVV, VBB, rail realtime, every 30 minutes; joins connection_holds; not computed yet"
+}
+},
+{
+"id": "duncan_aj",
+"name": "Acheson J. Duncan",
+"name_ru": "Ачесон Дж. Дункан",
+"years": "1904–1995",
+"wiki": "https://en.wikipedia.org/wiki/Acheson_J._Duncan",
+"zone": "answer_cost",
+"idea": {
+"en": "'The Economic Design of X-bar Charts Used to Maintain Current Control of a Process' (JASA, 1956): choose sample size and check interval to maximise net income, counting checks, false alarms and time spent out of control.",
+"ru": "«The Economic Design of X-bar Charts Used to Maintain Current Control of a Process» (JASA, 1956): размер выборки и интервал проверок выбирают по максимуму чистого дохода с учётом проверок, ложных тревог и времени в разладке.",
+"de": "„The Economic Design of X-bar Charts Used to Maintain Current Control of a Process“ (JASA, 1956): Stichprobengröße und Prüfintervall nach maximalem Nettoertrag, mit Kosten für Prüfungen, Fehlalarme und Zeit außer Kontrolle."
+},
+"rule": "Check as often as the cost of checking is repaid by the time a fault stays unseen, not as often as possible.",
+"needs": {
+"code": "needs_idea",
+"note": "mean time from the start of a null run or outlier in a radar or sensor series to its detection, against checks per day; needs a stored detection time; joins missing_run_vs_check; not computed yet"
+}
+},
+{
+"id": "peterson_ww",
+"name": "W. Wesley Peterson",
+"name_ru": "У. Уэсли Питерсон",
+"years": "1924–2009",
+"wiki": "https://en.wikipedia.org/wiki/W._Wesley_Peterson",
+"zone": "answer_cost",
+"idea": {
+"en": "'Cyclic Codes for Error Detection' (Peterson and Brown, Proceedings of the IRE, 1961): r check bits detect every burst of errors up to length r; longer bursts slip through with probability about 2^-r.",
+"ru": "«Cyclic Codes for Error Detection» (Питерсон и Браун, Proceedings of the IRE, 1961): r контрольных бит ловят любую пачку ошибок длиной до r; более длинные ускользают с вероятностью около 2^−r.",
+"de": "„Cyclic Codes for Error Detection“ (Peterson und Brown, Proceedings of the IRE, 1961): r Prüfbits erkennen jedes Fehlerbündel bis zur Länge r; längere entgehen mit Wahrscheinlichkeit etwa 2^−r."
+},
+"rule": "A check catches gaps shorter than its window; a longer gap needs a wider check, or it passes unseen.",
+"needs": {
+"code": "needs_idea",
+"note": "share of null runs in radar and sensor series that are longer than the check window, daily; joins missing_run_vs_check; not computed yet"
+}
+},
+{
+"id": "hirshleifer_j",
+"name": "Jack Hirshleifer",
+"name_ru": "Джек Хиршлейфер",
+"years": "1925–2005",
+"wiki": "https://en.wikipedia.org/wiki/Jack_Hirshleifer",
+"zone": "answer_cost",
+"idea": {
+"en": "'The Private and Social Value of Information and the Reward to Inventive Activity' (AER, 1971): knowing something earlier than others pays privately but adds nothing for society, and resources are spent on the race.",
+"ru": "«The Private and Social Value of Information and the Reward to Inventive Activity» (AER, 1971): знать раньше других выгодно частно, но не даёт пользы обществу, и на гонку уходят лишние ресурсы.",
+"de": "„The Private and Social Value of Information and the Reward to Inventive Activity“ (AER, 1971): früher als andere zu wissen lohnt privat, nützt der Gesellschaft aber nicht, und für das Rennen werden Mittel verbraucht."
+},
+"rule": "The first headline pays its outlet, not the reader; check what the later headlines add, not how early they came.",
+"needs": {
+"code": "needs_idea",
+"note": "per event: share of outlets whose headline came within 15 minutes of the first headline; headlines with publication time are collected, the grouping by event exists; joins race_to_publish; not computed yet"
+}
+},
+{
+"id": "walters_a",
+"name": "Alan Walters",
+"name_ru": "Алан Уолтерс",
+"years": "1926–2009",
+"wiki": "https://en.wikipedia.org/wiki/Alan_Walters",
+"zone": "answer_cost",
+"idea": {
+"en": "'The Theory and Measurement of Private and Social Cost of Highway Congestion' (Econometrica, 1961): each extra vehicle in a jam slows the others, so the social cost of a trip is above the private cost.",
+"ru": "«The Theory and Measurement of Private and Social Cost of Highway Congestion» (Econometrica, 1961): каждая лишняя машина в пробке задерживает других, поэтому общественная цена поездки выше частной.",
+"de": "„The Theory and Measurement of Private and Social Cost of Highway Congestion“ (Econometrica, 1961): jedes zusätzliche Fahrzeug im Stau bremst die anderen, die gesellschaftlichen Kosten einer Fahrt liegen über den privaten."
+},
+"rule": "One delay costs more than its own minutes: count what it adds to the departures behind it.",
+"needs": {
+"code": "needs_idea",
+"note": "minutes of delay of the next departures of a line in the hour after one delay, divided by minutes of that delay; HVV, VBB, rail realtime, every 30 minutes; joins bunching_feeds_itself; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

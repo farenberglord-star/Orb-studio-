@@ -640,3 +640,6 @@
 
 ## 30.11.2026 — мостики без number: первая десятка
 Вписан number у 10 мостиков, где число уже считается (level_vs_30d, run_vs_mean, null/no_signal, скачок радара, ruin-блок паспорта, Reiss, Bradford/Lyberg, голоса паспорта): measure_depends_on_set, run_rule, loss_off_target, edge_of_the_table, null_not_zero, tampering, balanced_sample, ruin_vs_share, tests_survived, conflicting_sources. Осталось 42 (docs/bridges-without-number.txt). Формулировки number взяты из текста line; частоту и источник для balanced_sample, tests_survived, conflicting_sources стоит сверить с кодом.
+
+## 30.11.2026 — партия Грока 84
+Карточки: hand_l, duncan_aj, peterson_ww, hirshleifer_j, walters_a. Новые мостики: connection_holds (idea; newell_gf, terada, feller_w, erlang_ak, hand_l), missing_run_vs_check (idea; peterson_ww, duncan_aj, shewhart, nelson_ls), race_to_publish (ready: данные есть, ждёт «да» владельца). walters_a добавлен в bunching_feeds_itself. mohring_h не заведён (карточки нет). Тесты 740/0.
