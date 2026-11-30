@@ -16300,6 +16300,78 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "per retold story: edit distance (Damerau count) of each later outlet headline from the earliest one, by outlet order of appearance; radar feeds every 30 minutes; joins the old-story-retold bridge"
 }
+},
+{
+"id": "bally_c",
+"name": "Charles Bally",
+"name_ru": "Шарль Балли",
+"years": "1865–1947",
+"wiki": "https://en.wikipedia.org/wiki/Charles_Bally",
+"zone": "rumour_vs_fact",
+"idea": {
+"en": "'Linguistique générale et linguistique française' (1932): a sentence carries a dictum, the content that is reported, and a modus, the speaker's attitude to it; the same dictum can come with opposite modus.",
+"ru": "«Linguistique générale et linguistique française» (1932): в предложении есть диктум - то, что сообщается, и модус - отношение говорящего к нему; один и тот же диктум может идти с противоположным модусом.",
+"de": "„Linguistique générale et linguistique française“ (1932): Ein Satz trägt ein Dictum, den berichteten Inhalt, und einen Modus, die Haltung des Sprechers dazu; dasselbe Dictum kann mit entgegengesetztem Modus auftreten."
+},
+"rule": "Separate what is reported from how the outlet feels about it; two outlets with the same facts and opposite attitude add no new facts.",
+"needs": {
+"code": "needs_idea",
+"note": "per same-event group (Krippendorff grouping): outlet pairs whose headlines share the same numbers and names (dictum) while one carries a hedge or evaluation marker the other lacks (modus); radar feeds every 30 minutes; joins the same-fact-other-attitude bridge; not computed yet"
+}
+},
+{
+"id": "mathesius_v",
+"name": "Vilém Mathesius",
+"name_ru": "Вилем Матезиус",
+"years": "1882–1945",
+"wiki": "https://en.wikipedia.org/wiki/Vil%C3%A9m_Mathesius",
+"zone": "stale_data",
+"idea": {
+"en": "'O tak zvaném aktuálním členění větném' (1939): a sentence has a theme, what is already known, and a rheme, the new core that the speaker puts forward.",
+"ru": "«O tak zvaném aktuálním členění větném» (1939): в предложении есть тема - уже известное, и рема - новое ядро, которое говорящий выдвигает.",
+"de": "„O tak zvaném aktuálním členění větném“ (1939): Ein Satz hat ein Thema, das schon Bekannte, und ein Rhema, den neuen Kern, den der Sprecher vorbringt."
+},
+"rule": "If the part a headline presents as new already stood in earlier headlines of the story, it is a retelling, not news.",
+"needs": {
+"code": "needs_idea",
+"note": "per later headline of a story: share of its stems (words beyond the shared ones in the first headline) that already stood in earlier headlines of the same story in the radar history; radar feeds every 30 minutes; joins the old-story-retold bridge; not computed yet"
+}
+},
+{
+"id": "karcevskij_s",
+"name": "Sergej Karcevskij",
+"name_ru": "Сергей Карцевский",
+"years": "1884–1955",
+"wiki": "https://en.wikipedia.org/wiki/Sergei_Kartsevski",
+"zone": "look_alike",
+"idea": {
+"en": "'Du dualisme asymétrique du signe linguistique' (1929): a word form takes on new meanings next to its basic one, and a meaning attaches to other forms, so one form can name several things and one thing can have several names.",
+"ru": "«Du dualisme asymétrique du signe linguistique» (1929): форма слова получает новые значения рядом с основным, а значение прикрепляется к другим формам, поэтому одна форма может называть разное, а одна вещь - иметь разные названия.",
+"de": "„Du dualisme asymétrique du signe linguistique“ (1929): Eine Wortform nimmt neben ihrer Grundbedeutung neue Bedeutungen an, und eine Bedeutung heftet sich an andere Formen; eine Form kann also Verschiedenes bezeichnen und ein Ding mehrere Namen haben."
+},
+"rule": "Two outlets with different words may describe one event, and one word in a headline may stand for two events; check the numbers and names, not the label.",
+"needs": {
+"code": "needs_idea",
+"note": "per same-event group: pairs of outlets with the same numbers but low Dice overlap of their other words (one event, several labels), and headlines where one word covers events with different numbers; radar feeds every 30 minutes; joins the one-event-many-labels bridge; not computed yet"
+}
+},
+{
+"id": "arutyunova_nd",
+"name": "Nina Arutyunova",
+"name_ru": "Нина Арутюнова",
+"years": "1923–2018",
+"wiki": "https://ru.wikipedia.org/wiki/Арутюнова,_Нина_Давидовна",
+"zone": "rumour_vs_fact",
+"idea": {
+"en": "'Типы языковых значений: Оценка. Событие. Факт' (1988): the book treats evaluation, event and fact as different types of meaning and studies how the speaker's modus relates to the proposition.",
+"ru": "«Типы языковых значений: Оценка. Событие. Факт» (1988): книга рассматривает оценку, событие и факт как разные типы значений и изучает отношение модуса говорящего к пропозиции.",
+"de": "„Типы языковых значений: Оценка. Событие. Факт“ (1988): Das Buch behandelt Bewertung, Ereignis und Tatsache als verschiedene Bedeutungstypen und untersucht, wie sich der Modus des Sprechers zur Proposition verhält."
+},
+"rule": "An evaluation, an event report and a verified fact are three different things; label which one a headline gives.",
+"needs": {
+"code": "needs_idea",
+"note": "per live headline: whether it reports an observation (witness, footage), an evaluation or a verified fact (official or documentary source named); extends the Searle speech-act labels; word lists in de/en/ru needed; joins the same-fact-other-attitude bridge; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

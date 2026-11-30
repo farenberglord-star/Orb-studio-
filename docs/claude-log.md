@@ -616,3 +616,6 @@
 
 ## Партия 73 (Лиана, 4 строки)
 - bakhtin_mm (из memory-waiting) в независимые голоса, bogatyrev_pg в старую историю в пересказе; Trubetzkoy в memory-waiting; Winkler не взят.
+
+## Партия 74 (Лиана, 5 лингвистов)
+- 4 карточки (needs_idea), 2 новых мостика (same_fact_other_attitude, one_event_many_labels), old_story_retold + mathesius_v; Kuryłowicz в memory-waiting.

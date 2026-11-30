@@ -2262,6 +2262,26 @@ C = [
  '«Фольклор как особая форма творчества» (1929, с Р. Якобсоном): произведение фольклора существует только после того, как община его приняла и санкционировала, поэтому каждый пересказ формируется тем, что община принимает.',
  '„Die Folklore als eine besondere Form des Schaffens“ (1929, mit R. Jakobson): Ein folkloristisches Werk existiert erst, nachdem die Gemeinschaft es angenommen und gebilligt hat; jede Nacherzählung wird von dem geformt, was die Gemeinschaft akzeptiert.',
  'A story passed from outlet to outlet is shaped by what the next outlet will accept; compare it with the first telling.'),
+('bally_c', 'Charles Bally', 'Шарль Балли', '1865–1947', 'https://en.wikipedia.org/wiki/Charles_Bally', 'rumour_vs_fact',
+ "'Linguistique générale et linguistique française' (1932): a sentence carries a dictum, the content that is reported, and a modus, the speaker's attitude to it; the same dictum can come with opposite modus.",
+ '«Linguistique générale et linguistique française» (1932): в предложении есть диктум - то, что сообщается, и модус - отношение говорящего к нему; один и тот же диктум может идти с противоположным модусом.',
+ '„Linguistique générale et linguistique française“ (1932): Ein Satz trägt ein Dictum, den berichteten Inhalt, und einen Modus, die Haltung des Sprechers dazu; dasselbe Dictum kann mit entgegengesetztem Modus auftreten.',
+ 'Separate what is reported from how the outlet feels about it; two outlets with the same facts and opposite attitude add no new facts.'),
+('mathesius_v', 'Vilém Mathesius', 'Вилем Матезиус', '1882–1945', 'https://en.wikipedia.org/wiki/Vil%C3%A9m_Mathesius', 'stale_data',
+ "'O tak zvaném aktuálním členění větném' (1939): a sentence has a theme, what is already known, and a rheme, the new core that the speaker puts forward.",
+ '«O tak zvaném aktuálním členění větném» (1939): в предложении есть тема - уже известное, и рема - новое ядро, которое говорящий выдвигает.',
+ '„O tak zvaném aktuálním členění větném“ (1939): Ein Satz hat ein Thema, das schon Bekannte, und ein Rhema, den neuen Kern, den der Sprecher vorbringt.',
+ 'If the part a headline presents as new already stood in earlier headlines of the story, it is a retelling, not news.'),
+('karcevskij_s', 'Sergej Karcevskij', 'Сергей Карцевский', '1884–1955', 'https://en.wikipedia.org/wiki/Sergei_Kartsevski', 'look_alike',
+ "'Du dualisme asymétrique du signe linguistique' (1929): a word form takes on new meanings next to its basic one, and a meaning attaches to other forms, so one form can name several things and one thing can have several names.",
+ '«Du dualisme asymétrique du signe linguistique» (1929): форма слова получает новые значения рядом с основным, а значение прикрепляется к другим формам, поэтому одна форма может называть разное, а одна вещь - иметь разные названия.',
+ '„Du dualisme asymétrique du signe linguistique“ (1929): Eine Wortform nimmt neben ihrer Grundbedeutung neue Bedeutungen an, und eine Bedeutung heftet sich an andere Formen; eine Form kann also Verschiedenes bezeichnen und ein Ding mehrere Namen haben.',
+ 'Two outlets with different words may describe one event, and one word in a headline may stand for two events; check the numbers and names, not the label.'),
+('arutyunova_nd', 'Nina Arutyunova', 'Нина Арутюнова', '1923–2018', 'https://ru.wikipedia.org/wiki/Арутюнова,_Нина_Давидовна', 'rumour_vs_fact',
+ "'Типы языковых значений: Оценка. Событие. Факт' (1988): the book treats evaluation, event and fact as different types of meaning and studies how the speaker's modus relates to the proposition.",
+ '«Типы языковых значений: Оценка. Событие. Факт» (1988): книга рассматривает оценку, событие и факт как разные типы значений и изучает отношение модуса говорящего к пропозиции.',
+ '„Типы языковых значений: Оценка. Событие. Факт“ (1988): Das Buch behandelt Bewertung, Ereignis und Tatsache als verschiedene Bedeutungstypen und untersucht, wie sich der Modus des Sprechers zur Proposition verhält.',
+ 'An evaluation, an event report and a verified fact are three different things; label which one a headline gives.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -2960,3 +2980,8 @@ NEEDS['okun_am'] = ('needs_idea', 'per radar: share of the last 24 h of 30-minut
 
 NEEDS['bakhtin_mm'] = ('needs_idea', 'per radar story: share of outlet pairs whose headlines share the same framing words (Dice sensor, common stems) against the Kish effective number of outlets; radar feeds every 30 minutes; joins the independent-voices bridge, which waits for ~10.12')
 NEEDS['bogatyrev_pg'] = ('needs_idea', 'per retold story: edit distance (Damerau count) of each later outlet headline from the earliest one, by outlet order of appearance; radar feeds every 30 minutes; joins the old-story-retold bridge')
+
+NEEDS['bally_c'] = ('needs_idea', 'per same-event group (Krippendorff grouping): outlet pairs whose headlines share the same numbers and names (dictum) while one carries a hedge or evaluation marker the other lacks (modus); radar feeds every 30 minutes; joins the same-fact-other-attitude bridge; not computed yet')
+NEEDS['mathesius_v'] = ('needs_idea', 'per later headline of a story: share of its stems (words beyond the shared ones in the first headline) that already stood in earlier headlines of the same story in the radar history; radar feeds every 30 minutes; joins the old-story-retold bridge; not computed yet')
+NEEDS['karcevskij_s'] = ('needs_idea', 'per same-event group: pairs of outlets with the same numbers but low Dice overlap of their other words (one event, several labels), and headlines where one word covers events with different numbers; radar feeds every 30 minutes; joins the one-event-many-labels bridge; not computed yet')
+NEEDS['arutyunova_nd'] = ('needs_idea', 'per live headline: whether it reports an observation (witness, footage), an evaluation or a verified fact (official or documentary source named); extends the Searle speech-act labels; word lists in de/en/ru needed; joins the same-fact-other-attitude bridge; not computed yet')

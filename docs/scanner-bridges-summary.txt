@@ -258,9 +258,11 @@ outlet_topic_gap | idea | duncan_od,noelle_neumann_e,gini_c,krippendorff_k,ruge_
 innovators_or_followers | idea | bass_f,naroll_r,kasperson,locard_e
 fraud_three_conditions | idea | cressey_d,newcomb,hume,sutherland_eh
 detail_not_verdict | idea | undeutsch_u,searle,walton_d
-old_story_retold | idea | vansina_j,goody_j,kasperson,halbwachs_m,wagenaar_wa,line_mb,brookes_bc,lempel_a,bar_hillel_y,bogatyrev_pg
+old_story_retold | idea | vansina_j,goody_j,kasperson,halbwachs_m,wagenaar_wa,line_mb,brookes_bc,lempel_a,bar_hillel_y,bogatyrev_pg,mathesius_v
 numbers_differ | idea | kruskal_w,jaynes_et,krippendorff_k,wilcoxon_f,fano_rm
 outside_the_fitted_range | idea | okun_am,tobin_j,leamer
+same_fact_other_attitude | idea | bally_c,arutyunova_nd,palmer_fr,searle
+one_event_many_labels | idea | karcevskij_s,krippendorff_k,dice_lr
 grain_changes_the_answer | idea | simpson,openshaw_s,theil_h
 wrong_hand_in_feed | sensor | mendenhall_tc,herdan_g,ellegard_a,mosteller_f,guiraud_p,muller_c,burrows_jf
 borrowed_text_in_feed | idea | dice_lr,mendenhall_tc,guiraud_p
