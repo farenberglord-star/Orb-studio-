@@ -715,3 +715,4 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - У Нэша и Дэйли нет статьи в Википедии: ссылка ведёт на страницу о коэффициенте / модели слуха (тест требует Википедию).
 - Мостики: reading_lifetime_from_spread + bartlett_ms (number), rain_model_vs_gauge, station_from_neighbours, headline_reading_level, day_message_cost, headline_trend_check, rumour_stops_early — все idea с number. Open-Meteo некоммерческий: для rain_model_vs_gauge нужна проверка лицензии.
 - Воздух: 16 станций UBA и выбор станции на /luft-pollen-heute.
+- 01.12.2026: датчик «Бартлетт» /api/v1/reading-lifetime (get_reading_lifetime): часы до потери памяти почасового ряда UBA (7 суток, станция × вещество). Мостик reading_lifetime_from_spread → sensor. rain_to_river_lag не строили: единственный открытый ряд St. Pauli приливный, нужен неприливный пост.

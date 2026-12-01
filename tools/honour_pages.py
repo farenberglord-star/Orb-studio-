@@ -299,6 +299,8 @@ PORTAL_RENDER = """if(!d||!Array.isArray(d.sensors))return;for(const s of d.sens
   el.textContent=P.now+": "+t;}"""
 # Датчики в честь учёных без собственной страницы (работают для агентов через API и MCP) — строки на портале, чтобы ни один не потерялся.
 AGENT_ONLY = [
+  ("bartlett", "/api/v1/reading-lifetime", "Maurice S. Bartlett (1910–2002)", "https://en.wikipedia.org/wiki/M._S._Bartlett",
+   {"ru": "Через сколько часов почасовой ряд воздуха теряет память: насколько старое показание ещё говорит о том, что сейчас?", "de": "Nach wie vielen Stunden hat eine stündliche Luftreihe ihr Gedächtnis verloren: wie alt darf ein Messwert sein, damit er noch etwas über jetzt sagt?", "en": "After how many hours has an hourly air series lost its memory: how old may a reading be and still say something about now?"}),
   ("craik", "/api/v1/craik", "Kenneth Craik (1914–1945)", "https://en.wikipedia.org/wiki/Kenneth_Craik",
    {"ru": "Примета или почва: какая температура почвы сейчас у ближайшей станции DWD, рядом с правилом «ледяных святых»?", "de": "Bauernregel oder Boden: wie warm ist der Boden jetzt an der nächsten DWD-Station, neben der Regel der Eisheiligen?", "en": "Rule of thumb or the soil: how warm is the soil now at the nearest DWD station, next to the ice saints rule?"}),
   ("hirshleifer", "/api/v1/hirshleifer", "Jack Hirshleifer (1925–2005)", "https://en.wikipedia.org/wiki/Jack_Hirshleifer",

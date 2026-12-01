@@ -49,3 +49,19 @@ export function parseUbaSeries(body, station) {
   const r = (x) => Math.round(x * 10) / 10;
   return { ok: true, latest: { value: latest.value, hour_start: latest.start }, mean_24h: r(mean), max_24h: { value: max.value, hour_start: max.start }, hours_used: last24.length };
 }
+
+// «Бартлетт»: через сколько часов почасовой ряд теряет память. Формула Бартлетта (1946): у белого шума выборочная автокорреляция
+// имеет дисперсию около 1/n, значения внутри ±2/√n — шум. Берём последний непрерывный отрезок без пропусков (минимум 48 часов).
+export function bartlettMemory(series, maxLag = 48) {
+  const pts = (series || []).map((v) => (Number.isFinite(v) && v >= 0 ? +v : null));
+  let run = [], cur = [];
+  for (const v of pts) { if (v === null) { if (cur.length >= run.length) run = cur; cur = []; } else cur.push(v); }
+  if (cur.length >= run.length) run = cur;
+  const n = run.length; if (n < 48) return { ok: false, reason: "need at least 48 consecutive hourly values", hours_available: n };
+  const mean = run.reduce((a, b) => a + b, 0) / n, c0 = run.reduce((a, b) => a + (b - mean) ** 2, 0) / n;
+  if (c0 === 0) return { ok: false, reason: "series is constant", hours_available: n };
+  const lim = Math.min(maxLag, Math.floor(n / 3)), band = 2 / Math.sqrt(n), r = [];
+  for (let k = 1; k <= lim; k++) { let s = 0; for (let i = 0; i + k < n; i++) s += (run[i] - mean) * (run[i + k] - mean); r.push(s / n / c0); }
+  const first = r.findIndex((x) => Math.abs(x) < band), rd = (x) => Math.round(x * 1000) / 1000;
+  return { ok: true, hours_used: n, noise_band: rd(band), memory_hours: first === -1 ? null : first + 1, memory_beyond_hours: first === -1 ? lim : null, r_lag1: rd(r[0]), r_lag24: lim >= 24 ? rd(r[23]) : null, cv: rd(Math.sqrt(c0) / mean) };
+}

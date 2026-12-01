@@ -22,3 +22,15 @@ test("UBA stations: unique ids, types known, PM2.5 component is 9", () => {
   for (const s of UBA_STATIONS) { assert.ok(["background", "traffic"].includes(s.type)); assert.match(s.code, /^DE[A-Z]{2}\d{3}$/); }
   assert.equal(_C.PM25, 9);
 });
+
+import { bartlettMemory } from "../src/pollenair.js";
+test("Bartlett memory: noise forgets at lag 1, a slow wave does not, short or gappy input is refused", () => {
+  let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const noise = Array.from({ length: 168 }, rnd); const a = bartlettMemory(noise);
+  assert.ok(a.ok && a.memory_hours <= 3 && a.hours_used === 168);
+  const slow = Array.from({ length: 168 }, (_, i) => 10 + 5 * Math.sin(i / 20)); const b = bartlettMemory(slow);
+  assert.ok(b.ok && (b.memory_hours === null || b.memory_hours > 10));
+  assert.equal(bartlettMemory(noise.slice(0, 30)).ok, false);
+  const gap = noise.slice(); gap[100] = null; assert.equal(bartlettMemory(gap).hours_used, 100);
+  assert.equal(bartlettMemory(Array(80).fill(5)).ok, false);
+});
