@@ -100,6 +100,7 @@ word_has_birth_date | source | chernykh_py,ushakov_dn,hobsbawm_e,prior_an
 next_headline_yield | idea | wieser_f,downs_a,mooers
 shock_settles | waiting | banach_s,duesenberry_js,hicks_jr
 load_makes_waiting | waiting | erlang_ak,goldratt,forrester
+rule_of_thumb_vs_reading | sensor | craik_kj
 model_vs_world | idea | craik_kj,ashby_wr,wiener
 source_change_moves_index | idea | roethlisberger_fj,parducci,erlang_ak,allen_rgd
 who_knows_this_topic | waiting | wilson_p,bradford_sc,kasperson
