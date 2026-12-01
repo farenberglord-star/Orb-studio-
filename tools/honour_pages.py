@@ -78,6 +78,7 @@ ANS = {
 # ---------------- Датчики ----------------
 # Заголовки по задаче: поисковик и агент ищут по вопросу, а не по имени учёного; имя остаётся в заголовке после задачи.
 TASK_TITLE = {
+    'craik': {'en': 'Is the soil warm yet, or only the calendar saying so', 'ru': 'Почва уже тёплая или только календарь так говорит', 'de': 'Ist der Boden schon warm oder sagt es nur der Kalender'},
     'hamilton': {'en': 'What works and what is paused on the site', 'ru': 'Что работает и что отложено на сайте', 'de': 'Was auf der Seite läuft und was pausiert'},
     'mikrin': {'en': 'How fast news reaches the broadcast', 'ru': 'Как быстро новость доходит до эфира', 'de': 'Wie schnell Nachrichten im Sendebetrieb ankommen'},
     'polyak': {'en': 'One-off jump or lasting shift in an index', 'ru': 'Разовый скачок или устойчивый сдвиг индекса', 'de': 'Einmaliger Sprung oder dauerhafte Verschiebung eines Index'},
@@ -298,6 +299,8 @@ PORTAL_RENDER = """if(!d||!Array.isArray(d.sensors))return;for(const s of d.sens
   el.textContent=P.now+": "+t;}"""
 # Датчики в честь учёных без собственной страницы (работают для агентов через API и MCP) — строки на портале, чтобы ни один не потерялся.
 AGENT_ONLY = [
+  ("craik", "/api/v1/craik", "Kenneth Craik (1914–1945)", "https://en.wikipedia.org/wiki/Kenneth_Craik",
+   {"ru": "Примета или почва: какая температура почвы сейчас у ближайшей станции DWD, рядом с правилом «ледяных святых»?", "de": "Bauernregel oder Boden: wie warm ist der Boden jetzt an der nächsten DWD-Station, neben der Regel der Eisheiligen?", "en": "Rule of thumb or the soil: how warm is the soil now at the nearest DWD station, next to the ice saints rule?"}),
   ("hirshleifer", "/api/v1/hirshleifer", "Jack Hirshleifer (1925–2005)", "https://en.wikipedia.org/wiki/Jack_Hirshleifer",
    {"ru": "Сколько изданий вышло с заголовком о событии в первые 15 минут после первого, и сколько времени ушло до последнего?", "de": "Wie viele Medien brachten in den ersten 15 Minuten nach der ersten Schlagzeile zum selben Ereignis eine eigene, und wie lange bis zur letzten?", "en": "How many outlets ran a headline on one event within 15 minutes of the first, and how long until the last?"}),
   ("boiteux", "/api/v1/boiteux", "Marcel Boiteux (1922–2023), Peter O. Steiner (1922–2010)", "https://en.wikipedia.org/wiki/Marcel_Boiteux",

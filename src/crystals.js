@@ -13722,8 +13722,9 @@ export const CRYSTALS = [
 },
 "rule": "Check an internal model against what it stands for whenever the surroundings change; do not trust it only because it worked before.",
 "needs": {
-"code": "needs_idea",
-"note": "how often the energy radar (n) moves opposite to the measured day-ahead electricity price, per week; Liana gave no measurement, this one is ours; needs a stored price series next to ix_hist"
+"code": "covered",
+"note": "daily soil temperature at the nearest DWD station next to the Eisheilige calendar rule; sensor craik, bridge rule_of_thumb_vs_reading; the older idea (energy radar against the day-ahead price) stays in model_vs_world",
+"covered_by": "craik"
 }
 },
 {

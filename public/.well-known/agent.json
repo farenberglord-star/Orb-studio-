@@ -141,6 +141,7 @@
     "meteoalarm": "https://orbstudio.org/api/v1/meteoalarm?country=greece",
     "school_holidays": "https://orbstudio.org/api/v1/school-holidays?state=HH",
     "social_insurance_limits": "https://orbstudio.org/api/v1/social-insurance-limits",
+    "craik": "https://orbstudio.org/api/v1/craik",
     "hirshleifer": "https://orbstudio.org/api/v1/hirshleifer",
     "dice": "https://orbstudio.org/api/v1/dice",
     "krippendorff": "https://orbstudio.org/api/v1/krippendorff",
