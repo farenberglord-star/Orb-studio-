@@ -317,3 +317,6 @@ Wardrop (Wikipedia; Transportation 16, 1989); Lynch K (Wikipedia, MIT)
 
 ## 01.12.2026 — партия Лианы 95 (8 имён)
 Повторы: Hotelling, Demsetz (DUP), Baumol, Okun, Hirschman (то же лицо). Новые: Giffen (†12.04.1910), Slutsky (†10.03.1948), Samuelson (†13.12.2009), все сверены по источникам. Карточка slutsky_ee (правило не из Лианы — эффект Слуцкого–Юла, 1927) и мостик smoothing_makes_waves (idea, zone measurement_error, с number). Giffen и Samuelson — в memory-waiting (нет данных о спросе/выборах). Ошибка Лианы: «все даты проверены» — 5 из 8 уже были у нас, и выбранная ею работа Слуцкого (теория потребителя) не даёт числа.
+
+## 01.12.2026 — Лиана 96 и Грок 94
+Лиана вернула 2 имени вместо 12: Alchian (DUP, уже есть alchian_a) и Easterlin (NEW, †16.12.2024, сверено; мостика нет → memory-waiting). Заявила «файл мостиков не приложен». Грок 94: 5 адресов проверены им, записаны в docs/people-ask-ai.md; дёшево строится пыльца DWD.
