@@ -22,13 +22,19 @@ export function sameStory(a, b) {
   let k = 0; for (const w of A) if (B.has(w) || [...B].some((x) => x.length >= 6 && w.length >= 6 && (x.startsWith(w.slice(0, 6)) || w.startsWith(x.slice(0, 6))))) k++;
   return k >= 2 && k / A.size >= 0.4;
 }
+// то же событие, а не просто похожие слова: кроме sameStory нужно общее имя или число (слово с заглавной буквы или цифры, 4+ знака, точное совпадение)
+const names = (t) => new Set((String(t || "").match(/\p{Lu}[\p{L}\p{N}]{3,}|\d{2,}/gu) || []).map((x) => x.toLowerCase()));
+export function sameEvent(a, b) {
+  if (!sameStory(a, b)) return false;
+  const A = names(a), B = names(b); for (const w of A) if (B.has(w)) return true; return false;
+}
 export function harmanReport(rows, now = Date.now(), since = null) {
   const all = (rows || []).filter((r) => r && r.headline && Number.isFinite(+r.first_ts));
   const corr = all.filter((r) => CORRECTION_RE.test(r.headline));
   const done = all.filter((r) => r.conf && +r.first_ts <= now - HARMAN_WINDOW && !CORRECTION_RE.test(r.headline));
   const levels = {}, examples = [], layered = [];
   for (const s of done) {
-    const t0 = +s.first_ts, hit = corr.find((c) => c.k !== s.k && +c.first_ts >= t0 && +c.first_ts <= t0 + HARMAN_WINDOW && sameStory(s.headline, c.headline));
+    const t0 = +s.first_ts, hit = corr.find((c) => c.k !== s.k && +c.first_ts >= t0 && +c.first_ts <= t0 + HARMAN_WINDOW && sameEvent(s.headline, c.headline));
     const L = (levels[s.conf] = levels[s.conf] || { stories: 0, challenged: 0, widened: 0 });
     L.stories++; if (hit) { L.challenged++; if (examples.length < 6) examples.push({ confidence: s.conf, headline: s.headline, radar: s.radar, later: hit.headline }); }
     if (+s.n_max >= 3) L.widened++;
@@ -124,7 +130,7 @@ export function afterCorrectionReport(all, corr, now = Date.now()) {
   const pairs = [];
   for (const st of all || []) {
     if (CORRECTION_RE.test(st.headline) || !Number.isFinite(+st.last_ts)) continue;
-    const t0 = +st.first_ts, c = (corr || []).find((x) => x.k !== st.k && +x.first_ts >= t0 && +x.first_ts <= t0 + HARMAN_WINDOW && sameStory(st.headline, x.headline));
+    const t0 = +st.first_ts, c = (corr || []).find((x) => x.k !== st.k && +x.first_ts >= t0 && +x.first_ts <= t0 + HARMAN_WINDOW && sameEvent(st.headline, x.headline));
     if (!c || now - +c.first_ts < AFTER_GAP) continue; // ещё рано судить
     pairs.push({ headline: st.headline, radar: st.radar || null, correction: c.headline, kept_going: +st.last_ts > +c.first_ts + AFTER_GAP, hours_after: Math.max(0, Math.round((+st.last_ts - +c.first_ts) / 3600e3)) });
   }

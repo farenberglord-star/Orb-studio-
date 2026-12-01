@@ -2081,13 +2081,13 @@ async function sinceWide(env) {
   return { ts: null, iso: null };
 }
 async function harmanNow(env) { // «Харман»: честна ли уверенность паспорта — опровергают ли «высокую» реже «низкой»
-  const c = await sharedGet(env, "harman-v6", 30 * 60e3).catch(() => null); if (c) return c;
+  const c = await sharedGet(env, "harman-v7", 30 * 60e3).catch(() => null); if (c) return c;
   let rows = [], since = null;
   const sw = await sinceWide(env); // счёт изданий сменился на широкий: уровни считаем только после этой даты, иначе узкие и широкие паспорта смешались бы
   try { const q = (cols) => env.DB.prepare(`SELECT ${cols} FROM radar_life WHERE first_ts > ?1 AND first_ts >= ?2`).bind(Date.now() - 17 * 864e5, sw.ts || 0).all();
     rows = ((await q("k, radar, headline, first_ts, last_ts, n_max, conf, fired").catch(() => q("k, radar, headline, first_ts, last_ts, n_max, conf"))).results) || []; // колонка fired появляется с первым проходом cron
     since = ((await env.DB.prepare("SELECT MIN(first_ts) m FROM radar_life WHERE conf IS NOT NULL AND first_ts >= ?1").bind(sw.ts || 0).first()) || {}).m || null; } catch {}
-  const r = { ...harmanReport(rows, Date.now(), since), since_wide: sw.iso, since_wide_note: "From this moment a headline's outlet count is the larger of our feeds and Bing News (2 days), so passports are no longer 'few voices' by construction. Rows before it counted our feeds only and are left out, so levels stay comparable." }; if (r.layers && sw.iso) r.layers.since = sw.iso + " (the same moment as since_wide; checks are stored from this moment)"; await sharedPut(env, "harman-v6", r).catch(() => {}); return r;
+  const r = { ...harmanReport(rows, Date.now(), since), since_wide: sw.iso, since_wide_note: "From this moment a headline's outlet count is the larger of our feeds and Bing News (2 days), so passports are no longer 'few voices' by construction. Rows before it counted our feeds only and are left out, so levels stay comparable." }; if (r.layers && sw.iso) r.layers.since = sw.iso + " (the same moment as since_wide; checks are stored from this moment)"; await sharedPut(env, "harman-v7", r).catch(() => {}); return r;
 }
 async function auditGate(origin, request) { // не больше 60 проверок в час с одного адреса
   const ip = request.headers.get("cf-connecting-ip") || "x", rk = new Request(`${origin}/__cache/audit-rate-${await sha(ip + new Date().toISOString().slice(0, 13))}`);

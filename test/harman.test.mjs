@@ -56,3 +56,9 @@ test("checks telemetry: groups, text-only by design, collecting", async () => {
   assert.equal(r.verdict, "measured"); assert.equal(by.few_voices.group, "workhorse"); assert.equal(by.tone.group, "text_only_by_design"); assert.equal(by.found_document.confidence_effect, "blocks_high");
   assert.equal(checksTelemetry(stored.slice(0, 5), L.slice(0, 5)).verdict, "collecting"); assert.ok(r.not_measured.length === 2);
 });
+
+test("sameEvent: похожие слова без общего имени — не то же событие", async () => {
+  const { sameEvent } = await import("../src/harman.js");
+  assert.equal(sameEvent("Four killed, six wounded in Ukrainian drone attacks on DPR in past day", "Iran denies role in drone attack that killed Italians in Kuwait"), false);
+  assert.equal(sameEvent("Italy says two citizens killed in Iranian strike in Kuwait", "Two Italians killed in strike in Kuwait, as Iran denies responsibility"), true);
+});
