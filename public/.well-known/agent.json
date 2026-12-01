@@ -139,6 +139,8 @@
     "mendenhall": "https://orbstudio.org/api/v1/mendenhall",
     "boiteux": "https://orbstudio.org/api/v1/boiteux",
     "meteoalarm": "https://orbstudio.org/api/v1/meteoalarm?country=greece",
+    "pollen": "https://orbstudio.org/api/v1/pollen?region=hamburg",
+    "air_quality": "https://orbstudio.org/api/v1/air-quality",
     "school_holidays": "https://orbstudio.org/api/v1/school-holidays?state=HH",
     "social_insurance_limits": "https://orbstudio.org/api/v1/social-insurance-limits",
     "craik": "https://orbstudio.org/api/v1/craik",

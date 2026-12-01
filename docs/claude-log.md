@@ -702,3 +702,6 @@ get_school_holidays (/api/v1/school-holidays?state=HH; OpenHolidays, ODbL, кэ�
 - `src/craik.js`: список станций, ближайшая живая станция, чтение zip без библиотек (DecompressionStream), разбор суточного файла (колонки по имени, −999 = нет значения), отчёт measured / stale / not_read / no_station. `/api/v1/craik?lat&lon`, MCP `get_craik`, анонс, llms.txt, agent.json, строка на /tools/scientists.
 - Не говорит, когда сажать, советов нет; одна станция — не участок; расстояние и возраст значения показаны.
 - **Не проверено вживую**: из моей среды сайт DWD недоступен. Имена файлов и колонок (`EB_Tageswerte_Beschreibung_Stationen.txt`, `tageswerte_EB_<id>_akt.zip`, `V_TE005M`, `V_TE010M`) взяты из описания DWD и проверены только на тестовых файлах. Если формат другой, датчик отдаст not_read / unavailable, а не выдуманное число. Проверить первым вызовом /api/v1/craik после выкладки.
+
+## 01.12.2026 — пыльца DWD и воздух UBA (по «да» владельца)
+get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, кэш 1 ч + stale 2 суток) и get_air_quality_germany (/api/v1/air-quality?station=802; UBA Luftdaten v4, dl-de/by-2-0, NO2/PM10/PM2.5/O3, кэш 30 мин). src/pollenair.js, test/pollenair.test.mjs. ID компонентов UBA: NO2=5 подтверждён Гроком; PM10=1, O3=3, PM2.5=9 — по моей памяти, проверить на живом ответе.
