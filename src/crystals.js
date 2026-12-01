@@ -17276,6 +17276,24 @@ export const CRYSTALS = [
 "code": "covered",
 "note": "word rank against a balanced reference; bridge word_climbs_rank"
 }
+},
+{
+"id": "treisman_a",
+"name": "Anne Treisman",
+"name_ru": "Энн Трейсман",
+"years": "1935–2018",
+"wiki": "https://en.wikipedia.org/wiki/Anne_Treisman",
+"zone": "answer_cost",
+"idea": {
+"en": "English cognitive psychologist (Princeton); in the feature integration theory (1980, with Garry Gelade) single features such as colour are seen at once, but combinations must be checked object by object and can be wrongly glued together.",
+"ru": "Английский когнитивный психолог (Принстон); в теории интеграции признаков (1980, с Гэрри Гелейдом) отдельные признаки вроде цвета видны сразу, а их сочетания проверяются объект за объектом и могут склеиться неверно.",
+"de": "Englische Kognitionspsychologin (Princeton); nach der Merkmalsintegrationstheorie (1980, mit Garry Gelade) werden einzelne Merkmale wie Farbe sofort gesehen, Kombinationen aber nur Objekt für Objekt geprüft und können falsch verbunden werden."
+},
+"rule": "One detail can be checked at a glance; a fact built from several details must be checked as a whole, source by source, or the details may come from different stories.",
+"needs": {
+"code": "needs_idea",
+"note": "place, time and size of one event: from one outlet or glued from several; bridge glued_details"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

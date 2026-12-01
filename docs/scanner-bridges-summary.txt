@@ -292,6 +292,7 @@ calm_lulls_vigilance | idea | parasuraman_r,white_gf,newell_gf
 human_or_agent_step | rule | fitts_pm,billings_ce,parasuraman_r,moray_n
 hold_until_checked | rule | jeffs_jgh,league_aw,fitts_pm
 open_method_only_key | rule | kerckhoffs_a,shannon,vernam_gs
+glued_details | idea | treisman_a,tversky,peterson_ww,maron_me
 rain_model_vs_gauge | idea | nash_je,leamer,kalman,craik_kj
 station_from_neighbours | idea | krige_dg,tobler_w,matern_b,kalman
 headline_reading_level | idea | bamberger_r,dale_e,flesch_r,mendenhall_tc

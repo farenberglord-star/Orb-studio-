@@ -2448,6 +2448,8 @@ C = [
  'When a few names take most of the attention, do not read their share as proof that they are much better or more true.'),
 ('kucera_h', 'Henry Kučera', 'Генри Кучера', '1925–2010', 'https://en.wikipedia.org/wiki/Henry_Ku%C4%8Dera', 'measurement_error', 'Czech-American linguist at Brown University; with W. Nelson Francis built the Brown Corpus and in "Computational Analysis of Present-Day American English" (1967) measured word frequencies on a balanced sample of genres.', 'Чешско-американский лингвист из Брауновского университета; с У. Нельсоном Фрэнсисом собрал Брауновский корпус и в «Computational Analysis of Present-Day American English» (1967) измерил частоты слов на сбалансированной выборке жанров.', 'Tschechisch-amerikanischer Linguist an der Brown University; baute mit W. Nelson Francis das Brown-Korpus und maß 1967 in "Computational Analysis of Present-Day American English" Worthäufigkeiten an einer ausgewogenen Auswahl von Textsorten.',
  'Judge a word as frequent only against a balanced reference, not against one feed or one genre.'),
+('treisman_a', 'Anne Treisman', 'Энн Трейсман', '1935–2018', 'https://en.wikipedia.org/wiki/Anne_Treisman', 'answer_cost', 'English cognitive psychologist (Princeton); in the feature integration theory (1980, with Garry Gelade) single features such as colour are seen at once, but combinations must be checked object by object and can be wrongly glued together.', 'Английский когнитивный психолог (Принстон); в теории интеграции признаков (1980, с Гэрри Гелейдом) отдельные признаки вроде цвета видны сразу, а их сочетания проверяются объект за объектом и могут склеиться неверно.', 'Englische Kognitionspsychologin (Princeton); nach der Merkmalsintegrationstheorie (1980, mit Garry Gelade) werden einzelne Merkmale wie Farbe sofort gesehen, Kombinationen aber nur Objekt für Objekt geprüft und können falsch verbunden werden.',
+ 'One detail can be checked at a glance; a fact built from several details must be checked as a whole, source by source, or the details may come from different stories.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3202,3 +3204,4 @@ NEEDS['jones_rc'] = ('covered', 'jump size against the series own usual wobble; 
 NEEDS['basu_d'] = ('needs_idea', 'index with and without the outlet that carries most weight; bridge one_outlet_holds_index')
 NEEDS['rosen_s'] = ('covered', 'share of attention held by the top names; bridge outlet_concentration')
 NEEDS['kucera_h'] = ('covered', 'word rank against a balanced reference; bridge word_climbs_rank')
+NEEDS['treisman_a'] = ('needs_idea', 'place, time and size of one event: from one outlet or glued from several; bridge glued_details')
