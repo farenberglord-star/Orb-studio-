@@ -17222,6 +17222,60 @@ export const CRYSTALS = [
 "code": "covered",
 "note": "jump size against the series own usual wobble; bridge radar_noise"
 }
+},
+{
+"id": "basu_d",
+"name": "Debabrata Basu",
+"name_ru": "Дебабрата Басу",
+"years": "1924–2001",
+"wiki": "https://en.wikipedia.org/wiki/Debabrata_Basu",
+"zone": "one_model",
+"idea": {
+"en": "Indian statistician (Indian Statistical Institute); in his 1971 circus example a formally unbiased weighted estimate of 50 elephants gives absurd totals because one unit gets almost all the weight.",
+"ru": "Индийский статистик (Индийский статистический институт); в примере 1971 года с цирком формально несмещённая взвешенная оценка веса 50 слонов даёт нелепые суммы, потому что почти весь вес у одной единицы.",
+"de": "Indischer Statistiker (Indian Statistical Institute); in seinem Zirkusbeispiel von 1971 liefert eine formal erwartungstreue gewichtete Schätzung für 50 Elefanten absurde Summen, weil eine Einheit fast das ganze Gewicht trägt."
+},
+"rule": "A correct formula is not enough: if one source carries almost all the weight, say so and check the total without it.",
+"needs": {
+"code": "needs_idea",
+"note": "index with and without the outlet that carries most weight; bridge one_outlet_holds_index"
+}
+},
+{
+"id": "rosen_s",
+"name": "Sherwin Rosen",
+"name_ru": "Шервин Розен",
+"years": "1938–2001",
+"wiki": "https://en.wikipedia.org/wiki/Sherwin_Rosen",
+"zone": "one_model",
+"idea": {
+"en": "American labor economist (University of Chicago); in \"The Economics of Superstars\" (1981) showed how small differences in quality turn into a large concentration of income and attention at the top.",
+"ru": "Американский экономист труда (Чикагский университет); в «The Economics of Superstars» (1981) показал, как малые различия в качестве превращаются в сильную концентрацию дохода и внимания наверху.",
+"de": "Amerikanischer Arbeitsökonom (University of Chicago); zeigte 1981 in \"The Economics of Superstars\", wie kleine Qualitätsunterschiede zu starker Konzentration von Einkommen und Aufmerksamkeit an der Spitze führen."
+},
+"rule": "When a few names take most of the attention, do not read their share as proof that they are much better or more true.",
+"needs": {
+"code": "covered",
+"note": "share of attention held by the top names; bridge outlet_concentration"
+}
+},
+{
+"id": "kucera_h",
+"name": "Henry Kučera",
+"name_ru": "Генри Кучера",
+"years": "1925–2010",
+"wiki": "https://en.wikipedia.org/wiki/Henry_Ku%C4%8Dera",
+"zone": "measurement_error",
+"idea": {
+"en": "Czech-American linguist at Brown University; with W. Nelson Francis built the Brown Corpus and in \"Computational Analysis of Present-Day American English\" (1967) measured word frequencies on a balanced sample of genres.",
+"ru": "Чешско-американский лингвист из Брауновского университета; с У. Нельсоном Фрэнсисом собрал Брауновский корпус и в «Computational Analysis of Present-Day American English» (1967) измерил частоты слов на сбалансированной выборке жанров.",
+"de": "Tschechisch-amerikanischer Linguist an der Brown University; baute mit W. Nelson Francis das Brown-Korpus und maß 1967 in \"Computational Analysis of Present-Day American English\" Worthäufigkeiten an einer ausgewogenen Auswahl von Textsorten."
+},
+"rule": "Judge a word as frequent only against a balanced reference, not against one feed or one genre.",
+"needs": {
+"code": "covered",
+"note": "word rank against a balanced reference; bridge word_climbs_rank"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

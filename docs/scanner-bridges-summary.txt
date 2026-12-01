@@ -192,12 +192,12 @@ null_not_zero | covered | codd,baird,kelvin,lyberg
 all_or_nothing | rule | gray_j,otlet,wigmore
 record_linkage | rule | newcombe_h,frege,levenshtein
 certain_answers | rule | mendelzon,belnap,carnap
-word_climbs_rank | sensor | zipf,firth,luhn,bradford_sc
+word_climbs_rank | sensor | zipf,firth,luhn,bradford_sc,kucera_h
 earliest_found | rule | murray_jah,paul_h,darmesteter,valla
 company_it_keeps | idea | firth,harris_z,kilgarriff,collins_am
 balanced_sample | covered | kucera,bradford_sc,lyberg,bowley
 meaning_of_its_time | rule | paul_h,koselleck,rey
-outlet_concentration | covered | gini_c,theil_h,herfindahl_oc,renyi_a,simpson,bradford_sc,pielou_ec,atkinson_ab
+outlet_concentration | covered | gini_c,theil_h,herfindahl_oc,renyi_a,simpson,bradford_sc,pielou_ec,atkinson_ab,rosen_s
 pooled_or_split | idea | cochran_wg,leamer,campbell_dt
 economy_of_checking | idea | kotarbinski_t,levi_i,lindley,anscombe_fj,birnbaum_a,robbins_h
 not_yet_true | covered | lukasiewicz_j,searle,belnap
@@ -280,7 +280,7 @@ headline_choice_cost | idea | hick_we,mooers,simon_ha,simmel_g
 cobweb_price_swing | idea | ezekiel_m,boiteux_m,koopmans_t,kaldor_n
 demand_then_threat | idea | brehm_jw,searle,austin_jl,hood_c
 order_criteria_disagree | idea | hannan_ej,akaike_h,schwarz_g,leamer
-one_outlet_holds_index | idea | quenouille_mh,kish_l,fisher_r,krippendorff_k
+one_outlet_holds_index | idea | quenouille_mh,kish_l,fisher_r,krippendorff_k,basu_d
 upstream_lead_hours | idea | almon_s,horton_re,nyquist_h,kalman,tobler_w
 limit_follows_average_wage | idea | schreiber_w,rotemberg_jj,hicks_jr,kalman
 unexplained_source_switch | idea | billings_ce,perrow,rasmussen_j,reason_j
