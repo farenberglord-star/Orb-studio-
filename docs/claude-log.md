@@ -705,3 +705,6 @@ get_school_holidays (/api/v1/school-holidays?state=HH; OpenHolidays, ODbL, кэ�
 
 ## 01.12.2026 — пыльца DWD и воздух UBA (по «да» владельца)
 get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, кэш 1 ч + stale 2 суток) и get_air_quality_germany (/api/v1/air-quality?station=802; UBA Luftdaten v4, dl-de/by-2-0, NO2/PM10/PM2.5/O3, кэш 30 мин). src/pollenair.js, test/pollenair.test.mjs. ID компонентов UBA: NO2=5 подтверждён Гроком; PM10=1, O3=3, PM2.5=9 — по моей памяти, проверить на живом ответе.
+
+## 01.12.2026 — страницы для людей: воздух и пыльца, ампель на радиации
+/luft-pollen-heute (немецкая страница: NO2/PM10/PM2.5 станции Hamburg Stresemannstraße и индекс пыльцы DWD по региону). Ампель: воздух — шесть ступеней EAQI (EEA, почасовые границы, сверены по airindex.eea.europa.eu/AQI) свёрнуты в 4 цвета (gut+befriedigend зелёный, mäßig жёлтый, schlecht оранжевый, sehr schlecht+extrem красный), общий цвет — худший; пыльца — индекс DWD 0–3 → зелёный/жёлтый/оранжевый/красный. На /strahlung-heute ампель по отношению к своему нормалю станции (≤1,5 зелёный, ≤3 жёлтый, >3 красный) — шкала Orb Studio, пометка «не официальная». Пояснения простым языком на обеих страницах.

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luftqualität und Pollen heute: Feinstaub, Stickstoffdioxid, Pollenflug · Orb Studio</title>
+<meta name="description" content="Luftqualität (NO2, Feinstaub) und Pollenflug heute in Deutschland mit Ampel: grün, gelb, orange, rot. Offene Daten von Umweltbundesamt und DWD, einfach erklärt.">
+<link rel="canonical" href="https://orbstudio.org/luft-pollen-heute">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--line:#1b2944;--g:#3ecf8e;--y:#f2c94c;--o:#f2994a;--r:#eb5757;--d:#a64ca6;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif;margin:0}
+a{color:var(--holo)}.wrap{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:22px;margin:6px 0 10px}h2{font-size:17px;color:var(--holo);margin:26px 0 8px}p,li{color:#c3cfe6}.dim{color:var(--dim);font-size:13px}
+select{font:inherit;background:#0d1526;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.lamp{display:flex;align-items:center;gap:12px;margin:6px 0}.dot{width:22px;height:22px;border-radius:50%;flex:none}
+.g{background:var(--g)}.y{background:var(--y)}.o{background:var(--o)}.r{background:var(--r)}.d{background:var(--d)}
+.big{font-size:20px;font-weight:700}.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}.scale{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 2px}.scale span{flex:1}
+</style>
+</head>
+<body><div class="wrap">
+<p class="dim"><a href="/">Orb Studio</a> · <a href="/strahlung-heute">Strahlung</a> · <a href="/api/v1/air-quality">Daten Luft</a> · <a href="/api/v1/pollen">Daten Pollen</a></p>
+<h1>Luftqualität und Pollen heute</h1>
+
+<h2>Luftqualität an einer Verkehrsstation in Hamburg</h2>
+<div class="card" id="air">Lade Messwerte …</div>
+<p class="dim">Station Hamburg Stresemannstraße (Umweltbundesamt). Das ist eine Straßenstation: Hier ist die Luft meist schlechter als in einem Park oder Wohngebiet.</p>
+
+<h2>Pollenflug in Ihrer Region</h2>
+<p><select id="region" aria-label="Region"><option value="hamburg">Schleswig-Holstein und Hamburg</option></select></p>
+<div class="card" id="pollen">Lade Pollenflug …</div>
+
+<h2>So lesen Sie die Ampel</h2>
+<div class="scale" aria-hidden="true"><span class="g"></span><span class="y"></span><span class="o"></span><span class="r"></span></div>
+<div class="row"><span><b>Grün</b></span><span>Alles unauffällig. Keine besonderen Einschränkungen nötig.</span></div>
+<div class="row"><span><b>Gelb</b></span><span>Etwas erhöht. Für gesunde Menschen meist unproblematisch; empfindliche Personen spüren es manchmal.</span></div>
+<div class="row"><span><b>Orange</b></span><span>Deutlich erhöht. Empfindliche Personen (Asthma, Herz-Kreislauf, Allergie, Kinder, Ältere) sollten anstrengende Aktivitäten im Freien reduzieren.</span></div>
+<div class="row"><span><b>Rot</b></span><span>Stark erhöht. Das ist ein klares Signal: Aufenthalt im Freien und Anstrengung einschränken, besonders bei Beschwerden.</span></div>
+<p class="dim">Für die Luft sind das die sechs Stufen des europäischen Luftqualitätsindex der EU-Umweltagentur (EEA), stündlich je Stoff, hier zu vier Farben zusammengefasst: «gut» und «befriedigend» = grün, «mäßig» = gelb, «schlecht» = orange, «sehr schlecht» und «extrem schlecht» = rot. Die Gesamtfarbe ist die schlechteste der Einzelwerte. Die Grenzen sind streng und an die WHO-Empfehlungen von 2021 angelehnt, daher sind Straßenstationen oft gelb. Für Pollen gilt der Gefahrenindex des Deutschen Wetterdienstes (0 bis 3). Das ist keine medizinische Beratung.</p>
+
+<h2>Was die Stoffe sind</h2>
+<ul>
+<li><b>Stickstoffdioxid (NO₂):</b> ein Reizgas, entsteht vor allem im Straßenverkehr und bei Verbrennung. Reizt die Atemwege, besonders an stark befahrenen Straßen.</li>
+<li><b>Feinstaub PM10 und PM2.5:</b> winzige Partikel in der Luft (Durchmesser unter 10 beziehungsweise 2,5 Tausendstel Millimeter). PM2.5 ist feiner und gelangt tiefer in die Lunge. Quellen: Verkehr, Heizen, Industrie, Silvester.</li>
+<li><b>Ozon (O₃):</b> bildet sich bei Sonne und Wärme, vor allem im Sommer am Nachmittag. Im Winter meist niedrig, an Straßenstationen oft nicht gemessen.</li>
+<li><b>Pollenindex 0 bis 3:</b> 0 keine Belastung, 1 geringe, 2 mittlere, 3 hohe Belastung durch den jeweiligen Pollen (zum Beispiel Hasel, Erle, Birke, Gräser). «0-1» heißt: zwischen keine und geringe.</li>
+</ul>
+<p class="dim">Quellen: Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes (Datenlizenz Deutschland, Namensnennung 2.0); Deutscher Wetterdienst, Pollenflug-Gefahrenindex (GeoNutzV); Stufen: <a href="https://airindex.eea.europa.eu/AQI" rel="noopener">EU-Umweltagentur, European Air Quality Index</a>. Orb Studio gibt die veröffentlichten Werte unverändert wieder und fügt nur die Farbe hinzu.</p>
+</div>
+<script>
+(function(){
+var NAMES={NO2:"Stickstoffdioxid (NO₂)",PM10:"Feinstaub PM10",PM25:"Feinstaub PM2,5",O3:"Ozon (O₃)"};
+// EEA European Air Quality Index, stündlich, µg/m³: Obergrenzen von gut, befriedigend, mäßig, schlecht, sehr schlecht
+var BANDS={PM25:[5,15,50,90,140],PM10:[15,45,120,195,270],O3:[60,100,120,160,180],NO2:[10,25,60,100,150]};
+var LABEL=["gut","befriedigend","mäßig","schlecht","sehr schlecht","extrem schlecht"];
+function lvl(k,v){var b=BANDS[k],i=0;while(i<b.length&&v>b[i])i++;return i}
+var MAP=["g","g","y","o","r","r"];
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function lamp(cls,text){var d=el("div","lamp");d.appendChild(el("span","dot "+cls));d.appendChild(el("span","big",text));return d}
+function air(){
+ var box=document.getElementById("air");
+ fetch("/api/v1/air-quality").then(function(r){return r.json()}).then(function(d){
+  box.textContent="";var hm=d&&d.hourly_means;if(!hm){box.textContent="Gerade keine Messwerte gelesen. Bitte später erneut versuchen.";return}
+  var worst=0,rows=[];
+  Object.keys(NAMES).forEach(function(k){var s=hm[k];if(!s||!s.latest)return;var l=lvl(k,s.latest.value);if(l>worst)worst=l;rows.push([k,s,l])});
+  box.appendChild(lamp(MAP[worst],"Gesamt: "+LABEL[worst]));
+  rows.forEach(function(x){var k=x[0],s=x[1],l=x[2],r=el("div","row");var a=el("span",null,NAMES[k]);var b=el("span",null,s.latest.value+" µg/m³ · "+LABEL[l]+" · Ø 24 h "+s.mean_24h);r.appendChild(a);r.appendChild(b);box.appendChild(r)});
+  box.appendChild(el("p","dim","Letzter Stundenwert "+(rows[0]?rows[0][1].latest.hour_start:"")+" (Ortszeit). Ozon fehlt, wenn die Station ihn nicht misst."));
+ }).catch(function(){document.getElementById("air").textContent="Messwerte nicht erreichbar. Bitte später erneut versuchen."})
+}
+var PV={"0":0,"0-1":0,"1":1,"1-2":1,"2":2,"2-3":2,"3":3}, PC=["g","y","o","r"], PW=["keine bis geringe Belastung","geringe bis mittlere","mittlere bis hohe","hohe Belastung"];
+function pollen(region){
+ var box=document.getElementById("pollen");box.textContent="Lade Pollenflug …";
+ fetch("/api/v1/pollen?region="+encodeURIComponent(region)).then(function(r){return r.json()}).then(function(d){
+  box.textContent="";
+  if(!d.matched){box.textContent="Region nicht gefunden. Bitte aus der Liste wählen.";return}
+  var a=d.areas[0],top=0;a.types.forEach(function(t){var v=PV[t.today];if(v!=null&&v>top)top=v});
+  box.appendChild(lamp(PC[top],top===0?"Heute: kein nennenswerter Pollenflug":"Heute: "+PW[top]));
+  var show=a.types.filter(function(t){return t.today!=="0"||t.tomorrow!=="0"||t.day_after_tomorrow!=="0"});
+  if(!show.length)box.appendChild(el("p","dim","Für heute, morgen und übermorgen meldet der DWD für keine Pollenart eine Belastung."));
+  show.forEach(function(t){var r=el("div","row");r.appendChild(el("span",null,t.type));r.appendChild(el("span",null,"heute "+t.today+" · morgen "+t.tomorrow+" · übermorgen "+t.day_after_tomorrow));box.appendChild(r)});
+  box.appendChild(el("p","dim",a.region+(a.partregion?" ("+a.partregion+")":"")+", Stand DWD: "+(d.last_update||"")));
+ }).catch(function(){box.textContent="Pollenflug nicht erreichbar. Bitte später erneut versuchen."})
+}
+document.getElementById("region").addEventListener("change",function(){pollen(this.value)});
+air();pollen("hamburg");
+fetch("/api/v1/pollen").then(function(r){return r.json()}).then(function(d){var sel=document.getElementById("region");if(d.regions&&sel.options.length<2){sel.textContent="";d.regions.forEach(function(r){var o=el("option",null,r.name);o.value=r.id;sel.appendChild(o)});var h=[].find.call(sel.options,function(o){return /hamburg/i.test(o.textContent)});if(h)sel.value=h.value}}).catch(function(){});
+})();
+</script>
+</body></html>

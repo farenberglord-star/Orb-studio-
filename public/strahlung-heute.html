@@ -15,6 +15,8 @@ h1{font-size:22px;margin:6px 0 10px}p,li{color:#c3cfe6}.dim{color:var(--dim);fon
 select,button{font:inherit;background:#0d1526;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .big{font-size:44px;font-weight:700;color:var(--holo);margin:14px 0 0}.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lamp{display:flex;align-items:center;gap:12px;margin:10px 0}.dot{width:22px;height:22px;border-radius:50%;flex:none}.g{background:#3ecf8e}.y{background:#f2c94c}.r{background:#eb5757}
+h2{font-size:17px;color:var(--holo);margin:26px 0 8px}
 </style>
 </head>
 <body><div class="wrap">
@@ -28,12 +30,15 @@ select,button{font:inherit;background:#0d1526;color:var(--fg);border:1px solid v
 <button id="loc" type="button">Mein Standort</button>
 </div>
 <div class="card" id="out" aria-live="polite">Lade Messwerte …</div>
+<h2>So lesen Sie die Ampel</h2>
+<p><b>Grün:</b> der Wert liegt im üblichen Bereich dieser Station (bis zum 1,5-Fachen ihres Normalwerts der letzten 30 Tage). <b>Gelb:</b> mehr als das 1,5-Fache, aber höchstens das Dreifache. <b>Rot:</b> mehr als das Dreifache. Rot ist ein klares Signal, dass etwas Ungewöhnliches gemessen wird; dann bitte die Meldungen des BfS und der Behörden lesen. Regen kann den Wert kurzzeitig natürlich erhöhen, ein einzelner Ausreißer ist deshalb noch kein Vorfall.</p>
+<p class="dim">Die Farbgrenzen sind die Skala von Orb Studio für den Vergleich mit dem eigenen Normalwert der Station, keine amtliche Einstufung. «µSv/h» ist die Dosisleistung: wie viel Strahlung pro Stunde am Messort ankommt. In Deutschland ist immer eine natürliche Hintergrundstrahlung vorhanden (aus Boden, Gestein und Weltraum); ihr Wert ist von Ort zu Ort verschieden.</p>
 <p class="dim">Gemessen wird die Ortsdosisleistung (Gammastrahlung) in µSv/h an den Stationen des Bundesamts für Strahlenschutz (BfS, ODL-Messnetz), stündlich. Der Vergleich zeigt den letzten Wert gegen den Median der Tageswerte derselben Station der letzten 30 Tage. Das ist ein Messvergleich, keine Warnung und keine Gesundheitsbewertung. Bei Fragen zu Vorfällen gelten die Hinweise des <a href="https://www.bfs.de" rel="noopener">BfS</a> und der Behörden. Quelle: BfS (odlinfo.bfs.de), Daten unter Datenlizenz Deutschland.</p>
 </div>
 <script>
 (function(){
 var out=document.getElementById("out"),sel=document.getElementById("city");
-function say(lines){out.textContent="";lines.forEach(function(l){var p=document.createElement(l.big?"div":"p");if(l.big)p.className="big";p.textContent=l.t;out.appendChild(p)})}
+function say(lines){out.textContent="";lines.forEach(function(l){if(l.lamp){var d=document.createElement("div");d.className="lamp";var o=document.createElement("span");o.className="dot "+l.lamp;var t=document.createElement("span");t.textContent=l.t;t.style.fontWeight="700";d.appendChild(o);d.appendChild(t);out.appendChild(d);return}var p=document.createElement(l.big?"div":"p");if(l.big)p.className="big";p.textContent=l.t;out.appendChild(p)})}
 function num(x){return typeof x==="number"?x.toLocaleString("de-DE",{maximumFractionDigits:3}):"–"}
 function load(lat,lon){
  say([{t:"Lade Messwerte …"}]);
@@ -41,6 +46,7 @@ function load(lat,lon){
   var n=d&&d.nearest&&d.nearest[0];if(!n){say([{t:"Gerade keine Messwerte gelesen. Bitte später erneut versuchen."}]);return}
   var L=[{big:1,t:num(n.dose_rate_usv_h)+" µSv/h"},{t:"Station "+n.station+(n.plz?" ("+n.plz+")":"")+(typeof n.distance_km==="number"?", "+num(n.distance_km)+" km entfernt":"")+", gemessen "+new Date(n.measured_at).toLocaleString("de-DE")}];
   var v=d.vs_own_30_days;
+  if(v&&v.verdict==="measured"&&typeof v.ratio==="number"){var c=v.ratio<=1.5?"g":v.ratio<=3?"y":"r";L.splice(1,0,{lamp:c,t:c==="g"?"Grün: normal für diese Station":c==="y"?"Gelb: ungewöhnlich hoch für diese Station":"Rot: sehr ungewöhnlich hoch für diese Station"})}
   if(v&&v.verdict==="measured"){L.push({t:"Eigene letzten 30 Tage: Median "+num(v.median_30d_usv_h)+", Spanne "+num(v.min_30d_usv_h)+" bis "+num(v.max_30d_usv_h)+" µSv/h. Jetzt: "+num(v.ratio)+"-mal der Median."})}
   if(d.germany)L.push({t:"Deutschland, Median aller Stationen: "+num(d.germany.median)+" µSv/h."});
   say(L)
