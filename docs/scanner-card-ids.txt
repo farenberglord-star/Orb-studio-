@@ -1,4 +1,4 @@
-# Список карточек библиотеки кристаллов (id | имя | годы | зона). В поле «карточки» используй ТОЛЬКО эти id. id мостиков (из scanner-bridges-summary.txt) в это поле не подставлять.
+# Список карточек библиотеки кристаллов (id | имя | годы | зона). В поле «карточки» используй ТОЛЬКО эти id. id мостиков в это поле не подставлять.
 # Обновлено 01.12.2026
 belnap | Nuel Belnap | 1930–2024 | stale_data
 astrom | Karl Johan Åström | 1934–2026 | stale_data
@@ -931,3 +931,6 @@ billings_ce | Charles E. Billings | 1929–2010 | answer_cost
 parasuraman_r | Raja Parasuraman | 1950–2015 | side_effects
 moray_n | Neville Moray | 1935–2017 | answer_cost
 helmreich_rl | Robert L. Helmreich | 1937–2012 | rumour_vs_fact
+fitts_pm | Paul M. Fitts | 1912–1965 | one_model
+jeffs_jgh | Jimmy Jeffs | 1900–1996 | answer_cost
+league_aw | Archie W. League | 1907–1986 | answer_cost

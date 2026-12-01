@@ -17096,6 +17096,60 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "share of corrections and differences between successive summaries of one event, every 30 min; bridge versions_differ; not computed yet"
 }
+},
+{
+"id": "fitts_pm",
+"name": "Paul M. Fitts",
+"name_ru": "Пол Фиттс",
+"years": "1912–1965",
+"wiki": "https://en.wikipedia.org/wiki/Paul_Fitts",
+"zone": "one_model",
+"idea": {
+"en": "Human Engineering for an Effective Air Navigation and Traffic Control System (1951): people and machines are each better at different jobs; assign each step to the one that does it better, not to whichever is at hand.",
+"ru": "Human Engineering for an Effective Air Navigation and Traffic Control System (1951): люди и машины лучше справляются с разными делами; каждый шаг отдавай тому, кто делает его лучше, а не тому, кто под рукой.",
+"de": "Human Engineering for an Effective Air Navigation and Traffic Control System (1951): Menschen und Maschinen sind bei verschiedenen Aufgaben besser; jeden Schritt dem geben, der ihn besser kann, nicht dem, der gerade zur Hand ist."
+},
+"rule": "Say which step the agent did by number and which needs a person to judge; do not let one model do both.",
+"needs": {
+"code": "needs_idea",
+"note": "which steps the agent does by number and which it hands to a person; bridge human_or_agent_step; rule without number"
+}
+},
+{
+"id": "jeffs_jgh",
+"name": "Jimmy Jeffs",
+"name_ru": "Джимми Джеффс",
+"years": "1900–1996",
+"wiki": "https://en.wikipedia.org/wiki/Jimmy_Jeffs",
+"zone": "answer_cost",
+"idea": {
+"en": "Civil air traffic officer at Croydon from 1922 and holder of ATC licence No. 1; credited with developing early procedures for preventing aircraft collisions.",
+"ru": "Гражданский диспетчер в Кройдоне с 1922 года, обладатель лицензии УВД № 1; ему приписывают первые процедуры предотвращения столкновений самолётов.",
+"de": "Ziviler Flugverkehrsleiter in Croydon ab 1922, Inhaber der ATC-Lizenz Nr. 1; ihm werden frühe Verfahren zur Kollisionsverhütung zugeschrieben."
+},
+"rule": "Do not give a go until the check has actually been read; if it was not, say hold.",
+"needs": {
+"code": "needs_idea",
+"note": "a go answer only after the passport check was read; bridge hold_until_checked; rule without number"
+}
+},
+{
+"id": "league_aw",
+"name": "Archie W. League",
+"name_ru": "Арчи Лиг",
+"years": "1907–1986",
+"wiki": "https://en.wikipedia.org/wiki/Archie_League",
+"zone": "answer_cost",
+"idea": {
+"en": "First US air traffic controller (St. Louis, 1929); directed aircraft with a red flag for hold and a checkered flag for go.",
+"ru": "Первый диспетчер США (Сент-Луис, 1929); управлял самолётами красным флагом «ждать» и клетчатым «можно».",
+"de": "Erster US-Fluglotse (St. Louis, 1929); lenkte Flugzeuge mit roter Flagge für Halten und karierter für Los."
+},
+"rule": "End the answer with one plain state, go or hold, not a paragraph the reader must decode.",
+"needs": {
+"code": "needs_idea",
+"note": "a plain go/hold state at the end of an answer; bridge hold_until_checked; rule without number"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

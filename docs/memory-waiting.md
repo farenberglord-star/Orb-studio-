@@ -77,3 +77,9 @@
 - Партия Лианы 01.12 (без файлов, даты «не подтверждено»): Bergeron, Bjerknes (Vilhelm), Gilbert Walker, Christaller — не сверены, мостики у неё придуманы из названий карточек; Bjerknes/Walker тянут к прогнозу погоды
 - Earl L. Wiener | род. 1933, год смерти не подтверждён (Aviation Week: умер 14 июня, 80 лет) | side_effects | автоматика кабины («Human factors of the high technology cockpit», 1990; Wiener–Curry 1980) | год смерти; тёзка Норберта Винера (id wiener занят)
 - William H. Leighty (Лиана): ни даты, ни работы, ни ссылки не подтверждены — не брать
+
+## 01.12.2026, авиадиспетчеры (смерть не подтверждена источником; не брать, пока не найден некролог)
+- Elwyn Edwards (SHEL, 1972): годы жизни не нашлись; «Independent 25.11.1993» от Лианы не подтверждён.
+- Stanley N. Roscoe (род. 4.11.1920): дата смерти не найдена (Лиана: 2007).
+- Frederick Stanley Mockford («Mayday»): год смерти 1962 только по findagrave, не подтверждён.
+- Живые (не берём): Shorrock, Kirwan, Janić, Kopardekar, Isaac.
