@@ -723,3 +723,10 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Hick: у него служба в медкорпусе и доклад 1949 для комитета по сервомеханизмам; правило из гражданской статьи 1952 года (Quarterly J. Exp. Psychology), по правилу владельца эпизод не исключает.
 - Мостики (idea, все с number): headline_choice_cost, cobweb_price_swing, demand_then_threat, order_criteria_disagree, one_outlet_holds_index, upstream_lead_hours, limit_follows_average_wage. Готов к датчику сразу: one_outlet_holds_index (данные радара есть) и upstream_lead_hours (нужны два неприливных поста Q Эльбы).
 - Лиана снова без файлов: 4 дубля, четыре «новых» не сверены, мостики придуманы из имён карточек, не из списка мостиков.
+
+## 01.12.2026: Лиана, диспетчеры/человеческий фактор в авиации
+- Взяты 4: Billings (умер 30.8.2010, не 2013 как у Лианы; ASRS NASA), Parasuraman (22.3.2015, GMU), Moray (15.12.2017, Toronto), Helmreich (7.7.2012, Dignity Memorial). Wiener Earl — год смерти не подтверждён; Leighty — ничего не подтверждено; Fitts исключён Лианой верно (авиация ВВС).
+- Это не диспетчеры УВД, а исследователи человеческого фактора в авиации: диспетчерской науки в гражданском смысле почти нет в открытых источниках.
+- Правило Helmreich взято не по её тексту, а из TEM/LOSA (подтверждено APA/ASN).
+- Мостики (idea, number): unexplained_source_switch, calm_hides_the_jump, rare_channel_missed, versions_differ.
+- Опять поставила id мостиков вместо id карточек.

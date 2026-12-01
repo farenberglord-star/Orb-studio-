@@ -17024,6 +17024,78 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "Beitragsbemessungsgrenze 2026 (69 750 EUR a year, our social-insurance data) divided by the average annual earnings of the same year; needs an official source for the average earnings; bridge limit_follows_average_wage; not computed yet"
 }
+},
+{
+"id": "billings_ce",
+"name": "Charles E. Billings",
+"name_ru": "Чарльз Э. Биллингс",
+"years": "1929–2010",
+"wiki": "https://en.wikipedia.org/wiki/Aviation_Safety_Reporting_System",
+"zone": "answer_cost",
+"idea": {
+"en": "Aviation Automation: The Search for a Human-Centered Approach (1997): problems with automation come from complexity, coupling, autonomy and opacity; the person must stay in the loop and be told plainly what the system is doing.",
+"ru": "Aviation Automation: The Search for a Human-Centered Approach (1997): проблемы автоматики растут из сложности, связанности, самостоятельности и непрозрачности; человек должен оставаться в контуре и ясно знать, что делает система.",
+"de": "Aviation Automation: The Search for a Human-Centered Approach (1997): Probleme der Automatisierung entstehen aus Komplexität, Kopplung, Autonomie und Undurchsichtigkeit; der Mensch muss im Regelkreis bleiben und klar erfahren, was das System tut."
+},
+"rule": "When a source is switched or a value is missing, say so; an unexplained switch leaves the reader out of the loop.",
+"needs": {
+"code": "needs_idea",
+"note": "share of null values and inconsistent status when the source of a value is switched in airport/route data, every 30 min; bridge unexplained_source_switch; not computed yet"
+}
+},
+{
+"id": "parasuraman_r",
+"name": "Raja Parasuraman",
+"name_ru": "Раджа Парасураман",
+"years": "1950–2015",
+"wiki": "https://en.wikipedia.org/wiki/Raja_Parasuraman",
+"zone": "side_effects",
+"idea": {
+"en": "Humans and Automation: Use, Misuse, Disuse, Abuse (with Riley, 1997): people trust a reliable aid and stop watching it, so the rare failure is the one they miss.",
+"ru": "Humans and Automation: Use, Misuse, Disuse, Abuse (с Райли, 1997): люди доверяют надёжной подсказке и перестают за ней следить, поэтому редкий отказ они и пропускают.",
+"de": "Humans and Automation: Use, Misuse, Disuse, Abuse (mit Riley, 1997): Menschen vertrauen einer zuverlässigen Hilfe und hören auf, sie zu beobachten; der seltene Ausfall wird deshalb übersehen."
+},
+"rule": "After a long run of stable values, a sudden jump is the likeliest to be missed; flag it.",
+"needs": {
+"code": "needs_idea",
+"note": "share of jumps missed after a long run of stable hourly values (air, water, price), every 30 min; bridge calm_hides_the_jump; not computed yet"
+}
+},
+{
+"id": "moray_n",
+"name": "Neville Moray",
+"name_ru": "Невилл Морей",
+"years": "1935–2017",
+"wiki": "https://en.wikipedia.org/wiki/Neville_Moray",
+"zone": "answer_cost",
+"idea": {
+"en": "Attention: Selective Processes in Vision and Hearing (1970): with many channels at once a listener follows the busy ones and misses a rare event on a quiet one.",
+"ru": "Attention: Selective Processes in Vision and Hearing (1970): при многих каналах сразу слушатель следит за оживлёнными и пропускает редкое событие на тихом.",
+"de": "Attention: Selective Processes in Vision and Hearing (1970): Bei vielen Kanälen gleichzeitig folgt man den lebhaften und verpasst ein seltenes Ereignis auf einem ruhigen."
+},
+"rule": "In a busy stream a rare event on a quiet source is easy to miss; count it separately.",
+"needs": {
+"code": "needs_idea",
+"note": "share of updates on rare events in the whole headline stream, every 30 min; bridge rare_channel_missed; not computed yet"
+}
+},
+{
+"id": "helmreich_rl",
+"name": "Robert L. Helmreich",
+"name_ru": "Роберт Л. Хелмрайх",
+"years": "1937–2012",
+"wiki": "https://en.wikipedia.org/wiki/Crew_resource_management",
+"zone": "rumour_vs_fact",
+"idea": {
+"en": "Threat and error management (Line Operations Safety Audit, 1990s): errors are normal; they are caught by explicit cross-checks and open communication between people, not by hoping nobody errs.",
+"ru": "Управление угрозами и ошибками (Line Operations Safety Audit, 1990-е): ошибки неизбежны; их ловят явные перекрёстные проверки и открытое общение, а не надежда, что никто не ошибётся.",
+"de": "Threat and Error Management (Line Operations Safety Audit, 1990er): Fehler sind normal; sie werden durch ausdrückliche Gegenprüfung und offene Kommunikation abgefangen, nicht durch die Hoffnung, dass niemand irrt."
+},
+"rule": "Successive versions of one event differ; count the differences and the corrections instead of trusting the latest one.",
+"needs": {
+"code": "needs_idea",
+"note": "share of corrections and differences between successive summaries of one event, every 30 min; bridge versions_differ; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

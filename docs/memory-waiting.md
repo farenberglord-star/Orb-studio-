@@ -75,3 +75,5 @@
 - LeRoy K. Sherman | род. 1869 (LoC), смерть не сверена (Грок дал 4.1.1954, источник не открылся) | stale_data | единичный гидрограф (1932) | дата смерти; мостик rain_to_river_lag уже есть без него
 - Carl-Hugo Björnsson | 20.2.1916–6.12.1987 по Гроку, смерть не подтверждена (поиск дал только LIX 1968) | answer_cost | LIX = длина предложения + % слов длиннее 6 букв («Läsbarhet», 1968) | дата смерти; мостик headline_reading_level мог бы взять
 - Партия Лианы 01.12 (без файлов, даты «не подтверждено»): Bergeron, Bjerknes (Vilhelm), Gilbert Walker, Christaller — не сверены, мостики у неё придуманы из названий карточек; Bjerknes/Walker тянут к прогнозу погоды
+- Earl L. Wiener | род. 1933, год смерти не подтверждён (Aviation Week: умер 14 июня, 80 лет) | side_effects | автоматика кабины («Human factors of the high technology cockpit», 1990; Wiener–Curry 1980) | год смерти; тёзка Норберта Винера (id wiener занят)
+- William H. Leighty (Лиана): ни даты, ни работы, ни ссылки не подтверждены — не брать
