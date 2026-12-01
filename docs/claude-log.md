@@ -694,3 +694,6 @@ src/context-norms.js + поля в существующих ответах: /api
 - Три из трёх проверенных ссылок не найдены поиском. Все десять тем сводятся к трём существующим типам ошибки (другой год, другое место, нет данных по адресу) и уже покрыты мостиками old_reading_lingers, copy_has_no_time, neighbour_not_same, namesakes, enough_variety. Новых карточек и мостиков не заводил. Один кандидат в датчики: температура почвы DWD CDC против народной приметы (сезонный, ждёт «да» владельца). Подробности — docs/people-ask-ai.md.
 ## 01.12.2026 — Грок 93 (6 источников)
 Записано в docs/people-ask-ai.md. Дёшево строится: школьные каникулы (OpenHolidays, ODbL). Константы 2026 сверены. Бюргерамт — источника нет. Почва DWD — нужна распаковка ZIP. Ждёт «да».
+
+## 01.12.2026 — два бытовых инструмента (по «да» владельца)
+get_school_holidays (/api/v1/school-holidays?state=HH; OpenHolidays, ODbL, кэш сутки + stale 30 дней) и get_social_insurance_limits (/api/v1/social-insurance-limits; константы 2026 сверены по Bundesregierung/DRV; 2027 не включён). src/everyday.js, test/everyday.test.mjs; анонс в NEW_TOOLS, MCP_INSTRUCTIONS, llms.txt, agent.json.
