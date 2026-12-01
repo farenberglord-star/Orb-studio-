@@ -269,6 +269,7 @@ stated_error_too_small | idea | birge_rt,youden_wj,baird,bessel
 century_claim_check | idea | hazen_a,gumbel,borel,laplace
 bunching_feeds_itself | idea | newell_gf,erlang_ak,forrester,goldratt,walters_a
 connection_holds | idea | newell_gf,terada,feller_w,erlang_ak,hand_l
+smoothing_makes_waves | idea | slutsky_ee,yule_gu,durbin_j,shewhart
 missing_run_vs_check | idea | peterson_ww,duncan_aj,shewhart,nelson_ls
 race_to_publish | sensor | hotelling_h,stigler_gj,mooers,coase,hirshleifer_j
 peak_price_pays_capacity | sensor | boiteux_m,steiner_po,lerner_a,koopmans_t

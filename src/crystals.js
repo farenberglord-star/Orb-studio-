@@ -16700,6 +16700,24 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "minutes of delay of the next departures of a line in the hour after one delay, divided by minutes of that delay; HVV, VBB, rail realtime, every 30 minutes; joins bunching_feeds_itself; not computed yet"
 }
+},
+{
+"id": "slutsky_ee",
+"name": "Eugen Slutsky",
+"name_ru": "Евгений Слуцкий",
+"years": "1880–1948",
+"wiki": "https://en.wikipedia.org/wiki/Eugen_Slutsky",
+"zone": "measurement_error",
+"idea": {
+"en": "'The summation of random causes as the source of cyclic processes' (Problems of Economic Conditions, 1927): averaging purely random numbers produces smooth waves that look like real cycles.",
+"ru": "«Суммирование случайных причин как источник циклических процессов» (1927): усреднение чисто случайных чисел даёт гладкие волны, похожие на настоящие циклы.",
+"de": "„Die Summation zufälliger Ursachen als Quelle zyklischer Prozesse“ (1927): Das Mitteln rein zufälliger Zahlen erzeugt glatte Wellen, die echten Zyklen ähneln."
+},
+"rule": "Before you report a cycle in a smoothed series, look for it in the raw series: if it is not there, the smoothing made it.",
+"needs": {
+"code": "needs_idea",
+"note": "per radar: strongest wave period of the 24-hour moving average of the hourly index against the same measure on the raw hourly index; bridge smoothing_makes_waves; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

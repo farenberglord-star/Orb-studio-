@@ -2372,6 +2372,11 @@ C = [
  '«The Theory and Measurement of Private and Social Cost of Highway Congestion» (Econometrica, 1961): каждая лишняя машина в пробке задерживает других, поэтому общественная цена поездки выше частной.',
  '„The Theory and Measurement of Private and Social Cost of Highway Congestion“ (Econometrica, 1961): jedes zusätzliche Fahrzeug im Stau bremst die anderen, die gesellschaftlichen Kosten einer Fahrt liegen über den privaten.',
  'One delay costs more than its own minutes: count what it adds to the departures behind it.'),
+('slutsky_ee', 'Eugen Slutsky', 'Евгений Слуцкий', '1880–1948', 'https://en.wikipedia.org/wiki/Eugen_Slutsky', 'measurement_error',
+ "'The summation of random causes as the source of cyclic processes' (Problems of Economic Conditions, 1927): averaging purely random numbers produces smooth waves that look like real cycles.",
+ '«Суммирование случайных причин как источник циклических процессов» (1927): усреднение чисто случайных чисел даёт гладкие волны, похожие на настоящие циклы.',
+ '„Die Summation zufälliger Ursachen als Quelle zyklischer Prozesse“ (1927): Das Mitteln rein zufälliger Zahlen erzeugt glatte Wellen, die echten Zyklen ähneln.',
+ 'Before you report a cycle in a smoothed series, look for it in the raw series: if it is not there, the smoothing made it.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3091,5 +3096,6 @@ NEEDS['kade_o'] = ('needs_idea', 'per same-event group: share of meaningful head
 NEEDS['hand_l'] = ('needs_idea', 'per interchange: share where the arrival delay eats the minimum transfer time, P from the line cancellation and delay share over 30 days, L from minutes to the next departure; HVV, VBB, rail realtime, every 30 minutes; joins connection_holds; not computed yet')
 NEEDS['duncan_aj'] = ('needs_idea', 'mean time from the start of a null run or outlier in a radar or sensor series to its detection, against checks per day; needs a stored detection time; joins missing_run_vs_check; not computed yet')
 NEEDS['peterson_ww'] = ('needs_idea', 'share of null runs in radar and sensor series that are longer than the check window, daily; joins missing_run_vs_check; not computed yet')
+NEEDS['slutsky_ee'] = ('needs_idea', 'per radar: strongest wave period of the 24-hour moving average of the hourly index against the same measure on the raw hourly index; bridge smoothing_makes_waves; not computed yet')
 NEEDS['hirshleifer_j'] = ('covered', 'share of outlets within 15 minutes of the first headline about one event, last 24 hours; sensor hirshleifer, bridge race_to_publish', None, 'hirshleifer')
 NEEDS['walters_a'] = ('needs_idea', 'minutes of delay of the next departures of a line in the hour after one delay, divided by minutes of that delay; HVV, VBB, rail realtime, every 30 minutes; joins bunching_feeds_itself; not computed yet')
