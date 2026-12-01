@@ -323,3 +323,6 @@ Wardrop (Wikipedia; Transportation 16, 1989); Lynch K (Wikipedia, MIT)
 
 ## 01.12.2026 — Лиана 97, Грок 95
 Лиана: 10 имён, 9 уже у нас (Hicks, North, Downs, Koopmans, Markowitz, Black, Myrdal, Boulding, Tullock), новый один — Harrod (†8.03.1978; Britannica даёт 9.03), мостика нет → memory-waiting. Лиана застряла в экономистах и снова не приложила мостики. Грок: лицензии пяти источников записаны; строить можно пыльцу DWD.
+
+## 01.12.2026 — партия Лианы 98 (смена областей)
+10 имён: 6 повторов (Erlang, Weibull, Gutenberg, Nyquist, Markov, Tobler — уже есть), новых 4: Cronbach (†1.10.2001), Theis (†31.07.1987), Horton (†22.04.1945) сверены; Guttman не сверен, метод шкалограммы вырос из армейских опросов → memory-waiting на решение владельца. Из партии: карточки cronbach_lj, theis_cv, horton_re и два мостика (radars_one_scale, rain_to_river_lag). Первая партия, где смена областей дала мостики. Год Тоблера у Лианы 1930–2018 верный, имя «Walther» — ошибка, верно Waldo.

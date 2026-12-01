@@ -2377,6 +2377,21 @@ C = [
  '«Суммирование случайных причин как источник циклических процессов» (1927): усреднение чисто случайных чисел даёт гладкие волны, похожие на настоящие циклы.',
  '„Die Summation zufälliger Ursachen als Quelle zyklischer Prozesse“ (1927): Das Mitteln rein zufälliger Zahlen erzeugt glatte Wellen, die echten Zyklen ähneln.',
  'Before you report a cycle in a smoothed series, look for it in the raw series: if it is not there, the smoothing made it.'),
+('cronbach_lj', 'Lee Cronbach', 'Ли Кронбах', '1916–2001', 'https://en.wikipedia.org/wiki/Lee_Cronbach', 'measurement_error',
+ "'Coefficient alpha and the internal structure of tests' (Psychometrika, 1951): before adding several measures into one score, check that they move together; alpha says how much of the score is shared.",
+ '«Коэффициент альфа и внутренняя структура тестов» (1951): прежде чем складывать несколько мер в один балл, проверь, движутся ли они вместе; альфа показывает, какая часть общая.',
+ '„Coefficient alpha and the internal structure of tests“ (1951): Bevor mehrere Messwerte zu einer Zahl addiert werden, prüfen, ob sie sich gemeinsam bewegen; Alpha zeigt den gemeinsamen Anteil.',
+ 'Do not add measures into one number until you know how much they move together.'),
+('theis_cv', 'Charles Theis', 'Чарльз Тейс', '1900–1987', 'https://en.wikipedia.org/wiki/Charles_V._Theis', 'stale_data',
+ "'The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage' (1935): water level responds to a disturbance late and fades slowly, not at once.",
+ '«Связь между понижением пьезометрической поверхности и расходом и длительностью откачки» (1935): уровень воды отвечает на возмущение с запозданием и затухает медленно, а не сразу.',
+ '„The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well“ (1935): Der Wasserstand reagiert verzögert auf eine Störung und klingt langsam ab.',
+ 'A water level that has not moved yet may still be about to: look for the delay before you say nothing happened.'),
+('horton_re', 'Robert Horton', 'Роберт Хортон', '1875–1945', 'https://en.wikipedia.org/wiki/Robert_E._Horton', 'stale_data',
+ "'The role of infiltration in the hydrologic cycle' (Transactions AGU, 1933): rain runs off only when its intensity exceeds what the soil can absorb, so the same rain can raise a river or not.",
+ '«Роль инфильтрации в гидрологическом цикле» (1933): вода стекает только когда интенсивность дождя превышает то, что впитывает почва, поэтому один и тот же дождь может поднять реку или нет.',
+ '„The role of infiltration in the hydrologic cycle“ (1933): Regen fließt nur ab, wenn seine Intensität die Aufnahmefähigkeit des Bodens übersteigt; derselbe Regen kann einen Fluss heben oder nicht.',
+ 'Rain alone does not tell you the river will rise: compare how hard it rains with what the ground has already absorbed.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3097,5 +3112,8 @@ NEEDS['hand_l'] = ('needs_idea', 'per interchange: share where the arrival delay
 NEEDS['duncan_aj'] = ('needs_idea', 'mean time from the start of a null run or outlier in a radar or sensor series to its detection, against checks per day; needs a stored detection time; joins missing_run_vs_check; not computed yet')
 NEEDS['peterson_ww'] = ('needs_idea', 'share of null runs in radar and sensor series that are longer than the check window, daily; joins missing_run_vs_check; not computed yet')
 NEEDS['slutsky_ee'] = ('needs_idea', 'per radar: strongest wave period of the 24-hour moving average of the hourly index against the same measure on the raw hourly index; bridge smoothing_makes_waves; not computed yet')
+NEEDS['cronbach_lj'] = ('needs_idea', 'Cronbach alpha of the hourly index of the radars over the last 30 days: do the radars move together enough to be added into one reading; bridge radars_one_scale; ix_hist has the series; not computed yet')
+NEEDS['theis_cv'] = ('needs_idea', 'hours between the end of heavy rain and the peak of the river level at a gauge; needs a rain series next to PEGELONLINE; bridge rain_to_river_lag; not computed yet')
+NEEDS['horton_re'] = ('needs_idea', 'rain intensity (mm/h) against the rise of the level at a gauge in the next 24 hours: share of heavy-rain hours with no rise; bridge rain_to_river_lag; needs a rain series; not computed yet')
 NEEDS['hirshleifer_j'] = ('covered', 'share of outlets within 15 minutes of the first headline about one event, last 24 hours; sensor hirshleifer, bridge race_to_publish', None, 'hirshleifer')
 NEEDS['walters_a'] = ('needs_idea', 'minutes of delay of the next departures of a line in the hour after one delay, divided by minutes of that delay; HVV, VBB, rail realtime, every 30 minutes; joins bunching_feeds_itself; not computed yet')

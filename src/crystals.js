@@ -16718,6 +16718,60 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "per radar: strongest wave period of the 24-hour moving average of the hourly index against the same measure on the raw hourly index; bridge smoothing_makes_waves; not computed yet"
 }
+},
+{
+"id": "cronbach_lj",
+"name": "Lee Cronbach",
+"name_ru": "Ли Кронбах",
+"years": "1916–2001",
+"wiki": "https://en.wikipedia.org/wiki/Lee_Cronbach",
+"zone": "measurement_error",
+"idea": {
+"en": "'Coefficient alpha and the internal structure of tests' (Psychometrika, 1951): before adding several measures into one score, check that they move together; alpha says how much of the score is shared.",
+"ru": "«Коэффициент альфа и внутренняя структура тестов» (1951): прежде чем складывать несколько мер в один балл, проверь, движутся ли они вместе; альфа показывает, какая часть общая.",
+"de": "„Coefficient alpha and the internal structure of tests“ (1951): Bevor mehrere Messwerte zu einer Zahl addiert werden, prüfen, ob sie sich gemeinsam bewegen; Alpha zeigt den gemeinsamen Anteil."
+},
+"rule": "Do not add measures into one number until you know how much they move together.",
+"needs": {
+"code": "needs_idea",
+"note": "Cronbach alpha of the hourly index of the radars over the last 30 days: do the radars move together enough to be added into one reading; bridge radars_one_scale; ix_hist has the series; not computed yet"
+}
+},
+{
+"id": "theis_cv",
+"name": "Charles Theis",
+"name_ru": "Чарльз Тейс",
+"years": "1900–1987",
+"wiki": "https://en.wikipedia.org/wiki/Charles_V._Theis",
+"zone": "stale_data",
+"idea": {
+"en": "'The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage' (1935): water level responds to a disturbance late and fades slowly, not at once.",
+"ru": "«Связь между понижением пьезометрической поверхности и расходом и длительностью откачки» (1935): уровень воды отвечает на возмущение с запозданием и затухает медленно, а не сразу.",
+"de": "„The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well“ (1935): Der Wasserstand reagiert verzögert auf eine Störung und klingt langsam ab."
+},
+"rule": "A water level that has not moved yet may still be about to: look for the delay before you say nothing happened.",
+"needs": {
+"code": "needs_idea",
+"note": "hours between the end of heavy rain and the peak of the river level at a gauge; needs a rain series next to PEGELONLINE; bridge rain_to_river_lag; not computed yet"
+}
+},
+{
+"id": "horton_re",
+"name": "Robert Horton",
+"name_ru": "Роберт Хортон",
+"years": "1875–1945",
+"wiki": "https://en.wikipedia.org/wiki/Robert_E._Horton",
+"zone": "stale_data",
+"idea": {
+"en": "'The role of infiltration in the hydrologic cycle' (Transactions AGU, 1933): rain runs off only when its intensity exceeds what the soil can absorb, so the same rain can raise a river or not.",
+"ru": "«Роль инфильтрации в гидрологическом цикле» (1933): вода стекает только когда интенсивность дождя превышает то, что впитывает почва, поэтому один и тот же дождь может поднять реку или нет.",
+"de": "„The role of infiltration in the hydrologic cycle“ (1933): Regen fließt nur ab, wenn seine Intensität die Aufnahmefähigkeit des Bodens übersteigt; derselbe Regen kann einen Fluss heben oder nicht."
+},
+"rule": "Rain alone does not tell you the river will rise: compare how hard it rains with what the ground has already absorbed.",
+"needs": {
+"code": "needs_idea",
+"note": "rain intensity (mm/h) against the rise of the level at a gauge in the next 24 hours: share of heavy-rain hours with no rise; bridge rain_to_river_lag; needs a rain series; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

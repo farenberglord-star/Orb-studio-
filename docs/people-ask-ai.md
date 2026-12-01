@@ -132,3 +132,10 @@
 3. PEGELONLINE REST v2: DL-DE->Zero-2.0 (nutzungsbedingungen, Stand 21.05.2024), ключа нет.
 4. UBA Luftdaten API v4: ключа нет, лицензия в описании не названа; пример запроса вернул пустой data → проверять.
 5. BfS ODL: dl-de/by-2-0; ограничения §62/§63 UrhG: данные не менять, источник указывать обязательно (наша страница /strahlung-heute источник указывает, значения не меняет, сравнение показывает отдельно).
+
+## Грок 96 — воздух, вода, жара, УФ (01.12.2026)
+Со слов Грока, страницы мной не открывались.
+1. UBA Luftdaten API v4: JSON, ключа нет, лицензия dl-de/by-2-0 (по каталогу GovData; запись GDI-DE не открылась), подпись «Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes». Реальный запрос: станция 802 (Hamburg Stresemannstraße, DEHH026), NO₂ почасово 30.11.2026, 31 µg/m³ в 00:00. Пример запроса: /api/v1/measures/json?date_from=…&station=802&component=5&scope=2. Строится.
+2. Badegewässer Schleswig-Holstein: CSV (ISO-8859-1, разделитель «|», без заголовков), CC BY 4.0, последняя проба 14.09.2026: сезонные данные, зимой пусто.
+3. DWD жара: архив heat_alerts_2026.csv и gt.json (CC BY 4.0), отдельной ленты текущих предупреждений о жаре нет.
+4. BfS UV-Index (WFS opendata:uv_index): GeoJSON, суточное значение, лицензия не уточнена (dl-de/by-2-0 или GeoNutzV).
