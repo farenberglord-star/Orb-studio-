@@ -16772,6 +16772,132 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "rain intensity (mm/h) against the rise of the level at a gauge in the next 24 hours: share of heavy-rain hours with no rise; bridge rain_to_river_lag; needs a rain series; not computed yet"
 }
+},
+{
+"id": "bartlett_ms",
+"name": "Maurice S. Bartlett",
+"name_ru": "Морис С. Бартлетт",
+"years": "1910–2002",
+"wiki": "https://en.wikipedia.org/wiki/M._S._Bartlett",
+"zone": "stale_data",
+"idea": {
+"en": "Bartlett's formula (1946): the sample autocorrelation of white noise has variance about 1/n, so values within ±2/√n are noise; the lag where a series stops standing out shows how long a reading remembers itself.",
+"ru": "Формула Бартлетта (1946): выборочная автокорреляция белого шума имеет дисперсию около 1/n, поэтому значения внутри ±2/√n — шум; лаг, на котором ряд перестаёт выделяться, показывает, как долго показание помнит себя.",
+"de": "Bartletts Formel (1946): Die Stichproben-Autokorrelation von weißem Rauschen hat etwa die Varianz 1/n, Werte innerhalb ±2/√n sind Rauschen; der Lag, ab dem eine Reihe nicht mehr auffällt, zeigt, wie lange ein Messwert sich selbst «erinnert»."
+},
+"rule": "Count the hours until a station's hourly air series stops being distinguishable from noise before treating an old reading as current.",
+"needs": {
+"code": "needs_idea",
+"note": "first lag where |r_k| < 2/sqrt(n) of an hourly UBA series (station x substance), once a day; bridge reading_lifetime_from_spread; not computed yet"
+}
+},
+{
+"id": "nash_je",
+"name": "J. Eamonn Nash",
+"name_ru": "Дж. Имонн Нэш",
+"years": "1927–2000",
+"wiki": "https://en.wikipedia.org/wiki/Nash%E2%80%93Sutcliffe_model_efficiency_coefficient",
+"zone": "one_model",
+"idea": {
+"en": "Nash–Sutcliffe efficiency (1970): NSE = 1 − Σ(observed − model)² / Σ(observed − mean)²; below 0 the model is worse than just the average of what was measured.",
+"ru": "Коэффициент Нэша–Сатклиффа (1970): NSE = 1 − Σ(замер − модель)² / Σ(замер − среднее)²; ниже 0 модель хуже простого среднего по замерам.",
+"de": "Nash-Sutcliffe-Effizienz (1970): NSE = 1 − Σ(Messung − Modell)² / Σ(Messung − Mittel)²; unter 0 ist das Modell schlechter als der bloße Mittelwert der Messungen."
+},
+"rule": "Before quoting a model value, ask whether it beats the plain average of what was measured over the same hours.",
+"needs": {
+"code": "needs_idea",
+"note": "NSE of the last 24 h: Open-Meteo hourly rain (model) against DWD CDC 01975 R1 (measured); bridge rain_model_vs_gauge; Open-Meteo licence is non-commercial, not computed yet"
+}
+},
+{
+"id": "krige_dg",
+"name": "Danie G. Krige",
+"name_ru": "Дани Г. Криге",
+"years": "1919–2013",
+"wiki": "https://en.wikipedia.org/wiki/Danie_G._Krige",
+"zone": "one_model",
+"idea": {
+"en": "Krige's mine-valuation work (1951): estimate a value between measuring points as a weighted mix of its neighbours, weights from how strongly nearby points resemble each other (later called kriging).",
+"ru": "Работа Криге об оценке рудников (1951): значение между точками измерения оценивают как взвешенную смесь соседей, веса — по тому, насколько близкие точки похожи друг на друга (позже названо кригингом).",
+"de": "Kriges Arbeit zur Erzbewertung (1951): Ein Wert zwischen Messpunkten wird als gewichtete Mischung der Nachbarn geschätzt, die Gewichte folgen aus der Ähnlichkeit naher Punkte (später Kriging)."
+},
+"rule": "A value for a place without a sensor is an estimate from neighbours; check it by hiding one station and predicting it from the others.",
+"needs": {
+"code": "needs_idea",
+"note": "hourly NO2 of one UBA station against an estimate from the other stations of the same city (and against the nearest one), error in ug/m3; bridge station_from_neighbours; not computed yet"
+}
+},
+{
+"id": "bamberger_r",
+"name": "Richard Bamberger",
+"name_ru": "Рихард Бамбергер",
+"years": "1911–2007",
+"wiki": "https://de.wikipedia.org/wiki/Richard_Bamberger",
+"zone": "answer_cost",
+"idea": {
+"en": "Wiener Sachtextformel (with Vanecek, 1984): reading level = 0.1935·MS + 0.1672·SL + 0.1297·IW − 0.0327·ES − 0.875 (share of 3+ syllable words, sentence length, share of long words, share of one-syllable words).",
+"ru": "Венская формула текста Sachtextformel (с Ванечеком, 1984): ступень чтения = 0,1935·MS + 0,1672·SL + 0,1297·IW − 0,0327·ES − 0,875 (доля слов от 3 слогов, длина предложения, доля длинных слов, доля односложных).",
+"de": "Wiener Sachtextformel (mit Vanecek, 1984): Lesestufe = 0,1935·MS + 0,1672·SL + 0,1297·IW − 0,0327·ES − 0,875 (Anteil dreisilbiger Wörter, Satzlänge, Anteil langer Wörter, Anteil einsilbiger Wörter)."
+},
+"rule": "How hard a German text is to read is a number; answer in the reading level of the person asking, not of the source.",
+"needs": {
+"code": "needs_idea",
+"note": "WSTF1 reading level of German headlines per outlet, once a day; bridge headline_reading_level; needs German headline text per outlet; not computed yet"
+}
+},
+{
+"id": "huffman_da",
+"name": "David A. Huffman",
+"name_ru": "Дэвид А. Хаффман",
+"years": "1925–1999",
+"wiki": "https://en.wikipedia.org/wiki/David_A._Huffman",
+"zone": "answer_cost",
+"idea": {
+"en": "Minimum-redundancy codes (1952): the shortest prefix code has average length at least the entropy and less than one bit above it; the gap is the price of saying it in words instead of the ideal code.",
+"ru": "Коды минимальной избыточности (1952): кратчайший префиксный код имеет среднюю длину не меньше энтропии и меньше чем на бит выше; разрыв — цена того, что сказано словами, а не идеальным кодом.",
+"de": "Codes minimaler Redundanz (1952): Der kürzeste Präfixcode hat eine mittlere Länge von mindestens der Entropie und weniger als ein Bit darüber; die Lücke ist der Preis des Sagens in Worten."
+},
+"rule": "What a message costs is bounded below by the entropy of what it can say; compare the day's mix of speech acts with that bound.",
+"needs": {
+"code": "needs_idea",
+"note": "average Huffman code length (bits per headline) for the day's mix of five speech-act classes against its entropy, once a day; bridge day_message_cost; not computed yet"
+}
+},
+{
+"id": "mann_hb",
+"name": "Henry B. Mann",
+"name_ru": "Генри Б. Манн",
+"years": "1905–2000",
+"wiki": "https://en.wikipedia.org/wiki/Henry_Mann",
+"zone": "rumour_vs_fact",
+"idea": {
+"en": "Nonparametric tests against trend (Econometrica, 1945): rank correlation of values with time, null hypothesis no trend; a headline that says 'rising' or 'falling' can be tested against the series it is about.",
+"ru": "Непараметрические критерии тренда (Econometrica, 1945): ранговая корреляция значений со временем, нулевая гипотеза — тренда нет; заголовок «растёт» или «падает» проверяется по ряду, о котором он.",
+"de": "Nichtparametrische Tests auf Trend (Econometrica, 1945): Rangkorrelation der Werte mit der Zeit, Nullhypothese kein Trend; eine Schlagzeile «steigt» oder «fällt» lässt sich an der zugehörigen Reihe prüfen."
+},
+"rule": "'Rising' or 'falling' in a headline is a claim about a series; test the series for trend before repeating it.",
+"needs": {
+"code": "needs_idea",
+"note": "tau and p of Mann trend over 7 days for the series a 'rising/falling' headline is about (water level, price, NO2), once a day; bridge headline_trend_check; not computed yet"
+}
+},
+{
+"id": "daley_dj",
+"name": "Daryl J. Daley",
+"name_ru": "Дэрил Дж. Дэйли",
+"years": "1939–2023",
+"wiki": "https://en.wikipedia.org/wiki/Rumor_spread_in_social_network",
+"zone": "side_effects",
+"idea": {
+"en": "Daley–Kendall rumour model (Nature 1964, 'Stochastic rumours' 1965): the spreader goes quiet on meeting someone who already knows, so the story stops spreading before everyone has heard it; the final share who heard is about 0.8 almost whatever the start.",
+"ru": "Модель слуха Дэйли–Кендалла (Nature 1964, «Stochastic rumours» 1965): рассказчик замолкает, встретив того, кто уже знает, поэтому история перестаёт расходиться раньше, чем её услышат все; итоговая доля узнавших около 0,8 почти при любом старте.",
+"de": "Daley-Kendall-Gerüchtmodell (Nature 1964, „Stochastic rumours“ 1965): Wer weitererzählt, verstummt beim Treffen auf einen Wissenden, die Geschichte endet vor allen Hörern; der Endanteil der Wissenden liegt bei etwa 0,8 fast unabhängig vom Start."
+},
+"rule": "A story that stops far below the share a rumour would reach was put down early; compare the outlets that carried it with that figure.",
+"needs": {
+"code": "needs_idea",
+"note": "share of tracked outlets that carried a radar story against 0.8; stopped far below means put down early; bridge rumour_stops_early; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

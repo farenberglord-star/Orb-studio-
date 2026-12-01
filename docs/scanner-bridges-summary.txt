@@ -275,7 +275,13 @@ rain_to_river_lag | idea | horton_re,theis_cv,tobler_w,nyquist_h
 missing_run_vs_check | idea | peterson_ww,duncan_aj,shewhart,nelson_ls
 race_to_publish | sensor | hotelling_h,stigler_gj,mooers,coase,hirshleifer_j
 peak_price_pays_capacity | sensor | boiteux_m,steiner_po,lerner_a,koopmans_t
-reading_lifetime_from_spread | idea | junge_c,kalman,lexis
+reading_lifetime_from_spread | idea | junge_c,kalman,lexis,bartlett_ms
+rain_model_vs_gauge | idea | nash_je,leamer,kalman,craik_kj
+station_from_neighbours | idea | krige_dg,tobler_w,matern_b,kalman
+headline_reading_level | idea | bamberger_r,dale_e,flesch_r,mendenhall_tc
+day_message_cost | idea | huffman_da,mooers,baumol_w
+headline_trend_check | idea | mann_hb,kendall,gumbel,hazen_a
+rumour_stops_early | idea | daley_dj,kendall_dg,schmidt_j,bass_f,naroll_r,weibull_w
 rating_curve_slope | idea | strickler_a,thom_r,hurst_he
 headline_hard_words | idea | dale_e,flesch_r,mendenhall_tc,zipf
 verbs_or_adjectives | idea | busemann_ap,vendler_z,searle,arutyunova_nd

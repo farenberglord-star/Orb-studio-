@@ -708,3 +708,10 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 
 ## 01.12.2026 — страницы для людей: воздух и пыльца, ампель на радиации
 /luft-pollen-heute (немецкая страница: NO2/PM10/PM2.5 станции Hamburg Stresemannstraße и индекс пыльцы DWD по региону). Ампель: воздух — шесть ступеней EAQI (EEA, почасовые границы, сверены по airindex.eea.europa.eu/AQI) свёрнуты в 4 цвета (gut+befriedigend зелёный, mäßig жёлтый, schlecht оранжевый, sehr schlecht+extrem красный), общий цвет — худший; пыльца — индекс DWD 0–3 → зелёный/жёлтый/оранжевый/красный. На /strahlung-heute ампель по отношению к своему нормалю станции (≤1,5 зелёный, ≤3 жёлтый, >3 красный) — шкала Orb Studio, пометка «не официальная». Пояснения простым языком на обеих страницах.
+
+## 01.12.2026 (вечер): общая партия Грока + Лиана, 7 карточек, 6 мостиков
+- Лиана (без приложенных файлов): Cronbach, Theis, Horton — дубли, Guttman — в memory-waiting; Van der Woude пропустила. Новых нет. Вопросов людей без id и без ссылок.
+- Грок: 9 имён, из них NEW 7 заведены (bartlett_ms — тёзка Фредерика Бартлетта; nash_je — тёзка Джона Нэша; krige_dg, bamberger_r, huffman_da, mann_hb, daley_dj). Смерти сверены: Bartlett 8.1.2002 (ODNB, Royal Society), Nash 2000 (AGU, некролог J. Hydrol.), Pardé 14.6.1973 (geneastar, статья 1994), Daley 2023 (INFORMS, Cambridge); Krige/Bamberger/Huffman/Mann по ссылкам Грока без расхождений с известным. Sherman: смерть не подтверждена → memory-waiting; Pardé → memory-waiting (нужен пост с Q).
+- У Нэша и Дэйли нет статьи в Википедии: ссылка ведёт на страницу о коэффициенте / модели слуха (тест требует Википедию).
+- Мостики: reading_lifetime_from_spread + bartlett_ms (number), rain_model_vs_gauge, station_from_neighbours, headline_reading_level, day_message_cost, headline_trend_check, rumour_stops_early — все idea с number. Open-Meteo некоммерческий: для rain_model_vs_gauge нужна проверка лицензии.
+- Воздух: 16 станций UBA и выбор станции на /luft-pollen-heute.
