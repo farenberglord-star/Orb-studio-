@@ -4,7 +4,7 @@ heavy_tails | sensor | pareto,mandelbrot,chebyshev,lorenz,johnson_nl
 cost_of_error | sensor | pearson,savage,snedecor,wedderburn_r,levi_i
 not_significant | sensor | cohen,mooers,gosset,howard
 own_confidence | sensor | harman,festinger,lindley,burkov
-radar_noise | sensor | griliches,polyak,trackrecord
+radar_noise | sensor | griliches,polyak,trackrecord,jones_rc
 familiar_true | rule | zajonc,kasperson,galbraith,le_bon_g
 smooth_not_understanding | rule | weizenbaum,dreyfus,naur,stebbing_ls
 false_premise | rule | strawson,nozick,schopenhauer,bentham

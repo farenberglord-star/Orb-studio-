@@ -10,7 +10,7 @@ export const CRYSTAL_BRIDGES = [
   B("cost_of_error", "Cost of error", "Цена ошибки", "measurement_error", "sensor", ["pearson", "savage", "snedecor", "wedderburn_r", "levi_i"], { sensor: "pearson" }),
   B("not_significant", "Not significant ≠ no effect", "Незначимо ≠ нет эффекта", "answer_cost", "sensor", ["cohen", "mooers", "gosset", "howard"], { sensor: "cohen" }),
   B("own_confidence", "Is our own confidence honest", "Честна ли наша уверенность", "own_limits", "sensor", ["harman", "festinger", "lindley", "burkov"], { sensor: "harman" }),
-  B("radar_noise", "Radar noise", "Шум радара", "measurement_error", "sensor", ["griliches", "polyak", "trackrecord"], { sensor: "trackrecord" }),
+  B("radar_noise", "Radar noise", "Шум радара", "measurement_error", "sensor", ["griliches", "polyak", "trackrecord", "jones_rc"], { sensor: "trackrecord" }),
   B("familiar_true", "The familiar feels true", "Привычное кажется правдой", "rumour_vs_fact", "rule", ["zajonc", "kasperson", "galbraith", "le_bon_g"]),
   B("smooth_not_understanding", "Smoothness ≠ understanding", "Гладкость ≠ понимание", "own_limits", "rule", ["weizenbaum", "dreyfus", "naur", "stebbing_ls"]),
   B("false_premise", "False premise", "Ложная посылка", "rumour_vs_fact", "rule", ["strawson", "nozick", "schopenhauer", "bentham"]),

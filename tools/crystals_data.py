@@ -2440,6 +2440,8 @@ C = [
  'A value that repeats is not a second proof: the same key, headline or hash seen twice counts once.'),
 ('johnson_nl', 'Norman L. Johnson', 'Норман Л. Джонсон', '1917–2004', 'https://en.wikipedia.org/wiki/Norman_Lloyd_Johnson', 'measurement_error', 'British-American statistician; in his 1949 Biometrika paper on systems of frequency curves he described skewed, heavy-tailed data by transforming the normal curve (Johnson SU).', 'Британо-американский статистик; в статье 1949 года (Biometrika) описал скошенные данные с тяжёлыми хвостами преобразованием нормальной кривой (Johnson SU).', 'Britisch-amerikanischer Statistiker; beschrieb 1949 in Biometrika schiefe Daten mit schweren Rändern durch Umformung der Normalkurve (Johnson SU).',
  'Do not assume a bell curve: say how skewed the numbers are and how heavy the tails, then judge a jump against that shape.'),
+('jones_rc', 'R. Clark Jones', 'Р. Кларк Джонс', '1916–2004', 'https://en.wikipedia.org/wiki/Robert_Clark_Jones', 'measurement_error', 'American physicist (Bell Labs, then Polaroid 1944-1982); in "Factors of Merit for Radiation Detectors" (1949) he proposed comparing detectors by their signal against their own noise, not by raw output.', 'Американский физик (Bell Labs, затем Polaroid 1944–1982); в «Factors of Merit for Radiation Detectors» (1949) предложил сравнивать детекторы по сигналу относительно собственного шума, а не по сырому отклику.', 'Amerikanischer Physiker (Bell Labs, dann Polaroid 1944-1982); schlug 1949 in "Factors of Merit for Radiation Detectors" vor, Detektoren am Signal im Verhältnis zu ihrem eigenen Rauschen zu messen, nicht am rohen Ausschlag.',
+ 'Compare two sources by the signal against each one\'s own noise, not by the raw size of the change.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3190,3 +3192,4 @@ NEEDS['league_aw'] = ('needs_idea', 'a plain go/hold state at the end of an answ
 NEEDS['kerckhoffs_a'] = ('needs_idea', 'open method, secret only the key; bridge open_method_only_key; rule without number')
 NEEDS['vernam_gs'] = ('needs_idea', 'repeated value counts once; bridge hash_before_count; the once-only key rule is joint with Mauborgne')
 NEEDS['johnson_nl'] = ('covered', 'shape of series: skew and tail weight; bridge heavy_tails')
+NEEDS['jones_rc'] = ('covered', 'jump size against the series own usual wobble; bridge radar_noise')

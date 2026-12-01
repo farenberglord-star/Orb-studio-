@@ -17204,6 +17204,24 @@ export const CRYSTALS = [
 "code": "covered",
 "note": "shape of series: skew and tail weight; bridge heavy_tails"
 }
+},
+{
+"id": "jones_rc",
+"name": "R. Clark Jones",
+"name_ru": "Р. Кларк Джонс",
+"years": "1916–2004",
+"wiki": "https://en.wikipedia.org/wiki/Robert_Clark_Jones",
+"zone": "measurement_error",
+"idea": {
+"en": "American physicist (Bell Labs, then Polaroid 1944-1982); in \"Factors of Merit for Radiation Detectors\" (1949) he proposed comparing detectors by their signal against their own noise, not by raw output.",
+"ru": "Американский физик (Bell Labs, затем Polaroid 1944–1982); в «Factors of Merit for Radiation Detectors» (1949) предложил сравнивать детекторы по сигналу относительно собственного шума, а не по сырому отклику.",
+"de": "Amerikanischer Physiker (Bell Labs, dann Polaroid 1944-1982); schlug 1949 in \"Factors of Merit for Radiation Detectors\" vor, Detektoren am Signal im Verhältnis zu ihrem eigenen Rauschen zu messen, nicht am rohen Ausschlag."
+},
+"rule": "Compare two sources by the signal against each one's own noise, not by the raw size of the change.",
+"needs": {
+"code": "covered",
+"note": "jump size against the series own usual wobble; bridge radar_noise"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
