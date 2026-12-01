@@ -1,0 +1,933 @@
+# Список карточек библиотеки кристаллов (id | имя | годы | зона). В поле «карточки» используй ТОЛЬКО эти id. id мостиков (из scanner-bridges-summary.txt) в это поле не подставлять.
+# Обновлено 01.12.2026
+belnap | Nuel Belnap | 1930–2024 | stale_data
+astrom | Karl Johan Åström | 1934–2026 | stale_data
+minker | Jack Minker | 1927–2021 | stale_data
+groenendijk | Jeroen Groenendijk | 1949–2023 | stale_data
+dagum | Estelle Bee Dagum | 1935–2026 | stale_data
+lorden | Gary Lorden | 1941–2023 | stale_data
+sims | Christopher A. Sims | 1942–2026 | stale_data
+ljung | Greta M. Ljung | 1941–2024 | stale_data
+tiao | George C. Tiao | 1933–2026 | stale_data
+cleveland | William S. Cleveland | 1943–2026 | stale_data
+welch | Lloyd R. Welch | 1927–2023 | stale_data
+shumway | Robert H. Shumway | 1936–2025 | stale_data
+zdonik | Stanley Zdonik | 1947–2026 | stale_data
+belady | László Bélády | 1928–2021 | stale_data
+roggen | Ingar Roggen | 1934–2023 | stale_data
+jury | Eliahu I. Jury | 1923–2020 | stale_data
+wonham | W. M. Wonham | 1934–2023 | stale_data
+bonomi | Andrea Bonomi | 1940–2025 | stale_data
+rissanen | Jorma Rissanen | 1932–2020 | one_model
+schmeidler | David Schmeidler | 1939–2022 | own_limits
+mallows | Colin Lingwood Mallows | 1930–2023 | one_model
+leamer |  |  | one_model
+eicker | Friedhelm Eicker | 1927–2022 | one_model
+titterington | Mike Titterington | 1945–2023 | one_model
+morrison | Margaret Morrison | 1954–2021 | one_model
+leonard | Thomas H. Leonard | 1948–2023 | one_model
+friedman | Michael Friedman | 1947–2025 | one_model
+shapiro | Samuel Sanford Shapiro | 1930–2023 | one_model
+deely | John J. Deely | 1933–2025 | one_model
+glejser | Herbert Glejser | 1938–2024 | one_model
+hollander | Myles Hollander | 1941–2025 | one_model
+massam | Hélène Massam | –2020 | one_model
+dudley | Richard M. Dudley | 1938–2020 | one_model
+kashyap | Rangasami L. Kashyap | 1938–2022 | one_model
+athans | Michael Athans | 1937–2020 | one_model
+guesnerie | Roger Guesnerie | 1943–2026 | one_model
+goldman | Alvin Goldman | 1938–2024 | rumour_vs_fact
+gettier | Edmund Gettier | 1927–2021 | rumour_vs_fact
+woods | John Woods | 1937–2024 | rumour_vs_fact
+rescher | Nicholas Rescher | 1928–2024 | rumour_vs_fact
+harding | Sandra Harding | 1935–2025 | rumour_vs_fact
+bunge | Mario Bunge | 1919–2020 | rumour_vs_fact
+laudan | Larry Laudan | 1941–2022 | rumour_vs_fact
+agassi | Joseph Agassi | 1927–2023 | rumour_vs_fact
+corcoran | John Corcoran | 1937–2021 | rumour_vs_fact
+bealer | George Bealer | 1944–2025 | rumour_vs_fact
+frazier | Kendrick Frazier | 1942–2022 | rumour_vs_fact
+kripke | Saul Kripke | 1940–2022 | rumour_vs_fact
+latour | Bruno Latour | 1947–2022 | rumour_vs_fact
+krausz | Michael Krausz | 1942–2025 | rumour_vs_fact
+passeron | Jean-Claude Passeron | 1930–2026 | rumour_vs_fact
+tuomela | Raimo Tuomela | 1940–2020 | rumour_vs_fact
+decruz | Helen De Cruz | 1978–2025 | rumour_vs_fact
+higham | Nicholas Higham | 1961–2024 | measurement_error
+hambleton | Ronald K. Hambleton | 1943–2022 | measurement_error
+babuska | Ivo Babuška | 1926–2023 | measurement_error
+mislevy | Robert J. Mislevy | 1950–2025 | measurement_error
+mellenbergh | Gideon J. Mellenbergh | 1938–2021 | measurement_error
+winkler | William E. Winkler | 1946–2022 | look_alike
+li_tianchu | Li Tianchu | 1945–2022 | measurement_error
+woodcock | Richard Woodcock | 1928–2024 | measurement_error
+byrne | Barbara M. Byrne | 1935–2020 | measurement_error
+bailar | Barbara Bailar | 1935–2023 | measurement_error
+bhat | U. Narayan Bhat | 1934–2021 | measurement_error
+zupko | Ronald Edward Zupko | 1938–2021 | measurement_error
+hagenauer |  |  | measurement_error
+pless | Vera Pless | 1931–2020 | measurement_error
+skinner | Chris Skinner | 1953–2020 | measurement_error
+pollak | Henry O. Pollak | 1927–2026 | measurement_error
+radner | Roy Radner | 1927–2022 | answer_cost
+whittle | Peter Whittle | 1927–2021 | answer_cost
+berger | Toby Berger | 1940–2022 | answer_cost
+woodroofe | Michael Woodroofe | 1940–2022 | answer_cost
+neil_jones | Neil D. Jones | 1941–2023 | answer_cost
+wynn | Henry Wynn | 1945–2024 | answer_cost
+dreze | Jacques Drèze | 1929–2022 | answer_cost
+herzberg | Agnes M. Herzberg | 1938–2026 | answer_cost
+selman | Alan Selman | 1941–2021 | answer_cost
+chow | Yuan-Shih Chow | 1924–2022 | answer_cost
+kersten | Martin L. Kersten | 1953–2022 | answer_cost
+wets | Roger J-B Wets | 1937–2025 | answer_cost
+davis | Martin Davis | 1928–2023 | answer_cost
+kirillova | Faina Kirillova | 1931–2024 | answer_cost
+mitter | Sanjoy K. Mitter | 1933–2023 | stale_data
+nagao | Makoto Nagao | 1936–2021 | stale_data
+sonnenschein | Hugo F. Sonnenschein | 1940–2021 | one_model
+siljak | Dragoslav D. Šiljak | 1933–2025 | one_model
+fox | John Fox | 1947–2025 | one_model
+burkov | Vladimir Burkov | 1939–2025 | rumour_vs_fact
+antognazza | Maria Rosa Antognazza | 1964–2023 | rumour_vs_fact
+antiseri | Dario Antiseri | 1940–2026 | rumour_vs_fact
+barlow | Richard E. Barlow | 1931–2024 | measurement_error
+borde | Christian Bordé | 1943–2023 | measurement_error
+griffin | Patrick Griffin | –2025 | measurement_error
+roberts | John Roberts | 1945–2026 | side_effects
+fishburn | Peter C. Fishburn | 1936–2021 | answer_cost
+morita | Kenichi Morita | 1949–2025 | answer_cost
+schank | Roger Schank | 1946–2023 | stale_data
+newton_smith | William Newton-Smith | 1943–2023 | stale_data
+paul_david | Paul A. David | 1935–2023 | stale_data
+machamer | Peter K. Machamer | 1942–2023 | one_model
+gintis | Herbert Gintis | 1940–2023 | side_effects
+wilks | Yorick Wilks | 1939–2023 | one_model
+hans_albert | Hans Albert | 1921–2023 | rumour_vs_fact
+scriven | Michael Scriven | 1928–2023 | rumour_vs_fact
+jarvie | Ian Jarvie | 1937–2023 | rumour_vs_fact
+van_emden | Maarten van Emden | 1937–2023 | measurement_error
+markova | Elena Vladimirovna Markova | 1923–2023 | measurement_error
+fleming | Wendell Fleming | 1928–2023 | answer_cost
+emerson | E. Allen Emerson | 1954–2024 | stale_data
+stein | Howard Stein | 1929–2024 | stale_data
+jarke | Matthias Jarke | 1952–2024 | stale_data
+basmann | Robert Basmann | 1926–2024 | one_model
+conway | Richard W. Conway | 1931–2024 | one_model
+cleaveland | Rance Cleaveland | 1961–2024 | one_model
+ruse | Michael Ruse | 1940–2024 | rumour_vs_fact
+depierris | Graciela De Pierris | 1950–2024 | rumour_vs_fact
+cresswell | Max Cresswell | 1939–2024 | rumour_vs_fact
+schweder | Tore Schweder | 1943–2024 | measurement_error
+lynch | Clifford Lynch | 1954–2025 | stale_data
+kurtz | Thomas G. Kurtz | 1941–2025 | stale_data
+gilyarevsky | Ruggero Gilyarevsky | 1929–2025 | stale_data
+abrial | Jean-Raymond Abrial | 1938–2025 | one_model
+benacerraf | Paul Benacerraf | 1930–2025 | one_model
+maxwell | Nicholas Maxwell | 1937–2025 | rumour_vs_fact
+ellis | Brian David Ellis | 1929–2025 | measurement_error
+korte | Bernhard Korte | 1938–2025 | answer_cost
+hoare | Tony Hoare | 1934–2026 | one_model
+morin | Edgar Morin | 1921–2026 | one_model
+smiley | Timothy Smiley | 1930–2026 | one_model
+haack | Susan Haack | 1945–2026 | rumour_vs_fact
+musgrave | Alan Musgrave | 1940–2026 | rumour_vs_fact
+habermas | Jürgen Habermas | 1929–2026 | rumour_vs_fact
+neumann | Peter G. Neumann | 1932–2026 | measurement_error
+stearns | Richard E. Stearns | 1936–2026 | answer_cost
+ramsey | James B. Ramsey | 1937–2021 | one_model
+van_eeden | Constance van Eeden | 1927–2021 | one_model
+margolis | Joseph Margolis | 1924–2021 | one_model
+boyd | Richard Boyd | 1942–2021 | rumour_vs_fact
+dunn | J. Michael Dunn | 1941–2021 | rumour_vs_fact
+blackwell | Richard J. Blackwell | 1929–2021 | rumour_vs_fact
+savitch | Walter Savitch | 1943–2021 | answer_cost
+mellor | Hugh Mellor | 1938–2020 | stale_data
+curras | Emilia Currás | 1927–2020 | stale_data
+giere | Ronald Giere | 1938–2020 | one_model
+richter | Michael M. Richter | 1938–2020 | one_model
+giorello | Giulio Giorello | 1945–2020 | rumour_vs_fact
+caws | Peter Caws | 1931–2020 | rumour_vs_fact
+freksa | Christian Freksa | 1950–2020 | stale_data
+rueger | Bernhard Rüger | 1942–2025 | stale_data
+schloegl | Christian Schlögl | 1961–2024 | stale_data
+bunke | Olaf Bunke | 1935–2021 | one_model
+kambartel | Friedrich Kambartel | 1935–2022 | rumour_vs_fact
+laitko | Hubert Laitko | 1935–2024 | rumour_vs_fact
+lahuti | Delir Lahuti | 1934–2022 | rumour_vs_fact
+rinne | Horst Rinne | 1939–2023 | measurement_error
+woeginger | Gerhard Woeginger | 1964–2022 | answer_cost
+schnorr | Claus Peter Schnorr | 1943–2025 | answer_cost
+trzesicki | Kazimierz Trzęsicki | 1947–2025 | stale_data
+domanski | Czesław Domański | 1943–2026 | one_model
+dowek | Gilles Dowek | 1966–2025 | one_model
+vaduva | Ion Văduva | 1936–2023 | one_model
+michel_meyer | Michel Meyer | 1950–2022 | rumour_vs_fact
+lecourt | Dominique Lecourt | 1944–2022 | rumour_vs_fact
+chajda | Jan Chajda | 1939–2022 | measurement_error
+ogryczak | Włodzimierz Ogryczak | 1951–2020 | answer_cost
+vuillemin | Jean Vuillemin | 1947–2026 | answer_cost
+galves | Antonio Galves | 1947–2023 | stale_data
+da_costa | Newton da Costa | 1929–2024 | one_model
+lolli | Gabriele Lolli | 1942–2025 | one_model
+parrini | Paolo Parrini | 1943–2020 | rumour_vs_fact
+torretti | Roberto Torretti | 1930–2022 | rumour_vs_fact
+alsina | Claudi Alsina | 1952–2025 | measurement_error
+perez_jimenez | Mario de Jesús Pérez Jiménez | 1948–2025 | answer_cost
+gambarelli | Gianfranco Gambarelli | 1946–2026 | side_effects
+elmasri | Ramez Elmasri | 1950–2022 | stale_data
+wang_peizhuang | Wang Peizhuang | 1936–2025 | one_model
+al_hasadi | Najib al-Hasadi | 1952–2025 | rumour_vs_fact
+ning_jinsheng | Ning Jinsheng | 1932–2020 | measurement_error
+rosenblatt | Murray Rosenblatt | 1926–2019 | stale_data
+benzecri | Jean-Paul Benzécri | 1932–2019 | one_model
+gruenbaum | Adolf Grünbaum | 1923–2018 | rumour_vs_fact
+gayon | Jean Gayon | 1949–2018 | rumour_vs_fact
+casari | Ettore Casari | 1933–2019 | rumour_vs_fact
+wuketits | Franz M. Wuketits | 1955–2018 | rumour_vs_fact
+turzeniecka | Danuta Turzeniecka | 1931–2018 | measurement_error
+altman | Doug Altman | 1948–2018 | measurement_error
+lawrence_brown | Lawrence D. Brown | 1940–2018 | answer_cost
+kalinichenko | Leonid Kalinichenko | 1937–2018 | stale_data
+basharin | Gely Basharin | 1927–2018 | stale_data
+pospelov | Dmitry Pospelov | 1932–2019 | one_model
+palyutin | Evgeny Palyutin | 1945–2018 | one_model
+minlos | Robert Minlos | 1931–2018 | one_model
+stepin | Vyacheslav Stepin | 1934–2018 | rumour_vs_fact
+ivin | Alexander Ivin | 1939–2018 | rumour_vs_fact
+rakitov | Anatoly Rakitov | 1928–2019 | rumour_vs_fact
+popovich | Myroslav Popovych | 1930–2018 | rumour_vs_fact
+kovalenko | Igor Kovalenko | 1935–2019 | measurement_error
+golshtein | Evgeny Golshtein | 1931–2018 | answer_cost
+uspensky | Vladimir Uspensky | 1930–2018 | answer_cost
+boltyansky | Vladimir Boltyansky | 1925–2019 | answer_cost
+raessler | Susanne Rässler | 1962–2018 | stale_data
+manna | Zohar Manna | 1939–2018 | stale_data
+bucy | Richard S. Bucy | 1935–2019 | stale_data
+hampel | Frank Hampel | 1941–2018 | one_model
+troelstra | Anne Troelstra | 1939–2019 | one_model
+hoering | Walter Hoering | 1933–2019 | rumour_vs_fact
+detlefsen | Michael Detlefsen | 1948–2019 | rumour_vs_fact
+harre | Rom Harré | 1927–2019 | rumour_vs_fact
+pfanzagl | Johann Pfanzagl | 1928–2019 | measurement_error
+busch | Paul Busch | 1955–2018 | measurement_error
+winograd | Shmuel Winograd | 1936–2019 | answer_cost
+guddat | Jürgen Guddat | 1941–2018 | answer_cost
+skala | Heinz J. Skala | 1942–2019 | answer_cost
+kalman | Rudolf E. Kálmán | 1930–2016 | stale_data
+forrester | Jay W. Forrester | 1918–2016 | stale_data
+zadeh | Lotfi A. Zadeh | 1921–2017 | one_model
+karpenko | Alexander S. Karpenko | 1946–2017 | one_model
+bershtein | Leonid S. Bershtein | 1941–2015 | one_model
+hintikka | Jaakko Hintikka | 1929–2015 | own_limits
+voevodsky | Vladimir Voevodsky | 1966–2017 | rumour_vs_fact
+pushkin | Sergey B. Pushkin | 1925–2015 | measurement_error
+trakhtenbrot | Boris Trakhtenbrot | 1921–2016 | own_limits
+sigal | Izrail Kh. Sigal | 1938–2016 | answer_cost
+arrow | Kenneth Arrow | 1921–2017 | answer_cost
+levenshtein | Vladimir Levenshtein | 1935–2017 | look_alike
+freivalds | Rūsiņš Freivalds | 1942–2016 | measurement_error
+minsky | Marvin Minsky | 1927–2016 | one_model
+fodor | Jerry Fodor | 1935–2017 | rumour_vs_fact
+takacs | Lajos Takács | 1924–2015 | stale_data
+gottwald | Siegfried Gottwald | 1943–2015 | one_model
+weichselberger | Kurt Weichselberger | 1929–2016 | one_model
+vopenka | Petr Vopěnka | 1935–2015 | one_model
+janich | Peter Janich | 1942–2016 | rumour_vs_fact
+kanitscheider | Bernulf Kanitscheider | 1939–2017 | rumour_vs_fact
+putnam | Hilary Putnam | 1926–2016 | rumour_vs_fact
+gy | Pierre Gy | 1924–2015 | measurement_error
+rottlaender | Rolf C. A. Rottländer | 1932–2016 | look_alike
+mueller_merbach | Heiner Müller-Merbach | 1936–2015 | answer_cost
+krabs | Werner Krabs | 1934–2017 | side_effects
+garfield | Eugene Garfield | 1925–2017 | rumour_vs_fact
+dahlberg | Ingetraut Dahlberg | 1927–2017 | answer_cost
+dreyfus | Hubert Dreyfus | 1929–2017 | own_limits
+robinson | John Alan Robinson | 1930–2016 | rumour_vs_fact
+wille | Rudolf Wille | 1937–2017 | look_alike
+henrichs | Norbert Henrichs | 1935–2016 | answer_cost
+malinvaud | Edmond Malinvaud | 1923–2015 | one_model
+marquard | Odo Marquard | 1928–2015 | one_model
+maris | Bernard Maris | 1946–2015 | one_model
+montagna | Franco Montagna | 1948–2015 | rumour_vs_fact
+bruel | Per V. Brüel | 1915–2015 | measurement_error
+matousek | Jiří Matoušek | 1963–2015 | answer_cost
+nash | John F. Nash | 1928–2015 | side_effects
+beck | Ulrich Beck | 1944–2015 | side_effects
+lamfalussy | Alexandre Lamfalussy | 1929–2015 | measurement_error
+schelling | Thomas Schelling | 1921–2016 | side_effects
+naur | Peter Naur | 1928–2016 | own_limits
+zeeman | Christopher Zeeman | 1925–2016 | one_model
+eco | Umberto Eco | 1932–2016 | look_alike
+shapley | Lloyd Shapley | 1923–2016 | one_model
+mackay | David J. C. MacKay | 1967–2016 | measurement_error
+golomb | Solomon W. Golomb | 1932–2016 | answer_cost
+toffler | Alvin Toffler | 1928–2016 | answer_cost
+suppes | Patrick Suppes | 1922–2014 | measurement_error
+fillmore | Charles J. Fillmore | 1929–2014 | look_alike
+lowe | E. J. Lowe | 1950–2014 | look_alike
+hall | Stuart Hall | 1932–2014 | side_effects
+coase | Ronald Coase | 1910–2013 | side_effects
+box | George E. P. Box | 1919–2013 | one_model
+lindley | Dennis Lindley | 1923–2013 | own_limits
+buchanan | James M. Buchanan | 1919–2013 | side_effects
+fogel | Robert Fogel | 1926–2013 | one_model
+klein | Lawrence Klein | 1920–2013 | one_model
+geach | Peter Geach | 1916–2013 | look_alike
+ostrom | Elinor Ostrom | 1933–2012 | side_effects
+thurston | William Thurston | 1946–2012 | own_limits
+barcan_marcus | Ruth Barcan Marcus | 1921–2012 | look_alike
+hirschman | Albert O. Hirschman | 1915–2012 | side_effects
+feferman | Solomon Feferman | 1928–2016 | own_limits
+smullyan | Raymond Smullyan | 1919–2017 | own_limits
+takeuti | Gaisi Takeuti | 1926–2017 | own_limits
+rogers | Hartley Rogers Jr. | 1926–2015 | own_limits
+cooper | S. Barry Cooper | 1943–2015 | own_limits
+willard | Dan Willard | 1948–2023 | own_limits
+midgley | Mary Midgley | 1919–2018 | own_limits
+lucas | John Lucas | 1929–2020 | own_limits
+mccarthy | John McCarthy | 1927–2011 | side_effects
+dummett | Michael Dummett | 1925–2011 | own_limits
+garfinkel | Harold Garfinkel | 1917–2011 | look_alike
+goldratt | Eliyahu M. Goldratt | 1947–2011 | side_effects
+mcmullin | Ernan McMullin | 1924–2011 | own_limits
+milner | Robin Milner | 1934–2010 | look_alike
+dawes | Robyn Dawes | 1936–2010 | own_limits
+foot | Philippa Foot | 1920–2010 | side_effects
+turchin | Valentin Turchin | 1931–2010 | own_limits
+mandelbrot | Benoit Mandelbrot | 1924–2010 | own_limits
+gardner | Martin Gardner | 1914–2010 | rumour_vs_fact
+perrow | Charles Perrow | 1925–2019 | side_effects
+jervis | Robert Jervis | 1940–2021 | side_effects
+rosenthal | Robert Rosenthal | 1933–2024 | side_effects
+scott_jc | James C. Scott | 1936–2024 | side_effects
+selten | Reinhard Selten | 1930–2016 | side_effects
+shubik | Martin Shubik | 1926–2018 | side_effects
+holling | C. S. Holling | 1930–2019 | side_effects
+raiffa | Howard Raiffa | 1924–2016 | side_effects
+apresyan | Yuri Apresyan | 1930–2024 | look_alike
+paducheva | Elena Paducheva | 1935–2019 | look_alike
+zaliznyak | Andrey Zaliznyak | 1935–2017 | look_alike
+saracevic | Tefko Saracevic | 1930–2024 | look_alike
+kilgarriff | Adam Kilgarriff | 1960–2015 | look_alike
+kay | Martin Kay | 1935–2021 | look_alike
+rey | Alain Rey | 1928–2020 | look_alike
+hutchins | W. John Hutchins | 1939–2021 | look_alike
+hanks | Patrick Hanks | 1940–2024 | look_alike
+fensel | Dieter Fensel | 1960–2024 | look_alike
+lyons | John Lyons | 1932–2020 | look_alike
+pnueli | Amir Pnueli | 1941–2009 | side_effects
+selfridge | Oliver Selfridge | 1926–2009 | look_alike
+ackoff | Russell L. Ackoff | 1919–2009 | side_effects
+granger | Clive Granger | 1934–2009 | one_model
+naess | Arne Næss | 1912–2009 | look_alike
+hymes | Dell Hymes | 1927–2009 | side_effects
+hurwicz | Leonid Hurwicz | 1917–2008 | side_effects
+weizenbaum | Joseph Weizenbaum | 1923–2008 | own_limits
+lorenz | Edward N. Lorenz | 1917–2008 | own_limits
+lederberg | Joshua Lederberg | 1925–2008 | own_limits
+tilly | Charles Tilly | 1929–2008 | rumour_vs_fact
+zajonc | Robert Zajonc | 1923–2008 | rumour_vs_fact
+sparck_jones | Karen Spärck Jones | 1935–2007 | look_alike
+watzlawick | Paul Watzlawick | 1921–2007 | side_effects
+rorty | Richard Rorty | 1931–2007 | own_limits
+douglas_m | Mary Douglas | 1921–2007 | look_alike
+rapoport | Anatol Rapoport | 1911–2007 | side_effects
+friedman_m | Milton Friedman | 1912–2006 | side_effects
+galbraith | John Kenneth Galbraith | 1908–2006 | rumour_vs_fact
+geertz | Clifford Geertz | 1926–2006 | look_alike
+strawson | P. F. Strawson | 1919–2006 | own_limits
+jacobs | Jane Jacobs | 1916–2006 | side_effects
+koselleck | Reinhart Koselleck | 1923–2006 | look_alike
+dantzig | George Dantzig | 1914–2005 | own_limits
+breiman | Leo Breiman | 1928–2005 | one_model
+ricoeur | Paul Ricœur | 1913–2005 | look_alike
+mayr | Ernst Mayr | 1904–2005 | one_model
+edwards_w | Ward Edwards | 1927–2005 | own_limits
+derrida | Jacques Derrida | 1930–2004 | look_alike
+maynard_smith | John Maynard Smith | 1920–2004 | side_effects
+bobbio | Norberto Bobbio | 1909–2004 | own_limits
+churchman | C. West Churchman | 1913–2004 | side_effects
+iverson | Kenneth E. Iverson | 1920–2004 | look_alike
+davidson_d | Donald Davidson | 1917–2003 | look_alike
+von_wright | Georg Henrik von Wright | 1916–2003 | side_effects
+williams_b | Bernard Williams | 1929–2003 | own_limits
+needham | Roger Needham | 1935–2003 | look_alike
+modigliani | Franco Modigliani | 1918–2003 | look_alike
+postman | Neil Postman | 1931–2003 | own_limits
+said_e | Edward Said | 1935–2003 | look_alike
+dijkstra | Edsger W. Dijkstra | 1930–2002 | own_limits
+rawls | John Rawls | 1921–2002 | side_effects
+nozick | Robert Nozick | 1938–2002 | own_limits
+bourdieu | Pierre Bourdieu | 1930–2002 | side_effects
+gadamer | Hans-Georg Gadamer | 1900–2002 | look_alike
+von_foerster | Heinz von Foerster | 1911–2002 | side_effects
+jeffrey_r | Richard Jeffrey | 1926–2002 | own_limits
+gould | Stephen Jay Gould | 1941–2002 | one_model
+simon_ha | Herbert A. Simon | 1916–2001 | answer_cost
+shannon | Claude Shannon | 1916–2001 | measurement_error
+lewis_d | David Lewis | 1941–2001 | look_alike
+anscombe | G. E. M. Anscombe | 1919–2001 | side_effects
+varela | Francisco Varela | 1946–2001 | side_effects
+salmon_w | Wesley C. Salmon | 1925–2001 | one_model
+quine | W. V. O. Quine | 1908–2000 | look_alike
+harsanyi | John Harsanyi | 1920–2000 | side_effects
+barwise | Jon Barwise | 1942–2000 | look_alike
+tukey | John Tukey | 1915–2000 | measurement_error
+pike | Kenneth Pike | 1912–2000 | look_alike
+leontief | Wassily Leontief | 1905–1999 | side_effects
+haavelmo | Trygve Haavelmo | 1911–1999 | one_model
+griliches | Zvi Griliches | 1930–1999 | measurement_error
+lancaster | Kelvin Lancaster | 1924–1999 | side_effects
+knorozov | Yuri Knorozov | 1922–1999 | look_alike
+osgood | Charles E. Osgood | 1916–1991 | measurement_error
+hayek | Friedrich Hayek | 1899–1992 | own_limits
+greimas | Algirdas Julien Greimas | 1917–1992 | look_alike
+moles | Abraham Moles | 1920–1992 | stale_data
+harris_z | Zellig Harris | 1909–1992 | look_alike
+skinner_bf | B. F. Skinner | 1904–1990 | own_limits
+konus | Alexander Konüs | 1895–1990 | measurement_error
+elias | Norbert Elias | 1897–1990 | rumour_vs_fact
+lachmann | Ludwig Lachmann | 1906–1990 | one_model
+maslov | Yuri Maslov | 1914–1990 | rumour_vs_fact
+hopper | Grace Hopper | 1906–1992 | answer_cost
+aizerman | Mark Aizerman | 1913–1992 | look_alike
+anders | Günther Anders | 1902–1992 | side_effects
+bertrand | Joseph Bertrand | 1822–1900 | one_model
+sidgwick | Henry Sidgwick | 1838–1900 | side_effects
+max_mueller | Friedrich Max Müller | 1823–1900 | look_alike
+schmidt_j | Johannes Schmidt | 1843–1901 | rumour_vs_fact
+powell | John Wesley Powell | 1834–1902 | side_effects
+gibbs | Josiah Willard Gibbs | 1839–1903 | measurement_error
+tarde | Gabriel Tarde | 1843–1904 | rumour_vs_fact
+tannery | Paul Tannery | 1843–1904 | rumour_vs_fact
+stephen_l | Leslie Stephen | 1832–1904 | stale_data
+abbe | Ernst Abbe | 1840–1905 | own_limits
+weldon | Walter Frank Raphael Weldon | 1860–1906 | measurement_error
+mendeleev | Dmitri Mendeleev | 1834–1907 | own_limits
+kelvin | William Thomson, Lord Kelvin | 1824–1907 | own_limits
+james_w | William James | 1842–1910 | look_alike
+walras | Léon Walras | 1834–1910 | side_effects
+sumner | William Graham Sumner | 1840–1910 | own_limits
+dilthey | Wilhelm Dilthey | 1833–1911 | look_alike
+poincare | Henri Poincaré | 1854–1912 | one_model
+saussure | Ferdinand de Saussure | 1857–1913 | look_alike
+peirce | Charles Sanders Peirce | 1839–1914 | own_limits
+duhem | Pierre Duhem | 1861–1916 | one_model
+lyapunov | Aleksandr Lyapunov | 1857–1918 | one_model
+shakhmatov | Aleksey Shakhmatov | 1864–1920 | rumour_vs_fact
+galton | Francis Galton | 1822–1911 | measurement_error
+binet | Alfred Binet | 1857–1911 | rumour_vs_fact
+lexis | Wilhelm Lexis | 1837–1914 | measurement_error
+muensterberg | Hugo Münsterberg | 1863–1916 | rumour_vs_fact
+weber_m | Max Weber | 1864–1920 | rumour_vs_fact
+helmert | Friedrich Robert Helmert | 1843–1917 | measurement_error
+menger_c | Carl Menger | 1840–1921 | answer_cost
+venn | John Venn | 1834–1923 | one_model
+edgeworth | Francis Ysidro Edgeworth | 1845–1926 | measurement_error
+veblen | Thorstein Veblen | 1857–1929 | look_alike
+marshall_a | Alfred Marshall | 1842–1924 | one_model
+chamberlin | Thomas Chrowder Chamberlin | 1843–1928 | one_model
+durkheim | Émile Durkheim | 1858–1917 | measurement_error
+leskien | August Leskien | 1840–1916 | own_limits
+boehm_bawerk | Eugen von Böhm-Bawerk | 1851–1914 | answer_cost
+klein_f | Felix Klein | 1849–1925 | look_alike
+wallas | Graham Wallas | 1858–1932 | rumour_vs_fact
+follett | Mary Parker Follett | 1868–1933 | answer_cost
+schlick | Moritz Schlick | 1882–1936 | rumour_vs_fact
+sapir | Edward Sapir | 1884–1939 | look_alike
+pearson_k | Karl Pearson | 1857–1936 | one_model
+bortkiewicz | Ladislaus Bortkiewicz | 1868–1931 | measurement_error
+gosset | William Sealy Gosset | 1876–1937 | measurement_error
+ramsey_f | Frank Ramsey | 1903–1930 | own_limits
+whitehead | Alfred North Whitehead | 1861–1947 | one_model
+schumpeter | Joseph Schumpeter | 1883–1950 | one_model
+fisher_i | Irving Fisher | 1867–1947 | own_limits
+keynes | John Maynard Keynes | 1883–1946 | side_effects
+spearman | Charles Spearman | 1863–1945 | measurement_error
+neurath | Otto Neurath | 1882–1945 | own_limits
+eddington | Arthur Eddington | 1882–1944 | measurement_error
+whorf | Benjamin Lee Whorf | 1897–1941 | look_alike
+wittgenstein | Ludwig Wittgenstein | 1889–1951 | look_alike
+borel | Émile Borel | 1871–1956 | own_limits
+reichenbach | Hans Reichenbach | 1891–1953 | one_model
+von_neumann | John von Neumann | 1903–1957 | side_effects
+bowley | Arthur Lyon Bowley | 1869–1957 | measurement_error
+mises_r | Richard von Mises | 1883–1953 | measurement_error
+thorndike | Edward Thorndike | 1874–1949 | look_alike
+buehler | Karl Bühler | 1879–1963 | rumour_vs_fact
+wiener | Norbert Wiener | 1894–1964 | side_effects
+carnap | Rudolf Carnap | 1891–1970 | one_model
+fisher_r | Ronald Fisher | 1890–1962 | measurement_error
+allport | Gordon Allport | 1897–1967 | rumour_vs_fact
+cantril | Hadley Cantril | 1906–1969 | rumour_vs_fact
+richardson_lf | Lewis Fry Richardson | 1881–1953 | measurement_error
+lakatos | Imre Lakatos | 1922–1974 | one_model
+piaget | Jean Piaget | 1896–1980 | own_limits
+goedel | Kurt Gödel | 1906–1978 | own_limits
+savage | Leonard Jimmie Savage | 1917–1971 | answer_cost
+frisch | Ragnar Frisch | 1895–1973 | one_model
+phillips_w | Bill Phillips | 1914–1975 | one_model
+snedecor | George W. Snedecor | 1881–1974 | measurement_error
+wedderburn_r | Robert Wedderburn | 1947–1975 | own_limits
+lippmann | Walter Lippmann | 1889–1974 | rumour_vs_fact
+mcluhan | Marshall McLuhan | 1911–1980 | rumour_vs_fact
+barthes | Roland Barthes | 1915–1980 | look_alike
+ryle | Gilbert Ryle | 1900–1976 | look_alike
+polanyi_m | Michael Polanyi | 1891–1976 | own_limits
+bertalanffy | Ludwig von Bertalanffy | 1901–1972 | one_model
+stevens_ss | Stanley Smith Stevens | 1906–1973 | measurement_error
+popper | Karl Popper | 1902–1994 | one_model
+kuhn | Thomas Kuhn | 1922–1996 | one_model
+feyerabend | Paul Feyerabend | 1924–1994 | one_model
+tinbergen | Jan Tinbergen | 1903–1994 | side_effects
+tversky | Amos Tversky | 1937–1996 | look_alike
+hempel | Carl Gustav Hempel | 1905–1997 | one_model
+goodman | Nelson Goodman | 1906–1998 | one_model
+church | Alonzo Church | 1903–1995 | own_limits
+asch | Solomon Asch | 1907–1996 | rumour_vs_fact
+campbell_dt | Donald T. Campbell | 1916–1996 | side_effects
+olson_m | Mancur Olson | 1932–1998 | side_effects
+minsky_h | Hyman Minsky | 1919–1996 | side_effects
+vickrey | William Vickrey | 1914–1996 | answer_cost
+lotman | Yuri Lotman | 1922–1993 | look_alike
+winch | Peter Winch | 1926–1997 | look_alike
+jones_ee | Edward E. Jones | 1926–1993 | one_model
+robinson_j | Joan Robinson | 1903–1983 | one_model
+allen_rgd | R. G. D. Allen | 1906–1983 | measurement_error
+price_dds | Derek de Solla Price | 1922–1983 | stale_data
+woodward_j | Joan Woodward | 1916–1971 | one_model
+mooers | Calvin Mooers | 1919–1994 | answer_cost
+neyman | Jerzy Neyman | 1894–1981 | measurement_error
+mackie | J. L. Mackie | 1917–1981 | one_model
+jenkins_g | Gwilym Jenkins | 1932–1982 | one_model
+goffman | Erving Goffman | 1922–1982 | look_alike
+kendall | Maurice Kendall | 1907–1983 | measurement_error
+tarski | Alfred Tarski | 1901–1983 | own_limits
+de_finetti | Bruno de Finetti | 1906–1985 | own_limits
+kuznets | Simon Kuznets | 1901–1985 | measurement_error
+cramer | Harald Cramér | 1893–1985 | measurement_error
+kolmogorov | Andrey Kolmogorov | 1903–1987 | own_limits
+grice | Paul Grice | 1913–1988 | rumour_vs_fact
+festinger | Leon Festinger | 1919–1989 | own_limits
+kahn_r | Richard Kahn | 1905–1989 | side_effects
+tulving | Endel Tulving | 1927–2023 | own_limits
+naatanen | Risto Näätänen | 1939–2023 | measurement_error
+schaie | K. Warner Schaie | 1928–2023 | stale_data
+kintsch | Walter Kintsch | 1932–2023 | one_model
+vroom | Victor Vroom | 1932–2023 | answer_cost
+parducci | Allen Parducci | 1925–2023 | measurement_error
+baron_r | Reuben M. Baron | 1936–2023 | look_alike
+bregman | Albert Bregman | 1936–2023 | look_alike
+markova_i | Ivana Marková | 1938–2024 | rumour_vs_fact
+shulman | Lee Shulman | 1938–2024 | look_alike
+nesselroade | John Nesselroade | 1936–2024 | measurement_error
+flavell | John H. Flavell | 1928–2025 | look_alike
+reber | Arthur S. Reber | 1940–2025 | own_limits
+reason_j | James Reason | 1938–2025 | side_effects
+mandler_j | Jean Mandler | 1929–2025 | one_model
+smallwood | Jonathan Smallwood | 1975–2025 | own_limits
+das_jp | J. P. Das | 1931–2025 | one_model
+collins_am | Allan M. Collins | 1937–2026 | look_alike
+deci | Edward L. Deci | 1942–2026 | side_effects
+klahr | David Klahr | 1940–2026 | one_model
+goldberg_l | Lewis Goldberg | 1932–2026 | one_model
+bartlett | Frederic Bartlett | 1886–1969 | rumour_vs_fact
+stern_w | William Stern | 1871–1938 | rumour_vs_fact
+ebbinghaus | Hermann Ebbinghaus | 1850–1909 | stale_data
+neisser | Ulric Neisser | 1928–2012 | own_limits
+brown_r | Roger Brown | 1925–1997 | own_limits
+schachter | Stanley Schachter | 1922–1997 | rumour_vs_fact
+cartwright_d | Dorwin Cartwright | 1915–2008 | rumour_vs_fact
+einhorn | Hillel J. Einhorn | 1941–1987 | own_limits
+brunswik | Egon Brunswik | 1903–1955 | measurement_error
+bruner | Jerome Bruner | 1915–2016 | one_model
+wegner | Daniel Wegner | 1948–2013 | rumour_vs_fact
+ross_l | Lee Ross | 1942–2021 | own_limits
+kunda | Ziva Kunda | 1955–2004 | own_limits
+milgram | Stanley Milgram | 1933–1984 | look_alike
+darley | John M. Darley | 1938–2018 | side_effects
+moscovici | Serge Moscovici | 1925–2014 | one_model
+allport_f | Floyd Henry Allport | 1890–1979 | look_alike
+white_dm | David Manning White | 1917–1993 | stale_data
+galtung | Johan Galtung | 1930–2024 | stale_data
+gans | Herbert J. Gans | 1927–2025 | stale_data
+luhmann | Niklas Luhmann | 1927–1998 | one_model
+mccombs | Maxwell McCombs | 1938–2024 | look_alike
+gitlin | Todd Gitlin | 1943–2022 | one_model
+lang_k | Kurt Lang and Gladys Engel Lang | 1924–2019 | look_alike
+cohen_s | Stanley Cohen | 1942–2013 | side_effects
+gamson | William A. Gamson | 1934–2021 | one_model
+boorstin | Daniel J. Boorstin | 1914–2004 | rumour_vs_fact
+epstein_ej | Edward Jay Epstein | 1935–2024 | side_effects
+rosten | Leo Rosten | 1908–1997 | rumour_vs_fact
+merton | Robert K. Merton | 1910–2003 | look_alike
+lazarsfeld | Paul Lazarsfeld | 1901–1976 | one_model
+katz_e | Elihu Katz | 1926–2021 | side_effects
+berelson | Bernard Berelson | 1912–1979 | own_limits
+gerbner | George Gerbner | 1919–2005 | measurement_error
+greenberg_b | Bradley S. Greenberg | 1934–2018 | rumour_vs_fact
+huff | Darrell Huff | 1913–2001 | measurement_error
+meyer_p | Philip Meyer | 1930–2023 | measurement_error
+macdougall | Curtis D. MacDougall | 1903–1985 | own_limits
+osborn | Albert S. Osborn | 1855–1946 | measurement_error
+mccrone | Walter McCrone | 1916–2002 | stale_data
+langlois | Charles-Victor Langlois and Charles Seignobos | 1863–1929 | rumour_vs_fact
+bernheim | Ernst Bernheim | 1850–1942 | rumour_vs_fact
+bloch | Marc Bloch | 1886–1944 | rumour_vs_fact
+nida | Eugene Nida | 1914–2011 | look_alike
+reiss | Katharina Reiss | 1923–2018 | look_alike
+newmark | Peter Newmark | 1916–2011 | look_alike
+chukovsky | Korney Chukovsky | 1882–1969 | look_alike
+montgomery_rh | Robert H. Montgomery | 1872–1953 | measurement_error
+ripley | William Z. Ripley | 1867–1941 | measurement_error
+briloff | Abraham J. Briloff | 1917–2013 | measurement_error
+gilbert_gk | Grove Karl Gilbert | 1843–1918 | answer_cost
+brinton | Willard C. Brinton | 1880–1957 | measurement_error
+bertin | Jacques Bertin | 1918–2010 | measurement_error
+turner_ba | Barry A. Turner | 1937–1995 | side_effects
+rasmussen_j | Jens Rasmussen | 1926–2018 | side_effects
+wildavsky | Aaron Wildavsky | 1930–1993 | side_effects
+starr_c | Chauncey Starr | 1912–2007 | answer_cost
+siebert_h | Horst Siebert | 1938–2009 | side_effects
+adams_j | John Adams | 1938–2024 | side_effects
+wilde_g | Gerald J. S. Wilde | 1932–2019 | side_effects
+kletz | Trevor Kletz | 1922–2013 | look_alike
+white_gf | Gilbert F. White | 1911–2006 | side_effects
+shewhart | Walter A. Shewhart | 1891–1967 | measurement_error
+deming | W. Edwards Deming | 1900–1993 | side_effects
+juran | Joseph M. Juran | 1904–2008 | answer_cost
+ishikawa | Kaoru Ishikawa | 1915–1989 | one_model
+taguchi | Genichi Taguchi | 1924–2012 | measurement_error
+shingo | Shigeo Shingo | 1909–1990 | rumour_vs_fact
+nelson_ls | Lloyd S. Nelson | 1922–2013 | measurement_error
+akao | Yoji Akao | 1928–2016 | side_effects
+bradford_sc | Samuel C. Bradford | 1878–1948 | own_limits
+ranganathan | S. R. Ranganathan | 1892–1972 | one_model
+otlet | Paul Otlet | 1868–1944 | rumour_vs_fact
+lotka | Alfred J. Lotka | 1880–1949 | measurement_error
+cleverdon | Cyril Cleverdon | 1914–1997 | answer_cost
+salton | Gerard Salton | 1927–1995 | look_alike
+luhn | Hans Peter Luhn | 1896–1964 | look_alike
+lancaster_fw | F. Wilfrid Lancaster | 1933–2013 | own_limits
+wigmore | John Henry Wigmore | 1863–1943 | rumour_vs_fact
+toulmin | Stephen Toulmin | 1922–2009 | own_limits
+cohen_lj | L. Jonathan Cohen | 1923–2006 | own_limits
+jeffreys | Harold Jeffreys | 1891–1989 | measurement_error
+frank_j | Jerome Frank | 1889–1957 | rumour_vs_fact
+polya | George Pólya | 1887–1985 | rumour_vs_fact
+lundberg_f | Filip Lundberg | 1876–1965 | answer_cost
+gumbel | Emil Julius Gumbel | 1891–1966 | measurement_error
+borch | Karl Borch | 1919–1986 | answer_cost
+steffensen | Johan Frederik Steffensen | 1873–1961 | measurement_error
+codd | Edgar F. Codd | 1923–2003 | measurement_error
+gray_j | Jim Gray | 1944–2007 | rumour_vs_fact
+newcombe_h | Howard B. Newcombe | 1914–2005 | look_alike
+mendelzon | Alberto O. Mendelzon | 1951–2005 | own_limits
+zipf | George Kingsley Zipf | 1902–1950 | measurement_error
+firth | John Rupert Firth | 1890–1960 | look_alike
+paul_h | Hermann Paul | 1846–1921 | stale_data
+murray_jah | James A. H. Murray | 1837–1915 | stale_data
+kucera | Henry Kučera and W. Nelson Francis | 1925–2010 | one_model
+yule_gu | Udny Yule | 1871–1951 | side_effects
+hurst_he | Harold Edwin Hurst | 1880–1978 | one_model
+richter_cf | Charles F. Richter | 1900–1985 | measurement_error
+benford_f | Frank Benford | 1883–1948 | measurement_error
+austin_jl | J. L. Austin | 1911–1960 | look_alike
+knight_fh | Frank H. Knight | 1885–1972 | own_limits
+stigler_gj | George J. Stigler | 1911–1991 | answer_cost
+weick_ke | Karl E. Weick | 1936–2026 | one_model
+march_jg | James G. March | 1928–2018 | stale_data
+cyert_rm | Richard M. Cyert | 1921–1998 | own_limits
+marschak_j | Jacob Marschak | 1898–1977 | answer_cost
+meadows_d | Donella Meadows | 1941–2001 | side_effects
+boulding_ke | Kenneth E. Boulding | 1910–1993 | stale_data
+beer_s | Stafford Beer | 1926–2002 | side_effects
+hotelling_h | Harold Hotelling | 1895–1973 | look_alike
+ashby_wr | W. Ross Ashby | 1903–1972 | own_limits
+bateson_g | Gregory Bateson | 1904–1980 | own_limits
+baumol_w | William J. Baumol | 1922–2017 | side_effects
+hirsch_f | Fred Hirsch | 1931–1978 | side_effects
+solow_r | Robert M. Solow | 1924–2023 | side_effects
+rivlin_a | Alice M. Rivlin | 1931–2019 | own_limits
+morgenstern_o | Oskar Morgenstern | 1902–1977 | measurement_error
+schon_d | Donald A. Schön | 1930–1997 | own_limits
+argyris_c | Chris Argyris | 1923–2013 | own_limits
+dewey_j | John Dewey | 1859–1952 | own_limits
+rittel_h | Horst Rittel | 1930–1990 | side_effects
+lindblom_c | Charles E. Lindblom | 1917–2018 | answer_cost
+burke_k | Kenneth Burke | 1897–1993 | own_limits
+innis_h | Harold Innis | 1894–1952 | stale_data
+mach_e | Ernst Mach | 1838–1916 | answer_cost
+donnellan_k | Keith Donnellan | 1931–2015 | own_limits
+febvre_l | Lucien Febvre | 1878–1956 | stale_data
+braudel_f | Fernand Braudel | 1902–1985 | stale_data
+polanyi_k | Karl Polanyi | 1886–1964 | side_effects
+mises_l | Ludwig von Mises | 1881–1973 | own_limits
+kornai_j | János Kornai | 1928–2021 | side_effects
+myrdal_g | Gunnar Myrdal | 1898–1987 | side_effects
+kantorovich_l | Leonid Kantorovich | 1912–1986 | answer_cost
+maturana_h | Humberto Maturana | 1928–2021 | own_limits
+janis_il | Irving Janis | 1918–1990 | side_effects
+boudon_r | Raymond Boudon | 1934–2013 | side_effects
+downs_a | Anthony Downs | 1930–2021 | answer_cost
+becker_gs | Gary Becker | 1930–2014 | answer_cost
+alchian_a | Armen Alchian | 1914–2013 | look_alike
+demsetz_h | Harold Demsetz | 1930–2019 | one_model
+williamson_oe | Oliver Williamson | 1932–2020 | answer_cost
+north_dc | Douglass North | 1920–2015 | stale_data
+baudrillard_j | Jean Baudrillard | 1929–2007 | own_limits
+chandler_ad | Alfred D. Chandler Jr. | 1918–2007 | side_effects
+penrose_e | Edith Penrose | 1914–1996 | side_effects
+richardson_gb | George B. Richardson | 1924–2019 | answer_cost
+sraffa_p | Piero Sraffa | 1898–1983 | measurement_error
+kaldor_n | Nicholas Kaldor | 1908–1986 | side_effects
+lerner_a | Abba P. Lerner | 1903–1982 | measurement_error
+koopmans_t | Tjalling Koopmans | 1910–1985 | measurement_error
+wold_h | Herman Wold | 1908–1992 | look_alike
+simon_j | Julian Simon | 1932–1998 | stale_data
+allais_m | Maurice Allais | 1911–2010 | own_limits
+hicks_jr | John Hicks | 1904–1989 | stale_data
+turner_v | Victor Turner | 1920–1983 | own_limits
+aron_r | Raymond Aron | 1905–1983 | own_limits
+thom_r | René Thom | 1923–2002 | look_alike
+haken_h | Hermann Haken | 1927–2024 | side_effects
+dahrendorf_r | Ralf Dahrendorf | 1929–2009 | side_effects
+coser_la | Lewis Coser | 1913–2003 | side_effects
+sartori_g | Giovanni Sartori | 1924–2017 | look_alike
+dahl_ra | Robert Dahl | 1915–2014 | answer_cost
+weaver_w | Warren Weaver | 1894–1978 | one_model
+planck_m | Max Planck | 1858–1947 | stale_data
+schutz_a | Alfred Schütz | 1899–1959 | own_limits
+mead_gh | George Herbert Mead | 1863–1931 | rumour_vs_fact
+thomas_wi | William I. Thomas | 1863–1947 | side_effects
+crozier_m | Michel Crozier | 1922–2013 | side_effects
+bales_rf | Robert F. Bales | 1916–2004 | rumour_vs_fact
+simmel_g | Georg Simmel | 1858–1918 | answer_cost
+michels_r | Robert Michels | 1876–1936 | side_effects
+scheler_m | Max Scheler | 1874–1928 | own_limits
+benjamin_w | Walter Benjamin | 1892–1940 | stale_data
+arendt_h | Hannah Arendt | 1906–1975 | rumour_vs_fact
+lefebvre_h | Henri Lefebvre | 1901–1991 | side_effects
+lewin_k | Kurt Lewin | 1890–1947 | side_effects
+sherif_m | Muzafer Sherif | 1906–1988 | look_alike
+barker_rg | Roger Barker | 1903–1990 | own_limits
+lapiere_rt | Richard LaPiere | 1899–1986 | own_limits
+mortensen_dt | Dale Mortensen | 1939–2014 | answer_cost
+prescott_ec | Edward Prescott | 1940–2022 | stale_data
+black_f | Fischer Black | 1938–1995 | measurement_error
+markowitz_hm | Harry Markowitz | 1927–2023 | answer_cost
+hood_c | Christopher Hood | 1947–2025 | side_effects
+duesenberry_js | James Duesenberry | 1918–2009 | stale_data
+leibenstein_h | Harvey Leibenstein | 1922–1994 | look_alike
+overton_jp | Joseph P. Overton | 1960–2003 | side_effects
+anderson_b | Benedict Anderson | 1936–2015 | side_effects
+parfit_d | Derek Parfit | 1942–2017 | side_effects
+fuller_ll | Lon L. Fuller | 1902–1978 | side_effects
+hobsbawm_e | Eric Hobsbawm | 1917–2012 | stale_data
+prior_an | Arthur N. Prior | 1914–1969 | stale_data
+manne_hg | Henry G. Manne | 1928–2015 | answer_cost
+waismann_f | Friedrich Waismann | 1896–1959 | own_limits
+hart_hla | H. L. A. Hart | 1907–1992 | own_limits
+ross_wd | W. D. Ross | 1877–1971 | own_limits
+gellner_e | Ernest Gellner | 1925–1995 | own_limits
+korzybski_a | Alfred Korzybski | 1879–1950 | look_alike
+ogden_ck | Charles Kay Ogden | 1889–1957 | look_alike
+hall_et | Edward T. Hall | 1914–2009 | look_alike
+langer_sk | Susanne K. Langer | 1895–1985 | look_alike
+scherba_lv | Lev Shcherba | 1880–1944 | look_alike
+vinogradov_vv | Viktor Vinogradov | 1895–1969 | look_alike
+chernykh_py | Pavel Chernykh | 1896–1970 | stale_data
+vasmer_m | Max Vasmer | 1886–1962 | look_alike
+ushakov_dn | Dmitry Ushakov | 1873–1942 | stale_data
+benveniste_e | Émile Benveniste | 1902–1976 | look_alike
+wieser_f | Friedrich von Wieser | 1851–1926 | answer_cost
+barnard_ci | Chester Barnard | 1886–1961 | side_effects
+banach_s | Stefan Banach | 1892–1945 | own_limits
+erlang_ak | Agner Krarup Erlang | 1878–1929 | answer_cost
+craik_kj | Kenneth Craik | 1914–1945 | own_limits
+roethlisberger_fj | Fritz Roethlisberger | 1898–1974 | own_limits
+kondratiev_nd | Nikolai Kondratiev | 1892–1938 | stale_data
+levi_i | Isaac Levi | 1930–2018 | answer_cost
+stebbing_ls | Susan Stebbing | 1885–1943 | own_limits
+wilson_p | Patrick Wilson | 1927–2003 | own_limits
+kyburg_hn | Henry Kyburg Jr. | 1928–2007 | own_limits
+bachelard_g | Gaston Bachelard | 1884–1962 | own_limits
+jaccard_p | Paul Jaccard | 1868–1944 | look_alike
+dice_lr | Lee R. Dice | 1887–1977 | look_alike
+hamming_rw | Richard W. Hamming | 1915–1998 | look_alike
+mahalanobis_pc | Prasanta Chandra Mahalanobis | 1893–1972 | look_alike
+brookes_bc | Bertram C. Brookes | 1910–1991 | stale_data
+cochran_wg | William G. Cochran | 1909–1980 | one_model
+gini_c | Corrado Gini | 1884–1965 | one_model
+theil_h | Henri Theil | 1924–2000 | one_model
+herfindahl_oc | Orris C. Herfindahl | 1918–1972 | one_model
+pelc_j | Jerzy Pelc | 1924–2017 | rumour_vs_fact
+kotarbinski_t | Tadeusz Kotarbiński | 1886–1981 | answer_cost
+lukasiewicz_j | Jan Łukasiewicz | 1878–1956 | rumour_vs_fact
+ossowska_m | Maria Ossowska | 1896–1974 | rumour_vs_fact
+krippendorff_k | Klaus Krippendorff | 1932–2022 | one_model
+kendall_dg | David G. Kendall | 1918–2007 | rumour_vs_fact
+durbin_j | James Durbin | 1923–2012 | stale_data
+watson_gs | Geoffrey S. Watson | 1921–1998 | stale_data
+weibull_w | Waloddi Weibull | 1887–1979 | stale_data
+anscombe_fj | Frank Anscombe | 1918–2001 | answer_cost
+shiskin_j | Julius Shiskin | 1912–1978 | stale_data
+omori_f | Fusakichi Omori | 1868–1923 | look_alike
+noelle_neumann_e | Elisabeth Noelle-Neumann | 1916–2010 | rumour_vs_fact
+smirnov_nv | Nikolai Smirnov | 1900–1966 | stale_data
+bradley_ra | Ralph A. Bradley | 1923–2001 | stale_data
+youden_wj | William J. Youden | 1900–1971 | stale_data
+whipple_gc | George Chandler Whipple | 1866–1924 | rumour_vs_fact
+renyi_a | Alfréd Rényi | 1921–1970 | one_model
+birnbaum_a | Allan Birnbaum | 1923–1976 | answer_cost
+flesch_r | Rudolf Flesch | 1911–1986 | rumour_vs_fact
+kish_l | Leslie Kish | 1910–2000 | one_model
+dempster_ap | Arthur P. Dempster | 1929–2026 | answer_cost
+chafe_w | Wallace Chafe | 1927–2019 | rumour_vs_fact
+palmer_fr | Frank R. Palmer | 1922–2019 | rumour_vs_fact
+adams_ew | Ernest W. Adams | 1926–2009 | rumour_vs_fact
+zellner_a | Arnold Zellner | 1927–2010 | answer_cost
+gutenberg_b | Beno Gutenberg | 1889–1960 | look_alike
+aki_k | Keiiti Aki | 1930–2005 | look_alike
+line_mb | Maurice B. Line | 1928–2010 | stale_data
+ruge_mh | Mari Holmboe Ruge | 1934–2025 | one_model
+sichel_h | Herbert Sichel | 1915–1995 | look_alike
+shibutani_t | Tamotsu Shibutani | 1920–2004 | rumour_vs_fact
+nyquist_h | Harry Nyquist | 1889–1976 | stale_data
+ogburn_wf | William F. Ogburn | 1886–1959 | one_model
+mosteller_f | Frederick Mosteller | 1916–2006 | look_alike
+wallace_dl | David L. Wallace | 1928–2017 | look_alike
+robbins_h | Herbert Robbins | 1915–2001 | answer_cost
+hoeffding_w | Wassily Hoeffding | 1914–1991 | answer_cost
+weinreich_u | Uriel Weinreich | 1926–1967 | rumour_vs_fact
+jakobson_r | Roman Jakobson | 1896–1982 | rumour_vs_fact
+voloshinov_vn | Valentin Voloshinov | 1895–1936 | rumour_vs_fact
+akaike_h | Hirotugu Akaike | 1927–2009 | one_model
+hinkley_dv | David Hinkley | 1944–2019 | stale_data
+bhattacharyya_ak | Anil Kumar Bhattacharyya | 1915–1996 | stale_data
+schreider_ya | Yulii Shreider | 1927–1998 | rumour_vs_fact
+wadati_k | Kiyoo Wadati | 1902–1995 | look_alike
+spjotvoll_e | Emil Spjøtvoll | 1940–2002 | answer_cost
+altmann_g | Gabriel Altmann | 1931–2020 | look_alike
+schwarz_g | Gideon Schwarz | 1933–2007 | one_model
+mccall_jj | John J. McCall | 1933–2018 | answer_cost
+dynkin_eb | Eugene Dynkin | 1924–2014 | answer_cost
+tuldava_j | Juhan Tuldava | 1922–2003 | look_alike
+rotemberg_jj | Julio Rotemberg | 1953–2017 | stale_data
+garcia_molina_h | Héctor García-Molina | 1953–2019 | stale_data
+naroll_r | Raoul Naroll | 1920–1985 | one_model
+degroot_mh | Morris H. DeGroot | 1931–1989 | answer_cost
+chernoff_h | Herman Chernoff | 1923–2026 | answer_cost
+terada | Torahiko Terada | 1878–1935 | measurement_error
+feller_w | William Feller | 1906–1970 | measurement_error
+little_jdc | John D. C. Little | 1928–2024 | own_limits
+wardrop | John Glen Wardrop | 1922–1989 | own_limits
+lynch_k | Kevin Lynch | 1918–1984 | look_alike
+smeed | Reuben Smeed | 1909–1976 | own_limits
+pollaczek_f | Félix Pollaczek | 1892–1981 | answer_cost
+khinchin_a | Aleksandr Khinchin | 1894–1959 | answer_cost
+griffith_b | Belver Griffith | 1931–1999 | one_model
+maron_me | Melvin Earl Maron | 1924–2016 | answer_cost
+hansen_mh | Morris Hansen | 1910–1990 | answer_cost
+horvitz_dg | Daniel Horvitz | 1921–2008 | answer_cost
+schuman_h | Howard Schuman | 1928–2021 | look_alike
+dalenius_t | Tore Dalenius | 1917–2002 | own_limits
+labov_w | William Labov | 1927–2024 | look_alike
+dornbusch_r | Rudi Dornbusch | 1942–2002 | side_effects
+locard_e | Edmond Locard | 1877–1966 | one_model
+bertillon_a | Alphonse Bertillon | 1853–1914 | look_alike
+herdan_g | Gustav Herdan | 1897–1968 | look_alike
+undeutsch_u | Udo Undeutsch | 1917–2013 | rumour_vs_fact
+le_bon_g | Gustave Le Bon | 1841–1931 | rumour_vs_fact
+walton_d | Douglas Walton | 1942–2020 | one_model
+tullock_g | Gordon Tullock | 1922–2014 | side_effects
+duncan_od | Otis Dudley Duncan | 1921–2004 | one_model
+bass_f | Frank Bass | 1926–2006 | side_effects
+cressey_d | Donald Cressey | 1919–1987 | rumour_vs_fact
+vansina_j | Jan Vansina | 1929–2017 | stale_data
+goody_j | Jack Goody | 1919–2015 | stale_data
+halbwachs_m | Maurice Halbwachs | 1877–1945 | stale_data
+wagenaar_wa | Willem Albert Wagenaar | 1941–2011 | stale_data
+maas_p | Paul Maas | 1880–1964 | one_model
+ellegard_a | Alvar Ellegård | 1919–2008 | rumour_vs_fact
+svartvik_j | Jan Svartvik | 1931–2024 | look_alike
+sutherland_eh | Edwin Sutherland | 1883–1950 | rumour_vs_fact
+shaw_dl | Donald Lewis Shaw | 1936–2021 | one_model
+hagerstrand_t | Torsten Hägerstrand | 1916–2004 | rumour_vs_fact
+kruskal_w | William Kruskal | 1919–2005 | one_model
+jaynes_et | Edwin T. Jaynes | 1922–1998 | one_model
+weitzman_ml | Martin Weitzman | 1942–2019 | answer_cost
+mendenhall_tc | Thomas Corwin Mendenhall | 1841–1924 | rumour_vs_fact
+markov_a | Andrey Markov | 1856–1922 | rumour_vs_fact
+mansfield_e | Edwin Mansfield | 1930–1997 | rumour_vs_fact
+guiraud_p | Pierre Guiraud | 1912–1983 | rumour_vs_fact
+muller_c | Charles Muller | 1909–2015 | rumour_vs_fact
+wilcoxon_f | Frank Wilcoxon | 1892–1965 | one_model
+lempel_a | Abraham Lempel | 1936–2023 | stale_data
+utsu_t | Tokuji Utsu | 1928–2004 | stale_data
+schlaifer_r | Robert Schlaifer | 1914–1994 | answer_cost
+barzel_y | Yoram Barzel | 1931–2022 | answer_cost
+luce_rd | R. Duncan Luce | 1925–2012 | one_model
+burrows_jf | John F. Burrows | 1928–2019 | rumour_vs_fact
+bar_hillel_y | Yehoshua Bar-Hillel | 1915–1975 | stale_data
+jost_a | Adolf Jost | 1874–1908 | stale_data
+damerau_fj | Fred J. Damerau | 1931–2009 | stale_data
+fano_rm | Robert M. Fano | 1917–2016 | answer_cost
+nerlove_m | Marc Nerlove | 1933–2024 | stale_data
+reiter_r | Raymond Reiter | 1939–2002 | stale_data
+woodbury_ma | Max A. Woodbury | 1917–2010 | stale_data
+pielou_ec | E. C. Pielou | 1924–2016 | one_model
+openshaw_s | Stan Openshaw | 1946–2022 | one_model
+atkinson_ab | Anthony B. Atkinson | 1944–2017 | one_model
+tobin_j | James Tobin | 1918–2002 | one_model
+vendler_z | Zeno Vendler | 1921–2004 | rumour_vs_fact
+holsti_or | Ole R. Holsti | 1933–2020 | rumour_vs_fact
+houthakker_hs | Hendrik S. Houthakker | 1924–2008 | stale_data
+okun_am | Arthur M. Okun | 1928–1980 | one_model
+bakhtin_mm | Mikhail Bakhtin | 1895–1975 | one_model
+bogatyrev_pg | Pyotr Bogatyrev | 1893–1971 | stale_data
+bally_c | Charles Bally | 1865–1947 | rumour_vs_fact
+mathesius_v | Vilém Mathesius | 1882–1945 | stale_data
+karcevskij_s | Sergej Karcevskij | 1884–1955 | look_alike
+arutyunova_nd | Nina Arutyunova | 1923–2018 | rumour_vs_fact
+tobler_w | Waldo R. Tobler | 1930–2018 | stale_data
+birge_rt | Raymond Thayer Birge | 1887–1980 | one_model
+hazen_a | Allen Hazen | 1869–1930 | rumour_vs_fact
+newell_gf | Gordon F. Newell | 1925–2001 | side_effects
+matern_b | Bertil Matérn | 1917–2007 | look_alike
+thiessen_ah | Alfred H. Thiessen | 1872–1956 | own_limits
+boiteux_m | Marcel Boiteux | 1922–2023 | answer_cost
+steiner_po | Peter O. Steiner | 1922–2010 | side_effects
+junge_c | Christian Junge | 1912–1996 | stale_data
+strickler_a | Albert Strickler | 1887–1963 | one_model
+dale_e | Edgar Dale | 1900–1985 | answer_cost
+busemann_ap | Adolf Busemann (Psychologe) | 1887–1967 | rumour_vs_fact
+kade_o | Otto Kade | 1927–1980 | look_alike
+hand_l | Learned Hand | 1872–1961 | answer_cost
+duncan_aj | Acheson J. Duncan | 1904–1995 | answer_cost
+peterson_ww | W. Wesley Peterson | 1924–2009 | answer_cost
+hirshleifer_j | Jack Hirshleifer | 1925–2005 | answer_cost
+walters_a | Alan Walters | 1926–2009 | answer_cost
+slutsky_ee | Eugen Slutsky | 1880–1948 | measurement_error
+cronbach_lj | Lee Cronbach | 1916–2001 | measurement_error
+theis_cv | Charles Theis | 1900–1987 | stale_data
+horton_re | Robert Horton | 1875–1945 | stale_data
+bartlett_ms | Maurice S. Bartlett | 1910–2002 | stale_data
+nash_je | J. Eamonn Nash | 1927–2000 | one_model
+krige_dg | Danie G. Krige | 1919–2013 | one_model
+bamberger_r | Richard Bamberger | 1911–2007 | answer_cost
+huffman_da | David A. Huffman | 1925–1999 | answer_cost
+mann_hb | Henry B. Mann | 1905–2000 | rumour_vs_fact
+daley_dj | Daryl J. Daley | 1939–2023 | side_effects
+hick_we | William E. Hick | 1912–1974 | answer_cost
+ezekiel_m | Mordecai Ezekiel | 1899–1974 | side_effects
+brehm_jw | Jack W. Brehm | 1928–2009 | side_effects
+hannan_ej | Edward J. Hannan | 1921–1994 | one_model
+quenouille_mh | Maurice H. Quenouille | 1924–1973 | one_model
+almon_s | Shirley M. Almon | 1935–1975 | stale_data
+schreiber_w | Wilfrid Schreiber | 1904–1975 | stale_data
+billings_ce | Charles E. Billings | 1929–2010 | answer_cost
+parasuraman_r | Raja Parasuraman | 1950–2015 | side_effects
+moray_n | Neville Moray | 1935–2017 | answer_cost
+helmreich_rl | Robert L. Helmreich | 1937–2012 | rumour_vs_fact
