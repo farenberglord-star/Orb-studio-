@@ -320,3 +320,6 @@ Wardrop (Wikipedia; Transportation 16, 1989); Lynch K (Wikipedia, MIT)
 
 ## 01.12.2026 — Лиана 96 и Грок 94
 Лиана вернула 2 имени вместо 12: Alchian (DUP, уже есть alchian_a) и Easterlin (NEW, †16.12.2024, сверено; мостика нет → memory-waiting). Заявила «файл мостиков не приложен». Грок 94: 5 адресов проверены им, записаны в docs/people-ask-ai.md; дёшево строится пыльца DWD.
+
+## 01.12.2026 — Лиана 97, Грок 95
+Лиана: 10 имён, 9 уже у нас (Hicks, North, Downs, Koopmans, Markowitz, Black, Myrdal, Boulding, Tullock), новый один — Harrod (†8.03.1978; Britannica даёт 9.03), мостика нет → memory-waiting. Лиана застряла в экономистах и снова не приложила мостики. Грок: лицензии пяти источников записаны; строить можно пыльцу DWD.
