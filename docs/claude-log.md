@@ -716,3 +716,10 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Мостики: reading_lifetime_from_spread + bartlett_ms (number), rain_model_vs_gauge, station_from_neighbours, headline_reading_level, day_message_cost, headline_trend_check, rumour_stops_early — все idea с number. Open-Meteo некоммерческий: для rain_model_vs_gauge нужна проверка лицензии.
 - Воздух: 16 станций UBA и выбор станции на /luft-pollen-heute.
 - 01.12.2026: датчик «Бартлетт» /api/v1/reading-lifetime (get_reading_lifetime): часы до потери памяти почасового ряда UBA (7 суток, станция × вещество). Мостик reading_lifetime_from_spread → sensor. rain_to_river_lag не строили: единственный открытый ряд St. Pauli приливный, нужен неприливный пост.
+
+## 01.12.2026 (день): вторая общая партия Грока + Лиана
+- Грок: 8 имён, 7 заведены (hick_we, ezekiel_m, brehm_jw, hannan_ej, quenouille_mh, almon_s, schreiber_w). Смерти сверены по источникам: Hick 20.12.1974 (Wikipedia), Ezekiel 31.10.1974 (Wikipedia, encyclopedia.com), Brehm 9.8.2009 (KU In Memoriam), Almon 29.9.1975 (Wikipedia; Palgrave даёт 27.9, расхождение), Schreiber 23.6.1975 (EconBiz, Deutsche Biographie 1975), Hannan 7.1.1994 (ADB), Quenouille 12.12.1973 (Wikipedia). Björnsson — смерть не подтверждена, в memory-waiting.
+- Правило Шрайбера записано как «динамическая пенсия привязана к среднему заработку»; «четырёхкратный предел» от Грока не подтверждён источниками и в карточку не взят.
+- Hick: у него служба в медкорпусе и доклад 1949 для комитета по сервомеханизмам; правило из гражданской статьи 1952 года (Quarterly J. Exp. Psychology), по правилу владельца эпизод не исключает.
+- Мостики (idea, все с number): headline_choice_cost, cobweb_price_swing, demand_then_threat, order_criteria_disagree, one_outlet_holds_index, upstream_lead_hours, limit_follows_average_wage. Готов к датчику сразу: one_outlet_holds_index (данные радара есть) и upstream_lead_hours (нужны два неприливных поста Q Эльбы).
+- Лиана снова без файлов: 4 дубля, четыре «новых» не сверены, мостики придуманы из имён карточек, не из списка мостиков.

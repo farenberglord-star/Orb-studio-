@@ -329,3 +329,4 @@ Wardrop (Wikipedia; Transportation 16, 1989); Lynch K (Wikipedia, MIT)
 
 ## 01.12.2026
 - Без приложенных файлов Лиана дала только повторы (Cronbach, Theis, Horton, Guttman) и вопросы без id. Приложения к промпту обязательны; без них партию не считать.
+- 01.12 (вторая партия): снова без файлов; в «слепых мостиках» подставила id карточек вместо id мостиков; Cronbach, Theis, Horton, Guttman уже были. Верными оказались только годы Bergeron/Bjerknes/Walker/Christaller по памяти, без источников.

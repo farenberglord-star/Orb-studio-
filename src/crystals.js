@@ -16898,6 +16898,132 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "share of tracked outlets that carried a radar story against 0.8; stopped far below means put down early; bridge rumour_stops_early; not computed yet"
 }
+},
+{
+"id": "hick_we",
+"name": "William E. Hick",
+"name_ru": "Уильям Э. Хик",
+"years": "1912–1974",
+"wiki": "https://en.wikipedia.org/wiki/W._E._Hick",
+"zone": "answer_cost",
+"idea": {
+"en": "Hick's law ('On the rate of gain of information', 1952): the time to choose grows with the logarithm of the number of alternatives, about log2(n+1); every extra option costs the reader a little, but fewer than a linear count suggests.",
+"ru": "Закон Хика («On the rate of gain of information», 1952): время выбора растёт как логарифм числа вариантов, около log2(n+1); каждый лишний вариант стоит читателю немного, но меньше, чем подсказывает линейный счёт.",
+"de": "Hick'sches Gesetz („On the rate of gain of information“, 1952): Die Wahlzeit wächst mit dem Logarithmus der Zahl der Alternativen, etwa log2(n+1); jede weitere Option kostet den Leser etwas, aber weniger als ein linearer Zähler vermuten lässt."
+},
+"rule": "Price of a choice in bits is log2(n+1): offer few, ranked options instead of a long list.",
+"needs": {
+"code": "needs_idea",
+"note": "log2(n+1) for the number of separate stories in a radar summary or options in a check_place answer, every call; bridge headline_choice_cost; not computed yet"
+}
+},
+{
+"id": "ezekiel_m",
+"name": "Mordecai Ezekiel",
+"name_ru": "Мордехай Эзекиел",
+"years": "1899–1974",
+"wiki": "https://en.wikipedia.org/wiki/Mordecai_Ezekiel",
+"zone": "side_effects",
+"idea": {
+"en": "The Cobweb Theorem (Quarterly Journal of Economics, 1938): when supply answers last period's price, the price can swing around its balance from one period to the next, steadily, shrinking or growing.",
+"ru": "Теорема паутины (Quarterly Journal of Economics, 1938): когда предложение отвечает на цену прошлого периода, цена может качаться вокруг равновесия от периода к периоду — ровно, затухая или раскачиваясь.",
+"de": "Das Spinnwebtheorem (Quarterly Journal of Economics, 1938): Antwortet das Angebot auf den Preis der Vorperiode, kann der Preis von Periode zu Periode um das Gleichgewicht schwingen, gleichmäßig, abklingend oder aufschaukelnd."
+},
+"rule": "A price that swings day to day after every move can be an echo of last day's price, not news; check the sign of daily changes.",
+"needs": {
+"code": "needs_idea",
+"note": "lag-1 autocorrelation and share of sign changes of daily changes of the average day-ahead price DE-LU over 30 days, once a day; bridge cobweb_price_swing; not computed yet"
+}
+},
+{
+"id": "brehm_jw",
+"name": "Jack W. Brehm",
+"name_ru": "Джек У. Брем",
+"years": "1928–2009",
+"wiki": "https://de.wikipedia.org/wiki/Jack_W._Brehm",
+"zone": "side_effects",
+"idea": {
+"en": "A theory of psychological reactance (1966): a threat to a person's freedom of choice makes them push back and want the blocked option more; a demand can raise the very behaviour it forbids.",
+"ru": "Теория психологической реактивности (1966): угроза свободе выбора вызывает противодействие и желание именно запрещённого; требование может усилить то, что оно запрещает.",
+"de": "Theorie der psychologischen Reaktanz (1966): Eine Bedrohung der Wahlfreiheit löst Gegenwehr aus und steigert den Wunsch nach der versperrten Option; eine Forderung kann das Verbotene verstärken."
+},
+"rule": "A demand followed by a threat in the same story is a sign of pushback, not of obedience; count how often that sequence appears.",
+"needs": {
+"code": "needs_idea",
+"note": "share of radar stories where a 'demand' speech act is followed by a 'threat' within 24 h; bridge demand_then_threat; needs speech-act order per story; not computed yet"
+}
+},
+{
+"id": "hannan_ej",
+"name": "Edward J. Hannan",
+"name_ru": "Эдвард Дж. Ханнан",
+"years": "1921–1994",
+"wiki": "https://en.wikipedia.org/wiki/Edward_J._Hannan",
+"zone": "one_model",
+"idea": {
+"en": "Hannan–Quinn criterion (with Quinn, 1979): the order of an autoregression is chosen with a penalty of 2k·log log n, between AIC and BIC; different criteria can pick different models from the same data.",
+"ru": "Критерий Ханнана–Куинна (с Куинном, 1979): порядок авторегрессии выбирают со штрафом 2k·log log n, между AIC и BIC; разные критерии могут выбрать разные модели по тем же данным.",
+"de": "Hannan-Quinn-Kriterium (mit Quinn, 1979): Die Ordnung einer Autoregression wird mit Strafterm 2k·log log n gewählt, zwischen AIC und BIC; verschiedene Kriterien können aus denselben Daten verschiedene Modelle wählen."
+},
+"rule": "If AIC, BIC and Hannan-Quinn pick different model orders for the same series, the model is a choice, not a fact.",
+"needs": {
+"code": "needs_idea",
+"note": "share of stations whose AR order for hourly UBA NO2 over 7 days differs between HQ, AIC and BIC, once a day; bridge order_criteria_disagree; not computed yet"
+}
+},
+{
+"id": "quenouille_mh",
+"name": "Maurice H. Quenouille",
+"name_ru": "Морис Г. Кенуй",
+"years": "1924–1973",
+"wiki": "https://en.wikipedia.org/wiki/Maurice_Quenouille",
+"zone": "one_model",
+"idea": {
+"en": "Jackknife ('Notes on bias in estimation', 1956): recompute an estimate leaving out one observation at a time; how far the result moves shows how much of it rests on any single one.",
+"ru": "Складной нож («Notes on bias in estimation», 1956): пересчитывать оценку, по очереди убирая по одному наблюдению; насколько сдвигается результат, настолько он держится на одном источнике.",
+"de": "Jackknife („Notes on bias in estimation“, 1956): Eine Schätzung wird jeweils ohne eine Beobachtung neu berechnet; die Verschiebung zeigt, wie stark sie an einer einzelnen hängt."
+},
+"rule": "Drop each source in turn and recompute; if the number jumps, it stands on one source.",
+"needs": {
+"code": "needs_idea",
+"note": "radar index 0-100 recomputed leaving out each outlet in turn: largest shift in points, every 30 min; bridge one_outlet_holds_index; data exists, not computed yet"
+}
+},
+{
+"id": "almon_s",
+"name": "Shirley M. Almon",
+"name_ru": "Ширли М. Алмон",
+"years": "1935–1975",
+"wiki": "https://en.wikipedia.org/wiki/Shirley_Montag_Almon",
+"zone": "stale_data",
+"idea": {
+"en": "The distributed lag between capital appropriations and expenditures (Econometrica, 1965): the effect of a past value is spread over several periods with weights on a smooth polynomial; the period of greatest weight is the typical delay.",
+"ru": "Распределённый лаг между ассигнованиями и расходами (Econometrica, 1965): эффект прошлого значения растягивается на несколько периодов с весами на гладком многочлене; период с наибольшим весом — типичная задержка.",
+"de": "Die verteilte Verzögerung zwischen Bewilligungen und Ausgaben (Econometrica, 1965): Die Wirkung eines früheren Wertes verteilt sich mit Gewichten auf einem glatten Polynom über mehrere Perioden; die Periode mit dem größten Gewicht ist die übliche Verzögerung."
+},
+"rule": "A reading upstream leads the one downstream by a typical number of hours; know that delay before calling the downstream value stale.",
+"needs": {
+"code": "needs_idea",
+"note": "lag weights 0-96 h of discharge Q at a lower Elbe gauge on an upper one (e.g. DRESDEN to MAGDEBURG-STROMBRUECKE, PEGELONLINE, non-tidal), hour of greatest weight, once a week; bridge upstream_lead_hours; not computed yet"
+}
+},
+{
+"id": "schreiber_w",
+"name": "Wilfrid Schreiber",
+"name_ru": "Вильфрид Шрайбер",
+"years": "1904–1975",
+"wiki": "https://de.wikipedia.org/wiki/Wilfrid_Schreiber",
+"zone": "stale_data",
+"idea": {
+"en": "Schreiber-Plan ('Existenzsicherheit in der industriellen Gesellschaft', 1955): pensions are tied to the development of average earnings (dynamic pension), so a social benchmark moves with the wage level rather than staying fixed.",
+"ru": "План Шрайбера («Existenzsicherheit in der industriellen Gesellschaft», 1955): пенсии привязаны к развитию среднего заработка (динамическая пенсия), поэтому социальный ориентир движется вместе с уровнем зарплат, а не стоит на месте.",
+"de": "Schreiber-Plan („Existenzsicherheit in der industriellen Gesellschaft“, 1955): Renten werden an die Entwicklung der Durchschnittslöhne gebunden (dynamische Rente); eine soziale Richtgröße wandert mit dem Lohnniveau."
+},
+"rule": "A social limit stated in euros is only valid for its year; compare it with the average wage of that year and note when it was last updated.",
+"needs": {
+"code": "needs_idea",
+"note": "Beitragsbemessungsgrenze 2026 (69 750 EUR a year, our social-insurance data) divided by the average annual earnings of the same year; needs an official source for the average earnings; bridge limit_follows_average_wage; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
