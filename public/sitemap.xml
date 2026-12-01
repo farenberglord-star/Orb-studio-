@@ -247,4 +247,5 @@
   <url><loc>https://orbstudio.org/docs</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://orbstudio.org/privacy</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://orbstudio.org/support</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://orbstudio.org/strahlung-heute</loc><lastmod>2026-12-01</lastmod><changefreq>hourly</changefreq><priority>0.7</priority></url>
 </urlset>

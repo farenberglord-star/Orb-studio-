@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radioaktivität heute: Gammastrahlung in Deutschland aktuell · Orb Studio</title>
+<meta name="description" content="Aktuelle Gamma-Ortsdosisleistung der nächsten Messstation (BfS ODL) im Vergleich zu den eigenen letzten 30 Tagen. Offene Daten, stündlich, ohne Alarm.">
+<link rel="canonical" href="https://orbstudio.org/strahlung-heute">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--line:#1b2944;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif;margin:0}
+a{color:var(--holo)}.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:6px 0 10px}p,li{color:#c3cfe6}.dim{color:var(--dim);font-size:13px}
+select,button{font:inherit;background:#0d1526;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.big{font-size:44px;font-weight:700;color:var(--holo);margin:14px 0 0}.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+</style>
+</head>
+<body><div class="wrap">
+<p class="dim"><a href="/">Orb Studio</a> · <a href="/api/v1/radiation">Daten (JSON)</a></p>
+<h1>Radioaktivität heute: Gammastrahlung bei Ihnen</h1>
+<div class="row">
+<select id="city" aria-label="Ort">
+<option value="53.55,9.99">Hamburg</option><option value="52.52,13.40">Berlin</option><option value="48.14,11.58">München</option>
+<option value="50.94,6.96">Köln</option><option value="50.11,8.68">Frankfurt</option><option value="51.05,13.74">Dresden</option>
+</select>
+<button id="loc" type="button">Mein Standort</button>
+</div>
+<div class="card" id="out" aria-live="polite">Lade Messwerte …</div>
+<p class="dim">Gemessen wird die Ortsdosisleistung (Gammastrahlung) in µSv/h an den Stationen des Bundesamts für Strahlenschutz (BfS, ODL-Messnetz), stündlich. Der Vergleich zeigt den letzten Wert gegen den Median der Tageswerte derselben Station der letzten 30 Tage. Das ist ein Messvergleich, keine Warnung und keine Gesundheitsbewertung. Bei Fragen zu Vorfällen gelten die Hinweise des <a href="https://www.bfs.de" rel="noopener">BfS</a> und der Behörden. Quelle: BfS (odlinfo.bfs.de), Daten unter Datenlizenz Deutschland.</p>
+</div>
+<script>
+(function(){
+var out=document.getElementById("out"),sel=document.getElementById("city");
+function say(lines){out.textContent="";lines.forEach(function(l){var p=document.createElement(l.big?"div":"p");if(l.big)p.className="big";p.textContent=l.t;out.appendChild(p)})}
+function num(x){return typeof x==="number"?x.toLocaleString("de-DE",{maximumFractionDigits:3}):"–"}
+function load(lat,lon){
+ say([{t:"Lade Messwerte …"}]);
+ fetch("/api/v1/radiation?lat="+encodeURIComponent(lat)+"&lon="+encodeURIComponent(lon)).then(function(r){return r.json()}).then(function(d){
+  var n=d&&d.nearest&&d.nearest[0];if(!n){say([{t:"Gerade keine Messwerte gelesen. Bitte später erneut versuchen."}]);return}
+  var L=[{big:1,t:num(n.dose_rate_usv_h)+" µSv/h"},{t:"Station "+n.station+(n.plz?" ("+n.plz+")":"")+(typeof n.distance_km==="number"?", "+num(n.distance_km)+" km entfernt":"")+", gemessen "+new Date(n.measured_at).toLocaleString("de-DE")}];
+  var v=d.vs_own_30_days;
+  if(v&&v.verdict==="measured"){L.push({t:"Eigene letzten 30 Tage: Median "+num(v.median_30d_usv_h)+", Spanne "+num(v.min_30d_usv_h)+" bis "+num(v.max_30d_usv_h)+" µSv/h. Jetzt: "+num(v.ratio)+"-mal der Median."})}
+  if(d.germany)L.push({t:"Deutschland, Median aller Stationen: "+num(d.germany.median)+" µSv/h."});
+  say(L)
+ }).catch(function(){say([{t:"Messwerte nicht erreichbar. Bitte später erneut versuchen."}])})
+}
+sel.addEventListener("change",function(){var p=sel.value.split(",");load(p[0],p[1])});
+document.getElementById("loc").addEventListener("click",function(){if(!navigator.geolocation){say([{t:"Standort nicht verfügbar."}]);return}navigator.geolocation.getCurrentPosition(function(g){load(g.coords.latitude.toFixed(3),g.coords.longitude.toFixed(3))},function(){say([{t:"Standort nicht freigegeben. Bitte Ort aus der Liste wählen."}])})});
+load(53.55,9.99)
+})();
+</script>
+</body></html>
