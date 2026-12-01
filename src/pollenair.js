@@ -18,6 +18,25 @@ export function parsePollen(feed, region) {
 }
 export const UBA_COMPONENTS = { PM10: 1, O3: 3, NO2: 5, PM25: 9 };
 export const UBA_DEFAULT_STATION = { id: 802, name: "Hamburg Stresemannstraße", code: "DEHH026" };
+// Станции, проверенные по ответу Грока 01.12.2026 (meta/json UBA: тип и вещества). type: background | traffic; o3: измеряет ли озон.
+export const UBA_STATIONS = [
+  { id: 784, city: "Hamburg", name: "Hamburg Sternschanze", code: "DEHH008", type: "background", o3: true },
+  { id: 802, city: "Hamburg", name: "Hamburg Stresemannstraße", code: "DEHH026", type: "traffic", o3: false },
+  { id: 121, city: "Berlin", name: "Berlin Wedding", code: "DEBE010", type: "background", o3: true },
+  { id: 172, city: "Berlin", name: "Berlin Frankfurter Allee", code: "DEBE065", type: "traffic", o3: true },
+  { id: 473, city: "München", name: "München/Lothstraße", code: "DEBY039", type: "background", o3: true },
+  { id: 535, city: "München", name: "München/Landshuter Allee", code: "DEBY115", type: "traffic", o3: false },
+  { id: 1108, city: "Köln", name: "Köln-Chorweiler", code: "DENW053", type: "background", o3: true },
+  { id: 1254, city: "Köln", name: "Köln Clevischer Ring", code: "DENW211", type: "traffic", o3: false },
+  { id: 636, city: "Frankfurt am Main", name: "Frankfurt Ost", code: "DEHE008", type: "background", o3: true },
+  { id: 669, city: "Frankfurt am Main", name: "Frankfurt Friedberger Landstraße", code: "DEHE041", type: "traffic", o3: false },
+  { id: 224, city: "Stuttgart", name: "Stuttgart-Bad Cannstatt", code: "DEBW013", type: "background", o3: true },
+  { id: 10470, city: "Stuttgart", name: "Stuttgart Hauptstätter Straße", code: "DEBW249", type: "traffic", o3: false },
+  { id: 1647, city: "Leipzig", name: "Leipzig-West", code: "DESN059", type: "background", o3: true },
+  { id: 1613, city: "Leipzig", name: "Leipzig-Mitte", code: "DESN025", type: "traffic", o3: true },
+  { id: 617, city: "Bremen", name: "Bremen-Ost", code: "DEHB002", type: "background", o3: true },
+  { id: 10468, city: "Bremen", name: "Bremen-Nordstraße", code: "DEHB014", type: "traffic", o3: false },
+];
 export function uballUrl(station, component, fromIso, toIso) {
   return `https://luftdaten.umweltbundesamt.de/api/air-data/v4/measures/json?date_from=${fromIso}&time_from=1&date_to=${toIso}&time_to=24&station=${station}&component=${component}&scope=2`;
 }

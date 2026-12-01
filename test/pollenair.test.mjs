@@ -15,3 +15,10 @@ test("parseUbaSeries: последнее, среднее, максимум; пу
   assert.equal(parseUbaSeries({ data: { 802: { "x": [5, 2, null, "y", "1"] } } }, 802).empty, true); assert.equal(parseUbaSeries({}, 802).ok, false);
   assert.match(uballUrl(802, 5, "2026-11-30", "2026-12-01"), /station=802&component=5&scope=2/);
 });
+
+import { UBA_STATIONS, UBA_COMPONENTS as _C } from "../src/pollenair.js";
+test("UBA stations: unique ids, types known, PM2.5 component is 9", () => {
+  const ids = UBA_STATIONS.map((s) => s.id); assert.equal(new Set(ids).size, ids.length);
+  for (const s of UBA_STATIONS) { assert.ok(["background", "traffic"].includes(s.type)); assert.match(s.code, /^DE[A-Z]{2}\d{3}$/); }
+  assert.equal(_C.PM25, 9);
+});

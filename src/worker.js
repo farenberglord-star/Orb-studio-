@@ -117,7 +117,7 @@ import { diceReport } from "./dice.js";
 import { mendenhallReport } from "./mendenhall.js";
 import { boiteuxReport, BOITEUX_ZONES } from "./boiteux.js";
 import { hirshleiferReport } from "./hirshleifer.js";
-import { parsePollen, UBA_COMPONENTS, UBA_DEFAULT_STATION, uballUrl, parseUbaSeries } from "./pollenair.js";
+import { parsePollen, UBA_COMPONENTS, UBA_DEFAULT_STATION, UBA_STATIONS, uballUrl, parseUbaSeries } from "./pollenair.js";
 import { DE_STATES, stateCode, schoolHolidaysUrl, parseSchoolHolidays, SOCIAL_2026 } from "./everyday.js";
 import { craikReport, parseSoilStations, nearestStation, unzipText, parseSoil, CDC_STATIONS_URL, cdcDataUrl, CRAIK_ATTRIBUTION } from "./craik.js";
 import { METEOALARM_COUNTRIES, meteoalarmUrl, parseMeteoalarm } from "./meteoalarm.js";
@@ -2328,7 +2328,7 @@ async function airQualityData(stationArg) {
       if (!r.ok) continue; const s = parseUbaSeries(await r.json(), station); if (s.ok && !s.empty) { out[name] = s; any = true; } } catch {}
   }
   if (!any) return { status: "unavailable", http: 503, ok: false, station, note: "UBA returned no hourly values for this station right now (wrong station id or no data yet). Nothing is estimated." };
-  const res = { status: "ok", ok: true, station: { id: station, ...(station === UBA_DEFAULT_STATION.id ? { name: UBA_DEFAULT_STATION.name, code: UBA_DEFAULT_STATION.code } : {}) }, unit: "µg/m³", hourly_means: out, free: true, generated_at: new Date().toISOString(), source: "Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes (luftdaten.umweltbundesamt.de)", licence: "Datenlizenz Deutschland, Namensnennung 2.0", note: "Hourly means of the last 24 hours as published; no health rating and no limit-value verdict is added." };
+  const res = { status: "ok", ok: true, station: { id: station, ...(() => { const k = UBA_STATIONS.find((x) => x.id === station); return k ? { name: k.name, code: k.code, city: k.city, type: k.type, measures_ozone: k.o3 } : {}; })() }, stations: UBA_STATIONS.map((x) => ({ id: x.id, city: x.city, name: x.name, type: x.type })), station_note: "Pass ?station=<id>. background = Hintergrund (park or residential air), traffic = Verkehr (roadside, usually worse).", unit: "µg/m³", hourly_means: out, free: true, generated_at: new Date().toISOString(), source: "Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes (luftdaten.umweltbundesamt.de)", licence: "Datenlizenz Deutschland, Namensnennung 2.0", note: "Hourly means of the last 24 hours as published; no health rating and no limit-value verdict is added." };
   await c.put(new Request(key), new Response(JSON.stringify(res), { headers: { "Cache-Control": "public, max-age=1800" } }));
   return res;
 }

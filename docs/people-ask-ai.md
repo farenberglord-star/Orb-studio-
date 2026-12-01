@@ -139,3 +139,9 @@
 2. Badegewässer Schleswig-Holstein: CSV (ISO-8859-1, разделитель «|», без заголовков), CC BY 4.0, последняя проба 14.09.2026: сезонные данные, зимой пусто.
 3. DWD жара: архив heat_alerts_2026.csv и gt.json (CC BY 4.0), отдельной ленты текущих предупреждений о жаре нет.
 4. BfS UV-Index (WFS opendata:uv_index): GeoJSON, суточное значение, лицензия не уточнена (dl-de/by-2-0 или GeoNutzV).
+
+## Грок 97 (01.12.2026): воздух UBA, осадки, вода, жара, УФ — проверка по ссылкам, со слов Грока
+- UBA v4: ключ не нужен, dl-de/by-2-0, источник «Umweltbundesamt mit Daten der Messnetze der Länder und des Bundes». Номера веществ подтверждены: PM10=1, PM2.5=9 (в API код «PM2»), NO2=5, O3=3, SO2=4. Лимит частоты не найден.
+- 16 станций (8 городов, фоновая + придорожная) внесены в `UBA_STATIONS`. У Лейпцига нет «городской фоновой»: взята Leipzig-West (пригород). Озон не измеряют придорожные Hamburg 802, München 535, Köln 1254, Frankfurt 669, Stuttgart 10470, Bremen 10468.
+- Опечатки в таблице Грока («PM2. ind5», «[ ind5,2,33») — артефакт вставки, значения не использованы.
+- Кандидаты (нужен «да»): Badegewässer SH (CC BY 4.0, но последняя проба 14.09, зимой пусто); DWD жара gt.json / heat_alerts CSV (CC BY 4.0); BfS UV-индекс (лицензия набора не ясна: dl-de/by-2-0 или GeoNutzV); DWD CDC часовые осадки Hamburg-Fuhlsbüttel 01975 (CC BY 4.0, ZIP, UTC); RADOLAN RW (HDF5, CC BY 4.0, нужен разбор); Open-Meteo (модель, лицензия страницей не прочитана; коммерчески платно); PEGELONLINE W Hamburg St. Pauli (uuid d488c5cc-4de9-4631-8ce1-0db0e700b546, DL-DE->Zero-2.0, шаг 1 мин). Для мостика rain_to_river_lag готовы оба ряда: осадки 01975 + уровень St. Pauli.

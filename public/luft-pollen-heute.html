@@ -24,9 +24,10 @@ select{font:inherit;background:#0d1526;color:var(--fg);border:1px solid var(--li
 <p class="dim"><a href="/">Orb Studio</a> · <a href="/strahlung-heute">Strahlung</a> · <a href="/api/v1/air-quality">Daten Luft</a> · <a href="/api/v1/pollen">Daten Pollen</a></p>
 <h1>Luftqualität und Pollen heute</h1>
 
-<h2>Luftqualität an einer Verkehrsstation in Hamburg</h2>
+<h2>Luftqualität an einer Messstation</h2>
+<p><select id="station" aria-label="Messstation"></select></p>
 <div class="card" id="air">Lade Messwerte …</div>
-<p class="dim">Station Hamburg Stresemannstraße (Umweltbundesamt). Das ist eine Straßenstation: Hier ist die Luft meist schlechter als in einem Park oder Wohngebiet.</p>
+<p class="dim" id="stnote">Messstationen des Umweltbundesamts. «Hintergrund» heißt: Luft wie in Wohngebiet oder Park. «Verkehr» heißt: direkt an einer Straße, dort ist die Luft meist schlechter.</p>
 
 <h2>Pollenflug in Ihrer Region</h2>
 <p><select id="region" aria-label="Region"><option value="hamburg">Schleswig-Holstein und Hamburg</option></select></p>
@@ -59,9 +60,10 @@ function lvl(k,v){var b=BANDS[k],i=0;while(i<b.length&&v>b[i])i++;return i}
 var MAP=["g","g","y","o","r","r"];
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function lamp(cls,text){var d=el("div","lamp");d.appendChild(el("span","dot "+cls));d.appendChild(el("span","big",text));return d}
-function air(){
- var box=document.getElementById("air");
- fetch("/api/v1/air-quality").then(function(r){return r.json()}).then(function(d){
+function air(id){
+ var box=document.getElementById("air");box.textContent="Lade Messwerte …";
+ fetch("/api/v1/air-quality"+(id?"?station="+encodeURIComponent(id):"")).then(function(r){return r.json()}).then(function(d){
+  var sel=document.getElementById("station");if(d&&d.stations&&!sel.options.length){d.stations.forEach(function(x){var o=el("option",null,x.city+" · "+x.name+(x.type==="traffic"?" (Verkehr)":" (Hintergrund)"));o.value=x.id;sel.appendChild(o)});if(d.station)sel.value=d.station.id}
   box.textContent="";var hm=d&&d.hourly_means;if(!hm){box.textContent="Gerade keine Messwerte gelesen. Bitte später erneut versuchen.";return}
   var worst=0,rows=[];
   Object.keys(NAMES).forEach(function(k){var s=hm[k];if(!s||!s.latest)return;var l=lvl(k,s.latest.value);if(l>worst)worst=l;rows.push([k,s,l])});
@@ -84,6 +86,7 @@ function pollen(region){
   box.appendChild(el("p","dim",a.region+(a.partregion?" ("+a.partregion+")":"")+", Stand DWD: "+(d.last_update||"")));
  }).catch(function(){box.textContent="Pollenflug nicht erreichbar. Bitte später erneut versuchen."})
 }
+document.getElementById("station").addEventListener("change",function(){air(this.value)});
 document.getElementById("region").addEventListener("change",function(){pollen(this.value)});
 air();pollen("hamburg");
 fetch("/api/v1/pollen").then(function(r){return r.json()}).then(function(d){var sel=document.getElementById("region");if(d.regions&&sel.options.length<2){sel.textContent="";d.regions.forEach(function(r){var o=el("option",null,r.name);o.value=r.id;sel.appendChild(o)});var h=[].find.call(sel.options,function(o){return /hamburg/i.test(o.textContent)});if(h)sel.value=h.value}}).catch(function(){});
