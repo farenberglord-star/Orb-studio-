@@ -17150,6 +17150,42 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "a plain go/hold state at the end of an answer; bridge hold_until_checked; rule without number"
 }
+},
+{
+"id": "kerckhoffs_a",
+"name": "Auguste Kerckhoffs",
+"name_ru": "Огюст Керкгоффс",
+"years": "1835–1903",
+"wiki": "https://en.wikipedia.org/wiki/Auguste_Kerckhoffs",
+"zone": "measurement_error",
+"idea": {
+"en": "Dutch linguist, professor at HEC Paris; in \"La cryptographie militaire\" (1883) he wrote that a system must not need secrecy of its design, only of the key.",
+"ru": "Голландский лингвист, профессор HEC Paris; в «La cryptographie militaire» (1883) писал, что система не должна требовать секретности устройства, только ключа.",
+"de": "Niederländischer Linguist, Professor an der HEC Paris; schrieb 1883 in \"La cryptographie militaire\", ein System dürfe nur den Schlüssel geheim halten müssen, nicht seinen Aufbau."
+},
+"rule": "Show how a check was made and keep secret only what must stay secret; a check that works only while its method is hidden is not a check.",
+"needs": {
+"code": "needs_idea",
+"note": "open method, secret only the key; bridge open_method_only_key; rule without number"
+}
+},
+{
+"id": "vernam_gs",
+"name": "Gilbert Vernam",
+"name_ru": "Гилберт Вернам",
+"years": "1890–1960",
+"wiki": "https://en.wikipedia.org/wiki/Gilbert_Vernam",
+"zone": "measurement_error",
+"idea": {
+"en": "AT&T engineer; in 1917 invented the stream cipher that combines a message with a key tape character by character (patent 1919); with Mauborgne it became the one-time pad.",
+"ru": "Инженер AT&T; в 1917 изобрёл потоковый шифр, где сообщение складывается с лентой ключа символ за символом (патент 1919); вместе с Моборном стал одноразовым блокнотом.",
+"de": "AT&T-Ingenieur; erfand 1917 die Stromchiffre, die Nachricht und Schlüsselband Zeichen für Zeichen verbindet (Patent 1919); mit Mauborgne wurde daraus das One-Time-Pad."
+},
+"rule": "A value that repeats is not a second proof: the same key, headline or hash seen twice counts once.",
+"needs": {
+"code": "needs_idea",
+"note": "repeated value counts once; bridge hash_before_count; the once-only key rule is joint with Mauborgne"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

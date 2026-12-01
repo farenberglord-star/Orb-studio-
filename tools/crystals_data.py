@@ -2434,6 +2434,10 @@ C = [
  'Do not give a go until the check has actually been read; if it was not, say hold.'),
 ('league_aw', 'Archie W. League', 'Арчи Лиг', '1907–1986', 'https://en.wikipedia.org/wiki/Archie_League', 'answer_cost', 'First US air traffic controller (St. Louis, 1929); directed aircraft with a red flag for hold and a checkered flag for go.', 'Первый диспетчер США (Сент-Луис, 1929); управлял самолётами красным флагом «ждать» и клетчатым «можно».', 'Erster US-Fluglotse (St. Louis, 1929); lenkte Flugzeuge mit roter Flagge für Halten und karierter für Los.',
  'End the answer with one plain state, go or hold, not a paragraph the reader must decode.'),
+('kerckhoffs_a', 'Auguste Kerckhoffs', 'Огюст Керкгоффс', '1835–1903', 'https://en.wikipedia.org/wiki/Auguste_Kerckhoffs', 'measurement_error', 'Dutch linguist, professor at HEC Paris; in "La cryptographie militaire" (1883) he wrote that a system must not need secrecy of its design, only of the key.', 'Голландский лингвист, профессор HEC Paris; в «La cryptographie militaire» (1883) писал, что система не должна требовать секретности устройства, только ключа.', 'Niederländischer Linguist, Professor an der HEC Paris; schrieb 1883 in "La cryptographie militaire", ein System dürfe nur den Schlüssel geheim halten müssen, nicht seinen Aufbau.',
+ 'Show how a check was made and keep secret only what must stay secret; a check that works only while its method is hidden is not a check.'),
+('vernam_gs', 'Gilbert Vernam', 'Гилберт Вернам', '1890–1960', 'https://en.wikipedia.org/wiki/Gilbert_Vernam', 'measurement_error', 'AT&T engineer; in 1917 invented the stream cipher that combines a message with a key tape character by character (patent 1919); with Mauborgne it became the one-time pad.', 'Инженер AT&T; в 1917 изобрёл потоковый шифр, где сообщение складывается с лентой ключа символ за символом (патент 1919); вместе с Моборном стал одноразовым блокнотом.', 'AT&T-Ingenieur; erfand 1917 die Stromchiffre, die Nachricht und Schlüsselband Zeichen für Zeichen verbindet (Patent 1919); mit Mauborgne wurde daraus das One-Time-Pad.',
+ 'A value that repeats is not a second proof: the same key, headline or hash seen twice counts once.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3181,3 +3185,5 @@ NEEDS['helmreich_rl'] = ('needs_idea', 'share of corrections and differences bet
 NEEDS['fitts_pm'] = ('needs_idea', 'which steps the agent does by number and which it hands to a person; bridge human_or_agent_step; rule without number')
 NEEDS['jeffs_jgh'] = ('needs_idea', 'a go answer only after the passport check was read; bridge hold_until_checked; rule without number')
 NEEDS['league_aw'] = ('needs_idea', 'a plain go/hold state at the end of an answer; bridge hold_until_checked; rule without number')
+NEEDS['kerckhoffs_a'] = ('needs_idea', 'open method, secret only the key; bridge open_method_only_key; rule without number')
+NEEDS['vernam_gs'] = ('needs_idea', 'repeated value counts once; bridge hash_before_count; the once-only key rule is joint with Mauborgne')
