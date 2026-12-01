@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Orb Studio</title>
+<meta name="description" content="Orb Studio privacy policy: what the open data service and its MCP server collect and what they do not.">
+<link rel="canonical" href="https://orbstudio.org/privacy">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--line:#1b2944;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif;margin:0}
+a{color:var(--holo)}.wrap{max-width:780px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:6px 0 4px}h2{font-size:16px;color:var(--holo);margin:24px 0 6px}
+p,li{color:#c3cfe6}.dim{color:var(--dim);font-size:13px}ul{padding-left:20px}code{background:#0d1526;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body><div class="wrap">
+<p class="dim"><a href="/">Orb Studio</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/docs">Docs</a></p>
+<h1>Privacy policy</h1>
+<p class="dim">Last updated: 1 December 2026</p>
+<h2>What this service is</h2>
+<p>Orb Studio (orbstudio.org) is a free, read-only service that publishes open data (weather warnings, water levels, energy prices, news signals, transport) for people and AI agents, including through an MCP server at <code>https://orbstudio.org/mcp</code>.</p>
+<h2>What we do not collect</h2>
+<ul><li>No accounts, passwords or sign-in for reading data.</li>
+<li>No message texts or personal documents: the MCP tools only take simple parameters such as a country, a city or a station name and return public data.</li>
+<li>No selling or sharing of visitor data with advertisers.</li></ul>
+<h2>What we do keep</h2>
+<ul><li>Request counters per tool and page, and the client label a program sends about itself (User-Agent). These help us see which tools are useful. Labels are not verified.</li>
+<li>Where abuse protection or one-vote-per-day limits are needed, a one-way hash of the network address combined with the date. The raw address is not stored for that purpose and the hash changes every day.</li>
+<li>Web hosting and delivery are provided by Cloudflare, which processes requests technically as our hosting provider.</li></ul>
+<h2>Tools that call other services</h2>
+<p>Some tools fetch public data from official sources (for example weather, flood, energy and radiation services) on our servers. The parameters you pass, such as a country or station, may be used in those requests; your own address is not forwarded.</p>
+<h2>Paid actions</h2>
+<p>A few optional actions are paid through the x402 protocol (USDC on Base). Payments happen on a public blockchain; we do not receive card or bank details.</p>
+<h2>Your rights and contact</h2>
+<p>If you have questions or want something removed, open an issue at <a href="https://github.com/farenberglord-star/Orb-studio-/issues">our public issue tracker</a>. The service is operated by Serghei Farima, Hamburg, Germany.</p>
+</div></body></html>

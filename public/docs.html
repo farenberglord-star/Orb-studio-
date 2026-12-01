@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation · Orb Studio</title>
+<meta name="description" content="Orb Studio MCP server: how to connect, what tools exist, and example questions.">
+<link rel="canonical" href="https://orbstudio.org/docs">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--line:#1b2944;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif;margin:0}
+a{color:var(--holo)}.wrap{max-width:780px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:6px 0 4px}h2{font-size:16px;color:var(--holo);margin:24px 0 6px}
+p,li{color:#c3cfe6}.dim{color:var(--dim);font-size:13px}ul{padding-left:20px}code{background:#0d1526;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body><div class="wrap">
+<p class="dim"><a href="/">Orb Studio</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/docs">Docs</a></p>
+<h1>Documentation</h1>
+<h2>Connect</h2>
+<ul><li>MCP endpoint (Streamable HTTP, no authentication for reading): <code>https://orbstudio.org/mcp</code></li>
+<li>In Claude: Settings → Connectors → add a custom connector with that URL.</li></ul>
+<h2>What it offers</h2>
+<p>Read-only tools that return open data with its source and time: weather warnings across Europe (<code>get_meteoalarm</code>), German warnings and water levels, gas storage and electricity price context, radiation, air, transport signals and news-reliability checks. Every tool is marked read-only and returns a source and a timestamp.</p>
+<h2>Example questions</h2>
+<ul><li>"Are there any weather warnings in Germany right now?"</li>
+<li>"Is today's electricity price high compared with last year?"</li>
+<li>"Is the Elbe water level above normal?"</li></ul>
+<h2>Full list</h2>
+<p>The complete, current list of tools and their parameters: <a href="/llms.txt">/llms.txt</a> and <a href="/.well-known/agent.json">/.well-known/agent.json</a>.</p>
+<h2>Limits</h2>
+<p>The data are public figures, not advice: no trading signals, forecasts or medical guidance. Free use is rate-limited; paid actions are clearly marked and answer HTTP 402 first. Help: <a href="/support">Support</a>. <a href="/privacy">Privacy</a>.</p>
+</div></body></html>
