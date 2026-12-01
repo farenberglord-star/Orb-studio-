@@ -17186,6 +17186,24 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "repeated value counts once; bridge hash_before_count; the once-only key rule is joint with Mauborgne"
 }
+},
+{
+"id": "johnson_nl",
+"name": "Norman L. Johnson",
+"name_ru": "Норман Л. Джонсон",
+"years": "1917–2004",
+"wiki": "https://en.wikipedia.org/wiki/Norman_Lloyd_Johnson",
+"zone": "measurement_error",
+"idea": {
+"en": "British-American statistician; in his 1949 Biometrika paper on systems of frequency curves he described skewed, heavy-tailed data by transforming the normal curve (Johnson SU).",
+"ru": "Британо-американский статистик; в статье 1949 года (Biometrika) описал скошенные данные с тяжёлыми хвостами преобразованием нормальной кривой (Johnson SU).",
+"de": "Britisch-amerikanischer Statistiker; beschrieb 1949 in Biometrika schiefe Daten mit schweren Rändern durch Umformung der Normalkurve (Johnson SU)."
+},
+"rule": "Do not assume a bell curve: say how skewed the numbers are and how heavy the tails, then judge a jump against that shape.",
+"needs": {
+"code": "covered",
+"note": "shape of series: skew and tail weight; bridge heavy_tails"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

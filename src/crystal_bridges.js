@@ -6,7 +6,7 @@ const B = (id, en, ru, zone, status, cards, extra = {}) => ({ id, name: { en, ru
 export const CRYSTAL_BRIDGES = [
   B("amplification", "Amplification by retelling", "Усиление при пересказе", "side_effects", "sensor", ["kasperson", "toffler", "howard", "searle", "tullock_g"], { sensor: "kasperson" }),
   B("first_digit", "First-digit law", "Закон первой цифры", "measurement_error", "sensor", ["newcomb", "bessel", "baird", "rabin"], { sensor: "newcomb" }),
-  B("heavy_tails", "Heavy tails", "Тяжёлые хвосты", "measurement_error", "sensor", ["pareto", "mandelbrot", "chebyshev", "lorenz"], { sensor: "pareto" }),
+  B("heavy_tails", "Heavy tails", "Тяжёлые хвосты", "measurement_error", "sensor", ["pareto", "mandelbrot", "chebyshev", "lorenz", "johnson_nl"], { sensor: "pareto" }),
   B("cost_of_error", "Cost of error", "Цена ошибки", "measurement_error", "sensor", ["pearson", "savage", "snedecor", "wedderburn_r", "levi_i"], { sensor: "pearson" }),
   B("not_significant", "Not significant ≠ no effect", "Незначимо ≠ нет эффекта", "answer_cost", "sensor", ["cohen", "mooers", "gosset", "howard"], { sensor: "cohen" }),
   B("own_confidence", "Is our own confidence honest", "Честна ли наша уверенность", "own_limits", "sensor", ["harman", "festinger", "lindley", "burkov"], { sensor: "harman" }),

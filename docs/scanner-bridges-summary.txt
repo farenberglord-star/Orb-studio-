@@ -1,6 +1,6 @@
 amplification | sensor | kasperson,toffler,howard,searle,tullock_g
 first_digit | sensor | newcomb,bessel,baird,rabin
-heavy_tails | sensor | pareto,mandelbrot,chebyshev,lorenz
+heavy_tails | sensor | pareto,mandelbrot,chebyshev,lorenz,johnson_nl
 cost_of_error | sensor | pearson,savage,snedecor,wedderburn_r,levi_i
 not_significant | sensor | cohen,mooers,gosset,howard
 own_confidence | sensor | harman,festinger,lindley,burkov

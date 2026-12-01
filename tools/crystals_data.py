@@ -2438,6 +2438,8 @@ C = [
  'Show how a check was made and keep secret only what must stay secret; a check that works only while its method is hidden is not a check.'),
 ('vernam_gs', 'Gilbert Vernam', 'Гилберт Вернам', '1890–1960', 'https://en.wikipedia.org/wiki/Gilbert_Vernam', 'measurement_error', 'AT&T engineer; in 1917 invented the stream cipher that combines a message with a key tape character by character (patent 1919); with Mauborgne it became the one-time pad.', 'Инженер AT&T; в 1917 изобрёл потоковый шифр, где сообщение складывается с лентой ключа символ за символом (патент 1919); вместе с Моборном стал одноразовым блокнотом.', 'AT&T-Ingenieur; erfand 1917 die Stromchiffre, die Nachricht und Schlüsselband Zeichen für Zeichen verbindet (Patent 1919); mit Mauborgne wurde daraus das One-Time-Pad.',
  'A value that repeats is not a second proof: the same key, headline or hash seen twice counts once.'),
+('johnson_nl', 'Norman L. Johnson', 'Норман Л. Джонсон', '1917–2004', 'https://en.wikipedia.org/wiki/Norman_Lloyd_Johnson', 'measurement_error', 'British-American statistician; in his 1949 Biometrika paper on systems of frequency curves he described skewed, heavy-tailed data by transforming the normal curve (Johnson SU).', 'Британо-американский статистик; в статье 1949 года (Biometrika) описал скошенные данные с тяжёлыми хвостами преобразованием нормальной кривой (Johnson SU).', 'Britisch-amerikanischer Statistiker; beschrieb 1949 in Biometrika schiefe Daten mit schweren Rändern durch Umformung der Normalkurve (Johnson SU).',
+ 'Do not assume a bell curve: say how skewed the numbers are and how heavy the tails, then judge a jump against that shape.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3187,3 +3189,4 @@ NEEDS['jeffs_jgh'] = ('needs_idea', 'a go answer only after the passport check w
 NEEDS['league_aw'] = ('needs_idea', 'a plain go/hold state at the end of an answer; bridge hold_until_checked; rule without number')
 NEEDS['kerckhoffs_a'] = ('needs_idea', 'open method, secret only the key; bridge open_method_only_key; rule without number')
 NEEDS['vernam_gs'] = ('needs_idea', 'repeated value counts once; bridge hash_before_count; the once-only key rule is joint with Mauborgne')
+NEEDS['johnson_nl'] = ('covered', 'shape of series: skew and tail weight; bridge heavy_tails')
