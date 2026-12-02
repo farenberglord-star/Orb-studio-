@@ -17561,8 +17561,8 @@ export const CRYSTALS = [
 },
 "rule": "Count what an outlet adds beyond the others, not its volume; two outlets that echo each other carry little more than one.",
 "needs": {
-"code": "needs_idea",
-"note": "compressed bytes an outlet adds to the others; bridge outlet_adds_new_bits"
+"code": "covered",
+"note": "the Slepian-Wolf sensor (/api/v1/slepian) gives what each outlet adds by compression"
 }
 },
 {
@@ -17579,8 +17579,8 @@ export const CRYSTALS = [
 },
 "rule": "Read several sources together before counting them: what they share is said once.",
 "needs": {
-"code": "needs_idea",
-"note": "same; bridge outlet_adds_new_bits"
+"code": "covered",
+"note": "the Slepian-Wolf sensor (/api/v1/slepian) gives what each outlet adds by compression"
 }
 },
 {
@@ -17705,8 +17705,8 @@ export const CRYSTALS = [
 },
 "rule": "Before quoting a percentile of a series, say how many readings it rests on; with few readings the whole curve can be off by a wide band.",
 "needs": {
-"code": "needs_idea",
-"note": "DKW band from the number of readings per sensor; bridge readings_behind_percentile"
+"code": "covered",
+"note": "the Dvoretzky sensor (/api/v1/dvoretzky) gives effective readings and the DKW band per radar"
 }
 },
 {

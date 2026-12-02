@@ -299,10 +299,10 @@ blind_spot_from_outside | idea | luft_j,ingham_h,lichtenstein_s,harman
 headline_before_jump | sensor | michotte_a,kelley_hh,granger
 spike_or_trend | sensor | winsor_cp,sen_pk,theil_h,tukey
 check_on_unseen | idea | geisser_s,platt_jr,akaike_h,chamberlin
-outlet_adds_new_bits | ready | slepian_d,wolf_jk,ziv,lempel_a
+outlet_adds_new_bits | sensor | slepian_d,wolf_jk,ziv,lempel_a
 pair_not_two_best | idea | cover_tm,slepian_d,fano_rm
 story_stays_home | sensor | zohary_m,reiss,hirshleifer_j
-readings_behind_percentile | ready | dvoretzky_a,johnson_nl,kish_l
+readings_behind_percentile | sensor | dvoretzky_a,johnson_nl,kish_l
 rain_model_vs_gauge | idea | nash_je,leamer,kalman,craik_kj
 station_from_neighbours | idea | krige_dg,tobler_w,matern_b,kalman
 headline_reading_level | idea | bamberger_r,dale_e,flesch_r,mendenhall_tc
