@@ -275,6 +275,7 @@ const RADARS = [
       "https://decrypt.co/feed",
       "https://www.theblock.co/rss.xml",
       gnews("bitcoin OR ethereum OR XRP when:1d"),
+      "https://blog.kraken.com/category/news/feed", // Kraken (биржа, новости компании — не независимое издание): чередуется с Google News, который опрашивается раз в час
     ],
     kraken: ["XBTEUR", "ETHEUR", "XRPEUR"],
     factors: {
@@ -365,7 +366,7 @@ function withSlot(fn) {
 }
 // Ленты кэшируются в общей базе D1, чтобы один запрос к ленте обслуживал все дата-центры Cloudflare.
 // Весь кэш лент читается ОДНИМ запросом и пишется ОДНИМ пакетом (у Workers лимит обращений на запуск).
-// Google News — раз в 20 минут (он ограничивает автоматические запросы), прямые ленты изданий — раз в 10 минут.
+// Google News — раз в час (он ограничивает автоматические запросы), прямые ленты изданий — раз в 10 минут.
 // Если лента не ответила, берём её прошлую копию (до 48 часов). За один запуск — не больше 30 сетевых запросов к лентам.
 const feedKey = (u) => "feed:" + u.replace(/^https?:\/\//, "").slice(0, 300);
 async function loadFeedCache(env, urls) {
@@ -388,7 +389,7 @@ async function saveFeedCache(env, fc) {
 async function fetchFeed(url, env, fc) {
   if (!fc) return withSlot(() => fetchFeedNow(url));
   const k = feedKey(url), c = fc.map.get(k), st = fc.st;
-  const fresh = url.includes("news.google.com") ? 20 * 60e3 : 10 * 60e3;
+  const fresh = url.includes("news.google.com") ? 60 * 60e3 : 10 * 60e3; // Google News — раз в час (02.12.2026: при 20 мин он отвечал с опозданием на часы), прямые ленты — раз в 10 мин
   if (st) st.asked++;
   if (c && Date.now() - c.ts < fresh) { if (st) st.fresh++; return c.items; }
   if (fc.budget > 0) {
