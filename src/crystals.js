@@ -17399,8 +17399,8 @@ export const CRYSTALS = [
 },
 "rule": "Right after is not because of: a headline just before a jump is not its cause until the timing is compared with ordinary hours.",
 "needs": {
-"code": "needs_idea",
-"note": "headline before a jump against the base rate; bridge headline_before_jump"
+"code": "covered",
+"note": "the Michotte sensor (/api/v1/michotte) gives the lift of headlines before radar jumps"
 }
 },
 {
@@ -17417,8 +17417,8 @@ export const CRYSTALS = [
 },
 "rule": "Name a cause only if the effect follows it again and again, and not just as often without it.",
 "needs": {
-"code": "needs_idea",
-"note": "same; bridge headline_before_jump"
+"code": "covered",
+"note": "the Michotte sensor (/api/v1/michotte) compares headlines before jumps with ordinary half-hours"
 }
 },
 {
@@ -17435,8 +17435,8 @@ export const CRYSTALS = [
 },
 "rule": "Report the average next to its winsorized version; if they differ a lot, one spike is speaking, not the whole series.",
 "needs": {
-"code": "needs_idea",
-"note": "raw mean against winsorized mean of the radar; bridge spike_or_trend"
+"code": "covered",
+"note": "the Winsor sensor (/api/v1/winsor) gives each radar's plain vs winsorized mean"
 }
 },
 {
@@ -17453,8 +17453,8 @@ export const CRYSTALS = [
 },
 "rule": "Before saying a trend is rising, check the median-of-slopes trend too; if only the ordinary line rises, a few points are doing it.",
 "needs": {
-"code": "needs_idea",
-"note": "least-squares slope against Theil-Sen slope; bridge spike_or_trend"
+"code": "covered",
+"note": "the Winsor sensor (/api/v1/winsor) gives each radar's least-squares vs Theil-Sen slope"
 }
 },
 {

@@ -296,8 +296,8 @@ glued_details | idea | treisman_a,tversky,peterson_ww,maron_me
 shared_free_source | idea | hardin_g,ostrom,erlang_ak
 door_to_door_time | idea | illich_i,newell_gf,erlang_ak
 blind_spot_from_outside | idea | luft_j,ingham_h,lichtenstein_s,harman
-headline_before_jump | idea | michotte_a,kelley_hh,granger
-spike_or_trend | idea | winsor_cp,sen_pk,theil_h,tukey
+headline_before_jump | sensor | michotte_a,kelley_hh,granger
+spike_or_trend | sensor | winsor_cp,sen_pk,theil_h,tukey
 check_on_unseen | idea | geisser_s,platt_jr,akaike_h,chamberlin
 rain_model_vs_gauge | idea | nash_je,leamer,kalman,craik_kj
 station_from_neighbours | idea | krige_dg,tobler_w,matern_b,kalman

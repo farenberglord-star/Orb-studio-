@@ -149,6 +149,8 @@
     "dice": "https://orbstudio.org/api/v1/dice",
     "krippendorff": "https://orbstudio.org/api/v1/krippendorff",
     "nyquist": "https://orbstudio.org/api/v1/nyquist",
+    "winsor": "https://orbstudio.org/api/v1/winsor",
+    "michotte": "https://orbstudio.org/api/v1/michotte",
     "dance_score": "https://orbstudio.org/api/v1/dance/score?state=confirmed|exaggerated|no_data|source_found|old_as_new",
     "omori": "https://orbstudio.org/api/v1/omori",
     "shiskin": "https://orbstudio.org/api/v1/shiskin",
