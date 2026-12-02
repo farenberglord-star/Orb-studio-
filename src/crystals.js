@@ -17546,6 +17546,78 @@ export const CRYSTALS = [
 "code": "covered",
 "note": "polling rate against rate of change; bridge poll_fast_enough (Nyquist sensor)"
 }
+},
+{
+"id": "slepian_d",
+"name": "David Slepian",
+"name_ru": "Дэвид Слепиан",
+"years": "1923–2007",
+"wiki": "https://en.wikipedia.org/wiki/David_Slepian",
+"zone": "one_model",
+"idea": {
+"en": "American mathematician (Bell Labs); with Jack K. Wolf in \"Noiseless coding of correlated information sources\" (1973) showed that two correlated sources need together only their joint information, not the sum of both.",
+"ru": "Американский математик (Bell Labs); с Джеком Вольфом в «Noiseless coding of correlated information sources» (1973) показал: двум коррелированным источникам вместе нужна лишь их общая информация, а не сумма обеих.",
+"de": "Amerikanischer Mathematiker (Bell Labs); zeigte 1973 mit Jack K. Wolf in \"Noiseless coding of correlated information sources\", dass zwei korrelierte Quellen zusammen nur ihre gemeinsame Information brauchen, nicht die Summe beider."
+},
+"rule": "Count what an outlet adds beyond the others, not its volume; two outlets that echo each other carry little more than one.",
+"needs": {
+"code": "needs_idea",
+"note": "compressed bytes an outlet adds to the others; bridge outlet_adds_new_bits"
+}
+},
+{
+"id": "wolf_jk",
+"name": "Jack Keil Wolf",
+"name_ru": "Джек Кейл Вольф",
+"years": "1935–2011",
+"wiki": "https://en.wikipedia.org/wiki/Jack_Wolf",
+"zone": "one_model",
+"idea": {
+"en": "American information theorist (UC San Diego); co-author of the Slepian-Wolf theorem (1973) on coding correlated sources separately and decoding them together.",
+"ru": "Американский теоретик информации (Калифорнийский университет в Сан-Диего); соавтор теоремы Слепиана–Вольфа (1973) о раздельном кодировании коррелированных источников и совместном декодировании.",
+"de": "Amerikanischer Informationstheoretiker (UC San Diego); Mitautor des Slepian-Wolf-Theorems (1973) über getrennte Kodierung korrelierter Quellen und gemeinsame Dekodierung."
+},
+"rule": "Read several sources together before counting them: what they share is said once.",
+"needs": {
+"code": "needs_idea",
+"note": "same; bridge outlet_adds_new_bits"
+}
+},
+{
+"id": "cover_tm",
+"name": "Thomas M. Cover",
+"name_ru": "Томас Кавер",
+"years": "1938–2012",
+"wiki": "https://en.wikipedia.org/wiki/Thomas_M._Cover",
+"zone": "one_model",
+"idea": {
+"en": "American information theorist (Stanford); in \"The Best Two Independent Measurements Are Not the Two Best\" (1974) showed that the two individually best measurements can make a worse pair than weaker ones; with Hart (1967) bounded the nearest-neighbour rule.",
+"ru": "Американский теоретик информации (Стэнфорд); в «The Best Two Independent Measurements Are Not the Two Best» (1974) показал, что два по отдельности лучших измерения могут дать пару хуже, чем более слабые; с Хартом (1967) оценил правило ближайшего соседа.",
+"de": "Amerikanischer Informationstheoretiker (Stanford); zeigte 1974 in \"The Best Two Independent Measurements Are Not the Two Best\", dass die zwei einzeln besten Messungen ein schlechteres Paar bilden können als schwächere; begrenzte mit Hart (1967) die Nächste-Nachbarn-Regel."
+},
+"rule": "Choose checks as a set: two strong checks that say the same thing are worth less than one strong and one different.",
+"needs": {
+"code": "needs_idea",
+"note": "how often two passport lines fire together; bridge pair_not_two_best"
+}
+},
+{
+"id": "cherry_ec",
+"name": "Colin Cherry",
+"name_ru": "Колин Черри",
+"years": "1914–1979",
+"wiki": "https://en.wikipedia.org/wiki/Colin_Cherry",
+"zone": "answer_cost",
+"idea": {
+"en": "British telecommunications engineer and cognitive scientist (Imperial College); in \"Some experiments on the recognition of speech, with one and with two ears\" (1953) named the cocktail party problem: a listener follows one voice and takes in very little of the others.",
+"ru": "Британский инженер связи и когнитивист (Имперский колледж); в «Some experiments on the recognition of speech, with one and with two ears» (1953) назвал проблему вечеринки: слушатель следит за одним голосом и почти ничего не берёт из остальных.",
+"de": "Britischer Nachrichtentechniker und Kognitionswissenschaftler (Imperial College); benannte 1953 in \"Some experiments on the recognition of speech, with one and with two ears\" das Cocktailparty-Problem: Man folgt einer Stimme und nimmt von den anderen kaum etwas auf."
+},
+"rule": "When many stories arrive at once, say which ones you did not follow; silence about them is not a finding.",
+"needs": {
+"code": "covered",
+"note": "many stories at once, weaker response; bridge more_flow_less_response (Simmel sensor)"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
