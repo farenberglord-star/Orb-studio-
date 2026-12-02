@@ -3323,5 +3323,5 @@ NEEDS['elias_p'] = ('needs_idea', 'return a short list of fitting readings when 
 NEEDS['willems_f'] = ('needs_idea', 'weigh all plausible models, report their spread; bridge several_hypotheses')
 NEEDS['clark_dd'] = ('needs_idea', 'final answer checked against the original source; bridge end_to_end_check')
 NEEDS['thompson_k'] = ('needs_idea', 'quote the original, not a retelling; bridges chain_retelling, end_to_end_check')
-NEEDS['pinsker_ms'] = ('needs_idea', 'divergence of the day word mix from the 30-day usual per radar, Pinsker bound on moved share; bridge word_mix_shift')
+NEEDS['pinsker_ms'] = ('covered', 'the Pinsker sensor (/api/v1/pinsker) measures how far each radar word mix moved from its usual 30 days')
 NEEDS['arikan_e'] = ('needs_idea', 'per outlet share of headlines confirmed by 2+ other outlets over 30 days; bridge sources_polarize')

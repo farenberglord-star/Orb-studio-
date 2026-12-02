@@ -18004,8 +18004,8 @@ export const CRYSTALS = [
 },
 "rule": "Before saying today's news talks about something else, measure how far today's word mix is from the usual one and turn it into a share of words that moved.",
 "needs": {
-"code": "needs_idea",
-"note": "divergence of the day word mix from the 30-day usual per radar, Pinsker bound on moved share; bridge word_mix_shift"
+"code": "covered",
+"note": "the Pinsker sensor (/api/v1/pinsker) measures how far each radar word mix moved from its usual 30 days"
 }
 },
 {
