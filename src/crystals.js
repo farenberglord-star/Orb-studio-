@@ -18026,6 +18026,62 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "per outlet share of headlines confirmed by 2+ other outlets over 30 days; bridge sources_polarize"
 }
+},
+{
+"id": "kleinrock_l",
+"name": "Leonard Kleinrock",
+"name_ru": "Леонард Клейнрок",
+"years": "1934–",
+"wiki": "https://en.wikipedia.org/wiki/Leonard_Kleinrock",
+"zone": "answer_cost",
+"idea": {
+"en": "American computer scientist (UCLA); his MIT thesis Information Flow in Large Communication Nets (1962) applied queueing theory to message delays in networks: as a line nears full load, the delay grows without bound. Marconi Prize 1986.",
+"ru": "Американский информатик (UCLA); в диссертации MIT «Поток информации в больших сетях связи» (1962) применил теорию очередей к задержкам сообщений: когда линия подходит к полной загрузке, задержка растёт без предела. Премия Маркони 1986.",
+"de": "Amerikanischer Informatiker (UCLA); wandte in seiner MIT-Dissertation (1962) die Warteschlangentheorie auf Nachrichtenverzögerungen in Netzen an: nähert sich eine Leitung der Volllast, wächst die Verzögerung ohne Grenze."
+},
+"rule": "When our fetch budget runs near full, expect late and missing headlines; say the data may be late before saying the news is quiet.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "share of cron slots near the fetch budget; bridge load_makes_waiting (journal since 25.11.2026)"
+}
+},
+{
+"id": "viterbi_aj",
+"name": "Andrew Viterbi",
+"name_ru": "Эндрю Витерби",
+"years": "1935–",
+"wiki": "https://en.wikipedia.org/wiki/Andrew_Viterbi",
+"zone": "measurement_error",
+"idea": {
+"en": "Italian-born American engineer (UCLA, USC, co-founder of Qualcomm); the Viterbi algorithm (1967) finds the most likely sequence of hidden states behind noisy observations, so one odd reading does not flip the whole path. Marconi Prize 1990.",
+"ru": "Американский инженер итальянского происхождения (UCLA, USC, сооснователь Qualcomm); алгоритм Витерби (1967) находит самую вероятную цепочку скрытых состояний за шумными наблюдениями, и одно странное показание не переворачивает весь путь. Премия Маркони 1990.",
+"de": "In Italien geborener amerikanischer Ingenieur (UCLA, USC, Mitgründer von Qualcomm); der Viterbi-Algorithmus (1967) findet die wahrscheinlichste Folge verborgener Zustände hinter verrauschten Beobachtungen, sodass ein einzelner Ausreißer nicht den ganzen Pfad umwirft."
+},
+"rule": "Before announcing that a regime changed, ask whether the most likely path changes too, or only one reading flickered.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "raw vs most-likely-path regime switches of the crypto passport; bridge regime_flicker"
+}
+},
+{
+"id": "massey_jl",
+"name": "James Massey",
+"name_ru": "Джеймс Мэсси",
+"years": "1934–2013",
+"wiki": "https://en.wikipedia.org/wiki/James_Massey",
+"zone": "one_model",
+"idea": {
+"en": "American information theorist (Notre Dame, ETH Zurich); introduced directed information (1990), which measures information flowing from one sequence to another over time, so feedback and the direction of influence can be told apart. Marconi Prize 1999.",
+"ru": "Американский теоретик информации (Нотр-Дам, ETH Цюрих); ввёл направленную информацию (1990): сколько информации течёт от одной последовательности к другой во времени, так что обратную связь и направление влияния можно различить. Премия Маркони 1999.",
+"de": "Amerikanischer Informationstheoretiker (Notre Dame, ETH Zürich); führte 1990 die gerichtete Information ein, die den Informationsfluss von einer Folge zu einer anderen über die Zeit misst, sodass Rückkopplung und Einflussrichtung unterscheidbar werden."
+},
+"rule": "When two radars move together, measure which one tells more about the other later; correlation alone does not say who leads.",
+"needs": {
+"code": "needs_idea",
+"note": "directed information between radar series over half-hours; bridge who_leads_whom"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

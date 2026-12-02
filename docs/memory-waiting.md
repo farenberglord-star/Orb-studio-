@@ -99,3 +99,10 @@
 
 ## Медаль Хэмминга (02.12.2026) — проверены, без мостика пока
 - Irving S. Reed (1923–2012), Reed–Solomon; Dennis Ritchie (1941–2011), C/Unix; Gottfried Ungerboeck (1940–), TCM; Mark Pinsker (1925–2003), неравенство Пинскера; Claude Berrou (1951–), турбокоды (Главьё взят); Neil Sloane (1939–), OEIS; Sergio Verdú (1958–); Michael Luby (1958–), фонтанные коды; Imre Csiszár (1938–), I-дивергенция; Raymond Yeung (1962–), сетевое кодирование; Madhu Sudan (1966–), списочное декодирование (Элиас взят); Diffie/Hellman/Merkle — ключ по открытому каналу (уже есть мостик open_method_only_key: кандидаты). Живость не сверялась по свежему источнику — сверить при переносе.
+
+## Премия Маркони (02.12.2026) — без мостика пока
+- Larry Page и Sergey Brin (1973–), PageRank: важен тот, на кого ссылаются важные — у нас нет ссылок между изданиями.
+- Whitfield Diffie (1944–), Martin Hellman (1945–): обмен ключом по открытому каналу — кандидаты в open_method_only_key; живость сверить.
+- Hari Balakrishnan: телематика и безопасность вождения (тема «в дороге») — нет наших данных.
+- Tim Berners-Lee (1955–), Robert Metcalfe (1946–), Robert Gallager, Paul Kocher, Tom Leighton — пока без числа.
+- Исключены: Paul Baran (RAND, задача живучести связи), Bradford Parkinson (GPS, военная разработка), James R. Killian (военный советник); Arthur C. Clarke — фантаст (вопрос об исключении открыт).
