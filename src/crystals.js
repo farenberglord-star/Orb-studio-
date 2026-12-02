@@ -18042,8 +18042,8 @@ export const CRYSTALS = [
 "rule": "When our fetch budget runs near full, expect late and missing headlines; say the data may be late before saying the news is quiet.",
 "living": true,
 "needs": {
-"code": "needs_idea",
-"note": "share of cron slots near the fetch budget; bridge load_makes_waiting (journal since 25.11.2026)"
+"code": "covered",
+"note": "the Kleinrock sensor (/api/v1/kleinrock) measures how near our feed fetching runs to full load"
 }
 },
 {
@@ -18061,8 +18061,8 @@ export const CRYSTALS = [
 "rule": "Before announcing that a regime changed, ask whether the most likely path changes too, or only one reading flickered.",
 "living": true,
 "needs": {
-"code": "needs_idea",
-"note": "raw vs most-likely-path regime switches of the crypto passport; bridge regime_flicker"
+"code": "covered",
+"note": "the Viterbi sensor (/api/v1/viterbi) separates real crypto regime changes from flicker"
 }
 },
 {
