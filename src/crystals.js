@@ -17420,6 +17420,132 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "same; bridge headline_before_jump"
 }
+},
+{
+"id": "winsor_cp",
+"name": "Charles P. Winsor",
+"name_ru": "Чарльз Уинзор",
+"years": "1895–1951",
+"wiki": "https://en.wikipedia.org/wiki/Charles_Winsor",
+"zone": "measurement_error",
+"idea": {
+"en": "American engineer and biostatistician (Johns Hopkins); gave his name to winsorizing: extreme values are pulled in to a chosen percentile instead of being thrown away, so one spike cannot run the average.",
+"ru": "Американский инженер и биостатистик (Университет Джонса Хопкинса); его именем названа винзоризация: крайние значения подтягивают к выбранному процентилю, а не выбрасывают, чтобы один выброс не управлял средним.",
+"de": "Amerikanischer Ingenieur und Biostatistiker (Johns Hopkins); nach ihm ist die Winsorisierung benannt: Extremwerte werden auf ein gewähltes Perzentil gezogen statt verworfen, damit ein Ausreißer den Mittelwert nicht bestimmt."
+},
+"rule": "Report the average next to its winsorized version; if they differ a lot, one spike is speaking, not the whole series.",
+"needs": {
+"code": "needs_idea",
+"note": "raw mean against winsorized mean of the radar; bridge spike_or_trend"
+}
+},
+{
+"id": "sen_pk",
+"name": "Pranab K. Sen",
+"name_ru": "Пранаб Кумар Сен",
+"years": "1937–2023",
+"wiki": "https://en.wikipedia.org/wiki/Pranab_K._Sen",
+"zone": "measurement_error",
+"idea": {
+"en": "Indian-American statistician (University of North Carolina); in 1968 gave the Theil-Sen estimator: the slope of a trend is the median of slopes between pairs of points, so a few wild points do not tilt it.",
+"ru": "Индийско-американский статистик (Университет Северной Каролины); в 1968 году дал оценку Тейла–Сена: наклон тренда — медиана наклонов между парами точек, и несколько диких точек его не перекашивают.",
+"de": "Indisch-amerikanischer Statistiker (University of North Carolina); gab 1968 den Theil-Sen-Schätzer an: die Steigung eines Trends ist der Median der Steigungen zwischen Punktpaaren, sodass wenige wilde Punkte sie nicht kippen."
+},
+"rule": "Before saying a trend is rising, check the median-of-slopes trend too; if only the ordinary line rises, a few points are doing it.",
+"needs": {
+"code": "needs_idea",
+"note": "least-squares slope against Theil-Sen slope; bridge spike_or_trend"
+}
+},
+{
+"id": "geisser_s",
+"name": "Seymour Geisser",
+"name_ru": "Сеймур Гайссер",
+"years": "1929–2004",
+"wiki": "https://en.wikipedia.org/wiki/Seymour_Geisser",
+"zone": "one_model",
+"idea": {
+"en": "American statistician (University of Minnesota); in \"The predictive sample reuse method with applications\" (JASA, 1975) judged a model by how well it predicts data it was not fitted on, an early form of cross-validation.",
+"ru": "Американский статистик (Университет Миннесоты); в «The predictive sample reuse method with applications» (JASA, 1975) оценивал модель по тому, как она предсказывает данные, на которых её не подгоняли, — ранняя форма перекрёстной проверки.",
+"de": "Amerikanischer Statistiker (University of Minnesota); beurteilte 1975 in \"The predictive sample reuse method with applications\" (JASA) ein Modell danach, wie gut es Daten vorhersagt, an die es nicht angepasst wurde – eine frühe Form der Kreuzvalidierung."
+},
+"rule": "Judge a threshold on stories it was not tuned on; a rule that only fits the week it was made from has not been tested.",
+"needs": {
+"code": "needs_idea",
+"note": "calibration on held-out stories; bridge check_on_unseen"
+}
+},
+{
+"id": "platt_jr",
+"name": "John R. Platt",
+"name_ru": "Джон Р. Платт",
+"years": "1918–1992",
+"wiki": "https://en.wikipedia.org/wiki/John_R._Platt",
+"zone": "one_model",
+"idea": {
+"en": "American physicist and biophysicist (University of Chicago); in \"Strong Inference\" (Science, 1964) asked for alternative hypotheses and a crucial test that excludes some of them, instead of defending one idea.",
+"ru": "Американский физик и биофизик (Чикагский университет); в «Strong Inference» (Science, 1964) требовал выдвигать альтернативные гипотезы и решающий опыт, который исключает часть из них, а не защищать одну идею.",
+"de": "Amerikanischer Physiker und Biophysiker (University of Chicago); forderte 1964 in \"Strong Inference\" (Science) alternative Hypothesen und einen entscheidenden Test, der einige ausschließt, statt eine Idee zu verteidigen."
+},
+"rule": "Name at least two explanations and the one check that would tell them apart; run that check before choosing.",
+"needs": {
+"code": "needs_idea",
+"note": "two explanations and a deciding check; bridge check_on_unseen"
+}
+},
+{
+"id": "bonferroni_ce",
+"name": "Carlo Emilio Bonferroni",
+"name_ru": "Карло Эмилио Бонферрони",
+"years": "1892–1960",
+"wiki": "https://en.wikipedia.org/wiki/Carlo_Emilio_Bonferroni",
+"zone": "answer_cost",
+"idea": {
+"en": "Italian mathematician (University of Florence); his 1936 inequalities bound the chance that at least one of many events happens, the basis of the Bonferroni correction for many tests at once.",
+"ru": "Итальянский математик (Флорентийский университет); его неравенства 1936 года ограничивают вероятность того, что произойдёт хотя бы одно из многих событий, — основа поправки Бонферрони для многих проверок сразу.",
+"de": "Italienischer Mathematiker (Universität Florenz); seine Ungleichungen von 1936 begrenzen die Wahrscheinlichkeit, dass mindestens eines von vielen Ereignissen eintritt – Grundlage der Bonferroni-Korrektur für viele Tests zugleich."
+},
+"rule": "The more checks run at once, the stricter each must be; with twenty checks, one alarm a day is what luck alone gives.",
+"needs": {
+"code": "needs_idea",
+"note": "expected false alarms among many checks; bridge many_checks_some_lucky"
+}
+},
+{
+"id": "sidak_z",
+"name": "Zbyněk Šidák",
+"name_ru": "Збынек Шидак",
+"years": "1933–1999",
+"wiki": "https://en.wikipedia.org/wiki/Zbyn%C4%9Bk_%C5%A0id%C3%A1k",
+"zone": "answer_cost",
+"idea": {
+"en": "Czech mathematician (Czechoslovak Academy of Sciences); his 1967 paper gave the Šidák correction, the exact level per test for independent tests that keeps the chance of any false alarm at the chosen level.",
+"ru": "Чешский математик (Чехословацкая академия наук); его статья 1967 года дала поправку Шидака — точный уровень на одну проверку для независимых проверок, при котором шанс хоть одной ложной тревоги остаётся заданным.",
+"de": "Tschechischer Mathematiker (Tschechoslowakische Akademie der Wissenschaften); seine Arbeit von 1967 gab die Šidák-Korrektur, das exakte Niveau je Test bei unabhängigen Tests, das die Chance irgendeines Fehlalarms auf dem gewählten Niveau hält."
+},
+"rule": "For independent checks set each level so that the chance of any false alarm in the whole set stays at the chosen one.",
+"needs": {
+"code": "needs_idea",
+"note": "same; bridge many_checks_some_lucky"
+}
+},
+{
+"id": "kotelnikov_va",
+"name": "Vladimir Kotelnikov",
+"name_ru": "Владимир Котельников",
+"years": "1908–2005",
+"wiki": "https://en.wikipedia.org/wiki/Vladimir_Kotelnikov",
+"zone": "stale_data",
+"idea": {
+"en": "Soviet radio engineer; in his 1933 paper on the transmission capacity of ether and cables he proved that a signal is fully recovered only if it is sampled at least twice as often as its fastest change.",
+"ru": "Советский радиоинженер; в докладе 1933 года о пропускной способности эфира и проволоки доказал, что сигнал восстанавливается полностью, только если отсчёты берут не реже чем вдвое чаще его самого быстрого изменения.",
+"de": "Sowjetischer Funkingenieur; bewies 1933 in seiner Arbeit über die Übertragungskapazität von Äther und Kabel, dass ein Signal nur dann vollständig rekonstruiert wird, wenn es mindestens doppelt so oft abgetastet wird wie seine schnellste Änderung."
+},
+"rule": "Poll a source at least twice as often as it changes; slower polling does not just miss changes, it invents slow ones.",
+"needs": {
+"code": "covered",
+"note": "polling rate against rate of change; bridge poll_fast_enough (Nyquist sensor)"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
