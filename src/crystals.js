@@ -18098,8 +18098,8 @@ export const CRYSTALS = [
 "rule": "When one story is loud, quieter stories next to it in time drop below notice; after a big jump, look at what the other radars stopped carrying.",
 "living": true,
 "needs": {
-"code": "needs_idea",
-"note": "distinct stories on other radars in 6 h after a 10-point jump against their usual; bridge loud_masks_quiet"
+"code": "covered",
+"note": "the Brandenburg sensor (/api/v1/brandenburg) counts new stories on other radars after a jump"
 }
 },
 {
@@ -18135,8 +18135,8 @@ export const CRYSTALS = [
 },
 "rule": "A quiet story next to a loud one is not absent, only below notice; before saying nothing else happened, list what the loud story covered.",
 "needs": {
-"code": "needs_idea",
-"note": "stories masked after a loud jump; bridge loud_masks_quiet"
+"code": "covered",
+"note": "the Brandenburg sensor (/api/v1/brandenburg) counts new stories on other radars after a jump"
 }
 },
 {

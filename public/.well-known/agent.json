@@ -153,6 +153,7 @@
     "zohary": "https://orbstudio.org/api/v1/zohary",
     "dvoretzky": "https://orbstudio.org/api/v1/dvoretzky",
     "benjamini": "https://orbstudio.org/api/v1/benjamini",
+    "brandenburg": "https://orbstudio.org/api/v1/brandenburg",
     "kleinrock": "https://orbstudio.org/api/v1/kleinrock",
     "viterbi": "https://orbstudio.org/api/v1/viterbi",
     "pinsker": "https://orbstudio.org/api/v1/pinsker",

@@ -9,6 +9,7 @@ Site: https://orbstudio.org
 ## New this week (24.11.2026)
 - [Which radar alarms survive the false discovery rate?](https://orbstudio.org/api/v1/benjamini) (get_benjamini): many checks at once, how many alarms chance alone gives, and which survive Benjamini-Hochberg. In honour of Yoav Benjamini (living).
 - [How many readings behind a percentile?](https://orbstudio.org/api/v1/dvoretzky) (get_dvoretzky): effective independent readings of each radar over 30 days and the 95% DKW band; above 10 points do not quote an exact percentile. In honour of Aryeh Dvoretzky.
+- [Does a loud story mask the quiet ones?](https://orbstudio.org/api/v1/brandenburg) (get_brandenburg): after a radar jumps 10+ points, new stories on the other radars in the next 6 h against their usual. In honour of Karlheinz Brandenburg and Manfred R. Schroeder.
 - [Is our feed fetching near full load?](https://orbstudio.org/api/v1/kleinrock) (get_kleinrock): load against the fetch budget, waiting factor 1/(1-load); if near full, headlines may be late. In honour of Leonard Kleinrock.
 - [Is the crypto regime changing or flickering?](https://orbstudio.org/api/v1/viterbi) (get_viterbi): raw passport switches against the Viterbi most likely path. Never a trade direction. In honour of Andrew Viterbi.
 - [Has a radar's news changed its subject?](https://orbstudio.org/api/v1/pinsker) (get_pinsker): KL divergence of the last 24 h headline word mix from the usual 30 days, Pinsker bound on the share of words that moved, words that rose. In honour of Mark Pinsker.
