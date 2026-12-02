@@ -321,6 +321,8 @@ AGENT_ONLY = [
    {"ru": "Новое землетрясение в новостях — это афтершок недавнего сильного толчка рядом?", "de": "Ist ein „neues Erdbeben“ in den Nachrichten ein Nachbeben eines starken Bebens in der Nähe?", "en": "Is a 'new earthquake' in the news an aftershock of a recent large quake nearby?"}),
   ("shiskin", "/api/v1/shiskin", "Julius Shiskin (1912–1978)", "https://en.wikipedia.org/wiki/Julius_Shiskin",
    {"ru": "Издание молчит, потому что сломалась лента, или это его обычный тихий час?", "de": "Schweigt ein Medium, weil der Feed kaputt ist, oder ist es seine übliche ruhige Stunde?", "en": "Is a silent outlet broken, or is this its usual quiet hour?"}),
+  ("benjamini", "/api/v1/benjamini", "Yoav Benjamini (1949–, living)", "https://en.wikipedia.org/wiki/Yoav_Benjamini",
+   {"ru": "Сколько тревог радаров дала бы одна случайность — и какие переживают поправку на долю ложных открытий?", "de": "Wie viele Radar-Alarme gäbe der Zufall allein, und welche überstehen die False Discovery Rate?", "en": "How many radar alarms would chance alone give, and which survive the false discovery rate?"}),
   ("dvoretzky", "/api/v1/dvoretzky", "Aryeh Dvoretzky (1916–2008)", "https://en.wikipedia.org/wiki/Aryeh_Dvoretzky",
    {"ru": "Сколько независимых показаний стоит за процентилем радара — и насколько широка полоса вокруг него?", "de": "Wie viele unabhängige Messungen stehen hinter dem Perzentil eines Radars, und wie breit ist das Band darum?", "en": "How many independent readings stand behind a radar's percentile, and how wide is the band around it?"}),
   ("slepian", "/api/v1/slepian", "David Slepian (1923–2007) · Jack Keil Wolf (1935–2011)", "https://en.wikipedia.org/wiki/Slepian%E2%80%93Wolf_coding",

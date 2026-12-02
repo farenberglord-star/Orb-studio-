@@ -17817,8 +17817,8 @@ export const CRYSTALS = [
 "rule": "When many sensors fire at once, report how many of the alarms are expected to be false, not just that some fired.",
 "living": true,
 "needs": {
-"code": "needs_idea",
-"note": "expected share of false alarms among sensors that fired; bridge many_checks_some_lucky"
+"code": "covered",
+"note": "the Benjamini sensor (/api/v1/benjamini) gives raw alarms, the chance count and the FDR survivors"
 }
 },
 {
