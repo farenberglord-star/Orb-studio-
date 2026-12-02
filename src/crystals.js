@@ -17294,6 +17294,132 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "place, time and size of one event: from one outlet or glued from several; bridge glued_details"
 }
+},
+{
+"id": "hardin_g",
+"name": "Garrett Hardin",
+"name_ru": "Гаррет Хардин",
+"years": "1915–2003",
+"wiki": "https://en.wikipedia.org/wiki/Garrett_Hardin",
+"zone": "side_effects",
+"idea": {
+"en": "American ecologist (UC Santa Barbara); in \"The Tragedy of the Commons\" (Science, 1968) showed how a free shared resource is worn out when each user gains from one more use and all share the damage.",
+"ru": "Американский эколог (Калифорнийский университет в Санта-Барбаре); в «The Tragedy of the Commons» (Science, 1968) показал, как общий бесплатный ресурс истощается, когда каждому выгодно ещё одно использование, а ущерб делят все.",
+"de": "Amerikanischer Ökologe (UC Santa Barbara); zeigte 1968 in \"The Tragedy of the Commons\" (Science), wie eine freie gemeinsame Ressource verbraucht wird, wenn jeder von einer weiteren Nutzung profitiert und alle den Schaden teilen."
+},
+"rule": "A free shared source is not endless: poll it as often as the data changes, not as often as you can.",
+"needs": {
+"code": "needs_idea",
+"note": "calls to free upstream sources that hit limits; bridge shared_free_source"
+}
+},
+{
+"id": "illich_i",
+"name": "Ivan Illich",
+"name_ru": "Иван Иллич",
+"years": "1926–2002",
+"wiki": "https://en.wikipedia.org/wiki/Ivan_Illich",
+"zone": "side_effects",
+"idea": {
+"en": "Austrian philosopher and social critic; in \"Energy and Equity\" (1974) argued that past a threshold faster transport costs more time than it saves, and called this counterproductivity.",
+"ru": "Австрийский философ и социальный критик; в «Energy and Equity» (1974) доказывал, что за порогом более быстрый транспорт отнимает больше времени, чем экономит, и назвал это контрпродуктивностью.",
+"de": "Österreichischer Philosoph und Gesellschaftskritiker; vertrat 1974 in \"Energy and Equity\", dass schnellerer Verkehr jenseits einer Schwelle mehr Zeit kostet, als er spart, und nannte das Kontraproduktivität."
+},
+"rule": "Judge a route by the whole time door to door, with waiting, parking and transfers, not by its top speed.",
+"needs": {
+"code": "needs_idea",
+"note": "door-to-door time against moving time; bridge door_to_door_time"
+}
+},
+{
+"id": "lichtenstein_s",
+"name": "Sarah Lichtenstein",
+"name_ru": "Сара Лихтенштейн",
+"years": "1933–2017",
+"wiki": "https://en.wikipedia.org/wiki/Sarah_Lichtenstein",
+"zone": "own_limits",
+"idea": {
+"en": "American decision researcher (Oregon Research Institute, Decision Research); with Fischhoff and Phillips reviewed \"Calibration of Probabilities\" (1977): people sure of an answer are right far less often than they say.",
+"ru": "Американский исследователь решений (Oregon Research Institute, Decision Research); с Фишхоффом и Филлипсом написала обзор «Calibration of Probabilities» (1977): люди, уверенные в ответе, правы гораздо реже, чем говорят.",
+"de": "Amerikanische Entscheidungsforscherin (Oregon Research Institute, Decision Research); zeigte mit Fischhoff und Phillips 1977 in \"Calibration of Probabilities\", dass Menschen, die sich sicher sind, viel seltener recht haben, als sie sagen."
+},
+"rule": "Keep score of how often \"sure\" was right; if it is right less often than said, lower the word, not only the number.",
+"needs": {
+"code": "covered",
+"note": "calibration of sure answers; bridge own_confidence (Harman)"
+}
+},
+{
+"id": "luft_j",
+"name": "Joseph Luft",
+"name_ru": "Джозеф Луфт",
+"years": "1916–2014",
+"wiki": "https://en.wikipedia.org/wiki/Johari_window",
+"zone": "own_limits",
+"idea": {
+"en": "American psychologist; with Harrington Ingham drew the Johari window (UCLA, 1955): what is known to oneself and to others, and the blind spot known to others but not to oneself.",
+"ru": "Американский психолог; вместе с Харрингтоном Ингемом нарисовал окно Джохари (UCLA, 1955): что известно себе и другим, и слепое пятно, видное другим, но не себе.",
+"de": "Amerikanischer Psychologe; zeichnete mit Harrington Ingham 1955 an der UCLA das Johari-Fenster: was man selbst und andere wissen, und den blinden Fleck, den nur andere sehen."
+},
+"rule": "Ask what others see in your answer that you do not; the blind spot is found only from outside.",
+"needs": {
+"code": "needs_idea",
+"note": "objections other models raise that the author missed; bridge blind_spot_from_outside"
+}
+},
+{
+"id": "ingham_h",
+"name": "Harrington Ingham",
+"name_ru": "Харрингтон Ингем",
+"years": "1916–1995",
+"wiki": "https://en.wikipedia.org/wiki/Johari_window",
+"zone": "own_limits",
+"idea": {
+"en": "American psychologist; co-author of the Johari window (UCLA, 1955), a four-cell map of what is known to oneself and to others.",
+"ru": "Американский психолог; соавтор окна Джохари (UCLA, 1955) — четырёхклеточной карты того, что известно себе и другим.",
+"de": "Amerikanischer Psychologe; Mitautor des Johari-Fensters (UCLA, 1955), einer Vier-Felder-Karte dessen, was man selbst und andere wissen."
+},
+"rule": "Keep a cell for what others know about you and you do not; leave it empty only after asking.",
+"needs": {
+"code": "needs_idea",
+"note": "same as luft_j; bridge blind_spot_from_outside"
+}
+},
+{
+"id": "michotte_a",
+"name": "Albert Michotte",
+"name_ru": "Альбер Мишотт",
+"years": "1881–1965",
+"wiki": "https://en.wikipedia.org/wiki/Albert_Michotte",
+"zone": "look_alike",
+"idea": {
+"en": "Belgian experimental psychologist (Louvain); in \"La perception de la causalité\" (1946) showed that when one moving square stops and another starts right after, people see a push: timing alone makes the impression of cause.",
+"ru": "Бельгийский экспериментальный психолог (Лёвен); в «La perception de la causalité» (1946) показал: если один квадрат останавливается, а другой сразу трогается, люди видят толчок — одна лишь последовательность создаёт впечатление причины.",
+"de": "Belgischer Experimentalpsychologe (Löwen); zeigte 1946 in \"La perception de la causalité\": Hält ein Quadrat an und fährt ein anderes gleich los, sehen Menschen einen Stoß – allein die zeitliche Folge erzeugt den Eindruck einer Ursache."
+},
+"rule": "Right after is not because of: a headline just before a jump is not its cause until the timing is compared with ordinary hours.",
+"needs": {
+"code": "needs_idea",
+"note": "headline before a jump against the base rate; bridge headline_before_jump"
+}
+},
+{
+"id": "kelley_hh",
+"name": "Harold H. Kelley",
+"name_ru": "Гарольд Келли",
+"years": "1921–2003",
+"wiki": "https://en.wikipedia.org/wiki/Harold_Kelley",
+"zone": "look_alike",
+"idea": {
+"en": "American social psychologist (UCLA); his covariation model (1967) says an effect is put down to the cause with which it varies over time, judged by consensus, distinctiveness and consistency.",
+"ru": "Американский социальный психолог (UCLA); его модель ковариации (1967): следствие приписывают той причине, с которой оно меняется во времени, судя по согласию, особенности и постоянству.",
+"de": "Amerikanischer Sozialpsychologe (UCLA); nach seinem Kovariationsmodell (1967) wird eine Wirkung der Ursache zugeschrieben, mit der sie über die Zeit variiert, beurteilt nach Konsens, Distinktheit und Konsistenz."
+},
+"rule": "Name a cause only if the effect follows it again and again, and not just as often without it.",
+"needs": {
+"code": "needs_idea",
+"note": "same; bridge headline_before_jump"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

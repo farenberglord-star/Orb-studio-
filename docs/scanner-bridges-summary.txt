@@ -3,7 +3,7 @@ first_digit | sensor | newcomb,bessel,baird,rabin
 heavy_tails | sensor | pareto,mandelbrot,chebyshev,lorenz,johnson_nl
 cost_of_error | sensor | pearson,savage,snedecor,wedderburn_r,levi_i
 not_significant | sensor | cohen,mooers,gosset,howard
-own_confidence | sensor | harman,festinger,lindley,burkov
+own_confidence | sensor | harman,festinger,lindley,burkov,lichtenstein_s
 radar_noise | sensor | griliches,polyak,trackrecord,jones_rc
 familiar_true | rule | zajonc,kasperson,galbraith,le_bon_g
 smooth_not_understanding | rule | weizenbaum,dreyfus,naur,stebbing_ls
@@ -293,6 +293,10 @@ human_or_agent_step | rule | fitts_pm,billings_ce,parasuraman_r,moray_n
 hold_until_checked | rule | jeffs_jgh,league_aw,fitts_pm
 open_method_only_key | rule | kerckhoffs_a,shannon,vernam_gs
 glued_details | idea | treisman_a,tversky,peterson_ww,maron_me
+shared_free_source | idea | hardin_g,ostrom,erlang_ak
+door_to_door_time | idea | illich_i,newell_gf,erlang_ak
+blind_spot_from_outside | idea | luft_j,ingham_h,lichtenstein_s,harman
+headline_before_jump | idea | michotte_a,kelley_hh,granger
 rain_model_vs_gauge | idea | nash_je,leamer,kalman,craik_kj
 station_from_neighbours | idea | krige_dg,tobler_w,matern_b,kalman
 headline_reading_level | idea | bamberger_r,dale_e,flesch_r,mendenhall_tc
