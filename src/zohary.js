@@ -4,7 +4,13 @@
 // Данные — radar_life (заголовок, издание, когда впервые на радаре). События собираются тем же правилом, что у «Хиршлейфера» (sameStory),
 // переход на другой язык — тем же правилом, что у «Райса» (общие «кто и где» на трёх языках).
 import { groupEvents } from "./hirshleifer.js";
-import { langOf, sameStoryAcross, commonAnchors } from "./reiss.js";
+import { langOf, sameStoryAcross, commonAnchors, anchorsOf } from "./reiss.js";
+// мягче «Райса»: та же история на другом языке, если общие «кто и где» и хотя бы один из них редкий (не стоит в каждом двадцатом заголовке)
+export function crossMatch(a, b, common) {
+  if (sameStoryAcross(a, b, common)) return true;
+  const A = anchorsOf(a, "entity"), B = anchorsOf(b, "entity"), shared = [...A].filter((x) => B.has(x));
+  return shared.length >= 2 && shared.some((x) => !common.has(x));
+}
 export const ZOHARY = {
   name: "Michael Zohary", years: "1898–1983",
   idea: "Antitelechory: seeds of desert plants fall near the parent plant, so a new plant grows where the old one already survived.",
@@ -24,7 +30,7 @@ export function zoharyReport(rows, now = Date.now()) {
   const out = [], byLang = {};
   for (const e of events) {
     const home = langOf(e.headline);
-    const other = all.filter((r) => r.lang !== home && r.first_ts >= e.t0 - 30 * 60e3 && r.first_ts <= e.t0 + ZOH_HOURS * 3600e3 && sameStoryAcross(e.headline, r.headline, common));
+    const other = all.filter((r) => r.lang !== home && r.first_ts >= e.t0 - 30 * 60e3 && r.first_ts <= e.t0 + ZOH_HOURS * 3600e3 && crossMatch(e.headline, r.headline, common));
     const crossed = other.length > 0, hours = crossed ? Math.max(0, (Math.min(...other.map((r) => r.first_ts)) - e.t0) / 3600e3) : null;
     out.push({ headline: e.headline, home_language: home, first_outlet: e.first_outlet, first_at: new Date(e.t0).toISOString(), outlets_home: e.outlets.size,
       crossed_within_6h: crossed, hours_to_other_language: hours === null ? null : r2(hours), other_languages: [...new Set(other.map((r) => r.lang))] });
@@ -41,7 +47,7 @@ export function zoharyReport(rows, now = Date.now()) {
     by_home_language: byLang,
     stayed_home: out.filter((x) => !x.crossed_within_6h).sort((a, b) => b.outlets_home - a.outlets_home).slice(0, 6),
     crossed: out.filter((x) => x.crossed_within_6h).sort((a, b) => b.outlets_home - a.outlets_home).slice(0, 6),
-    rule: `Events of the last ${ZOH_WINDOW_H} h with ${ZOH_MIN_OUTLETS}+ outlets in one language (same headline-similarity rule as Hirshleifer), judged after ${ZOH_HOURS} h. An event crossed if a headline in another of our three languages (en, de, ru) shares who and where with it (the same rule as Reiss) within ${ZOH_HOURS} h.`,
+    rule: `Events of the last ${ZOH_WINDOW_H} h with ${ZOH_MIN_OUTLETS}+ outlets in one language (same headline-similarity rule as Hirshleifer), judged after ${ZOH_HOURS} h. An event crossed if a headline in another of our three languages (en, de, ru) shares who and where with it within ${ZOH_HOURS} h.`,
     how_to_use: "An event that stayed home is told by one language community only: before calling it widely reported, say it was reported in one language. A crossed event has at least one other language version to compare (Reiss).",
     limits: "Only three languages; matching across languages uses a fixed list of people, places and bodies, so stories about unlisted places look as if they stayed home. Says nothing about whether the story is true.",
     disclaimer: "Indicator, not advice.",
