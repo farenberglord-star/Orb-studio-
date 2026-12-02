@@ -17744,6 +17744,139 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "stop threshold set in advance; bridge economy_of_checking"
 }
+},
+{
+"id": "koriat_a",
+"name": "Asher Koriat",
+"name_ru": "Ашер Кориат",
+"years": "1939–",
+"wiki": "https://en.wikipedia.org/wiki/List_of_Israel_Prize_recipients",
+"zone": "own_limits",
+"idea": {
+"en": "Israeli cognitive psychologist (University of Haifa), living; in \"The Self-Consistency Model of Subjective Confidence\" (Psychological Review, 2012) confidence tracks how consistently an answer comes back across samples, not whether it is correct. Israel Prize 2002.",
+"ru": "Израильский когнитивный психолог (Хайфский университет), жив; в «The Self-Consistency Model of Subjective Confidence» (Psychological Review, 2012) уверенность отражает, насколько устойчиво ответ возвращается при повторных выборках, а не верен ли он. Премия Израиля 2002.",
+"de": "Israelischer Kognitionspsychologe (Universität Haifa), lebt; nach seinem Selbstkonsistenzmodell (Psychological Review, 2012) misst Zuversicht, wie beständig eine Antwort bei wiederholtem Abrufen kommt, nicht ob sie stimmt."
+},
+"rule": "Asking yourself again and getting the same answer raises confidence, not correctness; check a consistent answer against the world too.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "consistency versus correctness of confidence; bridge own_confidence (Harman sensor)"
+}
+},
+{
+"id": "aumann_r",
+"name": "Robert Aumann",
+"name_ru": "Роберт Ауман",
+"years": "1930–",
+"wiki": "https://en.wikipedia.org/wiki/Robert_Aumann",
+"zone": "own_limits",
+"idea": {
+"en": "Israeli-American mathematician (Hebrew University), living; in \"Agreeing to Disagree\" (1976) showed that people with common priors whose estimates are common knowledge cannot agree to disagree. Nobel 2005, Israel Prize 1994.",
+"ru": "Израильско-американский математик (Еврейский университет), жив; в «Agreeing to Disagree» (1976) показал: люди с общими исходными убеждениями, чьи оценки известны друг другу, не могут «согласиться не соглашаться». Нобелевская премия 2005, премия Израиля 1994.",
+"de": "Israelisch-amerikanischer Mathematiker (Hebräische Universität), lebt; zeigte 1976 in \"Agreeing to Disagree\", dass Menschen mit gemeinsamen Ausgangsannahmen, deren Schätzungen allen bekannt sind, nicht dauerhaft uneins bleiben können."
+},
+"rule": "If two models see the same facts and still disagree after hearing each other, they do not share the same information or the same starting assumptions; find which.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "persistent disagreement between models with the same facts; bridge blind_spot_from_outside"
+}
+},
+{
+"id": "yaari_m",
+"name": "Menahem Yaari",
+"name_ru": "Менахем Яари",
+"years": "1935–",
+"wiki": "https://en.wikipedia.org/wiki/Menahem_Yaari",
+"zone": "own_limits",
+"idea": {
+"en": "Israeli economist (Hebrew University), living; in \"The Dual Theory of Choice under Risk\" (Econometrica, 1987) moved the non-linearity from payoffs to probabilities: people weigh chances, not only amounts. Israel Prize 1987.",
+"ru": "Израильский экономист (Еврейский университет), жив; в «The Dual Theory of Choice under Risk» (Econometrica, 1987) перенёс нелинейность с выигрышей на вероятности: люди взвешивают шансы, а не только суммы. Премия Израиля 1987.",
+"de": "Israelischer Ökonom (Hebräische Universität), lebt; verlegte 1987 in \"The Dual Theory of Choice under Risk\" die Nichtlinearität von den Beträgen auf die Wahrscheinlichkeiten: Menschen gewichten Chancen, nicht nur Beträge."
+},
+"rule": "When a small chance is described, say the plain probability next to it; readers weigh chances unevenly.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "plain probability next to described small chances; bridge sure_thing_weight"
+}
+},
+{
+"id": "benjamini_y",
+"name": "Yoav Benjamini",
+"name_ru": "Йоав Беньямини",
+"years": "1949–",
+"wiki": "https://en.wikipedia.org/wiki/Yoav_Benjamini",
+"zone": "answer_cost",
+"idea": {
+"en": "Israeli statistician (Tel Aviv University), living; with Yosef Hochberg introduced the false discovery rate (1995): among many checks, control the share of alarms that are false rather than the chance of any false alarm. Israel Prize 2012.",
+"ru": "Израильский статистик (Тель-Авивский университет), жив; с Йосефом Хохбергом ввёл долю ложных открытий (1995): при многих проверках держать под контролем долю ложных среди сработавших, а не шанс хоть одной ложной тревоги. Премия Израиля 2012.",
+"de": "Israelischer Statistiker (Universität Tel Aviv), lebt; führte 1995 mit Yosef Hochberg die False Discovery Rate ein: bei vielen Prüfungen den Anteil falscher unter den Alarmen kontrollieren, nicht die Chance auf irgendeinen Fehlalarm."
+},
+"rule": "When many sensors fire at once, report how many of the alarms are expected to be false, not just that some fired.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "expected share of false alarms among sensors that fired; bridge many_checks_some_lucky"
+}
+},
+{
+"id": "eldar_y",
+"name": "Yonina Eldar",
+"name_ru": "Йонина Эльдар",
+"years": "1973–",
+"wiki": "https://en.wikipedia.org/wiki/Yonina_Eldar",
+"zone": "stale_data",
+"idea": {
+"en": "Canadian-born Israeli engineer (Weizmann Institute), living; known for sub-Nyquist sampling: when a signal has few active parts, it can be recovered from far fewer samples than the Nyquist rate. Israel Prize 2025.",
+"ru": "Канадско-израильский инженер (Институт Вейцмана), жива; известна выборкой ниже частоты Найквиста: если в сигнале мало активных частей, его можно восстановить по гораздо меньшему числу отсчётов. Премия Израиля 2025.",
+"de": "In Kanada geborene israelische Ingenieurin (Weizmann-Institut), lebt; bekannt für Abtastung unterhalb der Nyquist-Rate: hat ein Signal nur wenige aktive Teile, lässt es sich aus viel weniger Abtastwerten rekonstruieren."
+},
+"rule": "A sparse source can be polled less often than its fastest change if you know where its activity is; say which assumption allows the slower polling.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "polling rate against rate of change; bridge poll_fast_enough (Nyquist sensor)"
+}
+},
+{
+"id": "goldreich_o",
+"name": "Oded Goldreich",
+"name_ru": "Одед Гольдрейх",
+"years": "1957–",
+"wiki": "https://en.wikipedia.org/wiki/Oded_Goldreich",
+"zone": "answer_cost",
+"idea": {
+"en": "Israeli computer scientist (Weizmann Institute), living; with Goldwasser and Ron founded property testing (1998): decide whether a large object has a property, or is far from it, by looking at a small random sample. Israel Prize 2021.",
+"ru": "Израильский информатик (Институт Вейцмана), жив; с Голдвассер и Рон основал проверку свойств (1998): решать, обладает ли большой объект свойством или далёк от него, глядя на малую случайную выборку. Премия Израиля 2021.",
+"de": "Israelischer Informatiker (Weizmann-Institut), lebt; begründete 1998 mit Goldwasser und Ron das Property Testing: an einer kleinen Zufallsstichprobe entscheiden, ob ein großes Objekt eine Eigenschaft hat oder weit davon entfernt ist."
+},
+"rule": "To check a long answer or a large list, test a random sample and say how far from correct the whole can still be; do not claim it is fully correct.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "random sample check of a long answer; bridge claimed_vs_found_complete"
+}
+},
+{
+"id": "shechtman_d",
+"name": "Dan Shechtman",
+"name_ru": "Дан Шехтман",
+"years": "1941–",
+"wiki": "https://en.wikipedia.org/wiki/Dan_Shechtman",
+"zone": "own_limits",
+"idea": {
+"en": "Israeli materials scientist (Technion), living; discovered quasicrystals in 1982, a structure textbooks said was impossible, and was asked to leave his research group before it was accepted. Nobel 2011, Israel Prize 1998.",
+"ru": "Израильский материаловед (Технион), жив; в 1982 году открыл квазикристаллы — структуру, невозможную по учебникам, и был вынужден уйти из исследовательской группы, прежде чем открытие признали. Нобелевская премия 2011, премия Израиля 1998.",
+"de": "Israelischer Materialwissenschaftler (Technion), lebt; entdeckte 1982 Quasikristalle, eine laut Lehrbuch unmögliche Struktur, und musste seine Forschungsgruppe verlassen, bevor die Entdeckung anerkannt wurde."
+},
+"rule": "A measurement that contradicts the textbook is a reason to check the measurement, not to throw it away; say both.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "a reading against the textbook is checked, not discarded; bridge first_look_is_obstacle"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

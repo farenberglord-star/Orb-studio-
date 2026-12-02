@@ -3,7 +3,7 @@ first_digit | sensor | newcomb,bessel,baird,rabin
 heavy_tails | sensor | pareto,mandelbrot,chebyshev,lorenz,johnson_nl
 cost_of_error | sensor | pearson,savage,snedecor,wedderburn_r,levi_i
 not_significant | sensor | cohen,mooers,gosset,howard
-own_confidence | sensor | harman,festinger,lindley,burkov,lichtenstein_s
+own_confidence | sensor | harman,festinger,lindley,burkov,lichtenstein_s,koriat_a
 radar_noise | sensor | griliches,polyak,trackrecord,jones_rc
 familiar_true | rule | zajonc,kasperson,galbraith,le_bon_g
 smooth_not_understanding | rule | weizenbaum,dreyfus,naur,stebbing_ls
@@ -71,7 +71,7 @@ real_alternative | idea | demsetz_h,lindblom_c,mises_l
 price_next_to_cost | idea | lerner_a,sraffa_p,koopmans_t
 order_before_cause | idea | wold_h,koopmans_t,granger
 growth_outruns_control | waiting | chandler_ad,penrose_e,weaver_w,ashby_wr
-sure_thing_weight | idea | allais_m,tversky,janis_il
+sure_thing_weight | idea | allais_m,tversky,janis_il,yaari_m
 view_from_inside | idea | aron_r,turner_v,maturana_h,schutz_a
 smooth_drift_sudden_jump | idea | thom_r,kaldor_n,hurst_he,lewin_k
 word_gets_stretched | idea | sartori_g,whorf,max_mueller
@@ -105,7 +105,7 @@ model_vs_world | idea | craik_kj,ashby_wr,wiener
 source_change_moves_index | idea | roethlisberger_fj,parducci,erlang_ak,allen_rgd
 who_knows_this_topic | waiting | wilson_p,bradford_sc,kasperson
 lottery_of_confirmed | idea | kyburg_hn,levi_i,harman,lindley
-first_look_is_obstacle | idea | bachelard_g,stebbing_ls,zajonc
+first_look_is_obstacle | idea | bachelard_g,stebbing_ls,zajonc,shechtman_d
 exit_or_voice | idea | hirschman,watzlawick,campbell_dt
 check_the_die | idea | weldon,bertrand
 reference_class | idea | venn,bertrand,weldon
@@ -208,7 +208,7 @@ sticky_series | sensor | durbin_j,watson_gs,shewhart
 story_spread_decay | waiting | weibull_w,omori_f,line_mb,kendall_dg,schmidt_j,utsu_t,jost_a
 stale_apparent_vs_real | waiting | line_mb,brookes_bc,price_dds,garfield,labov_w
 independent_or_same_root | idea | griffith_b,wilson_p,kasperson
-claimed_vs_found_complete | idea | maron_me,hansen_mh,horvitz_dg,cochran_wg,lancaster_fw,cleverdon,saracevic
+claimed_vs_found_complete | idea | maron_me,hansen_mh,horvitz_dg,cochran_wg,lancaster_fw,cleverdon,saracevic,goldreich_o
 question_wording_shift | idea | schuman_h,binet,lapiere_rt
 small_cell_suppressed | idea | dalenius_t,codd,gosset
 quiet_or_broken | sensor | shiskin_j,cleveland,reiter_r,woodbury_ma
@@ -218,7 +218,7 @@ spread_not_level | sensor | smirnov_nv,bradley_ra,shewhart,bhattacharyya_ak
 round_numbers_are_estimates | sensor | whipple_gc,newcomb,benford_f
 bias_or_noise | waiting | youden_wj,baird,lyberg
 new_info_not_paraphrase | idea | schreider_ya,flesch_r,searle
-many_checks_some_lucky | idea | spjotvoll_e,schweder,shewhart,cohen,bonferroni_ce,sidak_z
+many_checks_some_lucky | idea | spjotvoll_e,schweder,shewhart,cohen,bonferroni_ce,sidak_z,benjamini_y
 when_to_stop_reading | idea | mccall_jj,dynkin_eb,degroot_mh,chernoff_h,stigler_gj,howard,weitzman_ml,schlaifer_r
 shelf_price_lags_market | idea | rotemberg_jj,hicks_jr,braudel_f,nerlove_m,houthakker_hs
 map_card_hours_disagree | sensor | rotemberg_jj,garcia_molina_h
@@ -251,7 +251,7 @@ number_from_another_time | sensor | prior_an,reichenbach,searle
 how_rare_is_this_quake | sensor | gutenberg_b,aki_k,richter_cf,omori_f,cohen_s
 elite_lens | idea | ruge_mh,galtung,bradford_sc
 same_words_many_copies | idea | sichel_h,mosteller_f,wallace_dl,zipf,yule_gu,altmann_g,tuldava_j,herdan_g
-poll_fast_enough | sensor | nyquist_h,shannon,mikrin,kotelnikov_va
+poll_fast_enough | sensor | nyquist_h,shannon,mikrin,kotelnikov_va,eldar_y
 calque_not_report | idea | weinreich_u,reiss,nida
 copy_trace | sensor | locard_e,bertillon_a,mosteller_f,naroll_r,maas_p,ellegard_a,svartvik_j,dice_lr
 expert_questions | idea | walton_d,searle,shibutani_t,downs_a
@@ -295,7 +295,7 @@ open_method_only_key | rule | kerckhoffs_a,shannon,vernam_gs
 glued_details | idea | treisman_a,tversky,peterson_ww,maron_me
 shared_free_source | idea | hardin_g,ostrom,erlang_ak
 door_to_door_time | idea | illich_i,newell_gf,erlang_ak
-blind_spot_from_outside | idea | luft_j,ingham_h,lichtenstein_s,harman
+blind_spot_from_outside | idea | luft_j,ingham_h,lichtenstein_s,harman,aumann_r
 headline_before_jump | sensor | michotte_a,kelley_hh,granger
 spike_or_trend | sensor | winsor_cp,sen_pk,theil_h,tukey
 check_on_unseen | idea | geisser_s,platt_jr,akaike_h,chamberlin
