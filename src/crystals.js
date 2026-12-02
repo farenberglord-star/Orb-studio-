@@ -18175,6 +18175,63 @@ export const CRYSTALS = [
 "code": "covered",
 "note": "the Winsor sensor (/api/v1/winsor) separates one or two spikes from a real trend"
 }
+},
+{
+"id": "pearl_j",
+"name": "Judea Pearl",
+"name_ru": "Иудея Перл",
+"years": "1936–",
+"wiki": "https://en.wikipedia.org/wiki/Judea_Pearl",
+"zone": "one_model",
+"idea": {
+"en": "Israeli-American computer scientist (UCLA); Causality (2000) separates seeing from doing: an association in data becomes a cause only after the paths through common causes are blocked. BBVA Frontiers of Knowledge Award 2021, Turing Award 2011.",
+"ru": "Израильско-американский информатик (UCLA); в книге «Причинность» (2000) разделил «видеть» и «делать»: связь в данных становится причиной, только когда перекрыты пути через общие причины. Премия BBVA «Границы знания» 2021, премия Тьюринга 2011.",
+"de": "Israelisch-amerikanischer Informatiker (UCLA); Causality (2000) trennt Sehen und Tun: ein Zusammenhang in Daten wird erst zur Ursache, wenn die Wege über gemeinsame Ursachen blockiert sind."
+},
+"rule": "When a headline comes just before a jump, name a common cause that could drive both before saying one caused the other.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "the Michotte sensor (/api/v1/michotte) reports headlines before jumps as association in time, never cause"
+}
+},
+{
+"id": "broder_az",
+"name": "Andrei Broder",
+"name_ru": "Андрей Бродер",
+"years": "1953–",
+"wiki": "https://en.wikipedia.org/wiki/Andrei_Broder",
+"zone": "look_alike",
+"idea": {
+"en": "Romanian-born American computer scientist (DEC, AltaVista, Yahoo, Google); On the resemblance and containment of documents (1997): two texts are near-duplicates when their sets of word shingles overlap strongly, measured with small sketches. Paris Kanellakis Award 2012.",
+"ru": "Американский информатик румынского происхождения (DEC, AltaVista, Yahoo, Google); «О сходстве и вложенности документов» (1997): два текста — почти дубли, если сильно пересекаются их множества словесных «черепиц», что меряется по маленьким отпечаткам. Премия Канеллакиса 2012.",
+"de": "In Rumänien geborener amerikanischer Informatiker (DEC, AltaVista, Yahoo, Google); On the resemblance and containment of documents (1997): zwei Texte sind Beinahe-Duplikate, wenn sich ihre Wort-Schindeln stark überschneiden, gemessen mit kleinen Skizzen."
+},
+"rule": "Count two headlines as one report when most of their word triples are shared; a reprint is not a second source.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "shingle resemblance between headlines of one event; bridge same_story_measures"
+}
+},
+{
+"id": "shenker_s",
+"name": "Scott Shenker",
+"name_ru": "Скотт Шенкер",
+"years": "1956–",
+"wiki": "https://en.wikipedia.org/wiki/Scott_Shenker",
+"zone": "one_model",
+"idea": {
+"en": "American computer scientist (UC Berkeley, ICSI); with Demers and Keshav gave the first practical fair queueing algorithm (SIGCOMM 1989): bandwidth is shared fairly across senders so one heavy sender cannot crowd out the rest. Paris Kanellakis Award 2017.",
+"ru": "Американский информатик (UC Berkeley, ICSI); с Демерсом и Кешавом предложил первый практичный алгоритм справедливой очереди (SIGCOMM 1989): полоса делится поровну между отправителями, и один тяжёлый не вытесняет остальных. Премия Канеллакиса 2017.",
+"de": "Amerikanischer Informatiker (UC Berkeley, ICSI); gab mit Demers und Keshav 1989 den ersten praktischen Fair-Queueing-Algorithmus: die Bandbreite wird fair auf die Sender verteilt, sodass ein schwerer Sender die anderen nicht verdrängt."
+},
+"rule": "Give each outlet a fair share of the top headlines; when one outlet fills the list, the index tells you about that outlet, not the news.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "the Dwork sensor (/api/v1/dwork) shows when one outlet carries a radar index"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
