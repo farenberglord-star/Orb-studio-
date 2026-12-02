@@ -106,3 +106,8 @@
 - Hari Balakrishnan: телематика и безопасность вождения (тема «в дороге») — нет наших данных.
 - Tim Berners-Lee (1955–), Robert Metcalfe (1946–), Robert Gallager, Paul Kocher, Tom Leighton — пока без числа.
 - Исключены: Paul Baran (RAND, задача живучести связи), Bradford Parkinson (GPS, военная разработка), James R. Killian (военный советник); Arthur C. Clarke — фантаст (вопрос об исключении открыт).
+
+## Премия Эдуарда Рейна (02.12.2026, список прислан владельцем) — без мостика
+- Ray Dolby (1933–2013), Кольцо почёта 1988: шумоподавление (подъём тихих частей до записи) — правила для агента пока нет.
+- Neal Koblitz, Victor Miller — эллиптическая криптография; Gilles Brassard (BB84, взят Беннетт); Rajiv Laroia (OFDM); Dov Moran (USB); Bernhard Grill, Jürgen Herre (MP3, взят Бранденбург); Norbert Stolte, Ido Tal (полярные коды; Арыкан уже в библиотеке).
+- Исключены: Валентина Терешкова (космонавт, военная тема, нет правила), Bradford Parkinson (GPS — военная разработка), Mathias Fink и Mickael Tanter (медицина).

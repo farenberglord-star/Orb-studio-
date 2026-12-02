@@ -18082,6 +18082,44 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "directed information between radar series over half-hours; bridge who_leads_whom"
 }
+},
+{
+"id": "brandenburg_k",
+"name": "Karlheinz Brandenburg",
+"name_ru": "Карлхайнц Бранденбург",
+"years": "1954–",
+"wiki": "https://en.wikipedia.org/wiki/Karlheinz_Brandenburg",
+"zone": "one_model",
+"idea": {
+"en": "German electrical engineer and mathematician (Fraunhofer IIS, TU Ilmenau), called the father of MP3; perceptual audio coding uses masking: a loud sound raises the threshold below which nearby weaker sounds are not heard. Eduard Rhein Technology Award 2015.",
+"ru": "Немецкий инженер-электрик и математик (Fraunhofer IIS, ТУ Ильменау), «отец MP3»; перцептивное кодирование звука опирается на маскировку: громкий звук поднимает порог, ниже которого соседние тихие звуки не слышны. Технологическая премия Эдуарда Рейна 2015.",
+"de": "Deutscher Elektroingenieur und Mathematiker (Fraunhofer IIS, TU Ilmenau), Vater des MP3; die wahrnehmungsbasierte Audiocodierung nutzt die Verdeckung: ein lauter Ton hebt die Schwelle, unter der benachbarte leisere Töne nicht gehört werden. Eduard-Rhein-Technologiepreis 2015."
+},
+"rule": "When one story is loud, quieter stories next to it in time drop below notice; after a big jump, look at what the other radars stopped carrying.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "distinct stories on other radars in 6 h after a 10-point jump against their usual; bridge loud_masks_quiet"
+}
+},
+{
+"id": "bennett_ch",
+"name": "Charles H. Bennett",
+"name_ru": "Чарльз Беннетт",
+"years": "1943–",
+"wiki": "https://en.wikipedia.org/wiki/Charles_H._Bennett_(physicist)",
+"zone": "rumour_vs_fact",
+"idea": {
+"en": "American physicist (IBM Research); with Gilles Brassard proposed BB84 (1984), the first quantum key distribution protocol: the parties compare a random sample of their bits, and an error rate above the expected level shows that someone listened. Eduard Rhein Technology Award.",
+"ru": "Американский физик (IBM Research); вместе с Жилем Брассаром предложил BB84 (1984), первый протокол квантового распределения ключа: стороны сверяют случайную выборку битов, и доля ошибок выше ожидаемой показывает, что канал кто-то прослушивал. Технологическая премия Эдуарда Рейна.",
+"de": "Amerikanischer Physiker (IBM Research); schlug mit Gilles Brassard 1984 BB84 vor, das erste Protokoll der Quantenschlüsselverteilung: die Parteien vergleichen eine Zufallsstichprobe ihrer Bits, und eine Fehlerrate über dem Erwarteten zeigt, dass jemand mitgehört hat."
+},
+"rule": "Check a random sample of quoted facts against their originals; when the error rate in the sample is higher than usual, the chain that carried them changed something.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "error rate in a random sample of quoted facts against originals; bridge claimed_vs_found_complete"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
