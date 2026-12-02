@@ -17877,6 +17877,118 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "a reading against the textbook is checked, not discarded; bridge first_look_is_obstacle"
 }
+},
+{
+"id": "dwork_c",
+"name": "Cynthia Dwork",
+"name_ru": "Синтия Дворк",
+"years": "1958–",
+"wiki": "https://en.wikipedia.org/wiki/Cynthia_Dwork",
+"zone": "one_model",
+"idea": {
+"en": "American computer scientist (Microsoft Research, Harvard); with McSherry, Nissim and Smith defined differential privacy (2006): an answer should change little whether any one record is in the data or not. Hamming Medal 2020.",
+"ru": "Американский информатик (Microsoft Research, Гарвард); с Макшерри, Ниссимом и Смитом определила дифференциальную приватность (2006): ответ должен мало меняться от того, есть ли в данных одна конкретная запись. Медаль Хэмминга 2020.",
+"de": "Amerikanische Informatikerin (Microsoft Research, Harvard); definierte 2006 mit McSherry, Nissim und Smith die Differential Privacy: eine Antwort soll sich kaum ändern, ob ein einzelner Datensatz enthalten ist oder nicht."
+},
+"rule": "Before trusting an index, leave each source out in turn; if one source moves the answer a lot, say the index rests on it.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "leave-one-outlet-out shift of the radar index; bridge one_outlet_holds_index (data exists)"
+}
+},
+{
+"id": "glavieux_a",
+"name": "Alain Glavieux",
+"name_ru": "Ален Главьё",
+"years": "1949–2004",
+"wiki": "https://en.wikipedia.org/wiki/Alain_Glavieux",
+"zone": "one_model",
+"idea": {
+"en": "French electrical engineer (ENST Bretagne); with Claude Berrou published turbo codes (1993), where two decoders improve each other by exchanging only extrinsic information - what each adds beyond what the other already knows. Hamming Medal 2003.",
+"ru": "Французский инженер-электрик (ENST Bretagne); вместе с Клодом Берру опубликовал турбокоды (1993): два декодера улучшают друг друга, обмениваясь только внешней информацией — тем, что каждый добавляет сверх уже известного другому. Медаль Хэмминга 2003.",
+"de": "Französischer Elektroingenieur (ENST Bretagne); veröffentlichte 1993 mit Claude Berrou die Turbo-Codes: zwei Decoder verbessern sich gegenseitig, indem sie nur extrinsische Information austauschen - was jeder über das dem anderen Bekannte hinaus beiträgt."
+},
+"rule": "When two sources confirm each other, count only what each adds beyond the other; an echo of your own input is not new evidence.",
+"needs": {
+"code": "covered",
+"note": "the Slepian sensor (/api/v1/slepian) measures what each outlet adds beyond the others"
+}
+},
+{
+"id": "elias_p",
+"name": "Peter Elias",
+"name_ru": "Питер Элиас",
+"years": "1923–2001",
+"wiki": "https://en.wikipedia.org/wiki/Peter_Elias",
+"zone": "one_model",
+"idea": {
+"en": "American information theorist (MIT); proposed list decoding (1957): when noise is high, the decoder returns a short list of candidate messages instead of forcing one answer. Hamming Medal 2002.",
+"ru": "Американский теоретик информации (MIT); предложил списочное декодирование (1957): при сильном шуме декодер выдаёт короткий список возможных сообщений, а не навязывает один ответ. Медаль Хэмминга 2002.",
+"de": "Amerikanischer Informationstheoretiker (MIT); schlug 1957 die Listendecodierung vor: bei starkem Rauschen gibt der Decoder eine kurze Liste möglicher Nachrichten aus, statt eine Antwort zu erzwingen."
+},
+"rule": "When the signal is noisy, give the two or three readings that fit, not one forced answer.",
+"needs": {
+"code": "needs_idea",
+"note": "return a short list of fitting readings when noise is high; bridge several_hypotheses"
+}
+},
+{
+"id": "willems_f",
+"name": "Frans Willems",
+"name_ru": "Франс Виллемс",
+"years": "1954–",
+"wiki": "https://en.wikipedia.org/wiki/Frans_Willems",
+"zone": "one_model",
+"idea": {
+"en": "Dutch information theorist (Eindhoven University of Technology); with Shtarkov and Tjalkens proposed context-tree weighting (1995), which averages the predictions of all tree models of a sequence instead of choosing one. Hamming Medal 2025.",
+"ru": "Нидерландский теоретик информации (Технический университет Эйндховена); с Штарковым и Тьялкенсом предложил взвешивание по дереву контекстов (1995): прогнозы всех древесных моделей последовательности усредняются, а не выбирается одна. Медаль Хэмминга 2025.",
+"de": "Niederländischer Informationstheoretiker (TU Eindhoven); schlug 1995 mit Schtarkow und Tjalkens die Context-Tree-Weighting-Methode vor, die die Vorhersagen aller Baummodelle einer Folge mittelt, statt eines auszuwählen."
+},
+"rule": "If several models of the same series are plausible, weigh them all and say how far they disagree, instead of picking one.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "weigh all plausible models, report their spread; bridge several_hypotheses"
+}
+},
+{
+"id": "clark_dd",
+"name": "David D. Clark",
+"name_ru": "Дэвид Д. Кларк",
+"years": "1944–",
+"wiki": "https://en.wikipedia.org/wiki/David_D._Clark",
+"zone": "answer_cost",
+"idea": {
+"en": "American computer scientist (MIT); with Saltzer and Reed stated the end-to-end argument (1981/1984): a check can be done completely only at the ends of a system, so checks inside it are just performance aids. Hamming Medal 2001.",
+"ru": "Американский информатик (MIT); с Зальцером и Ридом сформулировал сквозной принцип (1981/1984): проверку можно сделать полностью только на концах системы, проверки внутри — лишь ускорение. Медаль Хэмминга 2001.",
+"de": "Amerikanischer Informatiker (MIT); formulierte mit Saltzer und Reed das End-to-End-Argument (1981/1984): eine Prüfung ist nur an den Enden eines Systems vollständig möglich, Prüfungen im Inneren dienen nur der Leistung."
+},
+"rule": "Checks along the way do not replace one check at the end: compare the final answer with the original source.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "final answer checked against the original source; bridge end_to_end_check"
+}
+},
+{
+"id": "thompson_k",
+"name": "Ken Thompson",
+"name_ru": "Кен Томпсон",
+"years": "1943–",
+"wiki": "https://en.wikipedia.org/wiki/Ken_Thompson",
+"zone": "rumour_vs_fact",
+"idea": {
+"en": "American computer scientist (Bell Labs), co-creator of Unix; in his Turing lecture Reflections on Trusting Trust (1984) showed that a compiler can insert a hidden change that no source code shows. Hamming Medal 1990.",
+"ru": "Американский информатик (Bell Labs), соавтор Unix; в тьюринговской лекции «Размышления о доверии к доверию» (1984) показал, что компилятор может вставить скрытое изменение, которого не видно ни в одном исходнике. Медаль Хэмминга 1990.",
+"de": "Amerikanischer Informatiker (Bell Labs), Mitschöpfer von Unix; zeigte in seiner Turing-Vorlesung Reflections on Trusting Trust (1984), dass ein Compiler eine versteckte Änderung einfügen kann, die kein Quelltext zeigt."
+},
+"rule": "A relay can change a text without a trace; quote from the original, not from a retelling you cannot check.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "quote the original, not a retelling; bridges chain_retelling, end_to_end_check"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
