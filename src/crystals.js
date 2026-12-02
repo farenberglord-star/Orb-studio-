@@ -18120,6 +18120,61 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "error rate in a random sample of quoted facts against originals; bridge claimed_vs_found_complete"
 }
+},
+{
+"id": "schroeder_mr",
+"name": "Manfred R. Schroeder",
+"name_ru": "Манфред Шрёдер",
+"years": "1926–2009",
+"wiki": "https://en.wikipedia.org/wiki/Manfred_R._Schroeder",
+"zone": "one_model",
+"idea": {
+"en": "German physicist and acoustician (Bell Labs, University of Göttingen); with Atal and Hall showed in 1979 (Optimizing digital speech coders by exploiting masking properties of the human ear) that sounds near the masking threshold of a louder sound are not heard. Eduard Rhein Technology Award 2004.",
+"ru": "Немецкий физик и акустик (Bell Labs, Гёттингенский университет); с Аталом и Холлом показал в 1979 году («Оптимизация цифровых кодеров речи с учётом маскирующих свойств уха»), что звуки у порога маскировки более громкого звука не слышны. Технологическая премия Эдуарда Рейна 2004.",
+"de": "Deutscher Physiker und Akustiker (Bell Labs, Universität Göttingen); zeigte 1979 mit Atal und Hall, dass Laute nahe der Verdeckungsschwelle eines lauteren Lauts nicht gehört werden. Eduard-Rhein-Technologiepreis 2004."
+},
+"rule": "A quiet story next to a loud one is not absent, only below notice; before saying nothing else happened, list what the loud story covered.",
+"needs": {
+"code": "needs_idea",
+"note": "stories masked after a loud jump; bridge loud_masks_quiet"
+}
+},
+{
+"id": "abramson_n",
+"name": "Norman Abramson",
+"name_ru": "Норман Абрамсон",
+"years": "1932–2020",
+"wiki": "https://en.wikipedia.org/wiki/Norman_Abramson",
+"zone": "answer_cost",
+"idea": {
+"en": "American engineer (University of Hawaii); led ALOHAnet (1971), the radio network where stations send at will and collide; its throughput rises with offered traffic only up to a point and then falls as collisions grow. Eduard Rhein Technology Award 2000.",
+"ru": "Американский инженер (Гавайский университет); руководил ALOHAnet (1971) — радиосетью, где станции передают когда хотят и сталкиваются; пропускная способность растёт с нагрузкой лишь до предела, а потом падает от столкновений. Технологическая премия Эдуарда Рейна 2000.",
+"de": "Amerikanischer Ingenieur (Universität Hawaii); leitete ALOHAnet (1971), das Funknetz, in dem Stationen beliebig senden und kollidieren; der Durchsatz steigt mit dem Verkehr nur bis zu einer Grenze und fällt dann durch Kollisionen."
+},
+"rule": "When many stories arrive at once, fewer of them get through to the reader; more flow past a point means less taken in, not more.",
+"needs": {
+"code": "covered",
+"note": "the Simmel sensor (/api/v1/simmel) checks whether radar indices move less when many stories arrive at once"
+}
+},
+{
+"id": "daubechies_i",
+"name": "Ingrid Daubechies",
+"name_ru": "Ингрид Добеши",
+"years": "1954–",
+"wiki": "https://en.wikipedia.org/wiki/Ingrid_Daubechies",
+"zone": "measurement_error",
+"idea": {
+"en": "Belgian-American mathematician (Princeton, Duke); her compactly supported wavelets (1988) split a series into scales, so a short spike and a slow trend show up in different layers. Eduard Rhein Basic Research Award 2000.",
+"ru": "Бельгийско-американский математик (Принстон, Дьюк); её вейвлеты с компактным носителем (1988) раскладывают ряд по масштабам, и короткий всплеск и медленный тренд оказываются в разных слоях. Премия Эдуарда Рейна за фундаментальные исследования 2000.",
+"de": "Belgisch-amerikanische Mathematikerin (Princeton, Duke); ihre Wavelets mit kompaktem Träger (1988) zerlegen eine Reihe nach Skalen, sodass ein kurzer Ausschlag und ein langsamer Trend in verschiedenen Schichten erscheinen."
+},
+"rule": "Before calling a move a trend, look at it at two scales: a spike lives in the short layer, a trend in the long one.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "the Winsor sensor (/api/v1/winsor) separates one or two spikes from a real trend"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
