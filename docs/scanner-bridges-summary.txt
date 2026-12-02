@@ -94,13 +94,13 @@ present_tense_past_event | waiting | prior_an,scheler_m,benjamin_w
 core_and_penumbra | idea | hart_hla,waismann_f,wittgenstein
 same_words_other_thing | idea | korzybski_a,ogden_ck,baudrillard_j,langer_sk,scherba_lv,vinogradov_vv,vasmer_m
 same_message_read_differently | idea | hall,hall_et,whorf
-same_story_measures | idea | jaccard_p,dice_lr,hamming_rw,mahalanobis_pc,levenshtein
+same_story_measures | idea | jaccard_p,dice_lr,hamming_rw,mahalanobis_pc,levenshtein,fraenkel_a,lindenstrauss_j
 same_form_three_layers | idea | scherba_lv,vinogradov_vv,benveniste_e,searle,korzybski_a
 word_has_birth_date | source | chernykh_py,ushakov_dn,hobsbawm_e,prior_an
 next_headline_yield | idea | wieser_f,downs_a,mooers
 shock_settles | waiting | banach_s,duesenberry_js,hicks_jr
 load_makes_waiting | waiting | erlang_ak,goldratt,forrester
-rule_of_thumb_vs_reading | sensor | craik_kj
+rule_of_thumb_vs_reading | sensor | craik_kj,reichert_i
 model_vs_world | idea | craik_kj,ashby_wr,wiener
 source_change_moves_index | idea | roethlisberger_fj,parducci,erlang_ak,allen_rgd
 who_knows_this_topic | waiting | wilson_p,bradford_sc,kasperson
@@ -122,7 +122,7 @@ cry_wolf | sensor | pearson,harman,nesselroade
 one_number_or_several | waiting | das_jp,goldberg_l,spearman,leontief
 reward_changes_answer | waiting | deci,campbell_dt,burkov
 carrier_or_condition | waiting | baron_r,reichenbach,granger
-not_found_not_absent | idea | tulving,frege,levenshtein
+not_found_not_absent | idea | tulving,frege,levenshtein,goldberg_e
 mixture_not_source | covered | bregman,schleicher,condorcet
 flicker_or_shift | covered | nesselroade,griliches,lexis,galton
 one_turn_not_end | covered | markova_i,harman
@@ -287,7 +287,7 @@ unexplained_source_switch | idea | billings_ce,perrow,rasmussen_j,reason_j
 calm_hides_the_jump | idea | parasuraman_r,minsky_h,reason_j
 rare_channel_missed | idea | moray_n,simmel_g,simon_ha
 versions_differ | idea | helmreich_rl,reason_j,weick_ke
-hash_before_count | idea | peterson_ww,fano_rm,maron_me,erlang_ak,vernam_gs
+hash_before_count | idea | peterson_ww,fano_rm,maron_me,erlang_ak,vernam_gs,fraenkel_a
 calm_lulls_vigilance | idea | parasuraman_r,white_gf,newell_gf
 human_or_agent_step | rule | fitts_pm,billings_ce,parasuraman_r,moray_n
 hold_until_checked | rule | jeffs_jgh,league_aw,fitts_pm
@@ -301,6 +301,8 @@ spike_or_trend | sensor | winsor_cp,sen_pk,theil_h,tukey
 check_on_unseen | idea | geisser_s,platt_jr,akaike_h,chamberlin
 outlet_adds_new_bits | ready | slepian_d,wolf_jk,ziv,lempel_a
 pair_not_two_best | idea | cover_tm,slepian_d,fano_rm
+story_stays_home | sensor | zohary_m,reiss,hirshleifer_j
+readings_behind_percentile | ready | dvoretzky_a,johnson_nl,kish_l
 rain_model_vs_gauge | idea | nash_je,leamer,kalman,craik_kj
 station_from_neighbours | idea | krige_dg,tobler_w,matern_b,kalman
 headline_reading_level | idea | bamberger_r,dale_e,flesch_r,mendenhall_tc

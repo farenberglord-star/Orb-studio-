@@ -17618,6 +17618,114 @@ export const CRYSTALS = [
 "code": "covered",
 "note": "many stories at once, weaker response; bridge more_flow_less_response (Simmel sensor)"
 }
+},
+{
+"id": "zohary_m",
+"name": "Michael Zohary",
+"name_ru": "Михаэль Зохари",
+"years": "1898–1983",
+"wiki": "https://en.wikipedia.org/wiki/Michael_Zohary",
+"zone": "rumour_vs_fact",
+"idea": {
+"en": "Israeli botanist (Hebrew University); introduced the principle of antitelechory: seeds of desert plants fall near the parent plant, so new plants grow where the old one already survived. Israel Prize 1954.",
+"ru": "Израильский ботаник (Еврейский университет); ввёл принцип антителехории: семена пустынных растений падают рядом с материнским, и новое растение встаёт там, где старое уже выжило. Премия Израиля 1954.",
+"de": "Israelischer Botaniker (Hebräische Universität); führte das Prinzip der Antitelechorie ein: Samen von Wüstenpflanzen fallen nahe der Mutterpflanze, sodass neue Pflanzen dort wachsen, wo die alte schon überlebt hat. Israel-Preis 1954."
+},
+"rule": "A story that stays where it was born is told by one community only; before calling it widely reported, check whether another language carries it.",
+"needs": {
+"code": "covered",
+"note": "the Zohary sensor (/api/v1/zohary) gives the share of events that stay in their first language for 6 hours"
+}
+},
+{
+"id": "reichert_i",
+"name": "Israel Reichert",
+"name_ru": "Исраэль Райхерт",
+"years": "1891–1975",
+"wiki": "https://en.wikipedia.org/wiki/Israel_Reichert",
+"zone": "own_limits",
+"idea": {
+"en": "Israeli plant pathologist and mycologist (Volcani Institute, Hebrew University); founded phytopathology in Israel and applied biogeographical principles to fungi. Israel Prize 1955.",
+"ru": "Израильский фитопатолог и миколог (Институт Вулкани, Еврейский университет); основал фитопатологию в Израиле и применял принципы биогеографии к грибам. Премия Израиля 1955.",
+"de": "Israelischer Pflanzenpathologe und Mykologe (Volcani-Institut, Hebräische Universität); begründete die Phytopathologie in Israel und übertrug Prinzipien der Biogeografie auf Pilze. Israel-Preis 1955."
+},
+"rule": "Set a pickers' rule of thumb next to the measured rain and temperature; the rule is a reason to look, the measurement is what happened.",
+"needs": {
+"code": "covered",
+"note": "the page /de/pilzwetter-hamburg and /api/v1/pilzwetter set pickers' rules of thumb next to DWD rain"
+}
+},
+{
+"id": "fraenkel_a",
+"name": "Abraham Fraenkel",
+"name_ru": "Авраам Френкель",
+"years": "1891–1965",
+"wiki": "https://en.wikipedia.org/wiki/Abraham_Fraenkel",
+"zone": "look_alike",
+"idea": {
+"en": "German-born Israeli mathematician (Hebrew University); with Zermelo gave the Zermelo-Fraenkel axioms of set theory, whose axiom of extensionality says two sets are equal exactly when they have the same members. Israel Prize 1956.",
+"ru": "Немецко-израильский математик (Еврейский университет); вместе с Цермело дал аксиомы теории множеств Цермело–Френкеля; аксиома объёмности: два множества равны, когда у них одни и те же элементы. Премия Израиля 1956.",
+"de": "Deutsch-israelischer Mathematiker (Hebräische Universität); formulierte mit Zermelo die Zermelo-Fraenkel-Axiome; das Extensionalitätsaxiom sagt, zwei Mengen sind gleich, wenn sie dieselben Elemente haben."
+},
+"rule": "Two reports are the same story when they carry the same facts, not when they use the same words.",
+"needs": {
+"code": "needs_idea",
+"note": "same facts, not same words; bridges same_story_measures, hash_before_count"
+}
+},
+{
+"id": "goldberg_e",
+"name": "Emanuel Goldberg",
+"name_ru": "Эмануэль Гольдберг",
+"years": "1881–1970",
+"wiki": "https://en.wikipedia.org/wiki/Emanuel_Goldberg",
+"zone": "own_limits",
+"idea": {
+"en": "Russian-born Israeli physicist and inventor (Zeiss Ikon, later El-Op); his Statistical Machine (US patent 1931) searched index codes recorded next to microfilmed documents, an early electronic search engine. Israel Prize 1968.",
+"ru": "Российско-израильский физик и изобретатель (Zeiss Ikon, затем El-Op); его «статистическая машина» (патент США 1931) искала коды, записанные рядом с документами на микрофильме, — ранняя электронная поисковая машина. Премия Израиля 1968.",
+"de": "In Russland geborener israelischer Physiker und Erfinder (Zeiss Ikon, später El-Op); seine Statistische Maschine (US-Patent 1931) suchte Indexcodes neben verfilmten Dokumenten, eine frühe elektronische Suchmaschine."
+},
+"rule": "A search finds only what was indexed; when nothing is found, say which index was searched, not that nothing exists.",
+"needs": {
+"code": "needs_idea",
+"note": "name the index searched when nothing is found; bridge not_found_not_absent"
+}
+},
+{
+"id": "dvoretzky_a",
+"name": "Aryeh Dvoretzky",
+"name_ru": "Арье Дворецкий",
+"years": "1916–2008",
+"wiki": "https://en.wikipedia.org/wiki/Aryeh_Dvoretzky",
+"zone": "measurement_error",
+"idea": {
+"en": "Israeli mathematician (Hebrew University, Weizmann Institute); with Kiefer and Wolfowitz proved in 1956 a bound on how far a distribution measured from n readings can be from the true one (DKW inequality). Israel Prize 1973.",
+"ru": "Израильский математик (Еврейский университет, Институт Вейцмана); с Кифером и Вольфовицем в 1956 году доказал оценку того, насколько распределение, измеренное по n показаниям, может отличаться от истинного (неравенство ДКВ). Премия Израиля 1973.",
+"de": "Israelischer Mathematiker (Hebräische Universität, Weizmann-Institut); bewies 1956 mit Kiefer und Wolfowitz eine Schranke dafür, wie weit eine aus n Messungen bestimmte Verteilung von der wahren abweichen kann (DKW-Ungleichung)."
+},
+"rule": "Before quoting a percentile of a series, say how many readings it rests on; with few readings the whole curve can be off by a wide band.",
+"needs": {
+"code": "needs_idea",
+"note": "DKW band from the number of readings per sensor; bridge readings_behind_percentile"
+}
+},
+{
+"id": "lindenstrauss_j",
+"name": "Joram Lindenstrauss",
+"name_ru": "Йорам Линденштраус",
+"years": "1936–2012",
+"wiki": "https://en.wikipedia.org/wiki/Joram_Lindenstrauss",
+"zone": "look_alike",
+"idea": {
+"en": "Israeli mathematician (Hebrew University); the Johnson-Lindenstrauss lemma (1984) shows that points in a high-dimensional space can be mapped to few dimensions while nearly keeping their distances. Israel Prize 1981.",
+"ru": "Израильский математик (Еврейский университет); лемма Джонсона–Линденштрауса (1984): точки многомерного пространства можно перенести в немногие измерения, почти сохранив расстояния между ними. Премия Израиля 1981.",
+"de": "Israelischer Mathematiker (Hebräische Universität); das Johnson-Lindenstrauss-Lemma (1984) zeigt, dass Punkte eines hochdimensionalen Raums in wenige Dimensionen abgebildet werden können und ihre Abstände fast behalten."
+},
+"rule": "A short fingerprint of a headline can keep how alike two headlines are; compare fingerprints first, read in full only the close pairs.",
+"needs": {
+"code": "needs_idea",
+"note": "short fingerprints of headlines keep similarity; bridge same_story_measures"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
