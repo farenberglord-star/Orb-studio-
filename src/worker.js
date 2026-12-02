@@ -256,7 +256,8 @@ const RADARS = [
       "https://www.theguardian.com/business/rss",
       "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258",
       "https://rss.dw.com/rdf/rss-en-bus",
-      gnews("ECB OR Fed interest rates when:2d"),
+      "https://www.ecb.europa.eu/rss/press.html", // вместо Google News (ЕЦБ/ФРС): поиск Google отвечал с опозданием на часы, официальные ленты — стабильно (02.12.2026)
+      "https://www.federalreserve.gov/feeds/press_monetary.xml",
     ],
     factors: {
       "Рецессия":  { w: 75, k: ["recession","rezession","slump","contraction","downturn","crisis","krise","insolvenz","рецесс","кризис"] },
@@ -368,7 +369,7 @@ function withSlot(fn) {
 // Если лента не ответила, берём её прошлую копию (до 48 часов). За один запуск — не больше 30 сетевых запросов к лентам.
 const feedKey = (u) => "feed:" + u.replace(/^https?:\/\//, "").slice(0, 300);
 async function loadFeedCache(env, urls) {
-  const fc = { map: new Map(), writes: [], budget: 30, st: newFeedStats() };
+  const fc = { map: new Map(), writes: [], budget: 30, st: newFeedStats(), per: new Map() };
   if (!env || !env.DB || !urls.length) return fc;
   try {
     const keys = urls.map(feedKey);
@@ -395,9 +396,10 @@ async function fetchFeed(url, env, fc) {
     const out = {};
     if (st) st.fetched++;
     const items = await withSlot(() => fetchFeedNow(url, out));
-    if (items.length) { if (st) st.ok++; fc.writes.push([k, items]); return items; }
-    if (st) st[out.reason || "empty"]++;
-  } else if (st) st.skipped++;
+    const pu = fc.per && (fc.per.get(url) || fc.per.set(url, { ok: 0, timeout: 0, http: 0, empty: 0, error: 0, skipped: 0 }).get(url)); // «Клейнрок»: исход по каждой ленте
+    if (items.length) { if (st) st.ok++; if (pu) pu.ok++; fc.writes.push([k, items]); return items; }
+    if (st) st[out.reason || "empty"]++; if (pu) pu[out.reason || "empty"] = (pu[out.reason || "empty"] || 0) + 1;
+  } else { if (st) st.skipped++; const pu = fc.per && (fc.per.get(url) || fc.per.set(url, { ok: 0, timeout: 0, http: 0, empty: 0, error: 0, skipped: 0 }).get(url)); if (pu) pu.skipped++; }
   const old = c && Date.now() - c.ts < 48 * 3600e3;
   if (st) { if (old) st.stale++; else st.none++; }
   return old ? c.items : [];
@@ -425,7 +427,7 @@ async function fetchFeedNow(url, out) {
   } catch (e) { if (out) out.reason = failReason(e); return []; }
 }
 // Журнал исходов лент: строка на 30-минутный слот, счётчики складываются (feed_log)
-let feedLogReady = false;
+let feedLogReady = false, feedUrlReady = false;
 async function feedLogWrite(env, fc, data) {
   if (!env || !env.DB || !fc || !fc.st) return;
   try {
@@ -438,6 +440,12 @@ async function feedLogWrite(env, fc, data) {
     const cols = FEED_COLS;
     await env.DB.prepare(`INSERT INTO feed_log (slot, ts, ${cols.join(", ")}) VALUES (?1, ?2, ${cols.map((_, i) => "?" + (i + 3)).join(", ")}) ON CONFLICT(slot) DO UPDATE SET ${cols.map((c) => c + " = " + c + " + excluded." + c).join(", ")}`).bind(slot, now, ...cols.map((c) => vals[c] || 0)).run();
     if (slot % 48 === 0) await env.DB.prepare("DELETE FROM feed_log WHERE ts < ?1").bind(now - 35 * 864e5).run();
+    if (fc.per && fc.per.size) { // исходы по каждой ленте за день (feed_url_log) — какие ленты чаще всего не отвечают
+      if (!feedUrlReady) await env.DB.prepare("CREATE TABLE IF NOT EXISTS feed_url_log (day TEXT NOT NULL, url TEXT NOT NULL, ok INTEGER NOT NULL DEFAULT 0, timeout INTEGER NOT NULL DEFAULT 0, http INTEGER NOT NULL DEFAULT 0, empty INTEGER NOT NULL DEFAULT 0, error INTEGER NOT NULL DEFAULT 0, skipped INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, url))").run(); feedUrlReady = true;
+      const day = new Date(now).toISOString().slice(0, 10), q = env.DB.prepare("INSERT INTO feed_url_log (day, url, ok, timeout, http, empty, error, skipped) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT(day, url) DO UPDATE SET ok = ok + excluded.ok, timeout = timeout + excluded.timeout, http = http + excluded.http, empty = empty + excluded.empty, error = error + excluded.error, skipped = skipped + excluded.skipped");
+      await env.DB.batch([...fc.per].map(([u, c]) => q.bind(day, u.slice(0, 300), c.ok, c.timeout, c.http, c.empty, c.error || 0, c.skipped)));
+      if (slot % 48 === 0) await env.DB.prepare("DELETE FROM feed_url_log WHERE day < ?1").bind(new Date(now - 35 * 864e5).toISOString().slice(0, 10)).run();
+    }
   } catch (e) {}
 }
 async function feedHealthNow(env) {
@@ -2475,9 +2483,10 @@ async function pinskerNow(env) { // «Пинскер»: насколько сл�
   let rows = []; try { rows = (await env.DB.prepare("SELECT radar, headline, MIN(first_ts) AS first_ts FROM radar_life WHERE first_ts > ?1 GROUP BY radar, headline LIMIT 25000").bind(Date.now() - 38 * 864e5).all()).results || []; } catch {}
   const r = pinskerReport(rows); if (rows.length) await sharedPut(env, "pinsker-v1", r).catch(() => {}); return r;
 }
-async function kleinrockNow(env) { // «Клейнрок»: насколько наш сбор лент близок к полной загрузке (журнал feed_log)
-  let rows = []; try { rows = (await env.DB.prepare("SELECT * FROM feed_log WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 864e5).all()).results || []; } catch {}
-  return kleinrockReport(rows);
+async function kleinrockNow(env) { // «Клейнрок»: насколько наш сбор лент близок к полной загрузке (журнал feed_log) и какие ленты не отвечают
+  let rows = [], per = []; try { rows = (await env.DB.prepare("SELECT * FROM feed_log WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 864e5).all()).results || []; } catch {}
+  try { per = (await env.DB.prepare("SELECT url, SUM(ok) ok, SUM(timeout) timeout, SUM(http) http, SUM(empty) empty, SUM(error) error, SUM(skipped) skipped FROM feed_url_log WHERE day >= ?1 GROUP BY url").bind(new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10)).all()).results || []; } catch {}
+  return kleinrockReport(rows, Date.now(), 24, per);
 }
 async function viterbiNow(env) { // «Витерби»: мигает ли режим паспорта крипторынка или правда меняется
   let rows = []; try { rows = (await env.DB.prepare("SELECT ts, regime FROM crypto_passport WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 7 * 864e5).all()).results || []; } catch {}

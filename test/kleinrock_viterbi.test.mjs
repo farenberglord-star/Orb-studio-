@@ -25,3 +25,8 @@ test("kleinrock and viterbi wired", () => {
     assert.match(readFileSync(new URL("../public/.well-known/agent.json", import.meta.url), "utf8"), new RegExp(`api/v1/${s}`));
     assert.match(readFileSync(new URL("../public/tools/scientists.html", import.meta.url), "utf8"), new RegExp(`/api/v1/${s}`)); }
 });
+import { worstFeeds } from "../src/kleinrock.js";
+test("kleinrock: worst feeds ranked by failed share", () => {
+  const w = worstFeeds([{ url: "https://a.example/rss", ok: 9, timeout: 1 }, { url: "https://news.google.com/rss?q=x", ok: 2, timeout: 6, http: 4 }, { url: "https://c.example", ok: 1 }]);
+  assert.equal(w[0].feed, "news.google.com/rss?q=x"); assert.equal(w.length, 2);
+});

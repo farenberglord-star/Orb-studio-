@@ -10,7 +10,13 @@ export const KLEINROCK = {
 export const KR_BUDGET = 30, KR_NEAR = 0.8, KR_SKIP = 0.05;
 const r3 = (x) => (x == null || !isFinite(x) ? null : Math.round(x * 1000) / 1000);
 const q = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * (s.length - 1)))]; };
-export function kleinrockReport(rows, now = Date.now(), hours = 24) {
+// per: [{ url, ok, timeout, http, empty, error, skipped }] за 3 дня — худшие ленты по доле неудач
+export function worstFeeds(per, k = 8) {
+  return (per || []).map((r) => { const bad = (r.timeout || 0) + (r.http || 0) + (r.empty || 0) + (r.error || 0), tries = bad + (r.ok || 0);
+    return { feed: String(r.url || "").replace(/^https?:\/\//, "").slice(0, 120), tries, failed_share: tries ? r3(bad / tries) : null, timeout: r.timeout || 0, http: r.http || 0, empty: r.empty || 0, skipped_by_budget: r.skipped || 0 }; })
+    .filter((x) => x.tries >= 5).sort((a, b) => b.failed_share - a.failed_share || b.tries - a.tries).slice(0, k);
+}
+export function kleinrockReport(rows, now = Date.now(), hours = 24, per = []) {
   const use = (rows || []).filter((r) => r && r.ts >= now - hours * 3600e3 && (r.runs || 0) > 0);
   const base = { sensor: "kleinrock", honour: KLEINROCK, generated_at: new Date(now).toISOString(), hours };
   if (use.length < 6) return { ...base, verdict: "collecting", slots: use.length };
@@ -26,6 +32,7 @@ export function kleinrockReport(rows, now = Date.now(), hours = 24) {
     load_mean: r3(mean), load_p90: r3(p90), waiting_factor_at_p90: r3(1 / (1 - p90)), waiting_factor_at_mean: r3(1 / (1 - mean)),
     skipped_share_of_requests: r3(skipShare), failed_share_of_network: r3(sum("fetched") ? (sum("timeout") + sum("http") + sum("empty")) / sum("fetched") : null),
     by_load: { low_third: { load: r3(avg(low, "rho")), failed: r3(avg(low, "fail")), skipped: r3(avg(low, "skip")) }, high_third: { load: r3(avg(high, "rho")), failed: r3(avg(high, "fail")), skipped: r3(avg(high, "skip")) } },
+    worst_feeds_3d: worstFeeds(per),
     rule: `load = network calls per radar refresh / budget ${KR_BUDGET}, per 30-min slot of the feed journal. waiting_factor = 1/(1 - load) (Kleinrock, M/M/1). near_full_load when the 90th percentile of load is ${KR_NEAR}+ or ${KR_SKIP * 100}%+ of feed requests were skipped by the budget.`,
     how_to_use: "When near_full_load, say that our headlines may be late or missing before calling a radar quiet; compare by_load: if the high third fails or skips much more, the delay is ours, not the news.",
     limits: "Measures our own fetching, not the publishers or the news. A feed that timed out may be up again a minute later.",
