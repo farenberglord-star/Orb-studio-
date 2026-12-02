@@ -17960,8 +17960,8 @@ export const CRYSTALS = [
 "wiki": "https://en.wikipedia.org/wiki/David_D._Clark",
 "zone": "answer_cost",
 "idea": {
-"en": "American computer scientist (MIT); with Saltzer and Reed stated the end-to-end argument (1981/1984): a check can be done completely only at the ends of a system, so checks inside it are just performance aids. Hamming Medal 2001.",
-"ru": "Американский информатик (MIT); с Зальцером и Ридом сформулировал сквозной принцип (1981/1984): проверку можно сделать полностью только на концах системы, проверки внутри — лишь ускорение. Медаль Хэмминга 2001.",
+"en": "American computer scientist (MIT); with Saltzer and Reed stated the end-to-end argument (1981/1984): a check can be done completely only at the ends of a system, so checks inside it are just performance aids. Hamming Medal 1998.",
+"ru": "Американский информатик (MIT); с Зальцером и Ридом сформулировал сквозной принцип (1981/1984): проверку можно сделать полностью только на концах системы, проверки внутри — лишь ускорение. Медаль Хэмминга 1998.",
 "de": "Amerikanischer Informatiker (MIT); formulierte mit Saltzer und Reed das End-to-End-Argument (1981/1984): eine Prüfung ist nur an den Enden eines Systems vollständig möglich, Prüfungen im Inneren dienen nur der Leistung."
 },
 "rule": "Checks along the way do not replace one check at the end: compare the final answer with the original source.",
@@ -17988,6 +17988,43 @@ export const CRYSTALS = [
 "needs": {
 "code": "needs_idea",
 "note": "quote the original, not a retelling; bridges chain_retelling, end_to_end_check"
+}
+},
+{
+"id": "pinsker_ms",
+"name": "Mark Pinsker",
+"name_ru": "Марк Пинскер",
+"years": "1925–2003",
+"wiki": "https://en.wikipedia.org/wiki/Mark_Pinsker",
+"zone": "stale_data",
+"idea": {
+"en": "Russian mathematician (Institute for Information Transmission Problems, Moscow); Pinsker's inequality bounds how far two distributions can differ in shares (total variation) by their information divergence. Hamming Medal 1996.",
+"ru": "Российский математик (ИППИ РАН, Москва); неравенство Пинскера ограничивает, насколько две доли-распределения могут разойтись (вариационное расстояние), через их информационную дивергенцию. Медаль Хэмминга 1996.",
+"de": "Russischer Mathematiker (Institut für Probleme der Informationsübertragung, Moskau); die Pinsker-Ungleichung begrenzt, wie weit sich zwei Verteilungen in ihren Anteilen (Totalvariation) unterscheiden können, durch ihre Informationsdivergenz."
+},
+"rule": "Before saying today's news talks about something else, measure how far today's word mix is from the usual one and turn it into a share of words that moved.",
+"needs": {
+"code": "needs_idea",
+"note": "divergence of the day word mix from the 30-day usual per radar, Pinsker bound on moved share; bridge word_mix_shift"
+}
+},
+{
+"id": "arikan_e",
+"name": "Erdal Arıkan",
+"name_ru": "Эрдал Арыкан",
+"years": "1958–",
+"wiki": "https://en.wikipedia.org/wiki/Erdal_Ar%C4%B1kan",
+"zone": "one_model",
+"idea": {
+"en": "Turkish information theorist (Bilkent University); channel polarization and polar codes (2009): many copies of a noisy channel can be split into nearly perfect and nearly useless ones, and data is sent only through the good ones. Hamming Medal 2018.",
+"ru": "Турецкий теоретик информации (Университет Билкент); поляризация каналов и полярные коды (2009): копии шумного канала расщепляются на почти идеальные и почти бесполезные, и данные идут только через хорошие. Медаль Хэмминга 2018.",
+"de": "Türkischer Informationstheoretiker (Bilkent-Universität); Kanalpolarisation und Polar-Codes (2009): Kopien eines verrauschten Kanals spalten sich in fast perfekte und fast nutzlose, und Daten laufen nur über die guten."
+},
+"rule": "Track which sources were later confirmed by others; lean on those that keep being confirmed and treat the rest as hints, not evidence.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "per outlet share of headlines confirmed by 2+ other outlets over 30 days; bridge sources_polarize"
 }
 }
 ];
