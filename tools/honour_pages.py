@@ -325,6 +325,8 @@ AGENT_ONLY = [
    {"ru": "Сколько тревог радаров дала бы одна случайность — и какие переживают поправку на долю ложных открытий?", "de": "Wie viele Radar-Alarme gäbe der Zufall allein, und welche überstehen die False Discovery Rate?", "en": "How many radar alarms would chance alone give, and which survive the false discovery rate?"}),
   ("dvoretzky", "/api/v1/dvoretzky", "Aryeh Dvoretzky (1916–2008)", "https://en.wikipedia.org/wiki/Aryeh_Dvoretzky",
    {"ru": "Сколько независимых показаний стоит за процентилем радара — и насколько широка полоса вокруг него?", "de": "Wie viele unabhängige Messungen stehen hinter dem Perzentil eines Radars, und wie breit ist das Band darum?", "en": "How many independent readings stand behind a radar's percentile, and how wide is the band around it?"}),
+  ("dwork", "/api/v1/dwork", "Cynthia Dwork (1958–)", "https://en.wikipedia.org/wiki/Cynthia_Dwork",
+   {"ru": "Держится ли индекс радара на одном издании — насколько он сдвинется, если это издание убрать?", "de": "Hängt ein Radarindex an einem einzigen Medium, und wie weit verschiebt er sich ohne dieses Medium?", "en": "Does a radar index rest on one outlet, and how far does it move when that outlet is left out?"}),
   ("slepian", "/api/v1/slepian", "David Slepian (1923–2007) · Jack Keil Wolf (1935–2011)", "https://en.wikipedia.org/wiki/Slepian%E2%80%93Wolf_coding",
    {"ru": "Сколько своего добавляет издание к тому, что за сутки уже сказали остальные?", "de": "Wie viel Eigenes fügt ein Medium dem hinzu, was die anderen heute schon gesagt haben?", "en": "How much does an outlet add beyond what the other outlets already said today?"}),
   ("zohary", "/api/v1/zohary", "Michael Zohary (1898–1983)", "https://en.wikipedia.org/wiki/Michael_Zohary",

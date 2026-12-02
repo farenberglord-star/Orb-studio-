@@ -153,6 +153,7 @@
     "zohary": "https://orbstudio.org/api/v1/zohary",
     "dvoretzky": "https://orbstudio.org/api/v1/dvoretzky",
     "benjamini": "https://orbstudio.org/api/v1/benjamini",
+    "dwork": "https://orbstudio.org/api/v1/dwork",
     "slepian": "https://orbstudio.org/api/v1/slepian",
     "pilzwetter": "https://orbstudio.org/api/v1/pilzwetter",
     "michotte": "https://orbstudio.org/api/v1/michotte",

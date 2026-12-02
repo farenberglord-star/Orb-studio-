@@ -17893,8 +17893,8 @@ export const CRYSTALS = [
 "rule": "Before trusting an index, leave each source out in turn; if one source moves the answer a lot, say the index rests on it.",
 "living": true,
 "needs": {
-"code": "needs_idea",
-"note": "leave-one-outlet-out shift of the radar index; bridge one_outlet_holds_index (data exists)"
+"code": "covered",
+"note": "the Dwork sensor (/api/v1/dwork) recomputes each radar index with each outlet left out"
 }
 },
 {
