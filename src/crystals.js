@@ -17726,6 +17726,24 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "short fingerprints of headlines keep similarity; bridge same_story_measures"
 }
+},
+{
+"id": "samuel_cahn_e",
+"name": "Ester Samuel-Cahn",
+"name_ru": "Эстер Самуэль-Кан",
+"years": "1933–2015",
+"wiki": "https://en.wikipedia.org/wiki/Ester_Samuel-Cahn",
+"zone": "answer_cost",
+"idea": {
+"en": "Norwegian-born Israeli statistician (Hebrew University); in 1984 showed that a single threshold set in advance, stopping at the first value above it, wins on average at least half of what a prophet who knows all values would get (prophet inequality). Israel Prize 2004.",
+"ru": "Норвежско-израильский статистик (Еврейский университет); в 1984 году показала, что один заранее заданный порог (остановиться на первом значении выше него) даёт в среднем не меньше половины того, что получил бы пророк, знающий все значения (неравенство пророка). Премия Израиля 2004.",
+"de": "In Norwegen geborene israelische Statistikerin (Hebräische Universität); zeigte 1984, dass eine im Voraus gesetzte Schwelle – beim ersten Wert darüber anhalten – im Mittel mindestens die Hälfte dessen bringt, was ein allwissender Prophet erhielte."
+},
+"rule": "Set the bar for stopping before you start reading sources, and stop at the first source that clears it; a fixed bar set in advance does at least half as well as knowing everything.",
+"needs": {
+"code": "needs_idea",
+"note": "stop threshold set in advance; bridge economy_of_checking"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

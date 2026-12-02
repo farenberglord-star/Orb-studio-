@@ -199,8 +199,8 @@ balanced_sample | covered | kucera,bradford_sc,lyberg,bowley
 meaning_of_its_time | rule | paul_h,koselleck,rey
 outlet_concentration | covered | gini_c,theil_h,herfindahl_oc,renyi_a,simpson,bradford_sc,pielou_ec,atkinson_ab,rosen_s
 pooled_or_split | idea | cochran_wg,leamer,campbell_dt
-economy_of_checking | idea | kotarbinski_t,levi_i,lindley,anscombe_fj,birnbaum_a,robbins_h
-not_yet_true | covered | lukasiewicz_j,searle,belnap
+economy_of_checking | idea | kotarbinski_t,levi_i,lindley,anscombe_fj,birnbaum_a,robbins_h,samuel_cahn_e
+not_yet_true | covered | lukasiewicz_j,searle,belnap,pnueli
 quiet_shift | sensor | shewhart,nelson_ls,hinkley_dv
 outlets_agree_on_act | sensor | krippendorff_k,cohen,searle,reiss,holsti_or
 saturated_not_settled | sensor | kendall_dg,schmidt_j,searle
