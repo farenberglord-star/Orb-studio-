@@ -371,17 +371,21 @@ function withSlot(fn) {
 // Google News — раз в час (он ограничивает автоматические запросы), прямые ленты изданий — раз в 10 минут.
 // Если лента не ответила, берём её прошлую копию (до 48 часов). За один запуск — не больше 30 сетевых запросов к лентам.
 const feedKey = (u) => "feed:" + u.replace(/^https?:\/\//, "").slice(0, 300);
+const FEED_BACKOFF_KEY = "feed-backoff-v1";
+// Пауза после неудачи: 1-я — 60 мин, 2-я — 120 мин, дальше — 180 мин. Удача снимает паузу.
+function feedBackoffMs(n) { return Math.min(3, Math.max(1, n)) * 3600e3; }
 async function loadFeedCache(env, urls) {
-  const fc = { map: new Map(), writes: [], budget: 30, st: newFeedStats(), per: new Map() };
+  const fc = { map: new Map(), writes: [], budget: 30, st: newFeedStats(), per: new Map(), backoff: {}, backoffChanged: false };
   if (!env || !env.DB || !urls.length) return fc;
   try {
-    const keys = urls.map(feedKey);
+    const keys = [...urls.map(feedKey), FEED_BACKOFF_KEY];
     const rows = (await env.DB.prepare(`SELECT k, v, ts FROM shared WHERE k IN (${keys.map((_, i) => "?" + (i + 1)).join(",")})`).bind(...keys).all()).results || [];
-    for (const r of rows) fc.map.set(r.k, { ts: r.ts, items: JSON.parse(r.v) });
+    for (const r of rows) { if (r.k === FEED_BACKOFF_KEY) { try { fc.backoff = JSON.parse(r.v) || {}; } catch {} } else fc.map.set(r.k, { ts: r.ts, items: JSON.parse(r.v) }); }
   } catch (e) {}
   return fc;
 }
 async function saveFeedCache(env, fc) {
+  if (fc && fc.backoffChanged) fc.writes.push([FEED_BACKOFF_KEY, fc.backoff]);
   if (!env || !env.DB || !fc || !fc.writes.length) return;
   try {
     const st = env.DB.prepare("INSERT INTO shared (k, v, ts) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET v=excluded.v, ts=excluded.ts");
@@ -394,15 +398,18 @@ async function fetchFeed(url, env, fc) {
   const fresh = url.includes("news.google.com") ? 60 * 60e3 : 10 * 60e3; // Google News — раз в час (02.12.2026: при 20 мин он отвечал с опозданием на часы), прямые ленты — раз в 10 мин
   if (st) st.asked++;
   if (c && Date.now() - c.ts < fresh) { if (st) st.fresh++; return c.items; }
-  if (fc.budget > 0) {
+  const bo = fc.backoff && fc.backoff[url], resting = bo && Date.now() < bo.until; // пауза после неудачи (03.12.2026): неудачную ленту не дёргаем 1–3 часа
+  if (!resting && fc.budget > 0) {
     fc.budget--;
     const out = {};
     if (st) st.fetched++;
     const items = await withSlot(() => fetchFeedNow(url, out));
     const pu = fc.per && (fc.per.get(url) || fc.per.set(url, { ok: 0, timeout: 0, http: 0, empty: 0, error: 0, skipped: 0 }).get(url)); // «Клейнрок»: исход по каждой ленте
-    if (items.length) { if (st) st.ok++; if (pu) pu.ok++; fc.writes.push([k, items]); return items; }
+    if (items.length) { if (st) st.ok++; if (pu) pu.ok++; fc.writes.push([k, items]); if (fc.backoff && fc.backoff[url]) { delete fc.backoff[url]; fc.backoffChanged = true; } return items; }
     if (st) st[out.reason || "empty"]++; if (pu) pu[out.reason || "empty"] = (pu[out.reason || "empty"] || 0) + 1;
-  } else { if (st) st.skipped++; const pu = fc.per && (fc.per.get(url) || fc.per.set(url, { ok: 0, timeout: 0, http: 0, empty: 0, error: 0, skipped: 0 }).get(url)); if (pu) pu.skipped++; }
+    if (fc.backoff) { const n = ((fc.backoff[url] && fc.backoff[url].n) || 0) + 1; fc.backoff[url] = { n, until: Date.now() + feedBackoffMs(n) }; fc.backoffChanged = true; }
+  } else if (resting) { if (st) st.skipped++; const pu = fc.per && (fc.per.get(url) || fc.per.set(url, { ok: 0, timeout: 0, http: 0, empty: 0, error: 0, skipped: 0 }).get(url)); if (pu) pu.skipped++; }
+  else { if (st) st.skipped++; const pu = fc.per && (fc.per.get(url) || fc.per.set(url, { ok: 0, timeout: 0, http: 0, empty: 0, error: 0, skipped: 0 }).get(url)); if (pu) pu.skipped++; }
   const old = c && Date.now() - c.ts < 48 * 3600e3;
   if (st) { if (old) st.stale++; else st.none++; }
   return old ? c.items : [];
