@@ -304,6 +304,21 @@ export function parseModelJson(text) {
   try { const j = JSON.parse(t.slice(a, b + 1)); return j && typeof j === "object" ? j : null; } catch { return null; }
 }
 
+// Ответ оборван (лимит токенов): берём всё, что закрывается целиком (последний полный элемент), остальное отбрасываем. Ничего не достраиваем.
+export function salvageModelJson(text) {
+  const t = String(text || "").replace(/```(?:json)?/gi, ""), a = t.indexOf("{"); if (a < 0) return null;
+  const stack = []; let str = false, esc = false, best = -1, bestStack = null;
+  for (let i = a; i < t.length; i++) {
+    const c = t[i];
+    if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; continue; }
+    if (c === '"') str = true;
+    else if (c === "{" || c === "[") stack.push(c === "{" ? "}" : "]");
+    else if (c === "}" || c === "]") { stack.pop(); if (stack.length) { best = i; bestStack = stack.slice(); } }
+  }
+  if (best < 0) return null;
+  try { const j = JSON.parse(t.slice(a, best + 1) + bestStack.reverse().join("")); return j && typeof j === "object" ? j : null; } catch { return null; }
+}
+
 // Разбор ответа Anthropic: текст + ссылки, которые поиск реально вернул
 export function collectResponse(blocks) {
   const retrieved = new Map(); let text = "", searches = 0, searchError = null; const texts = [];
@@ -325,10 +340,10 @@ export async function askModel(env, page, origin, lang, todayIso, deps = {}) {
   const f = deps.fetch || fetch;
   const model = env.NEWS_PASSPORT_MODEL || "claude-sonnet-5-5";
   let messages = [{ role: "user", content: buildUserMessage(page, origin, lang, todayIso) }];
-  let searchOn = true, all = []; const t0 = Date.now(), budget = deps.modelBudgetMs || 100000;
+  let searchOn = true, all = [], stop = null; const t0 = Date.now(), budget = deps.modelBudgetMs || 100000;
   for (let turn = 0; turn < 4; turn++) {
     const left = budget - (Date.now() - t0); if (left < 4000) throw new Error("model_budget");
-    const body = { model, max_tokens: 7000, system: NP_SYSTEM, messages };
+    const body = { model, max_tokens: 12000, system: NP_SYSTEM, messages };
     if (searchOn) body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: NP_MAX_SEARCHES }];
     const res = await f("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(Math.min(left, deps.modelTimeoutMs || 110000)), headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "User-Agent": NP_UA }, body: JSON.stringify(body) });
     if (!res.ok) {
@@ -337,10 +352,11 @@ export async function askModel(env, page, origin, lang, todayIso, deps = {}) {
       throw new Error("model_" + res.status);
     }
     const j = await res.json(); all = all.concat(j.content || []);
+    stop = j.stop_reason || stop;
     if (j.stop_reason === "pause_turn") { messages = [...messages, { role: "assistant", content: j.content }]; continue; }
     break;
   }
-  const r = collectResponse(all); r.searchEnabled = searchOn; r.model = model;
+  const r = collectResponse(all); r.searchEnabled = searchOn; r.model = model; r.stop_reason = stop;
   return r;
 }
 
@@ -500,10 +516,13 @@ export async function runUrlPassport({ url, lang, env, deps = {} }) {
   try { r = await askModel(env, page, origin, L, deps.today || new Date().toISOString().slice(0, 10), deps); } catch (e) { return { http: 200, body: failResponse("model_error", L, n.url) }; }
   let parsed = null; for (const t of [...(r.texts || [])].reverse()) { parsed = parseModelJson(t); if (parsed && (Array.isArray(parsed.claims) || parsed.summary)) break; parsed = null; }
   if (!parsed) parsed = parseModelJson(r.text);
-  if (!parsed) return { http: 200, body: failResponse("model_unparseable", L, n.url) };
+  let salvaged = false;
+  if (!parsed) { for (const t of [...(r.texts || []), r.text]) { const sv = salvageModelJson(t); if (sv && (Array.isArray(sv.claims) || sv.summary)) { parsed = sv; salvaged = true; break; } } }
+  if (!parsed) return { http: 200, body: failResponse("model_unparseable", L, n.url, { detail: { stop_reason: r.stop_reason || null, answer_chars: String(r.text || "").length, searches: r.searches || 0 } }) }; // причина открыто: обрыв по лимиту или не JSON
   const v = validateModelOutput(parsed, page, r.retrieved, origin);
   if (!v.claims.length && !v.summary) return { http: 200, body: failResponse("no_claims", L, n.url) };
   const body = buildResponse({ page, origin, v, searchInfo: { searchEnabled: r.searchEnabled, searches: r.searches, searchError: r.searchError }, lang: L, fetchInfo: page0, injection });
+  if (salvaged) { body.answer_cut_off = true; body.missing = [...(body.missing || []), { en: "The checking service's answer was cut off; some statements may be missing.", de: "Die Antwort des Prüfdienstes wurde abgeschnitten; einzelne Aussagen können fehlen.", ru: "Ответ проверяющего сервиса оборвался; часть утверждений может отсутствовать." }[L]]; }
   if (deps.countNew) await deps.countNew();
   // без поиска результат слабый: сутки не держим, только 15 минут
   const strong = r.searchEnabled && r.searches > 0;

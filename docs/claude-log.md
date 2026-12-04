@@ -730,3 +730,7 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Правило Helmreich взято не по её тексту, а из TEM/LOSA (подтверждено APA/ASN).
 - Мостики (idea, number): unexplained_source_switch, calm_hides_the_jump, rare_channel_missed, versions_differ.
 - Опять поставила id мостиков вместо id карточек.
+
+## 04.12.2026 — «Проверка новости по ссылке»: «нечитаемый ответ» (model_unparseable)
+- Страница naked-science.ru (длинная русская статья) давала «Проверяющий сервис вернул нечитаемый ответ». Вероятная причина — ответ Claude оборвался по лимиту `max_tokens: 7000` (кириллица и цитаты съедают лимит), JSON не закрылся. Подтвердить вживую не мог.
+- `max_tokens` 12000; `salvageModelJson`: берёт полностью закрытые утверждения из оборванного ответа, ничего не достраивает; в паспорте `answer_cut_off: true` и строка в «чего не хватает». Если не вышло — `model_unparseable` теперь с `detail` (stop_reason, длина ответа, число поисков), чтобы причина была видна открыто.

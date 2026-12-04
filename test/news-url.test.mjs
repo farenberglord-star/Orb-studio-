@@ -1,7 +1,7 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs";
 import {
   normalizeUrl, blockedHost, robotsAllows, fetchPage, extractPage, findOriginCandidates, quoteInPage, validateModelOutput, verdictOf,
-  parseModelJson, collectResponse, runUrlPassport, buildUserMessage, NP_UA, NP_SYSTEM, linkKey, registrable, looksBlocked,
+  parseModelJson, salvageModelJson, collectResponse, runUrlPassport, buildUserMessage, NP_UA, NP_SYSTEM, linkKey, registrable, looksBlocked,
 } from "../src/news-url.js";
 
 const HTML = readFileSync(new URL("./fixtures/news-neptun.html", import.meta.url), "utf8"); // реконструкция статьи Point.md, не её исходный код
@@ -171,7 +171,7 @@ function world({ search = true, modelJson, failModel = false, calls = [] } = {})
     if (failModel) return mkRes(500, "boom", { "content-type": "application/json" });
     const body = JSON.parse(opt.body);
     if (!search && body.tools) return { status: 400, ok: false, headers: new Map(), text: async () => "web_search tool is not enabled" };
-    const blocks = [...(search ? [{ type: "server_tool_use", name: "web_search", input: { query: "Romania gas production Europe largest" } }, { type: "web_search_tool_result", content: [{ url: SRC.norway.url, title: SRC.norway.title }, { url: SRC.gov.url, title: SRC.gov.title }] }] : []), { type: "text", text: JSON.stringify(modelJson) }];
+    const blocks = [...(search ? [{ type: "server_tool_use", name: "web_search", input: { query: "Romania gas production Europe largest" } }, { type: "web_search_tool_result", content: [{ url: SRC.norway.url, title: SRC.norway.title }, { url: SRC.gov.url, title: SRC.gov.title }] }] : []), { type: "text", text: typeof modelJson === "string" ? modelJson : JSON.stringify(modelJson) }];
     return { status: 200, ok: true, headers: new Map(), json: async () => ({ content: blocks, stop_reason: "end_turn" }) };
   };
   return (url, opt) => (url.startsWith("https://api.anthropic.com") ? anth(url, opt) : fakeFetch(routes)(url, opt));
@@ -260,4 +260,20 @@ test("wiring: the check box is on all three home pages, the worker routes it, ag
   assert.match(rd("llms.txt"), /check_news_url[\s\S]{0,900}"Orb Studio \(https:\/\/orbstudio\.org\)"/);
   const a = JSON.parse(rd(".well-known/agent.json")); assert.match(a.endpoints.news_url_passport, /api\/v1\/passport\?url=/); assert.ok(JSON.stringify(a).includes('"check_news_url"'), "tool is listed in agent.json");
   assert.ok(!/sk-ant-[A-Za-z0-9_-]{10,}/.test(readFileSync(new URL("../src/news-url.js", import.meta.url), "utf8")), "no key in code, only the Cloudflare secret binding env.ANTHROPIC_API_KEY");
+});
+
+test("cut-off model answer: complete claims are kept, nothing is completed by guess", () => {
+  const cut = '{"summary":"s","claims":[{"text":"a","kind":"fact","status":"confirmed"},{"text":"b","kind":"fact","status":"unverified"},{"text":"c cut o';
+  const r = salvageModelJson(cut); assert.equal(r.summary, "s"); assert.equal(r.claims.length, 2); assert.equal(r.claims[1].text, "b");
+  assert.equal(salvageModelJson('{"summary":"sta'), null); assert.equal(salvageModelJson("no json"), null);
+  assert.equal(salvageModelJson('{"a":"x \\" ] } y","claims":[{"text":"k"},{"te').claims.length, 1);
+});
+
+test("full chain: a cut-off answer still gives a passport with a note; an unreadable one names the reason", async () => {
+  const env = { ANTHROPIC_API_KEY: "test" };
+  let r = await runUrlPassport({ url: URL_NEPTUN, lang: "en", env, deps: { fetch: world({ modelJson: "not an object at all" }) } });
+  assert.equal(r.body.reason, "model_unparseable"); assert.equal(r.body.detail.stop_reason, "end_turn"); assert.equal(typeof r.body.detail.answer_chars, "number");
+  const cut = JSON.stringify(MODEL).slice(0, -40); // обрыв внутри последнего элемента
+  r = await runUrlPassport({ url: URL_NEPTUN, lang: "en", env, deps: { fetch: world({ modelJson: cut }) } });
+  assert.equal(r.body.status, "ok", r.body.reason); assert.equal(r.body.answer_cut_off, true); assert.ok(r.body.missing.some((m) => /cut off/.test(m)));
 });
