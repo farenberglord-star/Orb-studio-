@@ -75,3 +75,13 @@ test("адрес без языка канонический сам для себ
   assert.equal(bareCanonical(O, "/"), O + "/"); assert.equal(bareCanonical(O, "/index.html"), O + "/"); assert.equal(bareCanonical(O, "/tariffs.html"), O + "/tariffs");
   assert.equal(bareCanonical(O, "/en/"), null); assert.equal(bareCanonical(O, "/ru/about"), null);
 });
+
+test("search console fixes of 04.12.2026: court canonical, http redirect, embed noindex, radio out of the sitemap", async () => {
+  const { courtCanonical } = await import("../src/court.js");
+  assert.equal(courtCanonical("ru"), O + "/ru/tools/court"); assert.equal(courtCanonical("de"), O + "/de/tools/court"); assert.equal(courtCanonical(null), O + "/tools/court");
+  const w = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8");
+  assert.match(w, /hu\.protocol === "http:"/); assert.match(w, /url\.searchParams\.has\("embed"\)[^\n]*X-Robots-Tag", "noindex"/);
+  const sm = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+  for (const l of ["ru", "de", "en"]) assert.ok(!sm.includes(`${O}/${l}/radio<`), "radio is noindex, so /" + l + "/radio is not in the sitemap");
+  const rad = readFileSync(new URL("../public/radio.html", import.meta.url), "utf8"); assert.match(rad, /<meta name="robots" content="noindex">/);
+});

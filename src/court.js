@@ -231,10 +231,23 @@ async function courtInsights(env) {
 // (их видели и люди до загрузки скрипта, и агенты без JS).
 let pickLang = () => "ru"; // воркер передаёт свою функцию выбора языка (язык браузера, затем страна)
 export function setCourtLangPicker(f) { pickLang = f; }
+// Главный адрес страницы суда по адресу запроса. Эту страницу отдаёт courtGate, мимо общей обёртки сайта (seoRewrite),
+// поэтому canonical там был чужим: у /ru/tools/court — адрес без языка, у /tools/court — /en/ (Search Console, 04.12.2026).
+const COURT_ORIGIN = "https://orbstudio.org";
+export function courtCanonical(forced) { return COURT_ORIGIN + (forced ? "/" + forced : "") + "/tools/court"; }
+function courtSeo(resp, forced) {
+  const canon = courtCanonical(forced);
+  return new HTMLRewriter()
+    .on('link[rel="canonical"]', { element(e) { e.setAttribute("href", canon); } })
+    .on('meta[property="og:url"]', { element(e) { e.setAttribute("content", canon); } })
+    .on('link[rel="alternate"][hreflang]', { element(e) { const f = fixAlternate(e.getAttribute("hreflang"), e.getAttribute("href"), COURT_ORIGIN); if (f) e.setAttribute("href", f); } })
+    .transform(resp);
+}
 async function courtPage(request, env, forced) {
   const lang = forced || pickLang(request) || "ru";
-  const a = await env.ASSETS.fetch(new Request(new URL(lang === "ru" ? "/tools/court" : `/${lang}/tools/court`, request.url), { headers: request.headers }));
+  let a = await env.ASSETS.fetch(new Request(new URL(lang === "ru" ? "/tools/court" : `/${lang}/tools/court`, request.url), { headers: request.headers }));
   if (!a.ok || !(a.headers.get("content-type") || "").includes("text/html")) return a;
+  a = courtSeo(a, forced);
   let ins = null; try { ins = env.DB ? await courtInsights(env) : null; } catch (e) {}
   if (!ins) return a;
   const sc = (ins.by_charge.SCAN_ADMIN || 0) + (ins.by_charge.SCAN_SECRETS || 0) + (ins.by_charge.SCAN_EXPLOIT || 0);
@@ -257,6 +270,7 @@ const json = (o, s = 200, extra = {}) => new Response(JSON.stringify(o, null, 2)
 // Единая точка входа: вызывается в начале fetch(). Возвращает Response только для /api/v1/court*,
 // иначе null — и запрос идёт дальше по сайту как обычно (никаких блокировок).
 import { signedBody, publicKeyDoc } from "./court-signing.js";
+import { fixAlternate } from "./seo.js";
 
 export async function courtGate(request, env, ctx) {
   const url = new URL(request.url);

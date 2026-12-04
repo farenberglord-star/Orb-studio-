@@ -5822,7 +5822,7 @@ function canvasJsonLd(c) {
     artform: "Generative data art", artMedium: "SVG drawn by code from open data", artworkSurface: "digital", width: { "@type": "QuantitativeValue", value: 1080, unitText: "px" }, height: { "@type": "QuantitativeValue", value: 1350, unitText: "px" },
     description: c.how, abstract: c.mapping.map((m) => `${m.sensor}: ${m.value} → ${m.decides}: ${m.choice}`).join("; "),
     image: { "@type": "ImageObject", contentUrl: c.image_png, encodingFormat: "image/png", width: 720, height: 900, caption: `${c.title} — ${c.art_style}, tension ${c.state.tension}` },
-    isBasedOn: [{ "@type": "Dataset", name: "Orb Studio news radars", url: "https://orbstudio.org/api/v1/radars" }, { "@type": "Dataset", name: "Orb Studio sensors", url: "https://orbstudio.org/api/v1/sensors" }],
+    isBasedOn: [{ "@type": "Dataset", name: "Orb Studio news radars", url: "https://orbstudio.org/api/v1/radars", creator: { "@type": "Organization", name: "Orb Studio", url: "https://orbstudio.org" } }, { "@type": "Dataset", name: "Orb Studio sensors", url: "https://orbstudio.org/api/v1/sensors", creator: { "@type": "Organization", name: "Orb Studio", url: "https://orbstudio.org" } }],
     url: "https://orbstudio.org/canvas?slot=" + encodeURIComponent(c.slot), keywords: "data art, generative art, news radar, risk index, city by the sea" };
   return `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
 }
@@ -10581,6 +10581,9 @@ export default {
     ctx.waitUntil(expRun(env, ctx).catch((e) => expLog(env, "error", { message: String(e && e.message || e).slice(0, 300) })));
   },
   async fetch(request, env, ctx) {
+    // версия по http не должна жить отдельно от https: Google держал в индексе http-адрес главной (Search Console, 04.12.2026)
+    if ((request.method === "GET" || request.method === "HEAD")) { const hu = new URL(request.url), hm = env.MAIN_HOST || "orbstudio.org";
+      if (hu.protocol === "http:" && (hu.hostname === hm || hu.hostname === "www." + hm)) { hu.protocol = "https:"; hu.port = ""; if (hu.hostname === "www." + hm) hu.hostname = hm; return Response.redirect(hu.toString(), 301); } }
     if (EMO_RETIRED) env = { ...env, EMO_RELAY: RETIRED_RELAY };
     if (!EMO_RETIRED && request.method === "GET") { const ua = request.headers.get("user-agent") || "", g = EMO_GREET_BOTS.find(([, re]) => re.test(ua)); if (g) ctx.waitUntil(emoGreetBot(env, g[0], new URL(request.url).pathname, g[2]).catch(() => null)); }
     { const court = await courtGate(request, env, ctx).catch(() => null); if (court) return withSecurityHeaders(court); }
@@ -11104,6 +11107,8 @@ async function handleRequest(request, env, ctx) {
     }
     // язык адреса сохраняется в ссылках меню; canonical, og:url и hreflang указывают на эту языковую версию
     if (asset.ok && (asset.headers.get("content-type") || "").includes("text/html")) { try { asset = seoRewrite(asset, url, studioLang); } catch (e) {} }
+    // встроенный вид (?embed=1) — тот же контент, что у основной страницы: в индекс он не нужен (в Search Console попадал отдельной страницей)
+    if (url.searchParams.has("embed") && asset.ok && (asset.headers.get("content-type") || "").includes("text/html")) { asset = new Response(asset.body, asset); asset.headers.set("X-Robots-Tag", "noindex"); }
     const pg = HTML_PAGES[url.pathname] || (url.pathname === "/ru" ? "home" : undefined) || HTML_PAGES[url.pathname.replace(/^\/(ru|de|en)(?=\/[a-z])/, "").replace(/\.html$/, "")];
     if (pg && asset.ok && (asset.headers.get("content-type") || "").includes("text/html")) {
       // подставляем живые заголовки в HTML, чтобы агенты без JavaScript видели настоящие данные

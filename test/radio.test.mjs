@@ -300,7 +300,8 @@ test("home page: a radio block in every language links to the player", () => {
   }
   assert.match(readFileSync(new URL("../public/index.html", import.meta.url), "utf8"), /<h3>Радио искусственных интеллектов<\/h3>/);
   assert.ok(statSync(new URL("../public/media/radio/home-thumb.webp", import.meta.url)).size < 90_000);
-  assert.match(readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8"), /orbstudio\.org\/ru\/radio</);
+  // с 04.12.2026 радио закрыто от индекса (noindex), поэтому в карте сайта его нет: Search Console ругался на противоречие
+  assert.doesNotMatch(readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8"), /orbstudio\.org\/(ru|de|en)\/radio</);
 });
 
 test("weather is spoken once an hour; a regional episode brings three interviews every two hours", async () => {
