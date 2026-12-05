@@ -2211,8 +2211,12 @@ async function marketsNow(env, fresh = false) { // датчик «Биржи»: 
     } catch (e) { /* непрочитанный ряд остаётся непрочитанным, а не нулём */ }
   }));
   let live = {}, liveStatus = null; // учения 05.12.2026: котировки с задержкой ~15 мин (Stooq) — DAX, Nikkei и США в течение дня, пока FRED не выдал закрытие
-  try { const r = await fetch(`https://stooq.com/q/l/?s=${Object.keys(MARKET_LIVE).join("+")}&f=sd2t2ohlcp&h&e=csv`, { signal: AbortSignal.timeout(10000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/api/v1/markets)" }, cf: { cacheTtl: 300, cacheEverything: true } });
-    const tx = await r.text(); live = r.ok ? parseStooqCsv(tx) : {}; liveStatus = { http: r.status, quotes: Object.keys(live).length, head: tx.slice(0, 160).replace(/\s+/g, " ") }; } catch (e) { liveStatus = { error: String(e && e.name || e).slice(0, 60) }; }
+  const syms = Object.keys(MARKET_LIVE).map(encodeURIComponent).join("+"), tries = [];
+  for (const f of ["sd2t2ohlcp", "sd2t2ohlc"]) { // «p» (вчерашнее закрытие) Stooq может не знать — тогда второй запрос без него, ход считаем от открытия
+    try { const r = await fetch(`https://stooq.com/q/l/?s=${syms}&f=${f}&h&e=csv`, { signal: AbortSignal.timeout(10000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/api/v1/markets)" }, cf: { cacheTtl: 300, cacheEverything: true } });
+      const tx = await r.text(), q = r.ok ? parseStooqCsv(tx) : {}; tries.push({ f, http: r.status, quotes: Object.keys(q).length, head: tx.slice(0, 120).replace(/\s+/g, " ") });
+      if (Object.keys(q).length) { live = q; break; } } catch (e) { tries.push({ f, error: String((e && e.name) || e).slice(0, 60) }); } }
+  liveStatus = tries;
   const cp = await sharedGet(env, "crypto-passport-v2", 3600e3).catch(() => null);
   const m = marketStress({ series, live, crypto: cp && cp.regime ? cp.regime : null });
   m.live_source = liveStatus; // диагностика Stooq: код ответа и начало текста
