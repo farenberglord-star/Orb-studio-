@@ -1,14 +1,14 @@
 // Датчик «Биржи»: дошёл ли шторм до фондовых рынков и кредита (шаг 3 цепочки «крипта → фонды → банки → люди»).
 // Разрешение владельца на новый датчик — 05.12.2026.
-// Данные — дневные закрытия из открытых источников: FRED (S&P 500, Nasdaq, VIX, доходность 10-летних США,
-// спред высокодоходных облигаций США и еврозоны) и портал данных ЕЦБ (Euro Stoxx 50). Обновляются раз в торговый день.
+// Данные — дневные закрытия FRED (S&P 500, Nasdaq, VIX, доходность 10-летних США, спред высокодоходных облигаций США и еврозоны).
+// Обновляются раз в торговый день, часть рядов — с опозданием на день. Европейские акции напрямую не видны: у ЕЦБ Euro Stoxx 50 только помесячно,
+// а открытого дневного ряда DAX не нашли (05.12.2026); Европу представляет спред евро-облигаций high-yield.
 // Режим = худший из прочитанных признаков («побеждает более осторожное»). Непрочитанный ряд — не ноль и не «спокойно»:
 // признак получает level "unread" и в режим не входит; если не прочитан ни один ряд — режим null (no_signal, правило Кодда).
 // Пороги — рабочие допущения (пересмотр ≈ 05.01.2027). Это не прогноз и не сигнал купить или продать.
 export const MARKET_SERIES = {
   SP500: { src: "fred", name: "S&P 500", kind: "stock" },
   NASDAQCOM: { src: "fred", name: "Nasdaq Composite", kind: "stock" },
-  STOXX50E: { src: "ecb", key: "FM/D.U2.EUR.DS.EI.DJES50I.HSTA", name: "Euro Stoxx 50", kind: "stock" },
   VIXCLS: { src: "fred", name: "VIX", kind: "vix" },
   BAMLH0A0HYM2: { src: "fred", name: "US high-yield spread", kind: "credit" },
   BAMLHE00EHYIOAS: { src: "fred", name: "Euro high-yield spread", kind: "credit" },
@@ -92,7 +92,8 @@ export function marketStress({ series = {}, crypto = null, now = Date.now() } = 
     drivers: read.filter((c) => regime && c.level === regime && regime !== "calm").map((c) => c.id),
     checks, latest_close: dates.length ? dates[dates.length - 1] : null, unread: checks.filter((c) => c.level === "unread").map((c) => c.id),
     rule: "Regime = the worst of the checks that could be read (the more cautious wins). Stocks: day fall >= 1.5% nervous, >= 3% storm, or 5% / 10% below the 20-day high. VIX >= 20 nervous, >= 30 storm. High-yield spreads (US, euro area): rise >= 0.4 / 1.0 percentage points in 5 trading days. US 10-year yield: move >= 0.25 / 0.5 pp in 5 trading days either way. A series older than 5 days is unread and not counted; nothing read = no_signal. Thresholds are working assumptions, review " + MARKET_THRESHOLDS.review + ".",
-    sources: { fred: "https://fred.stlouisfed.org (S&P 500, Nasdaq Composite, VIXCLS, DGS10, ICE BofA high-yield OAS)", ecb: "https://data.ecb.europa.eu (Euro Stoxx 50)" },
+    sources: { fred: "https://fred.stlouisfed.org (S&P 500, Nasdaq Composite, VIXCLS, DGS10, ICE BofA high-yield OAS)" },
+    gaps: "European stock indices are not read directly (no open daily series found); Europe is represented by the euro high-yield spread.",
     note: "Daily closes, updated once per trading day; weekends show Friday. Not a forecast, not a buy or sell signal.",
   };
 }

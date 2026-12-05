@@ -6,7 +6,7 @@ import { marketStress, parseFredCsv, parseEcbJson, MARKET_SERIES } from "../src/
 const NOW = Date.parse("2026-12-05T18:00:00Z");
 const days = (n) => Array.from({ length: n }, (_, i) => new Date(Date.parse("2026-12-04T00:00:00Z") - (n - 1 - i) * 864e5).toISOString().slice(0, 10));
 const flat = (v, n = 25) => days(n).map((d) => [d, v]);
-const calmSeries = () => ({ SP500: flat(6000), NASDAQCOM: flat(20000), STOXX50E: flat(5000), VIXCLS: flat(15), BAMLH0A0HYM2: flat(3), BAMLHE00EHYIOAS: flat(3.2), DGS10: flat(4.5) });
+const calmSeries = () => ({ SP500: flat(6000), NASDAQCOM: flat(20000), VIXCLS: flat(15), BAMLH0A0HYM2: flat(3), BAMLHE00EHYIOAS: flat(3.2), DGS10: flat(4.5) });
 
 test("FRED csv: dots and blanks are skipped, not zero", () => {
   assert.deepEqual(parseFredCsv("observation_date,SP500\n2026-12-03,6010.5\n2026-12-04,.\n2026-12-05,\n"), [["2026-12-03", 6010.5]]);
@@ -44,9 +44,9 @@ test("drawdown, VIX, credit spread and a sharp yield move each count", () => {
 });
 
 test("stale or missing series are unread, not calm; nothing read is no_signal", () => {
-  const s = calmSeries(); delete s.STOXX50E; s.VIXCLS = s.VIXCLS.map(([d, v]) => [d.replace("2026-12", "2026-10"), v]);
+  const s = calmSeries(); delete s.NASDAQCOM; s.VIXCLS = s.VIXCLS.map(([d, v]) => [d.replace("2026-12", "2026-10"), v]);
   const m = marketStress({ series: s, crypto: "calm", now: NOW });
-  assert.deepEqual(m.unread.sort(), ["STOXX50E", "VIXCLS"]); assert.equal(m.regime, "calm");
+  assert.deepEqual(m.unread.sort(), ["NASDAQCOM", "VIXCLS"]); assert.equal(m.regime, "calm");
   const none = marketStress({ series: {}, crypto: "storm", now: NOW });
   assert.equal(none.regime, null); assert.equal(none.status, "no_signal"); assert.equal(none.spillover, null);
 });
