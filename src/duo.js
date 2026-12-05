@@ -264,6 +264,7 @@ export function describeSignal(s) {
     case "value_power_peak": return `the German power price peaked at ${s.max_eur_mwh} euros per megawatt hour`;
     case "value_power_negative": return `German power had ${s.negative_quarter_hours} quarter hours with a negative price`;
     case "value_power_swing": return `tomorrow's average German power price is ${s.change_pct > 0 ? "+" : ""}${s.change_pct}% against today`;
+    case "value_market_stress": return `the market stress sensor shows storm for ${s.name || s.market}`;
     case "value_crypto_spike": return `${s.coin} moved ${s.move_pct}% in one hour on Kraken`;
     case "value_attention_surge": return `the Wikipedia article "${s.article}" is read ${s.ratio} times more than usual`;
     case "sensor_spike": return `AI agents requested ${s.sensor} ${s.ratio} times more often than normal`;

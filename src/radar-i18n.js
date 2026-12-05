@@ -12,7 +12,7 @@ export const RADAR_LEAD_I18N = {
 export const RADAR_FAC_I18N = {
   "Военные": ["Militär", "Military"], "Санкции": ["Sanktionen", "Sanctions"], "Дипломатия": ["Diplomatie", "Diplomacy"], "Выборы": ["Wahlen", "Elections"],
   "Инфляция": ["Inflation", "Inflation"], "Энергия": ["Energie", "Energy"], "Аренда": ["Mieten", "Rent"], "Ставки": ["Zinsen", "Rates"],
-  "Кризисы": ["Krisen", "Crises"], "Правительство": ["Regierung", "Government"], "Законы": ["Gesetze", "Laws"],
+  "Экстренные меры": ["Notmaßnahmen", "Emergency measures"], "Кризисы": ["Krisen", "Crises"], "Правительство": ["Regierung", "Government"], "Законы": ["Gesetze", "Laws"],
   "Рецессия": ["Rezession", "Recession"], "Работа": ["Arbeitsmarkt", "Jobs"], "Рост": ["Wachstum", "Growth"],
   "Регуляторы": ["Regulierer", "Regulators"], "Взломы": ["Hacks", "Hacks"], "Волатильность": ["Volatilität", "Volatility"], "Институции": ["Institutionen", "Institutions"],
   "Нефть": ["Öl", "Oil"], "Газ": ["Gas", "Gas"], "ОПЕК+": ["OPEC+", "OPEC+"], "Маршруты": ["Routen", "Routes"],
