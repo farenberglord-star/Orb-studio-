@@ -180,6 +180,8 @@ PAGES["bridge"] = [
   "Neben den Schlagzeilen steht die Prüfung des Schiedsrichters: wie viele verschiedene Medien dieselbe Nachricht bringen. „1 Quelle“ heißt nicht „Fake“, sondern „noch nicht bestätigt“.",
   "Next to the headlines is the Arbiter's check: how many different outlets report the same story. “1 source” doesn't mean “fake”, it means “not yet confirmed”."),
  ("Экстренные меры", "Notmaßnahmen", "Emergency measures"),
+ ("Неплатёжеспособность", "Zahlungsunfähigkeit", "Insolvency"),
+ ("Обвал рынков", "Marktabsturz", "Market crash"),
  ("Кризисы", "Krisen", "Crises"),
  ("ЧТО ИЗУЧАЮТ АГЕНТЫ", "WAS AGENTEN ERFORSCHEN", "WHAT AGENTS STUDY"),
  ("Компас рубки: какие кризисы ИИ-агенты запрашивают чаще всего за 30 дней (через API и MCP).", "Kompass der Brücke: welche Krisen KI-Agenten in 30 Tagen am häufigsten abfragen (über API und MCP).", "The bridge's compass: which crises AI agents requested most in 30 days (via API and MCP)."),

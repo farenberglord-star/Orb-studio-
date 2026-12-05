@@ -40,12 +40,12 @@ export function cryptoPassport({ radar, sensors, anomalies, noise, radarHist, st
       `крипто-радар ${radar.lvl} (${ch >= 0 ? "+" : ""}${ch} за 24 ч; обычный ход ±${typ})`, `crypto radar ${radar.lvl} (${ch >= 0 ? "+" : ""}${ch} in 24 h; usual move ±${typ})`);
   }
   // 3. факторы «Взломы» и «Регуляторы» + подтверждённая тяжёлая новость за 6 ч
-  const fac = Object.fromEntries(((radar && radar.fac) || []).map((x) => [String(x[0]), +x[1]])), hot = Math.max(fac["Взломы"] || 0, fac["Регуляторы"] || 0);
+  const fac = Object.fromEntries(((radar && radar.fac) || []).map((x) => [String(x[0]), +x[1]])), hot = Math.max(fac["Взломы"] || 0, fac["Регуляторы"] || 0, fac["Неплатёжеспособность"] || 0); // + заморозка вывода, банкротства (учения 05.12.2026)
   const feed = (radar && radar.feed) || [], ver = (radar && radar.verify) || [];
   const grave = feed.map((f, i) => ({ title: f[1], source: f[2], n: ver[i], pub: f[5] || null })).filter((x) => GRAVE.test(x.title) && x.n >= 3 && (!x.pub || now - +x.pub <= 6 * 3600e3));
   if (!radar || !radar.fac) add("hacks_regulators", "nervous", null, "факторы радара не прочитаны — считаем «нервно»", "radar factors not read — counted as nervous");
   else { const lv = hot > 80 && grave.length ? "storm" : hot >= 60 ? "nervous" : "calm";
-    add("hacks_regulators", lv, { hacks: fac["Взломы"] ?? null, regulators: fac["Регуляторы"] ?? null, confirmed_grave_headlines: grave.length },
+    add("hacks_regulators", lv, { hacks: fac["Взломы"] ?? null, regulators: fac["Регуляторы"] ?? null, insolvency: fac["Неплатёжеспособность"] ?? null, confirmed_grave_headlines: grave.length },
       `взломы ${fac["Взломы"] ?? "?"}, регуляторы ${fac["Регуляторы"] ?? "?"}${grave.length ? `; подтверждённых тяжёлых новостей: ${grave.length}` : ""}`,
       `hacks ${fac["Взломы"] ?? "?"}, regulators ${fac["Регуляторы"] ?? "?"}${grave.length ? `; confirmed grave headlines: ${grave.length}` : ""}`); }
   // 4. деривативы Kraken Futures BTC: рост открытого интереса и сильный фандинг

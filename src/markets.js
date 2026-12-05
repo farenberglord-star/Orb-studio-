@@ -3,6 +3,8 @@
 // Данные — дневные закрытия FRED (S&P 500, Nasdaq, VIX, доходность 10-летних США, спред высокодоходных облигаций США и еврозоны).
 // Обновляются раз в торговый день, часть рядов — с опозданием на день. Европейские акции напрямую не видны: у ЕЦБ Euro Stoxx 50 только помесячно,
 // а открытого дневного ряда DAX не нашли (05.12.2026); Европу представляет спред евро-облигаций high-yield.
+// Учения 05.12.2026: FRED даёт закрытие на 1–2 дня позже, поэтому добавлены котировки с задержкой ~15 минут (Stooq, CSV без ключа):
+// DAX, Nikkei 225, S&P 500 и Nasdaq 100 — ход против вчерашнего закрытия (если Stooq не отдал его — против открытия дня, basis "open").
 // Режим = худший из прочитанных признаков («побеждает более осторожное»). Непрочитанный ряд — не ноль и не «спокойно»:
 // признак получает level "unread" и в режим не входит; если не прочитан ни один ряд — режим null (no_signal, правило Кодда).
 // Пороги — рабочие допущения (пересмотр ≈ 05.01.2027). Это не прогноз и не сигнал купить или продать.
@@ -13,6 +15,12 @@ export const MARKET_SERIES = {
   BAMLH0A0HYM2: { src: "fred", name: "US high-yield spread", kind: "credit" },
   BAMLHE00EHYIOAS: { src: "fred", name: "Euro high-yield spread", kind: "credit" },
   DGS10: { src: "fred", name: "US 10-year yield", kind: "yield" },
+};
+export const MARKET_LIVE = {
+  "^dax": { name: "DAX", region: "Germany" },
+  "^nkx": { name: "Nikkei 225", region: "Japan" },
+  "^spx": { name: "S&P 500 (intraday)", region: "US" },
+  "^ndx": { name: "Nasdaq 100 (intraday)", region: "US" },
 };
 export const MARKET_THRESHOLDS = {
   stock_day_pct: { nervous: -1.5, storm: -3 }, // падение за день
@@ -31,6 +39,20 @@ const r2 = (x) => (x == null || !Number.isFinite(+x) ? null : Math.round(+x * 10
 export function parseFredCsv(text) {
   return String(text || "").trim().split(/\r?\n/).slice(1).map((l) => l.split(","))
     .filter((x) => /^\d{4}-\d\d-\d\d$/.test(x[0]) && x[1] && x[1] !== "." && Number.isFinite(+x[1])).map(([d, v]) => [d, +v]);
+}
+// Stooq quote CSV с заголовком (Symbol,Date,Time,Open,High,Low,Close,Prev…): столбцы ищем по названию; «N/D» — нет данных
+export function parseStooqCsv(text) {
+  const lines = String(text || "").trim().split(/\r?\n/); if (lines.length < 2) return {};
+  const head = lines[0].split(",").map((h) => h.trim().toLowerCase()), col = (n) => head.findIndex((h) => h === n || h.startsWith(n));
+  const iS = col("symbol"), iD = col("date"), iT = col("time"), iO = col("open"), iC = col("close"), iP = col("prev"), out = {};
+  if (iS < 0 || iC < 0) return {};
+  for (const l of lines.slice(1)) {
+    const x = l.split(","), sym = String(x[iS] || "").trim().toLowerCase(), num = (i) => (i >= 0 && Number.isFinite(+x[i]) && +x[i] > 0 ? +x[i] : null);
+    const d = iD >= 0 ? String(x[iD] || "").trim() : "";
+    if (!sym || num(iC) == null || !/^\d{4}-\d\d-\d\d$/.test(d)) continue;
+    out[sym] = { date: d, time: iT >= 0 ? String(x[iT] || "").trim() : null, open: num(iO), close: num(iC), prev: num(iP) };
+  }
+  return out;
 }
 // ЕЦБ jsondata: наблюдения одной серии по датам
 export function parseEcbJson(j) {
@@ -64,8 +86,18 @@ function changeCheck(id, rows, T, twoSided) {
     say_ru: `${n} ${r2(last[1])} % (${ch >= 0 ? "+" : ""}${r2(ch)} п. п. за 5 торговых дней)`, say_en: `${n} ${r2(last[1])}% (${ch >= 0 ? "+" : ""}${r2(ch)} pp in 5 trading days)` };
 }
 
-// series: { ID: [[date, value], ...] } по возрастанию дат; crypto: режим паспорта крипторынка (calm/nervous/storm) или null
-export function marketStress({ series = {}, crypto = null, now = Date.now() } = {}) {
+function liveCheck(sym, q, now) {
+  const def = MARKET_LIVE[sym];
+  if (!q || !q.close || !q.date || now - Date.parse(q.date + "T23:59:59Z") > 4 * 864e5 || !(q.prev || q.open))
+    return { id: sym, name: def.name, kind: "stock_live", level: "unread", value: null, say_ru: `${def.name}: нет свежей котировки — в режим не входит`, say_en: `${def.name}: no fresh quote — not counted` };
+  const T = MARKET_THRESHOLDS.stock_day_pct, basis = q.prev ? "prev_close" : "open", mv = (q.close / (q.prev || q.open) - 1) * 100;
+  const level = mv <= T.storm ? "storm" : mv <= T.nervous ? "nervous" : "calm";
+  return { id: sym, name: def.name, kind: "stock_live", level, value: { price: r2(q.close), date: q.date, time: q.time, move_pct: r2(mv), basis, delayed: "about 15 min" },
+    say_ru: `${def.name}: ${mv >= 0 ? "+" : ""}${r2(mv)} % ${basis === "prev_close" ? "к вчерашнему закрытию" : "от открытия дня"} (${q.date} ${q.time || ""})`.trim(),
+    say_en: `${def.name}: ${mv >= 0 ? "+" : ""}${r2(mv)}% ${basis === "prev_close" ? "vs the previous close" : "from today's open"} (${q.date} ${q.time || ""})`.trim() };
+}
+// series: { ID: [[date, value], ...] } по возрастанию дат; live: котировки Stooq; crypto: режим паспорта крипторынка (calm/nervous/storm) или null
+export function marketStress({ series = {}, live = {}, crypto = null, now = Date.now() } = {}) {
   const checks = [];
   for (const [id, def] of Object.entries(MARKET_SERIES)) {
     const rows = series[id];
@@ -74,10 +106,11 @@ export function marketStress({ series = {}, crypto = null, now = Date.now() } = 
       : def.kind === "credit" ? changeCheck(id, rows, MARKET_THRESHOLDS.credit_change_5d_pp, false) : changeCheck(id, rows, MARKET_THRESHOLDS.yield_change_5d_pp, true);
     checks.push({ id, name: def.name, kind: def.kind, ...c });
   }
+  for (const sym of Object.keys(MARKET_LIVE)) checks.push(liveCheck(sym, live && live[sym], now));
   const read = checks.filter((c) => c.level !== "unread");
   const regime = read.length ? read.reduce((w, c) => (RANK[c.level] > RANK[w] ? c.level : w), "calm") : null;
   const worstOf = (kinds) => { const r = read.filter((c) => kinds.includes(c.kind)); return r.length ? r.reduce((w, c) => (RANK[c.level] > RANK[w] ? c.level : w), "calm") : null; };
-  const stocks = worstOf(["stock", "vix"]), credit = worstOf(["credit", "yield"]);
+  const stocks = worstOf(["stock", "stock_live", "vix"]), credit = worstOf(["credit", "yield"]);
   // перекинулся ли шторм из крипты: крипта неспокойна и одновременно неспокойны акции или кредит
   const cryptoHot = crypto === "nervous" || crypto === "storm", marketsHot = regime === "nervous" || regime === "storm";
   const spillover = regime == null || crypto == null ? null : cryptoHot && marketsHot ? "spreading" : cryptoHot ? "crypto_only" : marketsHot ? "markets_only" : "none";
@@ -91,9 +124,8 @@ export function marketStress({ series = {}, crypto = null, now = Date.now() } = 
     spillover_ru: spillover ? SP[spillover][0] : null, spillover_en: spillover ? SP[spillover][1] : null,
     drivers: read.filter((c) => regime && c.level === regime && regime !== "calm").map((c) => c.id),
     checks, latest_close: dates.length ? dates[dates.length - 1] : null, unread: checks.filter((c) => c.level === "unread").map((c) => c.id),
-    rule: "Regime = the worst of the checks that could be read (the more cautious wins). Stocks: day fall >= 1.5% nervous, >= 3% storm, or 5% / 10% below the 20-day high. VIX >= 20 nervous, >= 30 storm. High-yield spreads (US, euro area): rise >= 0.4 / 1.0 percentage points in 5 trading days. US 10-year yield: move >= 0.25 / 0.5 pp in 5 trading days either way. A series older than 5 days is unread and not counted; nothing read = no_signal. Thresholds are working assumptions, review " + MARKET_THRESHOLDS.review + ".",
-    sources: { fred: "https://fred.stlouisfed.org (S&P 500, Nasdaq Composite, VIXCLS, DGS10, ICE BofA high-yield OAS)" },
-    gaps: "European stock indices are not read directly (no open daily series found); Europe is represented by the euro high-yield spread.",
-    note: "Daily closes, updated once per trading day; weekends show Friday. Not a forecast, not a buy or sell signal.",
+    rule: "Regime = the worst of the checks that could be read (the more cautious wins). Stocks: day fall >= 1.5% nervous, >= 3% storm, or 5% / 10% below the 20-day high. VIX >= 20 nervous, >= 30 storm. High-yield spreads (US, euro area): rise >= 0.4 / 1.0 percentage points in 5 trading days. US 10-year yield: move >= 0.25 / 0.5 pp in 5 trading days either way. A series older than 5 days is unread and not counted; nothing read = no_signal. Intraday quotes (Stooq, delayed about 15 min): DAX, Nikkei 225, S&P 500, Nasdaq 100 against the previous close, same day thresholds. Thresholds are working assumptions, review " + MARKET_THRESHOLDS.review + ".",
+    sources: { fred: "https://fred.stlouisfed.org (S&P 500, Nasdaq Composite, VIXCLS, DGS10, ICE BofA high-yield OAS)", stooq: "https://stooq.com (DAX, Nikkei 225, S&P 500, Nasdaq 100; delayed quotes)" },
+    note: "Daily closes (FRED, 1-2 days late) plus delayed intraday quotes (Stooq); weekends show Friday. Not a forecast, not a buy or sell signal.",
   };
 }
