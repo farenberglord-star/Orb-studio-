@@ -182,6 +182,7 @@ PAGES["bridge"] = [
  ("Экстренные меры", "Notmaßnahmen", "Emergency measures"),
  ("Неплатёжеспособность", "Zahlungsunfähigkeit", "Insolvency"),
  ("Обвал рынков", "Marktabsturz", "Market crash"),
+ ("Вклады и сбережения", "Einlagen und Ersparnisse", "Deposits and savings"),
  ("Кризисы", "Krisen", "Crises"),
  ("ЧТО ИЗУЧАЮТ АГЕНТЫ", "WAS AGENTEN ERFORSCHEN", "WHAT AGENTS STUDY"),
  ("Компас рубки: какие кризисы ИИ-агенты запрашивают чаще всего за 30 дней (через API и MCP).", "Kompass der Brücke: welche Krisen KI-Agenten in 30 Tagen am häufigsten abfragen (über API und MCP).", "The bridge's compass: which crises AI agents requested most in 30 days (via API and MCP)."),

@@ -91,3 +91,19 @@ test("drill fixes: USDC depeg signal, insolvency and market-crash factors, passp
   const { describeSignal } = await import("../src/duo.js");
   assert.match(describeSignal({ type: "value_stablecoin_depeg", peg_deviation_pct: -0.6 }), /0\.6% away from the dollar/);
 });
+
+test("budget radar: '*zins' matches inside compound words, savings and deposits factor exists", async () => {
+  const w = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8");
+  assert.match(w, /if \(k\[0\] === "\*"\) return t\.includes\(k\.slice\(1\)\);/);
+  assert.match(w, /"Ставки":   \{ w: 50, k: \["ezb","\*zins"/);
+  assert.match(w, /"Вклады и сбережения": \{ w: 75/);
+  const i0 = w.indexOf("const RADARS = ["), i1 = w.indexOf("\n];\n", i0);
+  const R = new Function("gnews", "return " + w.slice(i0 + "const RADARS = ".length, i1 + 2))(() => "");
+  const b = R.find((r) => r.id === "budget");
+  for (const t of ["Kreditzinsen steigen deutlich", "Sparer fragen: Ist mein Geld sicher?", "Einlagensicherung: Was gilt für Tagesgeld?"]) assert.ok(b.filter.test(t), t);
+  const m = (t, k) => (k[0] === "*" ? t.includes(k.slice(1)) : t.includes(k));
+  assert.ok(b.factors["Ставки"].k.some((k) => m("kreditzinsen steigen", k)));
+  assert.ok(b.factors["Вклады и сбережения"].k.some((k) => m("einlagensicherung für sparer", k)));
+  const { RADAR_FAC_I18N } = await import("../src/radar-i18n.js");
+  assert.deepEqual(RADAR_FAC_I18N["Вклады и сбережения"], ["Einlagen und Ersparnisse", "Deposits and savings"]);
+});

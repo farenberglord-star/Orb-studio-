@@ -216,7 +216,7 @@ const RADARS = [
   {
     id: "budget", title: "Бюджет домохозяйств", anchor: "david",
     lead: "Цены на продукты, аренда, коммуналка и ставки в Германии и ЕС.",
-    filter: /(preis|inflation|teuer|kosten|miete|wohn|strom|gas|heiz|energie|tank|benzin|diesel|zins|ezb|kredit|rente|lohn|gehalt|steuer|verbraucher|lebensmittel|sparen|geld|euro|haushalt|bürgergeld|sozial|cost|price|rent)/i,
+    filter: /(preis|inflation|teuer|kosten|miete|wohn|strom|gas|heiz|energie|tank|benzin|diesel|zins|ezb|kredit|rente|lohn|gehalt|steuer|verbraucher|lebensmittel|sparen|sparer|ersparn|einlage|konto|tagesgeld|festgeld|geld|euro|haushalt|bürgergeld|sozial|cost|price|rent|savings|deposit)/i,
     feeds: [
       "https://www.tagesschau.de/wirtschaft/index~rss2.xml",
       "https://www.spiegel.de/wirtschaft/index.rss",
@@ -228,7 +228,9 @@ const RADARS = [
       "Инфляция": { w: 65, k: ["inflation","teuer","preisanstieg","verbraucherpreis","инфляц"] },
       "Энергия":  { w: 60, k: ["strompreis","gaspreis","heizkosten","energiepreis","тариф"] },
       "Аренда":   { w: 60, k: ["miete","mietpreis","wohnung","аренд"] },
-      "Ставки":   { w: 50, k: ["ezb","zins","leitzins","ecb","rate","ставк"] },
+      "Ставки":   { w: 50, k: ["ezb","*zins","ecb","rate","ставк"] }, // «*zins» ловит и Leitzins, и Kreditzinsen
+      // учения 05.12.2026: тревога за вклады и сбережения не двигала радар
+      "Вклады и сбережения": { w: 75, k: ["sparer","*ersparn","*einlage","tagesgeld","festgeld","sparkonto","girokonto","konto","bankkunden","bank run","savings","deposit","depositor","вклад","сбережен","депозит"] },
     },
   },
   {
@@ -493,6 +495,7 @@ async function krakenTicker(pairs) {
 // чтобы «war» не находилось в «warrant»; длинные — как начало слова (sanction → sanctions).
 const KW_RE = new Map();
 function matchKw(t, k) {
+  if (k[0] === "*") return t.includes(k.slice(1)); // «*zins» — внутри составного слова (Kreditzinsen, Sparzinsen), учения 05.12.2026
   if (!/^[a-z0-9 .+-]+$/.test(k)) return t.includes(k); // кириллица и др. — по основе слова
   let re = KW_RE.get(k);
   if (!re) {

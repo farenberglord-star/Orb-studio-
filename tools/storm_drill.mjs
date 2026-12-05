@@ -20,6 +20,7 @@ const RADARS = new Function("gnews", "return " + W.slice(i0 + "const RADARS = ".
 const DEF = Object.fromEntries(RADARS.map((r) => [r.id, r]));
 const KW = new Map();
 function matchKw(t, k) { // копия matchKw из worker.js
+  if (k[0] === "*") return t.includes(k.slice(1)); // «*zins» — внутри составного слова (Kreditzinsen, Sparzinsen), учения 05.12.2026
   if (!/^[a-z0-9 .+-]+$/.test(k)) return t.includes(k);
   let re = KW.get(k); if (!re) { const e = k.replace(/[.+-]/g, (c) => "\\" + c); re = new RegExp(k.length <= 4 ? `\\b${e}(s|es)?\\b` : `\\b${e}`); KW.set(k, re); }
   return re.test(t);

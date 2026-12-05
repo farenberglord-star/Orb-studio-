@@ -211,7 +211,7 @@ T = [
 RADAR = {
  "de": {
   "geo": {"title": "Geo-Radar", "lead": "Russland, China, USA: militärische, diplomatische und Sanktionssignale aus offenen Feeds.", "fac": {"Военные": "Militär", "Санкции": "Sanktionen", "Дипломатия": "Diplomatie", "Выборы": "Wahlen"}},
-  "budget": {"title": "Haushaltsbudget", "lead": "Lebensmittelpreise, Miete, Nebenkosten und Zinsen in Deutschland und der EU.", "fac": {"Инфляция": "Inflation", "Энергия": "Energie", "Аренда": "Miete", "Ставки": "Zinsen"}},
+  "budget": {"title": "Haushaltsbudget", "lead": "Lebensmittelpreise, Miete, Nebenkosten und Zinsen in Deutschland und der EU.", "fac": {"Инфляция": "Inflation", "Энергия": "Energie", "Аренда": "Miete", "Ставки": "Zinsen", "Вклады и сбережения": "Einlagen und Ersparnisse"}},
   "politics": {"title": "Politik", "lead": "Regierungen, Wahlen und Gesetze: Deutschland, EU, USA.", "fac": {"Экстренные меры": "Notmaßnahmen", "Кризисы": "Krisen", "Выборы": "Wahlen", "Правительство": "Regierung", "Законы": "Gesetze"}},
   "economy": {"title": "Wirtschaft", "lead": "Wachstum, Rezession, Zinsen, Arbeitsmarkt: Deutschland, Euroraum, USA.", "fac": {"Обвал рынков": "Marktabsturz", "Рецессия": "Rezession", "Ставки": "Zinsen", "Работа": "Arbeit", "Рост": "Wachstum"}},
   "crypto": {"title": "Krypto-Radar", "lead": "BTC, ETH, XRP: Nachrichten und Marktdaten von Kraken.", "fac": {"Регуляторы": "Regulierer", "Взломы": "Hacks", "Неплатёжеспособность": "Zahlungsunfähigkeit", "Волатильность": "Volatilität", "Институции": "Institutionen"}},
@@ -220,7 +220,7 @@ RADAR = {
  },
  "en": {
   "geo": {"title": "Geo radar", "lead": "Russia, China, USA: military, diplomatic and sanctions signals from open feeds.", "fac": {"Военные": "Military", "Санкции": "Sanctions", "Дипломатия": "Diplomacy", "Выборы": "Elections"}},
-  "budget": {"title": "Household budget", "lead": "Food prices, rent, utilities and interest rates in Germany and the EU.", "fac": {"Инфляция": "Inflation", "Энергия": "Energy", "Аренда": "Rent", "Ставки": "Rates"}},
+  "budget": {"title": "Household budget", "lead": "Food prices, rent, utilities and interest rates in Germany and the EU.", "fac": {"Инфляция": "Inflation", "Энергия": "Energy", "Аренда": "Rent", "Ставки": "Rates", "Вклады и сбережения": "Deposits and savings"}},
   "politics": {"title": "Politics", "lead": "Governments, elections and laws: Germany, EU, USA.", "fac": {"Экстренные меры": "Emergency measures", "Кризисы": "Crises", "Выборы": "Elections", "Правительство": "Government", "Законы": "Laws"}},
   "economy": {"title": "Economy", "lead": "Growth, recession, rates, jobs: Germany, euro area, USA.", "fac": {"Обвал рынков": "Market crash", "Рецессия": "Recession", "Ставки": "Rates", "Работа": "Jobs", "Рост": "Growth"}},
   "crypto": {"title": "Crypto radar", "lead": "BTC, ETH, XRP: news and Kraken market data.", "fac": {"Регуляторы": "Regulators", "Взломы": "Hacks", "Неплатёжеспособность": "Insolvency", "Волатильность": "Volatility", "Институции": "Institutions"}},
