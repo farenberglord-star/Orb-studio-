@@ -39,6 +39,20 @@ test("fuel data: radius within API limit, shared cache is used, no key means una
   } finally { globalThis.fetch = real; }
 });
 
+test("fuel: Stade is a separate circle, Hamburg numbers are not mixed with it, a failing Stade call does not break Hamburg", async () => {
+  const r = fuelReport([S("A", "Hamburg", 1.69)], Date.now(), [S("B", "Stade", 1.99), S("C", "Stade", 2.01)]);
+  assert.equal(r.fuels.diesel.median, 1.69);
+  assert.equal(r.stade.fuels.diesel.stations_passed, 2);
+  assert.equal(fuelReport([S("A", "Hamburg", 1.69)], Date.now()).stade, null);
+  const urls = []; const real = globalThis.fetch; let put = null;
+  globalThis.fetch = async (u) => { urls.push(String(u)); if (/lat=53\.5993/.test(u)) throw new Error("down"); return { ok: true, json: async () => ({ ok: true, stations: [S("A", "Hamburg", 1.69)] }) }; };
+  try {
+    const d = await fuelData({ TANKERKOENIG_KEY: "k" }, { sharedGet: async () => null, sharedPut: async (e, k, v) => { put = v; } });
+    assert.equal(d.status, "ok"); assert.equal(d.stade, null); assert.equal(urls.length, 2);
+    assert.ok(urls.every((u) => /rad=25&/.test(u)));
+  } finally { globalThis.fetch = real; }
+});
+
 test("fuel pages: three languages, canonical, hreflang, partner banners, attribution, share on X, in sitemap, route wired", () => {
   const rd = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
   for (const [f, lang] of [["public/tools/fuel.html", "ru"], ["public/de/tools/fuel.html", "de"], ["public/en/tools/fuel.html", "en"]]) {

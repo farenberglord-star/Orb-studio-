@@ -5,9 +5,10 @@
 // «Паспорт данных»: только фильтрует и помечает, цены не меняет.
 export const FUEL_ATTRIBUTION = "Tankerkönig.de, CC BY 4.0";
 export const FUEL_CENTER = { lat: 53.5, lng: 9.98 }; // Гамбург и южные пригороды (Харбург, Букстехуде, Винзен)
+export const FUEL_STADE = { lat: 53.5993, lng: 9.4764 }; // второй круг: Стаде (владелец, 06.12.2026), считается отдельно от Гамбурга
 export const FUEL_RADIUS_KM = 25;                   // потолок условий API
 export const FUEL_TTL_MS = 6 * 60e3;                // не чаще раза в 5 минут
-export const FUEL_KEY = "fuel-hamburg-v1";
+export const FUEL_KEY = "fuel-hamburg-v2";
 export const FUEL_TYPES = ["diesel", "e5", "e10"];
 export const FUEL_RANGE = { diesel: [1.2, 2.6], e5: [1.3, 2.8], e10: [1.25, 2.75] }; // рабочие допущения паспорта
 export const FUEL_OUTLIER = 0.12;                   // отклонение от медианы соседей, при котором цена считается выбросом
@@ -45,7 +46,7 @@ export function fuelPassport(stations, fuel) {
   };
 }
 
-export function fuelReport(stations, fetchedAt) {
+export function fuelReport(stations, fetchedAt, stade) {
   const r = { status: "ok", area: "Hamburg and suburbs (25 km around central Hamburg and its southern outskirts)", fetched_at: new Date(fetchedAt).toISOString(), cache_minutes: 6,
     source: { name: "Tankerkönig.de", url: "https://www.tankerkoenig.de", license: "CC BY 4.0", origin: "Markttransparenzstelle für Kraftstoffe (MTS-K), Bundeskartellamt" },
     attribution: FUEL_ATTRIBUTION, fuels: {},
@@ -54,28 +55,37 @@ export function fuelReport(stations, fetchedAt) {
       thresholds: { range_eur: FUEL_RANGE, outlier_share: FUEL_OUTLIER } },
     not_advice: "Prices as reported by MTS-K; they can change within minutes. Check the price at the pump." };
   for (const f of FUEL_TYPES) r.fuels[f] = fuelPassport(stations, f);
+  if (Array.isArray(stade)) { // отдельный круг, медианы Гамбурга не смешиваются со Стаде
+    r.stade = { area: "Stade and surroundings (25 km around Stade)", fuels: {} };
+    for (const f of FUEL_TYPES) r.stade.fuels[f] = fuelPassport(stade, f);
+  } else r.stade = null;
   return r;
 }
 
 // Загрузка: общий кэш D1 (sharedGet/sharedPut), при сбое источника — последняя удачная копия (до 3 часов) с пометкой stale.
+const pick = (s) => ({ name: s.name, brand: s.brand, street: s.street, place: s.place, isOpen: s.isOpen, diesel: s.diesel, e5: s.e5, e10: s.e10 });
+async function fuelCircle(env, c) {
+  const u = `https://creativecommons.tankerkoenig.de/json/list.php?lat=${c.lat}&lng=${c.lng}&rad=${FUEL_RADIUS_KM}&sort=dist&type=all&apikey=${encodeURIComponent(env.TANKERKOENIG_KEY)}`;
+  const r = await fetch(u, { headers: { "User-Agent": "Orb Studio (https://orbstudio.org)", Accept: "application/json" }, signal: AbortSignal.timeout(9000) });
+  if (!r.ok) throw new Error("http " + r.status);
+  const j = await r.json();
+  if (!j || j.ok !== true || !Array.isArray(j.stations)) throw new Error("api not ok");
+  return j.stations.map(pick);
+}
+
 export async function fuelData(env, deps) {
   const { sharedGet, sharedPut } = deps;
   const fresh = await sharedGet(env, FUEL_KEY, FUEL_TTL_MS);
-  if (fresh && fresh.stations) return { ...fuelReport(fresh.stations, fresh.at), cached: true };
+  if (fresh && fresh.stations) return { ...fuelReport(fresh.stations, fresh.at, fresh.stade), cached: true };
   if (!env || !env.TANKERKOENIG_KEY) return { status: "unavailable", reason: "not_configured", attribution: FUEL_ATTRIBUTION };
   try {
-    const u = `https://creativecommons.tankerkoenig.de/json/list.php?lat=${FUEL_CENTER.lat}&lng=${FUEL_CENTER.lng}&rad=${FUEL_RADIUS_KM}&sort=dist&type=all&apikey=${encodeURIComponent(env.TANKERKOENIG_KEY)}`;
-    const r = await fetch(u, { headers: { "User-Agent": "Orb Studio (https://orbstudio.org)", Accept: "application/json" }, signal: AbortSignal.timeout(9000) });
-    if (!r.ok) throw new Error("http " + r.status);
-    const j = await r.json();
-    if (!j || j.ok !== true || !Array.isArray(j.stations)) throw new Error("api not ok");
-    const stations = j.stations.map((s) => ({ name: s.name, brand: s.brand, street: s.street, place: s.place, isOpen: s.isOpen, diesel: s.diesel, e5: s.e5, e10: s.e10 }));
+    const [stations, stade] = await Promise.all([fuelCircle(env, FUEL_CENTER), fuelCircle(env, FUEL_STADE).catch(() => null)]);
     const at = Date.now();
-    await sharedPut(env, FUEL_KEY, { stations, at });
-    return { ...fuelReport(stations, at), cached: false };
+    await sharedPut(env, FUEL_KEY, { stations, stade, at });
+    return { ...fuelReport(stations, at, stade), cached: false };
   } catch (e) {
     const old = await sharedGet(env, FUEL_KEY, 3 * 3600e3);
-    if (old && old.stations) return { ...fuelReport(old.stations, old.at), cached: true, stale: true };
+    if (old && old.stations) return { ...fuelReport(old.stations, old.at, old.stade), cached: true, stale: true };
     return { status: "unavailable", reason: "source_down", attribution: FUEL_ATTRIBUTION };
   }
 }
