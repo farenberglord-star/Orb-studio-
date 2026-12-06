@@ -6792,7 +6792,17 @@ async function sensorsCompute(prev, env) {
         try { const j = await sensorsFetchJson(url, ms); await sharedPut(env, key, j); return j; }
         catch (e) { const old = await sharedGet(env, key, 6 * 3600e3); if (old) return old; throw e; }
       };
-      const [pr, sg] = await Promise.all([cachedJson("power-price-raw-v1", 20 * 60e3, `https://api.energy-charts.info/price?bzn=DE-LU&start=${d0}&end=${d2}`, 9000),
+      // запасной источник цен — SMARD (Bundesnetzagentur): те же цены на сутки вперёд, шаг 15 минут, файлы по неделям; берём две последние недели
+      let viaSmard = false;
+      const smardPrices = async () => {
+        const idx = await sensorsFetchJson("https://www.smard.de/app/chart_data/4169/DE-LU/index_quarterhour.json", 9000); let series = [];
+        for (const ts of (idx.timestamps || []).slice(-2)) { try { series = series.concat(parseSmard(await sensorsFetchJson(`https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_quarterhour_${ts}.json`, 9000))); } catch {} }
+        if (!series.length) throw new Error("SMARD: no prices");
+        return { unix_seconds: series.map((x) => x.t / 1000), price: series.map((x) => x.p) };
+      };
+      const priceRaw = () => cachedJson("power-price-raw-v1", 20 * 60e3, `https://api.energy-charts.info/price?bzn=DE-LU&start=${d0}&end=${d2}`, 9000)
+        .catch(async (e) => { const j = await smardPrices().catch(() => { throw e; }); viaSmard = true; await sharedPut(env, "power-price-raw-v1", j); return j; });
+      const [pr, sg] = await Promise.all([priceRaw(),
         cachedJson("power-signal-raw-v1", 30 * 60e3, "https://api.energy-charts.info/signal?country=de", 9000).catch(() => null)]);
       const pts = (pr.unix_seconds || []).map((t, i) => ({ t: t * 1000, p: pr.price[i] })).filter((x) => typeof x.p === "number").sort((a, b) => a.t - b.t);
       if (!pts.length) throw new Error("no prices");
@@ -6814,7 +6824,8 @@ async function sensorsCompute(prev, env) {
       return { source: "Energy-Charts (Fraunhofer ISE), data Bundesnetzagentur | SMARD.de, CC BY 4.0", source_url: "https://www.energy-charts.info", zone: "DE-LU", unit: "EUR/MWh",
         note: "Wholesale day-ahead exchange price without grid fees, taxes and levies — not the household tariff. 10 EUR/MWh = 1 ct/kWh.",
         now_eur_mwh: cur.p, now_ct_kwh: +(cur.p / 10).toFixed(2), now_at: new Date(cur.t).toISOString(), today: stats(today), tomorrow: stats(tomorrow), tomorrow_published: !!stats(tomorrow),
-        cheapest_3h: win(cheap), most_expensive_3h: win(dear), renewables: ren, hourly: hourlyFromPoints(pts, [today, tomorrow]) };
+        cheapest_3h: win(cheap), most_expensive_3h: win(dear), renewables: ren, hourly: hourlyFromPoints(pts, [today, tomorrow]),
+        ...(viaSmard ? { price_via: "SMARD (Bundesnetzagentur) — Energy-Charts did not answer" } : {}) };
     },
     internet: async () => {
       // сбои интернета по странам — IODA (Georgia Tech), события за последние сутки; блокировки — OONI (измерения добровольцев), за сутки
