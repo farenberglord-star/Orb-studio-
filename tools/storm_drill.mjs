@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { cryptoPassport } from "../src/crypto-passport.js";
 import { marketStress } from "../src/markets.js";
 import { radarJumpSignals, IX_COL } from "../src/radar-jump.js";
+import { alarmSnapshot, alarmFactorSignals, alarmHistoryAdd } from "../src/alarm-factor.js";
 
 const dir = process.argv[2] || ".", outFile = process.argv[3] || null;
 const H = 3600e3, T0 = Date.parse("2026-12-05T23:00:00Z"); // воскресенье 00:00 по Берлину (UTC+1)
@@ -80,7 +81,7 @@ const series = (ts) => Object.fromEntries(Object.keys(BASE).map((id) => [id, tra
 // --- прогон по получасам
 const ix = [], daily = {}, log = [], logIds = new Set(), timeline = [], passHist = [];
 const dayU = (ts) => new Date(ts).toISOString().slice(0, 10);
-let yday = null, cur = null, yFinal = {}; const baseByDay = {}, curAt = new Map(); // состояние на каждый момент, а не на конец прогона
+let yday = null, cur = null, yFinal = {}, alarmHist = []; const baseByDay = {}, curAt = new Map(); // состояние на каждый момент, а не на конец прогона
 function signalsAt(ts) {
   const h = (ts - T0) / H, out = [];
   for (const sh of SPIKES) { const end = at(sh); if (end <= ts && ts - end < 6 * H) for (const coin of ["BTC", "ETH", "XRP", "SOL"]) out.push({ type: "value_crypto_spike", coin, hour_end: new Date(end).toISOString() }); }
@@ -90,15 +91,17 @@ function signalsAt(ts) {
   const bd = baseByDay[new Date(ts + H).toISOString().slice(0, 10)] || yFinal, cu = curAt.get(Math.floor(ts / 18e5) * 18e5) || cur || {};
   const hist = { risk_index_history: Object.fromEntries(Object.keys(HL).map((id) => [id, [{ day: "y", risk_index: bd[id] }, { day: "t", risk_index: cu[id] }]])) };
   out.push(...radarJumpSignals(hist, ix, ts));
+  out.push(...alarmFactorSignals(alarmHist.filter((x) => x.ts <= ts), ts));
   return { signals: out, markets: m };
 }
-const keyOf = (s) => `${s.type}:${s.coin || s.market || s.radar || ""}:${s.hour_end || ""}`; // другой hour_end — новый сигнал, как в задании проверки
+const keyOf = (s) => `${s.type}:${s.coin || s.market || s.radar || ""}:${s.factor || ""}:${s.hour_end || ""}`; // другой hour_end — новый сигнал, как в задании проверки
 for (let ts = at(-24); ts <= at(96); ts += 0.5 * H) {
   const h = (ts - T0) / H, lv = {};
   for (const id of Object.keys(HL)) lv[id] = radarLevel(DEF[id], items(id, ts), id === "crypto" ? crypto24h(h) : null);
   const d = new Date(ts + H).toISOString().slice(0, 10); // день по Берлину
   if (d !== yday) { if (cur) yFinal = { ...cur }; yday = d; }
   cur = Object.fromEntries(Object.entries(lv).map(([k, v]) => [k, v.lvl])); if (!Object.keys(yFinal).length) yFinal = { ...cur };
+  alarmHist = alarmHistoryAdd(alarmHist, alarmSnapshot(Object.entries(lv).map(([id, v]) => ({ id, fac: v.fac })), ts));
   baseByDay[d] = baseByDay[d] || { ...yFinal }; curAt.set(ts, { ...cur });
   ix.push({ ts, ...Object.fromEntries(Object.entries(cur).map(([k, v]) => [IX_COL[k], v])) });
   const { signals, markets } = signalsAt(ts);
@@ -108,12 +111,12 @@ for (let ts = at(-24); ts <= at(96); ts += 0.5 * H) {
   const p = cryptoPassport({ radar: { ...lv.crypto, prev: yFinal.crypto }, sensors: sens, anomalies: { enabled: true, signals }, noise: { typical_24h_change: 3, large_24h_change_p90: 9 }, radarHist: ix.map((r) => ({ ts: r.ts, k: r.k })), now: ts });
   passHist.push(p.regime);
   // запись журнала аномалий: cron «23 */2 * * *» (UTC) → нечётные часы по Берлину, :23
-  const rec = ts + 23 * 60e3; if (new Date(ts).getUTCMinutes() === 0 && new Date(rec).getUTCHours() % 2 === 0) for (const s of signalsAt(rec).signals) { const id = dayU(rec) + ":" + s.type + ":" + (s.coin || s.market || s.radar || ""); if (!logIds.has(id)) { logIds.add(id); log.push({ id, ts: rec, ...s }); } }
+  const rec = ts + 23 * 60e3; if (new Date(ts).getUTCMinutes() === 0 && new Date(rec).getUTCHours() % 2 === 0) for (const s of signalsAt(rec).signals) { const id = dayU(rec) + ":" + s.type + ":" + (s.coin || s.market || s.radar || "") + (s.factor ? ":" + s.factor : ""); if (!logIds.has(id)) { logIds.add(id); log.push({ id, ts: rec, ...s }); } }
   if (h >= 0) timeline.push({ h, berlin: berlin(ts), radars: cur, passport: p.regime, hacks_reg: p.checks.find((c) => c.id === "hacks_regulators").level, markets: markets.regime, spillover: markets.spillover, stocks: markets.stocks, credit: markets.credit, fac: { crypto: lv.crypto.fac, politics: lv.politics.fac, economy: lv.economy.fac, budget: lv.budget.fac } });
 }
 
 // --- проверка с пушем: старое и новое расписание
-const NIGHT_OK = /^value_(crypto_spike|stablecoin_depeg|market_stress|radar_jump|power|gas)/;
+const NIGHT_OK = /^value_(crypto_spike|stablecoin_depeg|market_stress|radar_jump|alarm_factor|power|gas)/;
 const MIN = +(process.env.DRILL_MINUTE || 17); // минута запуска проверки
 function runSchedule(hoursBerlin, mode) {
   const runs = []; for (let d = 0; d < 4; d++) for (const hb of hoursBerlin) runs.push(at(d * 24 + hb + MIN / 60));
@@ -125,7 +128,7 @@ function runSchedule(hoursBerlin, mode) {
     const hb = new Date(r + H).getUTCHours(); if (mode === "new" && (hb === 1 || hb === 4)) fresh = fresh.filter((s) => NIGHT_OK.test(s.type) && !log.some((x) => x.type === s.type && (x.coin || x.market || x.radar || "") === (s.coin || s.market || s.radar || "") && x.ts <= from && x.ts > r - 30 * H)); // ночью не будить повтором: тот же сигнал уже был в журнале за прошлые сутки (как в задании проверки)
     for (const s of fresh) reported.push({ k: s.type + ":" + (s.coin || s.market || s.radar || ""), ts: r });
     for (const s of now) seen.add(keyOf(s));
-    if (fresh.length) pushes.push({ h: hoursOf(r), berlin: berlin(r), types: [...new Set(fresh.map((s) => s.type + (s.radar ? ":" + s.radar : s.market ? ":" + s.market : "")))] });
+    if (fresh.length) pushes.push({ h: hoursOf(r), berlin: berlin(r), types: [...new Set(fresh.map((s) => s.type + (s.radar ? ":" + s.radar : s.market ? ":" + s.market : "") + (s.factor ? ":" + s.factor : "")))] });
     prev = r;
   }
   return pushes;
@@ -133,10 +136,12 @@ function runSchedule(hoursBerlin, mode) {
 const oldP = runSchedule([8, 11, 19, 22], "old"), newP = runSchedule([1, 4, 8, 11, 15, 19, 22], "new");
 const firstAfter = (P, h, re) => { const p = P.find((x) => x.h >= h && x.types.some((t) => re.test(t))); return p ? { berlin: p.berlin, delay_h: +(p.h - h).toFixed(2) } : null; };
 const MIL = [["Обвал крипты (Вс 00:00)", 0, /crypto_spike|radar_jump:crypto/], ["Отрыв USDC (Вс 04:18)", 4.3, /stablecoin/], ["Реакция политики (Вс 11:00)", 11, /radar_jump:politics/],
-  ["DAX и Нью-Йорк падают (Пн)", 33, /market_stress|radar_jump:economy/], ["Банк и кредит (Вт–Ср)", 58, /market_stress:BAML|radar_jump:(economy|budget)/]];
+  ["DAX и Нью-Йорк падают (Пн)", 33, /market_stress|radar_jump:economy|alarm_factor:economy/], ["Банк и кредит (Вт–Ср)", 58, /market_stress:BAML|radar_jump:(economy|budget)|alarm_factor:(economy|budget)/]];
 const summary = MIL.map(([name, h, re]) => ({ name, old: firstAfter(oldP, h, re), new: firstAfter(newP, h, re) }));
 const jumps = log.filter((x) => x.type === "value_radar_jump").map((x) => ({ berlin: berlin(x.ts), radar: x.radar, from: x.from, to: x.to }));
-const res = { note: "Учения: вымышленный сценарий, настоящий код Orb Studio, без записи на сайт.", summary, pushes: { old: oldP, new: newP }, jumps, log: log.map((x) => ({ berlin: berlin(x.ts), id: x.id })), timeline: timeline.filter((x) => Number.isInteger(x.h)) };
+const alarms = log.filter((x) => x.type === "value_alarm_factor").map((x) => ({ berlin: berlin(x.ts), radar: x.radar, factor: x.factor, value: x.value }));
+console.log("Тревожные группы (журнал):", alarms.map((a) => `${a.berlin} ${a.radar}/${a.factor} ${a.value}`).join("; ") || "нет");
+const res = { alarms, note: "Учения: вымышленный сценарий, настоящий код Orb Studio, без записи на сайт.", summary, pushes: { old: oldP, new: newP }, jumps, log: log.map((x) => ({ berlin: berlin(x.ts), id: x.id })), timeline: timeline.filter((x) => Number.isInteger(x.h)) };
 if (outFile) writeFileSync(outFile, JSON.stringify(res));
 console.log("Вехи (первый пуш после события):"); for (const s of summary) console.log(" ", s.name.padEnd(30), "старое:", s.old ? `${s.old.berlin} (+${s.old.delay_h} ч)` : "нет", "| новое:", s.new ? `${s.new.berlin} (+${s.new.delay_h} ч)` : "нет");
 console.log("Скачки радаров (журнал):", jumps.map((j) => `${j.berlin} ${j.radar} ${j.from}→${j.to}`).join("; ") || "нет");

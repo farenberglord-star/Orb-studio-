@@ -156,6 +156,7 @@ import { extractNames, extractNamesRu, ruNominative, namesakes, fregeReport } fr
 import { levelVs30d, PARDUCCI_NOTE } from "./parducci.js";
 import { runsVs30d, NELSON_NOTE } from "./nelson.js";
 import { cryptoPassport, regimeHistory, longestDownStreak } from "./crypto-passport.js";
+import { alarmSnapshot, alarmFactorSignals, alarmHistoryAdd } from "./alarm-factor.js"; // «тревожная группа слов проснулась» (06.12.2026)
 import { marketStress, parseFredCsv, parseEcbJson, parseStooqCsv, MARKET_SERIES, MARKET_LIVE } from "./markets.js"; // датчик «Биржи»: дошёл ли шторм до акций и кредита (05.12.2026)
 import { bradfordReport } from "./bradford.js";
 import { zipfReport } from "./zipf.js";
@@ -5117,6 +5118,15 @@ async function anomalySensors(env) {
   { const u = sens && sens.usdc, dv = u && Number.isFinite(+u.peg_deviation_pct) ? +u.peg_deviation_pct : null; // учения 05.12.2026: отрыв стейблкоина раньше видел только паспорт
     if (dv != null && Math.abs(dv) > 0.5) out.push({ type: "value_stablecoin_depeg", sensor: "/api/v1/sensors", coin: "USDC", peg_deviation_pct: dv, usdc_usd: u.usdc_usd ?? null, rule: "USDC more than 0.5% away from the US dollar (Kraken USDC/USD)" }); }
   if (gas && gas.ok && typeof gas.trend_pp_day === "number" && gas.trend_pp_day <= -0.45) out.push({ type: "value_gas_withdrawal", sensor: "/api/v1/gas/storage", gas_day: gas.gas_day, full_percent: gas.full_percent, trend_pp_day: gas.trend_pp_day, change_7d_pp: (gas.observed_change_7d || {}).change_pp, rule: "German storage falling >= 0.45 percentage points in one gas day (AGSI+)" });
+  try { // тревожная группа слов проснулась: кризисная группа впервые за сутки ≥ 50, даже если индекс радара уже высокий (учения 05.12.2026)
+    const radars = await sharedGet(env, "radars-v6", 30 * 60e3);
+    if (radars && radars.length) {
+      let ah = (await sharedGet(env, "alarm-fac-v1", 1e15)) || [];
+      const snap = alarmSnapshot(radars, now), last = ah[ah.length - 1];
+      if (!last || Math.floor(last.ts / 18e5) !== Math.floor(now / 18e5)) { ah = alarmHistoryAdd(ah, snap); await sharedPut(env, "alarm-fac-v1", ah); }
+      out.push(...alarmFactorSignals([...ah.filter((h) => Math.floor(h.ts / 18e5) !== Math.floor(now / 18e5)), snap], now));
+    }
+  } catch (e) {}
   if (hist && hist.risk_index_history) { // скачок радара — только если держится 2 часа (src/radar-jump.js), мигание внутри дня не в счёт
     let ix = []; try { ix = (await env.DB.prepare("SELECT ts, g, k, b, p, e, n, j, w FROM ix_hist WHERE ts > ?1 ORDER BY ts").bind(now - 3 * 3600e3).all()).results || []; } catch (e) {}
     out.push(...radarJumpSignals(hist, ix, now));
@@ -5127,7 +5137,7 @@ async function anomalyRecord(env) {
   const r = await anomalyDetect(env); if (!r.enabled || !r.anomaly) return r;
   const log = (await sharedGet(env, ANOM_KEY, 1e15)) || { items: [] }, have = new Set(log.items.map((x) => x.id));
   for (const s of r.signals) {
-    const id = `${r.day}:${s.type}:${s.coin || s.market || s.article || s.radar || s.sensor || s.agent || ""}`.slice(0, 160);
+    const id = `${r.day}:${s.type}:${s.coin || s.market || s.article || s.radar || s.sensor || s.agent || ""}${s.factor ? ":" + s.factor : ""}`.slice(0, 160);
     if (have.has(id)) continue;
     log.items.unshift({ id, day: r.day, ts: Date.now(), ...s }); have.add(id);
   }
