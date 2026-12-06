@@ -122,6 +122,7 @@ import { DE_STATES, stateCode, schoolHolidaysUrl, parseSchoolHolidays, SOCIAL_20
 import { craikReport, parseSoilStations, nearestStation, unzipText, parseSoil, CDC_STATIONS_URL, cdcDataUrl, CRAIK_ATTRIBUTION } from "./craik.js";
 import { METEOALARM_COUNTRIES, meteoalarmUrl, parseMeteoalarm } from "./meteoalarm.js";
 import { SMARD_INDEX, smardFile, parseSmard, yearOnYear } from "./smard.js";
+import { GASGEN_INDEX, gasGenFile, gasBurn, GAS_BURN_RATIO } from "./gas-cross.js";
 import { gasVsPast, highWaterExcess, pickMeanHigh, vsOwn30Days, appendHist, parseOdl24, stationVs30Days } from "./context-norms.js";
 import { kendallReport } from "./kendall_dg.js";
 import { omoriReport } from "./omori.js";
@@ -5097,10 +5098,18 @@ async function anomalyDetect(env) {
     rules: "Agent interest (scanners and search crawlers excluded) and sensor readings. value_*: sharp change in a reading by the rule given in each signal; agents_also_interested=true when agents spiked on the same sensor. sensor_spike: today's projected requests to one sensor >= 3x its 7-day median and >= 2x the site-wide ratio, at least 25 requests. new_agent: a name not seen in 30 days with >= 5 requests to <= 6 sensors. x402_payment: a settled payment today.",
     note: "Observed interest of automated clients in Orb Studio sensors. Not a forecast, not a statement about the world." };
 }
+// сколько газа жгут электростанции (SMARD 4071): независимая проверка хранилищ; кэш час, при сбое копия до 6 часов
+async function gasBurnData(env) {
+  const c = await sharedGet(env, "gas-burn-v1", 3600e3).catch(() => null); if (c && c.verdict) return c;
+  try { const idx = await sensorsFetchJson(GASGEN_INDEX, 10000); let series = [];
+    for (const ts of (idx.timestamps || []).slice(-6)) { try { series = series.concat(parseSmard(await sensorsFetchJson(gasGenFile(ts), 12000))); } catch {} }
+    const r = gasBurn(series); await sharedPut(env, "gas-burn-v1", r).catch(() => {}); return r;
+  } catch (e) { const old = await sharedGet(env, "gas-burn-v1", 6 * 3600e3).catch(() => null); if (old && old.verdict) return { ...old, stale: true }; return null; }
+}
 // показания датчиков: резкие изменения по правилам, которые уже есть у самих датчиков, плюс пороги Orb Studio
 async function anomalySensors(env) {
   const out = [], now = Date.now(), ctx = { waitUntil() {} };
-  const [sens, gas, hist, mk] = await Promise.all([sensorsData(env, ctx).catch(() => null), gasData(env).catch(() => null), historyIndex(env).catch(() => null), marketsNow(env).catch(() => null)]);
+  const [sens, gas, hist, mk, burn] = await Promise.all([sensorsData(env, ctx).catch(() => null), gasData(env).catch(() => null), historyIndex(env).catch(() => null), marketsNow(env).catch(() => null), gasBurnData(env).catch(() => null)]);
   if (mk && mk.status === "ok") for (const c of mk.checks) if (c.level === "storm") out.push({ type: "value_market_stress", sensor: "/api/v1/markets", market: c.id, name: c.name, date: c.value && c.value.date, value: c.value, spillover: mk.spillover, rule: "storm threshold of the market stress sensor (" + c.kind + ")" });
   if (sens) {
     const v = sens.volatility || {};
@@ -5121,6 +5130,9 @@ async function anomalySensors(env) {
   // абсолютный уровень (правило владельца от 06.12.2026, после учений «газ на нуле»): сигнал по скорости падения молчит на самом дне, поэтому смотрим и на сам уровень; пороги 30 / 20 / 10 %
   if (gas && gas.ok && typeof gas.full_percent === "number") { const lv = [10, 20, 30].find((t) => gas.full_percent <= t);
     if (lv) out.push({ type: "value_gas_low", sensor: "/api/v1/gas/storage", gas_day: gas.gas_day, full_percent: gas.full_percent, level: lv, rule: "German gas storage at or below " + lv + "% full (AGSI+); levels 30 / 20 / 10. Late winter can normally reach 20-30%: read it together with the date and the trend." }); }
+  if (burn && burn.verdict === "measured" && burn.high && !burn.stale) { const calm = !(gas && gas.ok && typeof gas.trend_pp_day === "number" && gas.trend_pp_day <= -0.45); // перекрёстная проверка: станции против хранилищ
+    out.push({ type: "value_gas_burn_high", sensor: "/api/v1/gas/storage", source: "SMARD 4071", window_end: burn.window_end, last_24h_mw: burn.last_24h_mw, usual_mw: burn.usual_mw, ratio: burn.ratio, storage_calm: calm, storage_trend_pp_day: gas && gas.ok ? gas.trend_pp_day : null,
+      rule: "Gas-fired power generation over the last 24 h at least " + GAS_BURN_RATIO + " times the median of the previous 28 days (SMARD, independent of the storage operators). storage_calm=true: storage drawdown looks normal while power plants burn much more gas: read both together. Working assumption, review ~22.12." }); }
   try { // тревожная группа слов проснулась: кризисная группа впервые за сутки ≥ 50, даже если индекс радара уже высокий (учения 05.12.2026)
     const radars = await sharedGet(env, "radars-v6", 30 * 60e3);
     if (radars && radars.length) {
