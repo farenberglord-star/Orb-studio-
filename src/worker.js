@@ -6721,15 +6721,22 @@ async function sensorsCompute(prev, env) {
         coins, spikes_24h: spikes.slice(0, 12), spike_now: spikes.some((x) => Date.now() - Date.parse(x.hour_end) < 2 * 3600e3), at: new Date().toISOString() };
     },
     derivatives: async () => {
-      // сначала тикер по символу; если ответа нет или он без цены — общий список тикеров (запасной путь). Пустой ответ — ошибка, а не нули.
-      let bulk = null;
-      const bulkOnce = () => (bulk = bulk || sensorsFetchJson("https://futures.kraken.com/derivatives/api/v3/tickers").then((j) => Object.fromEntries((j.tickers || []).map((x) => [x.symbol, x]))));
+      // Два адреса одного API Kraken Futures: основной и прежний (с 03.12.2026 основной из облака Cloudflare отвечает 526 — ошибка сертификата на стороне Kraken).
+      // Порядок: тикер по символу на каждом адресе, затем общий список тикеров на каждом. Ответ без цены — ошибка, а не нули; в stale_error попадает первая причина.
+      const HOSTS = ["https://futures.kraken.com", "https://www.cryptofacilities.com"];
+      const bulk = {};
+      const bulkOnce = (h) => (bulk[h] = bulk[h] || sensorsFetchJson(h + "/derivatives/api/v3/tickers").then((j) => Object.fromEntries((j.tickers || []).map((x) => [x.symbol, x]))));
       const good = (x) => x && Number.isFinite(+x.markPrice) && Number.isFinite(+x.openInterest);
       const tick = async (sym) => {
-        let first;
-        try { const j = await sensorsFetchJson("https://futures.kraken.com/derivatives/api/v3/tickers/" + sym); if (good(j.ticker)) return j.ticker; first = new Error(sym + ": no ticker in answer" + (j.error ? " (" + j.error + ")" : "")); }
-        catch (e) { first = e; }
-        try { const all = await bulkOnce(); if (good(all[sym])) return all[sym]; } catch (e) { /* ниже бросаем первую ошибку */ }
+        let first = null;
+        const note = (e) => { first = first || e; };
+        for (const h of HOSTS) {
+          try { const j = await sensorsFetchJson(h + "/derivatives/api/v3/tickers/" + sym); if (good(j.ticker)) return j.ticker; note(new Error(sym + ": no ticker in answer from " + h + (j.error ? " (" + j.error + ")" : ""))); }
+          catch (e) { note(e); }
+        }
+        for (const h of HOSTS) {
+          try { const all = await bulkOnce(h); if (good(all[sym])) return all[sym]; } catch (e) { /* первая ошибка уже запомнена */ }
+        }
         throw first;
       };
       // ETH и XRP — по просьбе криптофинансиста (30.11.2026): фандинг и открытый интерес; сбой одной монеты не роняет блок BTC
