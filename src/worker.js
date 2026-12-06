@@ -10894,6 +10894,7 @@ async function handleRequest(request, env, ctx) {
     }
     if (url.pathname === "/api/v1/gas/storage") {
       const { http, ...d } = await gasData(env);
+      if (d && d.ok) d.cross_check = await gasBurnData(env).then((b) => b ? { source: "SMARD 4071 (gas-fired power generation, independent of the storage operators)", ...b } : { verdict: "unavailable" }).catch(() => ({ verdict: "unavailable" })); // видно, работает ли проверка, а не молчит
       return json(d, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" }, http || 200);
     }
     if (url.pathname === "/api/v1/hydro/sea") {
