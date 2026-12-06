@@ -58,7 +58,7 @@ export function summarize(json, now = Date.now()) {
   const count = (a, f) => a.filter(f).length;
   const stamps = ev.map((e) => e.modified || e.from).filter(Boolean).sort();
   return {
-    ok: true, received: feats.length, dropped, latest_update: stamps.length ? stamps[stamps.length - 1] : null,
+    ok: true, read_at: new Date(now).toISOString(), received: feats.length, dropped, latest_update: stamps.length ? stamps[stamps.length - 1] : null,
     counts: { fast: fast.length, slow: slow.length, red: count(ev, (e) => e.alert === "Red"), orange: count(ev, (e) => e.alert === "Orange"),
       by_type: Object.fromEntries(Object.keys(TYPES).map((t) => [t, count(ev, (e) => e.type === t)])) },
     fast: fast.slice(0, 20), slow: slow.slice(0, 20).map((e) => ({ ...e, ongoing_days: days(e) })),

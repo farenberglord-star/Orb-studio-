@@ -34,7 +34,7 @@ export const CATALOG = [
   { id: "earthquakes", src: "quakes", endpoint: "/api/v1/quakes", expect_h: 1, kind: "measure", source: "USGS",
     name: { ru: "Землетрясения", de: "Erdbeben", en: "Earthquakes" }, get: (d) => d && d.feed_generated },
   { id: "disasters", src: "disasters", endpoint: "/api/v1/disasters", expect_h: null, kind: "event", source: "GDACS (UN, European Commission)",
-    name: { ru: "Катастрофы по миру", de: "Katastrophen weltweit", en: "Disasters worldwide" }, get: (d) => d && d.latest_update },
+    name: { ru: "Катастрофы по миру", de: "Katastrophen weltweit", en: "Disasters worldwide" }, get: (d) => d && (d.latest_update || d.read_at) }, // нет текущих тревог → у событий нет времени; тогда берём время нашего успешного чтения GDACS
   { id: "food_prices_world", src: "food", endpoint: "/api/v1/food-prices", expect_h: 70 * 24, kind: "measure", source: "FAO Food Price Index",
     name: { ru: "Мировые цены на еду (FAO)", de: "Weltweite Lebensmittelpreise (FAO)", en: "World food prices (FAO)" }, get: (d) => d && d.ok !== false && d.month },
   { id: "outbreaks", src: "outbreaks", endpoint: "/api/v1/outbreaks", expect_h: null, kind: "event", source: "WHO Disease Outbreak News",

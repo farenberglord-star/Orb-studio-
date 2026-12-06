@@ -6664,7 +6664,9 @@ async function sanctionsOfac() {
 }
 async function sensorsCompute(prev, env) {
   const out = { updated: new Date().toISOString() };
-  const keep = (k) => (prev && prev[k] ? { ...prev[k], stale: true } : null);
+  // старое значение с пометкой stale; причина сбоя и время, с которого блок не обновляется, сохраняются (раньше сбой глотался молча)
+  const keep = (k, e) => (prev && prev[k] ? { ...prev[k], stale: true, stale_error: e ? String((e && e.message) || e).slice(0, 140) : prev[k].stale_error,
+    stale_since: prev[k].stale_since || prev[k].at || prev.updated } : null);
   const jobs = {
     usdc: async () => usdcSensor(env),
     // коллективное внимание: просмотры статей Википедии по темам радаров (Wikimedia REST API, открытые данные) — вчера против медианы 4 недель.
@@ -6719,7 +6721,17 @@ async function sensorsCompute(prev, env) {
         coins, spikes_24h: spikes.slice(0, 12), spike_now: spikes.some((x) => Date.now() - Date.parse(x.hour_end) < 2 * 3600e3), at: new Date().toISOString() };
     },
     derivatives: async () => {
-      const tick = (sym) => sensorsFetchJson("https://futures.kraken.com/derivatives/api/v3/tickers/" + sym).then((j) => j.ticker);
+      // сначала тикер по символу; если ответа нет или он без цены — общий список тикеров (запасной путь). Пустой ответ — ошибка, а не нули.
+      let bulk = null;
+      const bulkOnce = () => (bulk = bulk || sensorsFetchJson("https://futures.kraken.com/derivatives/api/v3/tickers").then((j) => Object.fromEntries((j.tickers || []).map((x) => [x.symbol, x]))));
+      const good = (x) => x && Number.isFinite(+x.markPrice) && Number.isFinite(+x.openInterest);
+      const tick = async (sym) => {
+        let first;
+        try { const j = await sensorsFetchJson("https://futures.kraken.com/derivatives/api/v3/tickers/" + sym); if (good(j.ticker)) return j.ticker; first = new Error(sym + ": no ticker in answer" + (j.error ? " (" + j.error + ")" : "")); }
+        catch (e) { first = e; }
+        try { const all = await bulkOnce(); if (good(all[sym])) return all[sym]; } catch (e) { /* ниже бросаем первую ошибку */ }
+        throw first;
+      };
       // ETH и XRP — по просьбе криптофинансиста (30.11.2026): фандинг и открытый интерес; сбой одной монеты не роняет блок BTC
       const ALTS = { ETH: "PF_ETHUSD", XRP: "PF_XRPUSD" };
       const [t, ...alts] = await Promise.all([tick("PF_XBTUSD"), ...Object.values(ALTS).map((sym) => tick(sym).catch(() => null))]);
@@ -6833,7 +6845,7 @@ async function sensorsCompute(prev, env) {
       return { source: "DefiLlama", source_url: "https://defillama.com/stablecoins", total_usd: Math.round(now), change_7d_pct: before ? +(((now - before) / before) * 100).toFixed(2) : null, date: new Date(+last.date * 1000).toISOString().slice(0, 10) };
     },
   };
-  await Promise.all(Object.entries(jobs).map(async ([k, fn]) => { try { out[k] = await fn(); } catch (e) { out[k] = keep(k); } }));
+  await Promise.all(Object.entries(jobs).map(async ([k, fn]) => { try { out[k] = await fn(); } catch (e) { out[k] = keep(k, e); } }));
   out.etf_flows = { status: "not_connected", reason: "No free open source for daily spot ETF flows (Farside requires a browser, CoinShares moved its report)." };
   out.pdf_and_official_texts = { status: "via_live", see: "https://orbstudio.org/api/v1/live" };
   return out;
