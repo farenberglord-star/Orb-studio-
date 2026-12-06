@@ -6722,22 +6722,22 @@ async function sensorsCompute(prev, env) {
     },
     derivatives: async () => {
       // Два адреса одного API Kraken Futures: основной и прежний (с 03.12.2026 основной из облака Cloudflare отвечает 526 — ошибка сертификата на стороне Kraken).
-      // Порядок: тикер по символу на каждом адресе, затем общий список тикеров на каждом. Ответ без цены — ошибка, а не нули; в stale_error попадает первая причина.
+      // Порядок: тикер по символу на каждом адресе, затем общий список тикеров на каждом. Ответ без цены — ошибка, а не нули; в stale_error попадают причины по всем адресам.
       const HOSTS = ["https://futures.kraken.com", "https://www.cryptofacilities.com"];
       const bulk = {};
       const bulkOnce = (h) => (bulk[h] = bulk[h] || sensorsFetchJson(h + "/derivatives/api/v3/tickers").then((j) => Object.fromEntries((j.tickers || []).map((x) => [x.symbol, x]))));
       const good = (x) => x && Number.isFinite(+x.markPrice) && Number.isFinite(+x.openInterest);
       const tick = async (sym) => {
-        let first = null;
-        const note = (e) => { first = first || e; };
+        const errs = [];
+        const note = (e) => errs.push(String((e && e.message) || e).replace("https://", "").slice(0, 70));
         for (const h of HOSTS) {
           try { const j = await sensorsFetchJson(h + "/derivatives/api/v3/tickers/" + sym); if (good(j.ticker)) return j.ticker; note(new Error(sym + ": no ticker in answer from " + h + (j.error ? " (" + j.error + ")" : ""))); }
           catch (e) { note(e); }
         }
         for (const h of HOSTS) {
-          try { const all = await bulkOnce(h); if (good(all[sym])) return all[sym]; } catch (e) { /* первая ошибка уже запомнена */ }
+          try { const all = await bulkOnce(h); if (good(all[sym])) return all[sym]; } catch (e) { note(e); }
         }
-        throw first;
+        throw new Error(errs.join(" | "));
       };
       // ETH и XRP — по просьбе криптофинансиста (30.11.2026): фандинг и открытый интерес; сбой одной монеты не роняет блок BTC
       const ALTS = { ETH: "PF_ETHUSD", XRP: "PF_XRPUSD" };

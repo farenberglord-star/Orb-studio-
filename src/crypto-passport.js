@@ -49,7 +49,7 @@ export function cryptoPassport({ radar, sensors, anomalies, noise, radarHist, st
       `взломы ${fac["Взломы"] ?? "?"}, регуляторы ${fac["Регуляторы"] ?? "?"}${grave.length ? `; подтверждённых тяжёлых новостей: ${grave.length}` : ""}`,
       `hacks ${fac["Взломы"] ?? "?"}, regulators ${fac["Регуляторы"] ?? "?"}${grave.length ? `; confirmed grave headlines: ${grave.length}` : ""}`); }
   // 4. деривативы Kraken Futures BTC: рост открытого интереса и сильный фандинг
-  const d = s.derivatives || {}, oi = Number.isFinite(+d.change_24h_pct) ? +d.change_24h_pct : null, fu = Number.isFinite(+d.funding_relative_pct) ? +d.funding_relative_pct : null;
+  const d = (s.derivatives && !s.derivatives.stale ? s.derivatives : {}), oi = Number.isFinite(+d.change_24h_pct) ? +d.change_24h_pct : null, fu = Number.isFinite(+d.funding_relative_pct) ? +d.funding_relative_pct : null;
   if (oi == null) add("derivatives", "nervous", null, "деривативы не прочитаны — считаем «нервно»", "derivatives not read — counted as nervous");
   else { const lv = oi > 10 && fu != null && Math.abs(fu) >= 0.01 ? "storm" : oi >= 5 ? "nervous" : "calm";
     add("derivatives", lv, { open_interest_change_24h_pct: r2(oi), funding_relative_pct: fu }, `открытый интерес BTC ${oi >= 0 ? "+" : ""}${r2(oi)} % за 24 ч`, `BTC open interest ${oi >= 0 ? "+" : ""}${r2(oi)}% in 24 h`); }

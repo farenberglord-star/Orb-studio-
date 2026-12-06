@@ -33,7 +33,7 @@ export function parseCandles(j, n = 48, m = MARKETS[0]) {
 }
 // Бессрочный фьючерс BTC: то, что уже снимают датчики с Kraken Futures. Свечей нет — только цифры как есть.
 export function futuresQuote(v) {
-  if (!v || !Number.isFinite(+v.mark_usd) || +v.mark_usd <= 0) return null;
+  if (!v || v.stale || !Number.isFinite(+v.mark_usd) || +v.mark_usd <= 0) return null; // устаревшие данные не выдаём за живые
   const num = (x) => (Number.isFinite(+x) ? +x : null);
   return { status: "ok", id: "fut", kind: "quote", group: "futures", pair: "BTC perpetual (PF_XBTUSD)", quote: "USD", digits: 0, source: v.source || "Kraken Futures, BTC perpetual (PF_XBTUSD)", source_url: v.source_url || "https://futures.kraken.com/trade/futures/PF_XBTUSD",
     last: +v.mark_usd, change_pct: num(v.change_24h_pct) == null ? null : +num(v.change_24h_pct).toFixed(2), window_hours: 24, funding_relative_pct: num(v.funding_relative_pct), open_interest_btc: num(v.open_interest_btc), at: v.at || null,
