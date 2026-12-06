@@ -6785,8 +6785,15 @@ async function sensorsCompute(prev, env) {
     power: async () => {
       // биржевая цена DE-LU на сутки вперёд (шаг 15 минут; цены на завтра публикуются около 13:00) и доля ВИЭ — Energy-Charts (Fraunhofer ISE), данные Bundesnetzagentur/SMARD, CC BY 4.0
       const d0 = new Date(Date.now() - 864e5).toISOString().slice(0, 10), d2 = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10);
-      const [pr, sg] = await Promise.all([sensorsFetchJson(`https://api.energy-charts.info/price?bzn=DE-LU&start=${d0}&end=${d2}`, 9000),
-        sensorsFetchJson("https://api.energy-charts.info/signal?country=de", 9000).catch(() => null)]);
+      // Energy-Charts даёт мало запросов в минуту на адрес (с 06.12.2026 отвечал 429 и датчик «залипал»): сырой ответ держим в общей копии 20 минут (цена меняется раз в 15 минут),
+      // при отказе источника берём копию до 6 часов; доля ВИЭ — 30 минут. «Сейчас» и «сегодня» всё равно считаются по текущему времени.
+      const cachedJson = async (key, ttl, url, ms) => {
+        const fresh = await sharedGet(env, key, ttl); if (fresh) return fresh;
+        try { const j = await sensorsFetchJson(url, ms); await sharedPut(env, key, j); return j; }
+        catch (e) { const old = await sharedGet(env, key, 6 * 3600e3); if (old) return old; throw e; }
+      };
+      const [pr, sg] = await Promise.all([cachedJson("power-price-raw-v1", 20 * 60e3, `https://api.energy-charts.info/price?bzn=DE-LU&start=${d0}&end=${d2}`, 9000),
+        cachedJson("power-signal-raw-v1", 30 * 60e3, "https://api.energy-charts.info/signal?country=de", 9000).catch(() => null)]);
       const pts = (pr.unix_seconds || []).map((t, i) => ({ t: t * 1000, p: pr.price[i] })).filter((x) => typeof x.p === "number").sort((a, b) => a.t - b.t);
       if (!pts.length) throw new Error("no prices");
       const now = Date.now(), cur = pts.filter((x) => x.t <= now).pop() || pts[0];
