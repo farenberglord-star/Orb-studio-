@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fuelPassport, fuelReport, fuelData, FUEL_RADIUS_KM, FUEL_TTL_MS } from "../src/fuel.js";
+import { fuelPassport, fuelReport, fuelData, dieselAlert, FUEL_RADIUS_KM, FUEL_TTL_MS } from "../src/fuel.js";
 
 const S = (brand, place, diesel, extra = {}) => ({ brand, name: brand, place, street: "X", isOpen: true, diesel, e5: 1.8, e10: 1.75, ...extra });
 
@@ -51,6 +51,21 @@ test("fuel: Stade is a separate circle, Hamburg numbers are not mixed with it, a
     assert.equal(d.status, "ok"); assert.equal(d.stade, null); assert.equal(urls.length, 2);
     assert.ok(urls.every((u) => /rad=25&/.test(u)));
   } finally { globalThis.fetch = real; }
+});
+
+test("fuel drill 06.12.2026: diesel above 3.30 is seen, not dropped as implausible; an early jump at a minority is counted", () => {
+  const mk = (n, f) => Array.from({ length: n }, (_, i) => S("S" + i, "Hamburg", f(i)));
+  const rep = (st) => fuelReport(st, Date.now());
+  const normal = rep(mk(300, () => 1.97)); assert.equal(dieselAlert(normal).length, 0);
+  const spike = rep(mk(300, () => 3.3)); assert.equal(spike.fuels.diesel.stations_passed, 300); assert.equal(spike.fuels.diesel.median, 3.3);
+  const a = dieselAlert(spike); assert.equal(a.length, 1); assert.equal(a[0].type, "value_fuel_diesel_high"); assert.equal(a[0].area, "Hamburg");
+  const some = rep(mk(300, (i) => (i % 10 < 4 ? 3.3 : 1.97))); // 40 % уже дороже 2,60, средняя ещё спокойна
+  assert.equal(some.fuels.diesel.median, 1.97); assert.ok(some.fuels.diesel.alert.share >= 0.39); assert.equal(dieselAlert(some).length, 1);
+  assert.equal(dieselAlert(rep(mk(300, (i) => (i % 10 < 2 ? 3.3 : 1.97)))).length, 0); // 20 % — ещё не тревога
+  assert.equal(dieselAlert(rep(mk(10, () => 3.3))).length, 0); // меньше 20 заправок — мало данных, не тревога
+  const st = fuelReport(mk(300, () => 1.97), Date.now(), mk(100, () => 2.9)); assert.equal(dieselAlert(st)[0].area, "Stade");
+  assert.equal(dieselAlert({ status: "unavailable" }).length, 0);
+  assert.equal(fuelPassport([S("typo", "Hamburg", 19.9)], "diesel").rejected.out_of_range, 1); // опечатка всё ещё отсекается
 });
 
 test("fuel pages: three languages, canonical, hreflang, partner banners, attribution, share on X, in sitemap, route wired", () => {

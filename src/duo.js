@@ -261,6 +261,7 @@ export function describeSignal(s) {
   switch (s && s.type) {
     case "value_radar_jump": return `the ${s.radar} radar moved from ${s.from} to ${s.to} in a day`;
     case "value_gas_withdrawal": return `German gas storage fell ${Math.abs(s.trend_pp_day)} points in one gas day, now ${s.full_percent}% full`;
+    case "value_fuel_diesel_high": return `Diesel in ${s.area} averages ${s.median_eur} EUR per litre, with ${Math.round((s.share_at_or_above_alert || 0) * 100)}% of stations at or above ${s.alert_eur}`;
     case "value_gas_burn_high": return `Power plants are burning ${s.ratio} times their usual amount of gas (SMARD)${s.storage_calm ? ", while the storage drawdown looks normal" : ""}`;
     case "value_gas_low": return `German gas storage is at ${s.full_percent}% full, at or below the ${s.level}% level`;
     case "value_power_peak": return `the German power price peaked at ${s.max_eur_mwh} euros per megawatt hour`;

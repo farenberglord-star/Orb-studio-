@@ -97,7 +97,7 @@ import { conditionsSummary } from "./route_conditions.js";
 import { weatherNow, summarizeWeather as summarizeRouteWeather, WEATHER_ATTRIBUTION } from "./weather_now.js";
 import { geocode, GEOCODE_ATTRIBUTION } from "./geocode.js";
 import { decodeTripUpdates, waitParadox, VBB_RT_URL, WAIT_ATTRIBUTION, MAX_FEED_BYTES } from "./wait_paradox.js";
-import { fuelData } from "./fuel.js";
+import { fuelData, dieselAlert } from "./fuel.js";
 import { chargerCellKeys, nearestChargers, chargersSummary, CHARGERS_RADIUS_KM } from "./chargers.js";
 import { parseAirStations, nearestAirStation, parseAirQuality, airSummary, AIR_MAX_KM } from "./airde.js";
 import { frankfurtReport, frankfurtHeadline, FRANKFURT_EXPLAIN } from "./frankfurt.js";
@@ -5130,6 +5130,7 @@ async function anomalySensors(env) {
   // абсолютный уровень (правило владельца от 06.12.2026, после учений «газ на нуле»): сигнал по скорости падения молчит на самом дне, поэтому смотрим и на сам уровень; пороги 30 / 20 / 10 %
   if (gas && gas.ok && typeof gas.full_percent === "number") { const lv = [10, 20, 30].find((t) => gas.full_percent <= t);
     if (lv) out.push({ type: "value_gas_low", sensor: "/api/v1/gas/storage", gas_day: gas.gas_day, full_percent: gas.full_percent, level: lv, rule: "German gas storage at or below " + lv + "% full (AGSI+); levels 30 / 20 / 10. Late winter can normally reach 20-30%: read it together with the date and the trend." }); }
+  try { out.push(...dieselAlert(await fuelData(env, { sharedGet, sharedPut }))); } catch (e) {} // цена дизеля: тот же кэш, что у датчика топлива
   if (burn && burn.verdict === "measured" && burn.high && !burn.stale) { const calm = !(gas && gas.ok && typeof gas.trend_pp_day === "number" && gas.trend_pp_day <= -0.45); // перекрёстная проверка: станции против хранилищ
     out.push({ type: "value_gas_burn_high", sensor: "/api/v1/gas/storage", source: "SMARD 4071", window_end: burn.window_end, last_24h_mw: burn.last_24h_mw, usual_mw: burn.usual_mw, ratio: burn.ratio, storage_calm: calm, storage_trend_pp_day: gas && gas.ok ? gas.trend_pp_day : null,
       rule: "Gas-fired power generation over the last 24 h at least " + GAS_BURN_RATIO + " times the median of the previous 28 days (SMARD, independent of the storage operators). storage_calm=true: storage drawdown looks normal while power plants burn much more gas: read both together. Working assumption, review ~22.12." }); }
