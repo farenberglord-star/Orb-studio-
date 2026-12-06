@@ -5118,6 +5118,9 @@ async function anomalySensors(env) {
   { const u = sens && sens.usdc, dv = u && Number.isFinite(+u.peg_deviation_pct) ? +u.peg_deviation_pct : null; // учения 05.12.2026: отрыв стейблкоина раньше видел только паспорт
     if (dv != null && Math.abs(dv) > 0.5) out.push({ type: "value_stablecoin_depeg", sensor: "/api/v1/sensors", coin: "USDC", peg_deviation_pct: dv, usdc_usd: u.usdc_usd ?? null, rule: "USDC more than 0.5% away from the US dollar (Kraken USDC/USD)" }); }
   if (gas && gas.ok && typeof gas.trend_pp_day === "number" && gas.trend_pp_day <= -0.45) out.push({ type: "value_gas_withdrawal", sensor: "/api/v1/gas/storage", gas_day: gas.gas_day, full_percent: gas.full_percent, trend_pp_day: gas.trend_pp_day, change_7d_pp: (gas.observed_change_7d || {}).change_pp, rule: "German storage falling >= 0.45 percentage points in one gas day (AGSI+)" });
+  // абсолютный уровень (правило владельца от 06.12.2026, после учений «газ на нуле»): сигнал по скорости падения молчит на самом дне, поэтому смотрим и на сам уровень; пороги 30 / 20 / 10 %
+  if (gas && gas.ok && typeof gas.full_percent === "number") { const lv = [10, 20, 30].find((t) => gas.full_percent <= t);
+    if (lv) out.push({ type: "value_gas_low", sensor: "/api/v1/gas/storage", gas_day: gas.gas_day, full_percent: gas.full_percent, level: lv, rule: "German gas storage at or below " + lv + "% full (AGSI+); levels 30 / 20 / 10. Late winter can normally reach 20-30%: read it together with the date and the trend." }); }
   try { // тревожная группа слов проснулась: кризисная группа впервые за сутки ≥ 50, даже если индекс радара уже высокий (учения 05.12.2026)
     const radars = await sharedGet(env, "radars-v6", 30 * 60e3);
     if (radars && radars.length) {
