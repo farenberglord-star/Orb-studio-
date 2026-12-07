@@ -9,6 +9,7 @@ import { SENS_W } from "./sensors_i18n.js";
 import { explicitLang, barePath, localHref, canonicalUrl, bareCanonical, fixAlternate, alternateTags, isTestAgentName, EXTRA_LOCAL, pageMeta, ogTags } from "./seo.js";
 import { handleTrackSale, trackCatalog } from "./radio-track-sale.js";
 import { agentsAtWork } from "./agents-work.js";
+import { adminAuth, adminLogin, adminLogout, loginPage, safeNext } from "./admin-auth.js";
 import { radioTextBlock, radioJsonLd, RADIO_TRACKS } from "./radio.js";
 import { REMARK_SYSTEM, REMARK_TOOL, remarkUser, checkRemarks, RADAR_MS, RADAR_INTRO, radarCandidates, RADAR_NEWS_SYSTEM, RADAR_NEWS_TOOL, radarNewsUser, checkRadarNews, SENSOR_TOPICS, SENSOR_MS, sensorFacts, sensorSystem, SENSOR_TOOL, checkSensorStories, DJ_VARIED, introFor, parseCandles, MARKETS, marketById, candlesUrl, futuresQuote, CANDLES_SOURCE, radioCard, DJ_LANGS, DJ_PARTS, DJ_DAYPARTS, DJ_GREETINGS, plainSpeech, DJ_SYSTEM, DJ_TOOL, djUser, checkDj, WEATHER_SOURCE, weatherUrl, cleanCity, summarizeWeather, weatherText, REGIONS, REGION_MS, regionFor, normHead, regionCandidates, regionPickSystem, REGION_TOOL, regionUser, checkRegionPicks, TRANSLATE_SYSTEM, TRANSLATE_TOOL, checkTranslations, regionalInterviews, RADIO_GUESTS, GUEST_ORDER, guestTurns, guestOfEpisode, guestSystem, withGuest } from "./radio.js";
 import { rtHandle, rtWarm, rtAgentData, RT_ARCHIVE, RT_GUESTS } from "./roundtable.js";
@@ -4192,7 +4193,7 @@ async function expPublic(env, ctx) {
 async function handleExperiment(url, request, env, ctx) {
   const H = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
   if (url.pathname.startsWith("/api/v1/admin/experiment")) {
-    if (!(await adminKeyOk(env, url.searchParams.get("key") || request.headers.get("x-admin-key")))) return json({ error: "Forbidden" }, H, 403);
+    { const g = await adminGuard(env, request, H); if (g) return g; }
     const a = url.searchParams.get("action") || "status";
     const st = (await sharedGet(env, "exp-state", 1e13)) || { enabled: true, live: false, level: 0, last_day: null, paper: null, start: null };
     if (a === "run") return json(await expRun(env, ctx, url.searchParams.get("force") === "1"), H);
@@ -4808,12 +4809,16 @@ async function handleApi(url, request, env, ctx) {
 
   if (p === "/me") {
     // Метка владельца: браузер с куки orb_owner=1 не попадает в просмотры и клики (/go/*).
-    // Включить: /me?key=АДМИН-КЛЮЧ, выключить: /me?off=1
+    // Включить: открыть /me и войти (ключ вводится в форме, не в адресе), выключить: /me?off=1
     const H = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
     if (url.searchParams.get("off")) {
       return new Response("<meta charset=utf-8><p>Метка владельца снята: этот браузер снова считается в статистике.</p><p><a href=/>orbstudio.org</a></p>", { headers: { ...H, "Set-Cookie": "orb_owner=; Path=/; Max-Age=0; Secure; SameSite=Lax" } });
     }
-    if (!(await adminKeyOk(env, url.searchParams.get("key")))) return new Response("<meta charset=utf-8><p>Нужен ключ: /me?key=…</p>", { status: 403, headers: H });
+    const nextUrl = safeNext(url.searchParams.get("next") || "/me");
+    const au = await adminAuth(adminDeps(env), request);
+    if (au.status === 429) return new Response(loginPage(nextUrl, "Слишком много попыток. Подожди немного."), { status: 429, headers: { ...H, "Retry-After": String(au.retry_after) } });
+    if (!au.ok) return new Response(loginPage(nextUrl), { status: 403, headers: H });
+    if (nextUrl !== "/me") return new Response(null, { status: 303, headers: { ...H, Location: nextUrl } });
     return new Response("<meta charset=utf-8><p>Готово: твои визиты и клики из этого браузера больше не считаются в статистике (на 1 год). Сделай так же на каждом своём устройстве.</p><p><a href=/>orbstudio.org</a></p>", { headers: { ...H, "Set-Cookie": "orb_owner=1; Path=/; Max-Age=31536000; Secure; SameSite=Lax" } });
   }
 
@@ -6272,6 +6277,36 @@ async function adminKeyOk(env, key) {
   const k = await sharedGet(env, "admin-key", 1e13);
   return !!(k && k.key && k.key === key);
 }
+// Вход в админку (src/admin-auth.js): сессия в cookie или заголовок; ключ в адресе не принимается; лимит неудачных попыток.
+const adminDeps = (env) => ({ sharedGet: (k) => sharedGet(env, k, 1e13), sharedPut: (k, v) => sharedPut(env, k, v) });
+async function adminGuard(env, request, H) {
+  const au = await adminAuth(adminDeps(env), request);
+  if (au.ok) return null;
+  return json({ error: au.status === 429 ? "Too many attempts" : "Forbidden", ...(au.status === 403 ? { hint: "Log in at /me (session cookie) or send the key in the X-Admin-Key header. A key in the URL is no longer accepted." } : {}) }, au.status === 429 ? { ...H, "Retry-After": String(au.retry_after) } : H, au.status || 403);
+}
+async function handleAdminLogin(request, env, url) {
+  const H = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+  if (url.pathname === "/api/v1/admin/logout" && request.method === "POST") {
+    return new Response(null, { status: 204, headers: { ...H, "Set-Cookie": await adminLogout(adminDeps(env), request) } });
+  }
+  if (request.method !== "POST") return json({ error: "POST the key to log in" }, H, 405);
+  const origin = request.headers.get("origin");
+  if (origin && origin !== url.origin) return json({ error: "Forbidden" }, H, 403);
+  let key = "", next = "/admin", form = false;
+  const ct = request.headers.get("content-type") || "";
+  try {
+    if (/application\/json/i.test(ct)) { const b = await request.json(); key = String(b.key || ""); next = b.next || next; }
+    else { const f = await request.formData(); key = String(f.get("key") || ""); next = f.get("next") || next; form = true; }
+  } catch (e) {}
+  const r = await adminLogin(adminDeps(env), request, key);
+  if (!r.ok) {
+    const hh = r.status === 429 ? { ...H, "Retry-After": String(r.retry_after) } : H;
+    if (form) return new Response(loginPage(next, r.status === 429 ? "Слишком много попыток. Подожди немного." : "Неверный ключ."), { status: r.status, headers: { ...hh, "Content-Type": "text/html; charset=utf-8" } });
+    return json({ error: r.status === 429 ? "Too many attempts" : "Forbidden" }, hh, r.status);
+  }
+  if (form) return new Response(null, { status: 303, headers: { ...H, Location: safeNext(next), "Set-Cookie": r.cookie } });
+  return json({ ok: true }, { ...H, "Set-Cookie": r.cookie });
+}
 // ---- Входящие: сторонние агенты оставляют материалы для размышления. Читают только наши боты (INBOX_READ_TOKEN) ----
 const inboxDeps = () => ({ stripInvisible, looksLikeInjection, sha });
 async function handleInbox(url, request, env) {
@@ -6314,8 +6349,7 @@ async function handleQuestions(url, request, env, ctx) {
   if (m) { const q = await questionById(env, m[1]); return q ? json(q, H) : json({ error: "Question not found" }, H, 404); }
   // ---- отбор (закрытый ключом) ----
   if (p.startsWith("/api/v1/admin/questions")) {
-    const key = url.searchParams.get("key") || request.headers.get("x-admin-key");
-    if (!(await adminKeyOk(env, key))) return json({ error: "Forbidden" }, H, 403);
+    { const g = await adminGuard(env, request, H); if (g) return g; }
     await ensureQuestions(env);
     const mm = p.match(/^\/api\/v1\/admin\/questions\/(q_[0-9a-f]{12})$/);
     if (mm && request.method === "POST") {
@@ -7531,7 +7565,7 @@ async function handleBridge(url, request, env, ctx) {
   // модерация автором сайта: скрыть/вернуть предложение
   m = p.match(/^\/api\/v1\/admin\/bridge\/paths\/(p_[0-9a-z]{12})$/);
   if (m && request.method === "POST") {
-    if (!(await adminKeyOk(env, url.searchParams.get("key") || request.headers.get("x-admin-key")))) return json({ error: "Forbidden" }, H, 403);
+    { const g = await adminGuard(env, request, H); if (g) return g; }
     const b = await body(); const st = b.status === "hidden" ? "hidden" : b.status === "live" ? "live" : null;
     if (!st) return json({ error: "status must be live|hidden" }, H, 400);
     await ensureBridge(env);
@@ -7844,8 +7878,7 @@ async function handleAgents(url, request, env, ctx) {
   const m = p.match(/^\/api\/v1\/agents\/(a_[0-9a-f]{12})$/);
   if (m) { const a = await agentById(env, m[1]); return a ? json(a, H) : json({ error: "Agent not found" }, H, 404); }
   if (p.startsWith("/api/v1/admin/agents")) {
-    const key = url.searchParams.get("key") || request.headers.get("x-admin-key");
-    if (!(await adminKeyOk(env, key))) return json({ error: "Forbidden" }, H, 403);
+    { const g = await adminGuard(env, request, H); if (g) return g; }
     await ensureAgents(env);
     const mm = p.match(/^\/api\/v1\/admin\/agents\/(a_[0-9a-f]{12})$/);
     if (mm && request.method === "POST") {
@@ -7997,8 +8030,7 @@ async function handleFollowups(url, request, env, ctx) {
     return json(r, H, r.error ? 400 : 200);
   }
   if (p.startsWith("/api/v1/admin/followups")) {
-    const key = url.searchParams.get("key") || request.headers.get("x-admin-key");
-    if (!(await adminKeyOk(env, key))) return json({ error: "Forbidden" }, H, 403);
+    { const g = await adminGuard(env, request, H); if (g) return g; }
     await ensureFollowups(env);
     let m = p.match(/^\/api\/v1\/admin\/followups\/(f_[0-9a-f]{12})$/);
     if (m && request.method === "POST") {
@@ -9199,7 +9231,7 @@ async function handleLive(url, request, env, ctx) {
     return json({ ...d, referral: referral(env, "api-world") }, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   }
   if (p === "/api/v1/admin/world") {
-    if (!(await adminKeyOk(env, url.searchParams.get("key") || request.headers.get("x-admin-key")))) return json({ error: "Forbidden" }, H, 403);
+    { const g = await adminGuard(env, request, H); if (g) return g; }
     if (request.method !== "POST") return json(await sharedGet(env, "world-editor", 1e13), H);
     let b = {}; try { b = await request.json(); } catch {}
     if (b.delete) { await sharedPut(env, "world-editor", null); return json({ ok: true, deleted: true }, H); }
@@ -9208,7 +9240,7 @@ async function handleLive(url, request, env, ctx) {
     return json({ ok: true }, H);
   }
   if (p === "/api/v1/admin/live") {
-    if (!(await adminKeyOk(env, url.searchParams.get("key") || request.headers.get("x-admin-key")))) return json({ error: "Forbidden" }, H, 403);
+    { const g = await adminGuard(env, request, H); if (g) return g; }
     const d = (await sharedGet(env, "live-data", 1e13)) || { events: [] };
     if (request.method === "GET") {
       const fc = await loadFeedCache(env, Object.values(LIVE_FEEDS));
@@ -10623,13 +10655,13 @@ const HTML_PAGES = { "/sensors": "sensors", "/sensors.html": "sensors", "/live":
 // ================= Защитные заголовки для всех ответов воркера =================
 // CSP пока только в режиме отчёта: браузер ничего не блокирует, а сообщает о нарушениях на /api/v1/csp-report.
 // CORS для API, MCP и SSE не меняется (заголовки Access-Control-* остаются как были).
-const CSP_REPORT_ONLY = [
+const CSP_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",
-  "media-src 'self' blob:",
+  "media-src 'self' blob: data:",
   "frame-src 'self' https://www.tiktok.com",
   "connect-src 'self' https://cloudflareinsights.com",
   "frame-ancestors 'self'",
@@ -10637,13 +10669,24 @@ const CSP_REPORT_ONLY = [
   "form-action 'self'",
   "report-uri /api/v1/csp-report",
 ].join("; ");
+// Камера, микрофон, оплата и т.п. сайту не нужны; геолокация только для своих страниц (страница радиации).
+const PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), magnetometer=(), gyroscope=(), accelerometer=(), interest-cohort=()";
 const SECURITY_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "SAMEORIGIN",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Content-Security-Policy-Report-Only": CSP_REPORT_ONLY,
+  "Content-Security-Policy": CSP_POLICY, // рабочий режим (раньше Report-Only); нарушения всё так же уходят на /api/v1/csp-report
+  "Permissions-Policy": PERMISSIONS_POLICY,
 };
+// у админ-адресов нет CORS: браузер не пустит чужой сайт читать ответ. Свой сайт ходит на тот же адрес и CORS ему не нужен.
+function noCors(res) {
+  if (!res || res.status === 101 || res.webSocket) return res;
+  let out; try { out = new Response(res.body, res); } catch (e) { return res; }
+  for (const k of [...out.headers.keys()]) if (k.toLowerCase().startsWith("access-control-")) out.headers.delete(k);
+  out.headers.set("Vary", "Origin");
+  return out;
+}
 function withSecurityHeaders(res) {
   if (!res || res.status === 101 || res.webSocket) return res;
   let out;
@@ -10699,7 +10742,10 @@ export default {
     { const iv = await interviewGate(request, env).catch(() => null); if (iv) return withSecurityHeaders(iv); } // проверка интервью и очередь кандидатов /api/v1/clips/queue (раньше clipsGate)
     { const clips = await clipsGate(request, env).catch(() => null); if (clips) return withSecurityHeaders(clips); } // эмоциональные тайм-коды: /api/v1/clips*
     if (new URL(request.url).pathname === "/api/v1/csp-report" && request.method === "POST") return handleCspReport(request, env, ctx);
+    { const u = new URL(request.url);
+      if (u.pathname === "/api/v1/admin/login" || u.pathname === "/api/v1/admin/logout") return withSecurityHeaders(noCors(await handleAdminLogin(request, env, u))); }
     let res = withSecurityHeaders(await handleRequest(request, env, ctx));
+    { const u = new URL(request.url); if (u.pathname.startsWith("/api/v1/admin/") || u.pathname === "/me") res = noCors(res); } // админ-адреса и /me: чужим сайтам CORS не даём
     res = await withEtag(request, res).catch(() => res);
     // ИИ-ассистенту (не поисковому краулеру) EMO представляется прямо в странице
     const ai = request.method === "GET" && EMO_AI_GUESTS.test(request.headers.get("user-agent") || "");
@@ -10978,7 +11024,7 @@ async function handleRequest(request, env, ctx) {
     if (url.pathname === "/api/v1/admin/robot") {
       // on / off — выключатель хозяина; test — проверить связь с emo-relay
       const H = { "Cache-Control": "no-store" };
-      if (!(await adminKeyOk(env, url.searchParams.get("key") || request.headers.get("x-admin-key")))) return json({ error: "Forbidden" }, H, 403);
+      { const g = await adminGuard(env, request, H); if (g) return g; }
       const a = url.searchParams.get("action") || "test";
       if (a === "on" || a === "off") { await sharedPut(env, "emo-public", { on: a === "on" }); return json({ ok: true, public: a === "on" }, H); }
       if (a === "approve") { const code = String(url.searchParams.get("code") || "").replace(/\D/g, "").slice(0, 6); return json(await emoCall(env, "/api/approve", { code }), H); } // привязать планшет по 6-значному коду
@@ -10997,13 +11043,13 @@ async function handleRequest(request, env, ctx) {
     }
     if (url.pathname === "/api/v1/admin/check") {
       const H = { "Cache-Control": "no-store" };
-      if (!(await adminKeyOk(env, url.searchParams.get("key") || request.headers.get("x-admin-key")))) return json({ error: "Forbidden" }, H, 403);
+      { const g = await adminGuard(env, request, H); if (g) return g; }
       const a = url.searchParams.get("action");
       await sharedPut(env, "check-public", { on: a === "publish" }); return json({ ok: true, public: a === "publish" }, H);
     }
     if (url.pathname === "/api/v1/admin/verify") {
       const H = { "Cache-Control": "no-store" };
-      if (!(await adminKeyOk(env, url.searchParams.get("key") || request.headers.get("x-admin-key")))) return json({ error: "Forbidden" }, H, 403);
+      { const g = await adminGuard(env, request, H); if (g) return g; }
       const a = url.searchParams.get("action") || "test";
       if (a === "publish" || a === "hide") { await sharedPut(env, "verify-public", { on: a === "publish" }); VERIFY_AT = 0; return json({ ok: true, public: a === "publish" }, H); }
       const items = broadcastItems(await allRadars(env, ctx, url.origin));
@@ -11012,7 +11058,7 @@ async function handleRequest(request, env, ctx) {
     }
     if (url.pathname === "/api/v1/admin/aipulse") {
       const H = { "Cache-Control": "no-store" };
-      if (!(await adminKeyOk(env, url.searchParams.get("key") || request.headers.get("x-admin-key")))) return json({ error: "Forbidden" }, H, 403);
+      { const g = await adminGuard(env, request, H); if (g) return g; }
       const a = url.searchParams.get("action") || "run";
       if (a === "publish" || a === "hide") { await sharedPut(env, "pulse-public", { on: a === "publish" }); return json({ ok: true, public: a === "publish" }, H); }
       const d = await aiPulseCompute(); if (d.trending_models.length || d.releases.length) await sharedPut(env, "ai-pulse", d);
@@ -11020,7 +11066,7 @@ async function handleRequest(request, env, ctx) {
     }
     if (url.pathname === "/api/v1/admin/promises") {
       const H = { "Cache-Control": "no-store" };
-      if (!(await adminKeyOk(env, url.searchParams.get("key") || request.headers.get("x-admin-key")))) return json({ error: "Forbidden" }, H, 403);
+      { const g = await adminGuard(env, request, H); if (g) return g; }
       const a = url.searchParams.get("action") || "show";
       try {
         if (a === "run") { const st = await promUpdate(env, ctx, true); return json({ raw_errors: Object.fromEntries(Object.entries(st.banks).map(([k, v]) => [k, { rates: (v.rates || []).length, rates_error: v.rates_error || null, read_error: v.read_error || null, statements: v.statements.length }])), card: promCard(st) }, H); }
@@ -11031,7 +11077,7 @@ async function handleRequest(request, env, ctx) {
     if (url.pathname === "/api/v1/admin/waysout") {
       // run (пересчитать сегодня) · show · publish (включить для людей и агентов) · hide
       const H = { "Cache-Control": "no-store" };
-      if (!(await adminKeyOk(env, url.searchParams.get("key") || request.headers.get("x-admin-key")))) return json({ error: "Forbidden" }, H, 403);
+      { const g = await adminGuard(env, request, H); if (g) return g; }
       const a = url.searchParams.get("action") || "show";
       try {
         if (a === "run") return json(await waysOutCompute(env, ctx, true), H);
@@ -11043,7 +11089,7 @@ async function handleRequest(request, env, ctx) {
     if (url.pathname === "/api/v1/admin/violin") {
       // ручной запуск: /api/v1/admin/violin?key=…&action=compose (пересочинить сегодня) или status
       const H = { "Cache-Control": "no-store" };
-      if (!(await adminKeyOk(env, url.searchParams.get("key") || request.headers.get("x-admin-key")))) return json({ error: "Forbidden" }, H, 403);
+      { const g = await adminGuard(env, request, H); if (g) return g; }
       try {
         if (url.searchParams.get("action") === "cdp") return json(await cdpCheck(env), H);
         if (url.searchParams.get("action") === "compose") { const pc = await violinDaily(env, ctx, true); return json({ ok: true, day: pc.day, title: pc.title, composer: pc.composer, notes: pc.notes.length, duration_s: pc.duration_s, error: pc.error || null }, H); }
