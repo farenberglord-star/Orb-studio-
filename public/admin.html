@@ -30,16 +30,14 @@ h1{font-size:20px;letter-spacing:.06em;margin:4px 0 12px}
   <div id="list"><p class="empty">Загрузка…</p></div>
 </div>
 <script>
-// Закрытая страница: работает только с ключом в адресе (?key=...). Текст вопросов показывается как обычный текст.
-const key=new URLSearchParams(location.search).get('key')||'';
+// Закрытая страница: вход через /me (ключ вводится в форме, сессия в cookie). Ключ в адресе не принимается. Текст вопросов показывается как обычный текст.
+const LOGIN='<p class="err">Нужен вход: <a href="/me?next=/admin" style="color:#6fe6ff">открыть форму входа</a>.</p>';
 const ST={new:'Новые',picked:'Взяты в выпуск',answered:'Отвечены',rejected:'Отклонены'};
 let cur='new';
 const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 async function load(){
   const list=document.getElementById('list');
-  if(!key){list.innerHTML='<p class="err">Нужен ключ в адресе страницы.</p>';return;}
-  const r=await fetch('/api/v1/admin/questions?status='+cur+'&key='+encodeURIComponent(key));
-  if(r.status===403){list.innerHTML='<p class="err">Неверный ключ.</p>';return;}
+  const r=await fetch('/api/v1/admin/questions?status='+cur);if(r.status===403){list.innerHTML=LOGIN;return;}
   const d=await r.json();const cnt=Object.fromEntries((d.counts||[]).map(x=>[x.status,x.n]));
   document.getElementById('tabs').innerHTML=Object.entries(ST).map(([k,v])=>`<button class="${k===cur?'on':''}" data-tab="${k}">${v} · ${cnt[k]||0}</button>`).join('');
   if(!d.questions.length){list.innerHTML='<p class="empty">Пусто.</p>';return;}
@@ -51,7 +49,7 @@ document.addEventListener('click',async e=>{
   const t=e.target.dataset.tab;if(t){cur=t;load();return;}
   const id=e.target.dataset.id,st=e.target.dataset.st;if(!id)return;
   e.target.disabled=true;
-  await fetch('/api/v1/admin/questions/'+id+'?key='+encodeURIComponent(key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({status:st})});
+  await fetch('/api/v1/admin/questions/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({status:st})});
   load();
 });
 load();
@@ -66,19 +64,17 @@ load();
 <script>
 // Развязки: одобрить или отклонить присланные заметки, поставить итог делу. Тексты показываются как обычный текст.
 (function(){
-const key=new URLSearchParams(location.search).get('key')||'';
 const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 async function load(){
-  if(!key)return;
-  const r=await fetch('/api/v1/admin/followups?key='+encodeURIComponent(key));if(!r.ok){document.getElementById('fuNotes').innerHTML='<p class="err">Нет доступа.</p>';return;}
+  const r=await fetch('/api/v1/admin/followups');if(!r.ok){document.getElementById('fuNotes').innerHTML='<p class="err">Нет доступа.</p>';return;}
   const d=await r.json();
   document.getElementById('fuNotes').innerHTML=d.pending_notes.length?d.pending_notes.map(n=>`<div class="q"><div class="meta">${esc(new Date(n.at).toLocaleString('ru-RU'))} · ${n.source==='agent'?'🤖':'👤'} ${esc(n.by)} · к делу: ${esc(n.story)}</div><div class="txt">${esc(n.text)}${n.link?'\n'+esc(n.link):''}</div><div class="act"><button class="pick" data-note="${n.id}" data-st="approved">Одобрить</button><button class="rej" data-note="${n.id}" data-st="rejected">Отклонить</button></div></div>`).join(''):'<p class="empty">Новых развязок нет.</p>';
   document.getElementById('fuItems').innerHTML=d.items.length?d.items.map(x=>`<div class="q"><div class="meta">${esc(x.radar)} · ${esc(x.day)} · 👤 ${x.votes.human.confirmed}/${x.votes.human.not}/${x.votes.human.unclear} · 🤖 ${x.votes.agent.confirmed}/${x.votes.agent.not}/${x.votes.agent.unclear} (да/нет/неясно)</div><div class="txt">${esc(x.headline)}</div><div class="act"><button class="pick" data-fu="${x.id}" data-v="confirmed">Подтвердилось</button><button class="rej" data-fu="${x.id}" data-v="not">Не подтвердилось</button><button data-fu="${x.id}" data-v="unclear">Неясно</button></div></div>`).join(''):'<p class="empty">Нет дел без итога.</p>';
 }
 document.addEventListener('click',async e=>{
   const n=e.target.dataset.note,f=e.target.dataset.fu;if(!n&&!f)return;e.target.disabled=true;
-  if(n)await fetch('/api/v1/admin/followups/notes/'+n+'?key='+encodeURIComponent(key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({status:e.target.dataset.st})});
-  if(f){const note=prompt('Короткое пояснение к итогу (можно оставить пустым)')||'';await fetch('/api/v1/admin/followups/'+f+'?key='+encodeURIComponent(key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({verdict:e.target.dataset.v,note})});}
+  if(n)await fetch('/api/v1/admin/followups/notes/'+n,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({status:e.target.dataset.st})});
+  if(f){const note=prompt('Короткое пояснение к итогу (можно оставить пустым)')||'';await fetch('/api/v1/admin/followups/'+f,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({verdict:e.target.dataset.v,note})});}
   load();
 });
 load();
