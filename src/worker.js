@@ -422,7 +422,7 @@ async function fetchFeed(url, env, fc) {
     if (items.length) { if (st) st.ok++; if (pu) pu.ok++; fc.writes.push([k, items]); if (fc.backoff && fc.backoff[url]) { delete fc.backoff[url]; fc.backoffChanged = true; } return items; }
     if (st) st[out.reason || "empty"]++; if (pu) pu[out.reason || "empty"] = (pu[out.reason || "empty"] || 0) + 1;
     if (fc.backoff) { const n = ((fc.backoff[url] && fc.backoff[url].n) || 0) + 1; fc.backoff[url] = { n, until: Date.now() + feedBackoffMs(n) }; fc.backoffChanged = true; }
-  } else if (resting) { if (st) st.skipped++; const pu = fc.per && (fc.per.get(url) || fc.per.set(url, { ok: 0, timeout: 0, http: 0, empty: 0, error: 0, skipped: 0 }).get(url)); if (pu) pu.skipped++; }
+  } else if (resting) { /* пауза — не «пропуск по лимиту»: в st.skipped не считаем, иначе «Клейнрок» видит ложную перегрузку */ const pu = fc.per && (fc.per.get(url) || fc.per.set(url, { ok: 0, timeout: 0, http: 0, empty: 0, error: 0, skipped: 0 }).get(url)); if (pu) pu.skipped++; }
   else { if (st) st.skipped++; const pu = fc.per && (fc.per.get(url) || fc.per.set(url, { ok: 0, timeout: 0, http: 0, empty: 0, error: 0, skipped: 0 }).get(url)); if (pu) pu.skipped++; }
   const old = c && Date.now() - c.ts < 48 * 3600e3;
   if (st) { if (old) st.stale++; else st.none++; }
