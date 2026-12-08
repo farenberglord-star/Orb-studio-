@@ -17111,8 +17111,9 @@ export const CRYSTALS = [
 },
 "rule": "Say which step the agent did by number and which needs a person to judge; do not let one model do both.",
 "needs": {
-"code": "needs_idea",
-"note": "which steps the agent does by number and which it hands to a person; bridge human_or_agent_step; rule without number"
+"code": "covered",
+"note": "the Baltic GPS sensor (/api/v1/gps-jam) hands satellite-position steps to a person or a second source when interference is raised; bridge gps_trust; also human_or_agent_step",
+"covered_by": "gps_jam"
 }
 },
 {

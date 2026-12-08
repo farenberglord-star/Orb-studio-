@@ -1,0 +1,56 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { parseGpsAircraft, mergeAircraft, sampleOf, appendSample, gpsJamReport, GPSJAM_THRESHOLDS as T } from "../src/gps-jam.js";
+
+const ac = (hex, nac_p, extra = {}) => ({ hex, lat: 56, lon: 20, alt_baro: 35000, nac_p, ...extra });
+const NOW = Date.parse("2026-12-08T12:00:00Z");
+const hist = (n, share, total = 40) => Array.from({ length: n }, (_, i) => ({ t: NOW - (n - i) * 36e5, n: total, bad: Math.round(total * share) }));
+
+test("parser keeps only airborne aircraft inside the Baltic box that report NACp; no field is not zero", () => {
+  const r = parseGpsAircraft({ ac: [ac("a1", 9), ac("a2", 5), ac("a3", undefined), ac("a4", 9, { alt_baro: "ground" }), ac("a5", 9, { alt_baro: 300 }), ac("a6", 9, { lat: 40 }), ac("a1", 9)] });
+  assert.deepEqual(r.map((x) => x.hex), ["a1", "a2"]);
+  assert.deepEqual(parseGpsAircraft(null), []);
+});
+test("overlapping circles count one aircraft once; sample counts degraded as NACp <= 7", () => {
+  const m = mergeAircraft([[{ hex: "a", nacp: 9 }, { hex: "b", nacp: 7 }], [{ hex: "b", nacp: 7 }, { hex: "c", nacp: 8 }]]);
+  assert.equal(m.length, 3); assert.deepEqual(sampleOf(m, NOW), { t: NOW, n: 3, bad: 1 });
+});
+test("history is appended at most once per 55 minutes, never with too few aircraft, and capped", () => {
+  let h = appendSample([], { t: NOW, n: 30, bad: 3 }); assert.equal(h.length, 1);
+  h = appendSample(h, { t: NOW + 10 * 60e3, n: 30, bad: 9 }); assert.equal(h.length, 1);
+  h = appendSample(h, { t: NOW + 60 * 60e3, n: 5, bad: 5 }); assert.equal(h.length, 1);
+  h = appendSample(h, { t: NOW + 60 * 60e3, n: 30, bad: 3 }); assert.equal(h.length, 2);
+  assert.equal(appendSample(hist(T.window_samples, 0.1), { t: NOW + 1e9, n: 30, bad: 3 }).length, T.window_samples);
+});
+test("too few aircraft → no_signal (null level, not zero)", () => {
+  const r = gpsJamReport({ sample: { t: NOW, n: 4, bad: 0 }, history: hist(400, 0.1), now: NOW });
+  assert.equal(r.status, "no_signal"); assert.equal(r.level, null);
+});
+test("short history → collecting, no verdict even when the share is high", () => {
+  const r = gpsJamReport({ sample: { t: NOW, n: 40, bad: 30 }, history: hist(100, 0.1), now: NOW });
+  assert.equal(r.status, "collecting"); assert.equal(r.level, null); assert.equal(r.share_now_pct, 75);
+});
+test("verdicts against the own median: normal, raised, strong", () => {
+  const h = hist(T.min_samples + T.skip_last + 10, 0.1);
+  assert.equal(gpsJamReport({ sample: { t: NOW, n: 40, bad: 5 }, history: h, now: NOW }).level, "normal");
+  const raised = gpsJamReport({ sample: { t: NOW, n: 40, bad: 10 }, history: h, now: NOW });
+  assert.equal(raised.level, "raised"); assert.equal(raised.baseline_pct, 10);
+  assert.equal(gpsJamReport({ sample: { t: NOW, n: 40, bad: 16 }, history: h, now: NOW }).level, "strong");
+});
+test("the last hours of the window do not feed the baseline (a long event must not hide itself)", () => {
+  const h = hist(T.min_samples + 20, 0.1); for (let i = 0; i < 3; i++) h[h.length - 1 - i].bad = 36;
+  assert.equal(gpsJamReport({ sample: { t: NOW, n: 40, bad: 36 }, history: h, now: NOW }).level, "strong");
+});
+test("wording: indicator only, no cause or forecast, agent rule present", () => {
+  const r = gpsJamReport({ sample: { t: NOW, n: 40, bad: 4 }, history: hist(T.min_samples + 10, 0.1), now: NOW });
+  assert.match(r.note, /not its cause, not a forecast/); assert.match(r.agent_rule, /second source/);
+  assert.doesNotMatch(JSON.stringify(r), /\b(buy now|sell now|attack|war)\b/i);
+});
+test("wired: route, tool, announcement and key stay in the Worker and docs", () => {
+  const w = readFileSync("src/worker.js", "utf8");
+  for (const s of ['"/api/v1/gps-jam"', "get_gps_jam", "value_gps_jam", "gpsJamNow"]) assert.ok(w.includes(s), s);
+  assert.ok(readFileSync("public/llms.txt", "utf8").includes("get_gps_jam"));
+  assert.ok(readFileSync("public/.well-known/agent.json", "utf8").includes("/api/v1/gps-jam"));
+  assert.ok(readFileSync("src/crystal_bridges.js", "utf8").includes("gps_trust"));
+});
