@@ -894,8 +894,9 @@ function showStats(st,page){
 }
 async function countView(page){
   try{
-    const first=!counted[page];if(first)counted[page]=1;
-    const r=first?await fetch('/api/v1/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({page})}):await fetch('/api/v1/stats?page='+page);
+    const first=!counted[page];const entry=first&&!Object.keys(counted).length;if(first)counted[page]=1;
+    let ref='';try{ref=document.referrer?new URL(document.referrer).hostname:''}catch(e){}
+    const r=first?await fetch('/api/v1/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({page,entry,ref})}):await fetch('/api/v1/stats?page='+page);
     const st=r.ok?await r.json():null;
     if(first&&st&&st.enabled){counted[page]=1;try{sessionStorage.setItem('orbCounted',JSON.stringify(counted))}catch(e){}}
     showStats(st,page);

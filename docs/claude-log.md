@@ -787,3 +787,6 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Мостик `gps_trust` (fitts_pm + jeffs_jgh, зона one_model, статус sensor, number указан). Карточка fitts_pm теперь covered. Страница датчика на /tools/scientists (TASK_TITLE и AGENT_ONLY в tools/honour_pages.py).
 - Правило агенту: при raised/strong не давать агенту решать в одиночку шаг, зависящий от спутникового места в регионе; второй источник или человек. Не причина, не прогноз, не про стороны.
 - Тесты: test/gps-jam.test.mjs (9), `node --test`: 830 pass, 2 fail (старые, scripts/x402-buy: нет viem).
+
+## 08.12.2026 — откуда приходят люди
+- `src/referrer.js` (метка источника из hostname referrer: google, bing, x, tiktok, direct, other; свои переходы не считаются), `hits.kind=ref`; `/api/v1/stats` отдаёт `visits_from_today` и `visits_from_7d`. Клиент (три главные) шлёт `entry` и `ref` только при первом заходе за сессию. Никаких адресов и привязки к человеку. Данные пойдут только с момента выкладки.
