@@ -40,6 +40,7 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 <p>1. Раз в 6 минут шлюз берёт свежие замеры из открытых источников: PEGELONLINE (WSV) для Эльбы и Рейна, Autobahn GmbH для тоннеля.</p>
 <p>2. У каждого датчика два порога: <b style="color:var(--hot)">тревога</b> и <b style="color:var(--up)">отбой</b>. Между ними состояние не меняется.</p>
 <p>3. Сообщение появляется только при настоящем переходе: «тревога началась» или «тревога закончилась». Уверенность падает, если данные старые; забытая тревога сама снимается по сроку жизни.</p>
+<p>Кроме тревог шлюз следит за здоровьем самих приборов: число застыло (прибор завис), прибор замолчал, показания начали дрожать ещё до тревоги, замер пришёл с опозданием. Такой датчик не поднимает тревогу, а честно говорит «не доверяйте мне сейчас».</p>
 <p class="dim small">Пороги — рабочие допущения Orb Studio, а не официальные предупреждения. Для штормового нагона смотрите BSH, для пробок — радио и навигатор.</p></section>
 <section class="card"><h2>Для ИИ-агентов</h2><p>MCP: <code>get_active_anomalies</code>, <code>get_sensor_bridge_summary</code>, ресурс <code>sensor://state/summary</code>. JSON: <a href="/api/v1/sensor-bridge">/api/v1/sensor-bridge</a>, по району карты: <code>?h3=&lt;ячейка&gt;</code>.</p></section>
 <footer class="dim small" id="foot">Источники: PEGELONLINE, Wasserstraßen- und Schifffahrtsverwaltung des Bundes; Autobahn GmbH des Bundes (открытые данные).</footer>
@@ -48,6 +49,8 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 const RU = { "elbe-st-pauli": ["Эльба · Гамбург, Санкт-Паули", "относительно обычного уровня прилива", "Штормовой нагон начинается от +150 см"], "elbe-cuxhaven": ["Эльба · Куксхафен", "относительно обычного уровня прилива", "Нагон приходит в Гамбург примерно через 4 часа"], "rhine-kaub": ["Рейн · Кауб", "уровень у поста", "При 80 см и ниже баржи идут недогруженными"], "a7-elbtunnel": ["A7 · Эльбский тоннель", "задержка в пробке", "Тревога от 30 минут задержки"] };
 const fmtT = (s) => s ? new Date(s).toLocaleString("ru-RU", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const HEALTH = { OK: '<span style="color:var(--up)">● прибор живой</span>', ZOMBIE_STALE: '<span style="color:var(--hot)">● число застыло — похоже, прибор завис, не доверяем</span>', SILENCE_ANOMALY: '<span style="color:var(--hot)">● прибор молчит — «нет данных», а не «спокойно»</span>' };
+const EV = { RECOVERY: ["Отбой", "var(--up)"], CRITICAL_TRANSITION: ["Тревога", "var(--hot)"], ZOMBIE_STALE: ["Прибор завис", "var(--hot)"], SILENCE_ANOMALY: ["Прибор молчит", "var(--hot)"], PRE_FAILURE_TREMOR: ["Прибор дрожит", "#e0a030"], LATE_OUT_OF_ORDER: ["Опоздавший замер", "var(--dim)"] };
 function card(s) {
   const [title, what, hint] = RU[s.sensor_id] || [s.name, "", ""], th = s.thresholds || {}, low = th.direction === "low";
   const lo = low ? Math.min(th.trigger, s.value ?? th.trigger) - 40 : Math.min(th.reset, s.value ?? 0) - 60, hi = low ? Math.max(th.reset, s.value ?? th.reset) + 60 : Math.max(th.trigger, s.value ?? 0) + 60;
@@ -58,13 +61,14 @@ function card(s) {
   <div class="v">${s.value == null ? "–" : sign + s.value} <span class="u">${esc(s.unit || "")} · ${esc(what)}</span></div>
   <div class="bar"><div class="fill" style="width:${s.value == null ? 0 : pos(s.value)}%"></div>
    <div class="mark mt" style="left:${pos(th.trigger)}%"><span>тревога ${th.trigger}</span></div><div class="mark mr" style="left:${pos(th.reset)}%"><span>отбой ${th.reset}</span></div></div>
-  <div class="dim small">${esc(hint)} · замер ${fmtT(s.at_utc)}</div></div>`;
+  <div class="dim small">${esc(hint)} · замер ${fmtT(s.at_utc)}</div>
+  <div class="small" style="margin-top:4px">${HEALTH[s.health] || HEALTH.OK}${s.confidence != null ? ` · доверие ${Math.round(s.confidence * 100)} %` : ""}${s.clock_skew_s > 3600 ? " · данные пришли с опозданием" : ""}</div></div>`;
 }
 fetch("/api/v1/sensor-bridge").then((r) => r.json()).then((d) => {
   const n = d.active_triggers || 0;
   document.getElementById("summary").innerHTML = `<h2>Сейчас</h2><p style="font-size:18px">${n ? `<b style="color:var(--hot)">Активных тревог: ${n}</b>` : `<b style="color:var(--up)">Тревог нет</b>, все ${d.sensors_tracked} датчика в норме`}.</p><p class="dim small">Сводка: ${fmtT(d.generated_utc)} · замеров принято: ${d.stats ? d.stats.ingested : "–"}</p>`;
   document.getElementById("sensors").innerHTML = (d.sensors || []).map(card).join("");
-  if ((d.recent_events || []).length) document.getElementById("events").innerHTML = d.recent_events.map((e) => `<div class="ev"><b style="color:${e.event === "RECOVERY" ? "var(--up)" : "var(--hot)"}">${e.event === "RECOVERY" ? "Отбой" : "Тревога"}</b> · ${esc((RU[e.sensor_id] || [e.name])[0])} · ${e.state.current_value} ${esc(e.state.unit)} · ${fmtT(e.timestamp_utc)}<div class="dim small">${esc(e.implication)}</div></div>`).join("");
+  if ((d.recent_events || []).length) document.getElementById("events").innerHTML = d.recent_events.map((e) => `<div class="ev"><b style="color:${(EV[e.event] || EV.CRITICAL_TRANSITION)[1]}">${(EV[e.event] || EV.CRITICAL_TRANSITION)[0]}</b> · ${esc((RU[e.sensor_id] || [e.name])[0])} · ${e.state.current_value} ${esc(e.state.unit)} · ${fmtT(e.timestamp_utc)}<div class="dim small">${esc(e.implication)}</div></div>`).join("");
 }).catch(() => { document.getElementById("summary").innerHTML = `<p class="dim">Показания сейчас не загрузились. Попробуйте обновить страницу.</p>`; });
 </script>
 </body>

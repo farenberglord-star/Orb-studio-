@@ -13,19 +13,19 @@ export const SB_METRICS = {
   surge_hh: { unit: "cm", metric: "water_above_mean_high", direction: "high", trigger: 150, reset: 120, ttl_seconds: 3 * 3600, max_age_seconds: 1800, min_dwell: 2, h3_resolution: 8,
     implication: "Elbe at Hamburg St. Pauli 1.5 m+ above mean high water: by the BSH definition that is storm-surge level; low quays (Fischmarkt) can flood.",
     recommended_action: "Say it is a measurement, not a warning; point to the official BSH storm-surge service; avoid the Fischmarkt and low quays.",
-    source: "PEGELONLINE (WSV), current level minus the station's mean high water" },
+    source: "PEGELONLINE (WSV), current level minus the station's mean high water", modality: "water_level", noise: true, max_static_s: 3600, max_skew_s: 3600, tremor_floor: 9 },
   surge_cux: { unit: "cm", metric: "water_above_mean_high", direction: "high", trigger: 150, reset: 120, ttl_seconds: 3 * 3600, max_age_seconds: 1800, min_dwell: 2, h3_resolution: 8,
     implication: "Elbe mouth at Cuxhaven 1.5 m+ above mean high water: storm-surge level arrives in Hamburg about 4 hours later.",
     recommended_action: "Watch St. Pauli over the next hours; refer to the official BSH storm-surge service.",
-    source: "PEGELONLINE (WSV), current level minus the station's mean high water" },
+    source: "PEGELONLINE (WSV), current level minus the station's mean high water", modality: "water_level", noise: true, max_static_s: 3600, max_skew_s: 3600, tremor_floor: 9 },
   rhine_kaub_low: { unit: "cm", metric: "water_level", direction: "low", trigger: 80, reset: 100, ttl_seconds: 6 * 3600, max_age_seconds: 3600, min_dwell: 2, h3_resolution: 8,
     implication: "Rhine at Kaub at 80 cm or lower: barges must sail partly loaded, freight on the Rhine gets dearer.",
     recommended_action: "Mention shipping limits on the middle Rhine; it is a gauge reading, not a closure.",
-    source: "PEGELONLINE (WSV), Kaub gauge" },
+    source: "PEGELONLINE (WSV), Kaub gauge", modality: "water_level", noise: true, max_static_s: 6 * 3600, max_skew_s: 3600, tremor_floor: 4 },
   elbtunnel_delay: { unit: "min", metric: "jam_delay", direction: "high", trigger: 30, reset: 10, ttl_seconds: 2 * 3600, max_age_seconds: 1200, min_dwell: 1, h3_resolution: 8,
     implication: "Jam at the Elbtunnel (A7) with 30+ minutes delay.",
     recommended_action: "Suggest leaving earlier or another crossing; check /de/vor-der-fahrt-hamburg.",
-    source: "Autobahn GmbH (open data), longest delay in reports naming the Elbtunnel" },
+    source: "Autobahn GmbH (open data), longest delay in reports naming the Elbtunnel", modality: "traffic_delay", noise: false, max_static_s: null, max_skew_s: 1800, tremor_floor: null },
 };
 export const SB_SENSORS = {
   "elbe-st-pauli": { metric: "surge_hh", lat: 53.5458, lon: 9.9706, name: "Hamburg St. Pauli (Elbe)" },
@@ -44,63 +44,150 @@ export const iso = (d) => new Date(d).toISOString();
 export const freshness = (ageS, halfLifeS) => Math.round(Math.exp(-Math.LN2 * Math.max(0, ageS) / Math.max(1e-9, halfLifeS)) * 1000) / 1000;
 const r6 = (x) => Math.round(x * 1e6) / 1e6;
 
-export function emptyState() { return { sensors: {}, active: {}, stats: { ingested: 0, ignored_out_of_order: 0, transitions: 0 }, events: [] }; }
+export function emptyState() { return { sensors: {}, active: {}, stats: { ingested: 0, ignored_out_of_order: 0, duplicates: 0, transitions: 0 }, events: [] }; }
 
-function envelope(st, cfg, kind, nowMs) {
-  const crit = kind === "CRITICAL_TRANSITION";
-  return { event: kind, sensor_id: st.sensor_id, name: st.name, h3_index: st.h3_index, timestamp_utc: iso(st.last_ts), ttl_seconds: cfg.ttl_seconds,
-    state: { status: st.status, metric: cfg.metric, current_value: st.last_value, delta: r6(st.delta), rate_per_s: r6(st.rate_per_s), unit: cfg.unit },
-    implication: crit ? cfg.implication : `${cfg.metric} back ${cfg.direction === "low" ? "above" : "below"} ${cfg.reset} ${cfg.unit}.`,
-    confidence: Math.round(freshness((nowMs - st.last_ts) / 1000, cfg.max_age_seconds) * (st.quality ?? 1) * 1000) / 1000,
-    recommended_action: crit ? cfg.recommended_action : "Close the incident; keep watching the trend.",
-    thresholds: { direction: cfg.direction, trigger: cfg.trigger, reset: cfg.reset }, source: cfg.source };
+// ---------- Cognitive Sensor Core: детекторы здоровья датчика (v2) ----------
+export const CORE = { allowed_lateness_s: 15 * 60, history: 40, silence_factor: 3, tremor_k: 1.0, tremor_window: 8, skew_penalty: 0.5 };
+const COST = { CRITICAL_TRANSITION: ["HIGH", 600], RECOVERY: ["MEDIUM", 600], SILENCE_ANOMALY: ["LOW", 3600], ZOMBIE_STALE: ["MEDIUM", 6 * 3600], PRE_FAILURE_TREMOR: ["LOW", 3 * 3600], LATE_OUT_OF_ORDER: ["LOW", 3600], CALIBRATION_DRIFT: ["MEDIUM", 3600] };
+const ACTION = { CRITICAL_TRANSITION: "NOTIFY_OPERATOR", RECOVERY: "NONE", SILENCE_ANOMALY: "RECHECK_CROSS_MODALITY", ZOMBIE_STALE: "SUPPRESS_SENSOR", PRE_FAILURE_TREMOR: "RECHECK_CROSS_MODALITY", LATE_OUT_OF_ORDER: "NONE", CALIBRATION_DRIFT: "RECHECK_CROSS_MODALITY" };
+const variance = (a) => { if (a.length < 2) return 0; const m = a.reduce((x, y) => x + y, 0) / a.length; return a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1); };
+const median = (a) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
+const uuid = () => (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => ((Math.random() * 16) | 0).toString(16)));
+
+// Скорость роста дисперсии вторых разностей (у прилива они плавные, дрожь прибора их раскачивает)
+export function tremorRatio(values, w = CORE.tremor_window, floor = 0) {
+  const d2 = []; for (let i = 2; i < values.length; i++) d2.push(values[i] - 2 * values[i - 1] + values[i - 2]);
+  if (d2.length < 2 * w) return null;
+  const now = variance(d2.slice(-w)), before = variance(d2.slice(-2 * w, -w));
+  return { now, before, ratio: now / Math.max(before, floor || 1e-9) };
+}
+function confidenceOf(st, cfg, nowMs) {
+  const age = (nowMs - st.last_ts) / 1000;
+  let c = freshness(age, cfg.max_age_seconds) * (st.quality ?? 1);
+  if (st.skew_s != null && cfg.max_skew_s && st.skew_s > cfg.max_skew_s) c *= CORE.skew_penalty;   // часы источника отстают
+  if (st.health === "ZOMBIE_STALE") c *= 0.1;
+  return Math.round(c * 1000) / 1000;
+}
+function envelope(st, cfg, kind, nowMs, extra = {}) {
+  const crit = kind === "CRITICAL_TRANSITION", [cost, cooldown] = COST[kind] || ["LOW", 600];
+  const imp = { CRITICAL_TRANSITION: cfg.implication, RECOVERY: `${cfg.metric} back ${cfg.direction === "low" ? "above" : "below"} ${cfg.reset} ${cfg.unit}.`,
+    SILENCE_ANOMALY: `No new reading for ${extra.silent_min} min, about ${extra.missed} expected readings missing: say "no data", not "calm".`,
+    ZOMBIE_STALE: `Value has not changed at all for ${extra.static_min} min, though this kind of gauge always moves a little: the feed is probably frozen; do not rely on it.`,
+    PRE_FAILURE_TREMOR: `Value still inside the thresholds, but its jitter grew ${extra.growth_pct}% against the previous window: an early sign of an unstable gauge or feed.`,
+    LATE_OUT_OF_ORDER: `A reading arrived ${extra.late_min} min after newer ones; kept for history only, it triggers nothing.`,
+    CALIBRATION_DRIFT: extra.text || "Neighbouring sensors disagree." }[kind];
+  return { envelope_version: "2.0", event_id: uuid(), event: kind, signal_type: kind, sensor_id: st.sensor_id, name: st.name, modality: cfg.modality || cfg.metric, h3_index: st.h3_index,
+    event_time_utc: iso(extra.event_ts ?? st.last_ts), timestamp_utc: iso(extra.event_ts ?? st.last_ts), ingest_time_utc: iso(extra.ingest_ts ?? st.last_ingest ?? nowMs), ttl_seconds: cfg.ttl_seconds,
+    state: { status: st.status, health: st.health || "OK", metric: cfg.metric, current_value: st.last_value, delta: r6(st.delta), rate_per_s: r6(st.rate_per_s), unit: cfg.unit },
+    metrics: { current_value: extra.value ?? st.last_value, delta_rate: r6(st.rate_per_s), rolling_variance: r6(st.rolling_variance || 0), variance_growth_ratio: r6(st.variance_growth_ratio ?? 1), unit: cfg.unit },
+    physics_constraint: { transition_cost: cost, cooldown_seconds: cooldown },
+    implication: imp, confidence: confidenceOf(st, cfg, nowMs),
+    recommended_action: ACTION[kind], advice: crit ? cfg.recommended_action : kind === "RECOVERY" ? "Close the incident; keep watching the trend." : null,
+    clock_skew_s: st.skew_s ?? null, thresholds: { direction: cfg.direction, trigger: cfg.trigger, reset: cfg.reset }, source: cfg.source };
+}
+function emit(state, st, cfg, kind, nowMs, extra) {
+  const last = (st.last_signal || {})[kind], cd = (COST[kind] || [0, 600])[1] * 1000;
+  if (kind !== "CRITICAL_TRANSITION" && kind !== "RECOVERY" && last && nowMs - last < cd) return null;   // cooldown
+  (st.last_signal ||= {})[kind] = nowMs;
+  const env = envelope(st, cfg, kind, nowMs, extra);
+  state.events = [env, ...(state.events || [])].slice(0, 40);
+  return env;
 }
 
-// reading: { sensor_id, value, timestamp, quality? }. Возвращает envelope при переходе, иначе null. state меняется на месте.
-export function ingest(state, reading, nowMs = Date.now(), sensors = SB_SENSORS, metrics = SB_METRICS) {
-  const sc = sensors[reading.sensor_id], cfg = sc && metrics[sc.metric];
-  if (!cfg || !Number.isFinite(+reading.value)) return null;
-  const t = toUtc(reading.timestamp); if (!t) return null;
+// reading: { sensor_id, value, timestamp (event time), quality? }; nowMs = ingest time. Возвращает массив конвертов (может быть пустым).
+export function ingestAll(state, reading, nowMs = Date.now(), sensors = SB_SENSORS, metrics = SB_METRICS) {
+  const sc = sensors[reading.sensor_id], cfg = sc && metrics[sc.metric], out = [];
+  if (!cfg || !Number.isFinite(+reading.value)) return out;
+  const t = toUtc(reading.timestamp); if (!t) return out;
   const ts = t.getTime(), v = +reading.value;
-  const st = state.sensors[reading.sensor_id] ||= { sensor_id: reading.sensor_id, name: sc.name, metric: sc.metric, status: "NORMAL", last_value: null, last_ts: null, delta: 0, rate_per_s: 0, pending: 0, quality: 1,
-    h3_index: latLngToCell(sc.lat, sc.lon, cfg.h3_resolution) };
-  if (st.last_ts != null && ts <= st.last_ts) { state.stats.ignored_out_of_order++; return null; }
+  const st = state.sensors[reading.sensor_id] ||= { sensor_id: reading.sensor_id, name: sc.name, metric: sc.metric, status: "NORMAL", health: "OK", last_value: null, last_ts: null, delta: 0, rate_per_s: 0, pending: 0, quality: 1,
+    h3_index: latLngToCell(sc.lat, sc.lon, cfg.h3_resolution), hist: [] };
+  st.hist ||= [];
+  if (st.last_ts != null && ts === st.last_ts) { state.stats.duplicates = (state.stats.duplicates || 0) + 1; return out; }   // тот же замер ещё раз
+  if (st.last_ts != null && ts < st.last_ts) {   // опоздавший: в историю, без триггеров реального времени
+    state.stats.ignored_out_of_order++;
+    if (st.last_ts - ts > CORE.allowed_lateness_s * 1000) { const e = emit(state, st, cfg, "LATE_OUT_OF_ORDER", nowMs, { event_ts: ts, ingest_ts: nowMs, value: v, late_min: Math.round((st.last_ts - ts) / 60e3) }); if (e) out.push(e); }
+    st.hist.push({ t: ts, v, i: nowMs }); st.hist.sort((a, b) => a.t - b.t); st.hist = st.hist.slice(-CORE.history);
+    return out;
+  }
   state.stats.ingested++;
   if (st.last_value != null) { const dt = (ts - st.last_ts) / 1000; st.delta = v - st.last_value; st.rate_per_s = dt > 0 ? st.delta / dt : 0; }
-  st.last_value = v; st.last_ts = ts; st.quality = Math.max(0, Math.min(1, reading.quality ?? 1));
+  st.last_value = v; st.last_ts = ts; st.last_ingest = nowMs; st.quality = Math.max(0, Math.min(1, reading.quality ?? 1));
+  st.skew_s = Math.round((nowMs - ts) / 1000); st.silent_flag = false;
+  st.hist.push({ t: ts, v, i: nowMs }); st.hist = st.hist.slice(-CORE.history);
+  const vals = st.hist.map((h) => h.v);
+  st.rolling_variance = variance(vals.slice(-CORE.tremor_window));
+  // ZOMBIE_STALE: ни малейшего движения дольше max_static_s у прибора, который всегда шумит
+  if (cfg.noise && cfg.max_static_s) {
+    let k = st.hist.length - 1; while (k > 0 && st.hist[k - 1].v === v) k--;
+    const staticS = (ts - st.hist[k].t) / 1000;
+    if (staticS >= cfg.max_static_s && st.hist.length - k >= 3) { if (st.health !== "ZOMBIE_STALE") { st.health = "ZOMBIE_STALE"; const e = emit(state, st, cfg, "ZOMBIE_STALE", nowMs, { static_min: Math.round(staticS / 60) }); if (e) out.push(e); } }
+    else if (st.health === "ZOMBIE_STALE") st.health = "OK";
+  }
+  if (st.health === "ZOMBIE_STALE") return out;   // замороженный датчик исключён из расчётов
+  // Гистерезис (переходы состояния)
   const hi = cfg.direction !== "low";
   const beyond = st.status === "NORMAL" ? (hi ? v >= cfg.trigger : v <= cfg.trigger) : (hi ? v <= cfg.reset : v >= cfg.reset);
   st.pending = beyond ? st.pending + 1 : 0;
-  if (st.pending < cfg.min_dwell) {
-    if (st.status === "CRITICAL" && state.active[st.sensor_id]) state.active[st.sensor_id] = { env: envelope(st, cfg, "CRITICAL_TRANSITION", nowMs), expires: ts + cfg.ttl_seconds * 1000 };
-    return null;
+  if (st.pending >= cfg.min_dwell) {
+    st.pending = 0; st.status = st.status === "NORMAL" ? "CRITICAL" : "NORMAL";
+    const kind = st.status === "CRITICAL" ? "CRITICAL_TRANSITION" : "RECOVERY", env = emit(state, st, cfg, kind, nowMs, {});
+    state.stats.transitions++;
+    if (kind === "CRITICAL_TRANSITION") state.active[st.sensor_id] = { env, expires: ts + cfg.ttl_seconds * 1000 }; else delete state.active[st.sensor_id];
+    out.push(env);
+  } else if (st.status === "CRITICAL" && state.active[st.sensor_id]) state.active[st.sensor_id] = { env: envelope(st, cfg, "CRITICAL_TRANSITION", nowMs, {}), expires: ts + cfg.ttl_seconds * 1000 };
+  // PRE_FAILURE_TREMOR: среднее ещё в норме, а дрожь выросла больше чем на K
+  if (cfg.noise && st.status === "NORMAL") {
+    const tr = tremorRatio(vals, CORE.tremor_window, cfg.tremor_floor);
+    st.variance_growth_ratio = tr ? Math.round(tr.ratio * 100) / 100 : 1;
+    if (tr && tr.now > (cfg.tremor_floor || 0) && tr.ratio > 1 + CORE.tremor_k) { const e = emit(state, st, cfg, "PRE_FAILURE_TREMOR", nowMs, { growth_pct: Math.round((tr.ratio - 1) * 100) }); if (e) out.push(e); }
   }
-  st.pending = 0; st.status = st.status === "NORMAL" ? "CRITICAL" : "NORMAL";
-  const kind = st.status === "CRITICAL" ? "CRITICAL_TRANSITION" : "RECOVERY", env = envelope(st, cfg, kind, nowMs);
-  state.stats.transitions++;
-  if (kind === "CRITICAL_TRANSITION") state.active[st.sensor_id] = { env, expires: ts + cfg.ttl_seconds * 1000 };
-  else delete state.active[st.sensor_id];
-  state.events = [env, ...(state.events || [])].slice(0, 30);
-  return env;
+  return out;
+}
+// Совместимость: один конверт перехода или null
+export function ingest(state, reading, nowMs = Date.now(), sensors = SB_SENSORS, metrics = SB_METRICS) {
+  return ingestAll(state, reading, nowMs, sensors, metrics).find((e) => e.event === "CRITICAL_TRANSITION" || e.event === "RECOVERY") || null;
+}
+// SILENCE_ANOMALY: тишина дольше 3 × среднего интервала между замерами (вызывать на каждом такте, даже без новых данных)
+export function checkSilence(state, nowMs = Date.now(), metrics = SB_METRICS) {
+  const out = [];
+  for (const st of Object.values(state.sensors || {})) {
+    const cfg = metrics[st.metric], h = (st.hist || []).map((x) => x.t);
+    if (!cfg || h.length < 4) continue;
+    const gaps = []; for (let i = 1; i < h.length; i++) gaps.push(h[i] - h[i - 1]);
+    const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length, silent = nowMs - st.last_ts;
+    st.expected_interval_s = Math.round(mean / 1000);
+    if (silent > CORE.silence_factor * Math.max(mean, 6 * 60e3)) {   // не чаще нашего такта в 6 минут
+      if (!st.silent_flag) { st.silent_flag = true; const e = emit(state, st, cfg, "SILENCE_ANOMALY", nowMs, { silent_min: Math.round(silent / 60e3), missed: Math.max(1, Math.round(silent / mean) - 1) }); if (e) out.push(e); }
+    }
+  }
+  return out;
 }
 
 export function activeAnomalies(state, h3Index = null, nowMs = Date.now(), metrics = SB_METRICS) {
   for (const [k, a] of Object.entries(state.active || {})) if (a.expires <= nowMs) delete state.active[k];
   let res = null; if (h3Index) { try { res = getResolution(h3Index); } catch { return { error: "invalid h3_index" }; } }
-  return Object.values(state.active || {}).filter((a) => !h3Index || (getResolution(a.env.h3_index) >= res && cellToParent(a.env.h3_index, res) === h3Index))
-    .map((a) => { const st = state.sensors[a.env.sensor_id], cfg = metrics[st.metric];
-      return { ...a.env, confidence: Math.round(freshness((nowMs - st.last_ts) / 1000, cfg.max_age_seconds) * (st.quality ?? 1) * 1000) / 1000, expires_utc: iso(a.expires) }; })
-    .sort((x, y) => (x.timestamp_utc < y.timestamp_utc ? 1 : -1));
+  const inCell = (c) => !h3Index || (getResolution(c) >= res && cellToParent(c, res) === h3Index);
+  const crit = Object.values(state.active || {}).filter((a) => inCell(a.env.h3_index)).map((a) => { const st = state.sensors[a.env.sensor_id], cfg = metrics[st.metric];
+    return { ...a.env, confidence: confidenceOf(st, cfg, nowMs), expires_utc: iso(a.expires) }; });
+  const health = Object.values(state.sensors || {}).filter((st) => inCell(st.h3_index) && (st.health === "ZOMBIE_STALE" || st.silent_flag))
+    .map((st) => ({ sensor_id: st.sensor_id, name: st.name, h3_index: st.h3_index, signal_type: st.health === "ZOMBIE_STALE" ? "ZOMBIE_STALE" : "SILENCE_ANOMALY", last_value: st.last_value, last_event_time_utc: iso(st.last_ts),
+      recommended_action: st.health === "ZOMBIE_STALE" ? "SUPPRESS_SENSOR" : "RECHECK_CROSS_MODALITY", confidence: confidenceOf(st, metrics[st.metric], nowMs) }));
+  return [...crit.sort((x, y) => (x.timestamp_utc < y.timestamp_utc ? 1 : -1)), ...health];
 }
 
 export function bridgeSummary(state, nowMs = Date.now()) {
-  const act = activeAnomalies(state, null, nowMs);
-  return { generated_utc: iso(nowMs), sensors_tracked: Object.keys(state.sensors || {}).length, active_triggers: act.length,
-    triggers: act.map((a) => ({ sensor_id: a.sensor_id, name: a.name, h3_index: a.h3_index, metric: a.state.metric, value: a.state.current_value, unit: a.state.unit, confidence: a.confidence, since_utc: a.timestamp_utc })),
-    sensors: Object.values(state.sensors || {}).map((s) => ({ sensor_id: s.sensor_id, name: s.name, status: s.status, value: s.last_value, unit: SB_METRICS[s.metric]?.unit, at_utc: s.last_ts ? iso(s.last_ts) : null, h3_index: s.h3_index,
-      thresholds: { direction: SB_METRICS[s.metric]?.direction, trigger: SB_METRICS[s.metric]?.trigger, reset: SB_METRICS[s.metric]?.reset } })),
-    recent_events: (state.events || []).slice(0, 10), stats: state.stats,
-    note: "Readings every 6 minutes from open sources (PEGELONLINE, Autobahn GmbH). Thresholds with hysteresis are Orb Studio working assumptions, not official warnings. Events only on real transitions." };
+  const act = activeAnomalies(state, null, nowMs), trig = act.filter((a) => a.signal_type === "CRITICAL_TRANSITION");
+  return { envelope_version: "2.0", generated_utc: iso(nowMs), sensors_tracked: Object.keys(state.sensors || {}).length, active_triggers: trig.length, health_flags: act.length - trig.length,
+    triggers: trig.map((a) => ({ sensor_id: a.sensor_id, name: a.name, h3_index: a.h3_index, metric: a.state.metric, value: a.state.current_value, unit: a.state.unit, confidence: a.confidence, since_utc: a.timestamp_utc })),
+    sensors: Object.values(state.sensors || {}).map((s) => { const cfg = SB_METRICS[s.metric] || {};
+      return { sensor_id: s.sensor_id, name: s.name, modality: cfg.modality, status: s.status, health: s.silent_flag ? "SILENCE_ANOMALY" : s.health || "OK", value: s.last_value, unit: cfg.unit,
+        at_utc: s.last_ts ? iso(s.last_ts) : null, ingest_utc: s.last_ingest ? iso(s.last_ingest) : null, clock_skew_s: s.skew_s ?? null, expected_interval_s: s.expected_interval_s ?? null,
+        rolling_variance: s.rolling_variance != null ? r6(s.rolling_variance) : null, variance_growth_ratio: s.variance_growth_ratio ?? null, confidence: s.last_ts ? confidenceOf(s, cfg, nowMs) : null, h3_index: s.h3_index,
+        thresholds: { direction: cfg.direction, trigger: cfg.trigger, reset: cfg.reset } }; }),
+    recent_events: (state.events || []).slice(0, 12), stats: state.stats,
+    detectors: ["CRITICAL_TRANSITION / RECOVERY (hysteresis)", "ZOMBIE_STALE (no movement at all on a gauge that always moves)", "SILENCE_ANOMALY (gap > 3 × usual interval)", "PRE_FAILURE_TREMOR (jitter of second differences grew > 100% while still in range)", "LATE_OUT_OF_ORDER (late readings kept for history only)", "clock skew lowers confidence"],
+    note: "Readings every 6 minutes from open sources (PEGELONLINE, Autobahn GmbH). Thresholds are Orb Studio working assumptions, not official warnings. Cross-sensor CALIBRATION_DRIFT needs several modalities in one area and is not active yet." };
 }
 
 // Из ответов наших датчиков — в замеры шлюза
