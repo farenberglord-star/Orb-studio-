@@ -22,10 +22,10 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 .badge{font-family:ui-monospace,monospace;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--up);color:var(--up)}
 .crit .badge{border-color:var(--hot);color:var(--hot)}.near .badge{border-color:var(--warn);color:var(--warn)}
 .v{font-size:28px;font-weight:700}.u{font-size:14px;color:var(--dim);font-weight:400}
-.bar{position:relative;height:10px;border-radius:6px;background:#0f1a30;overflow:visible;margin:10px 0 18px}
+.bar{position:relative;height:10px;border-radius:6px;background:#0f1a30;overflow:visible;margin:24px 0 20px}
 .fill{position:absolute;top:0;bottom:0;left:0;border-radius:6px;background:var(--up)}.crit .fill{background:var(--hot)}.near .fill{background:var(--warn)}
 .mark{position:absolute;top:-4px;bottom:-4px;width:2px}.mark span{position:absolute;top:16px;transform:translateX(-50%);font-size:10px;color:var(--dim);white-space:nowrap}
-.mt{background:var(--hot)}.mr{background:var(--up)}
+.mt span{top:-18px}.mt{background:var(--hot)}.mr{background:var(--up)}
 .dim{color:var(--dim)}.small{font-size:12px}code{font-family:ui-monospace,monospace;color:var(--holo)}
 .ev{border-top:1px solid var(--line);padding:6px 0;font-size:14px}
 </style>
@@ -45,7 +45,7 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 <footer class="dim small" id="foot">Источники: PEGELONLINE, Wasserstraßen- und Schifffahrtsverwaltung des Bundes; Autobahn GmbH des Bundes (открытые данные).</footer>
 </main>
 <script>
-const RU = { "elbe-st-pauli": ["Эльба · Гамбург, Санкт-Паули", "над обычным уровнем прилива", "Штормовой нагон начинается от +150 см"], "elbe-cuxhaven": ["Эльба · Куксхафен", "над обычным уровнем прилива", "Нагон приходит в Гамбург примерно через 4 часа"], "rhine-kaub": ["Рейн · Кауб", "уровень у поста", "При 80 см и ниже баржи идут недогруженными"], "a7-elbtunnel": ["A7 · Эльбский тоннель", "задержка в пробке", "Тревога от 30 минут задержки"] };
+const RU = { "elbe-st-pauli": ["Эльба · Гамбург, Санкт-Паули", "относительно обычного уровня прилива", "Штормовой нагон начинается от +150 см"], "elbe-cuxhaven": ["Эльба · Куксхафен", "относительно обычного уровня прилива", "Нагон приходит в Гамбург примерно через 4 часа"], "rhine-kaub": ["Рейн · Кауб", "уровень у поста", "При 80 см и ниже баржи идут недогруженными"], "a7-elbtunnel": ["A7 · Эльбский тоннель", "задержка в пробке", "Тревога от 30 минут задержки"] };
 const fmtT = (s) => s ? new Date(s).toLocaleString("ru-RU", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function card(s) {
