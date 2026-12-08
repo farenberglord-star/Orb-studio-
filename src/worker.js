@@ -141,7 +141,7 @@ import { viterbiReport } from "./viterbi.js";
 import { brandenburgReport } from "./brandenburg.js";
 import { readingChecks } from "./reading-checks.js";
 import { vorfahrtModel, vorfahrtHtml } from "./vorfahrt.js";
-import { SB_KEY, emptyState as sbEmpty, ingestAll as sbIngestAll, checkSilence as sbSilence, activeAnomalies as sbActive, bridgeSummary as sbSummary, readingsFrom as sbReadings } from "./sensor-bridge.js";
+import { SB_KEY, emptyState as sbEmpty, ingestAll as sbIngestAll, checkSilence as sbSilence, neighborsFrom as sbNeighbors, checkDrift as sbDrift, activeAnomalies as sbActive, bridgeSummary as sbSummary, readingsFrom as sbReadings } from "./sensor-bridge.js";
 import { benjaminiReport } from "./benjamini.js";
 import { pilzModel, pilzJson, pilzHtml, dailyFromHourly, brightskyRangeUrl, PILZ_DAYS } from "./pilzwetter.js";
 import { schelerReport, SCHELER_HOURS } from "./scheler.js";
@@ -2592,8 +2592,10 @@ async function sensorBridgeTick(env) { // «Сенсорный шлюз»: ра�
   const rd = sbReadings({ hydro, rhine, roads }).sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp))); // по времени замера
   for (const r of rd) events.push(...sbIngestAll(state, r, now));
   events.push(...sbSilence(state, now));
+  const nb = await race(fetch("https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json?waters=ELBE,RHEIN&includeTimeseries=true&includeCurrentMeasurement=true", { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/tools/sensor-bridge)", Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null)));
+  if (Array.isArray(nb)) { events.push(...sbDrift(state, sbNeighbors(nb), now)); state.neighbors_seen = Object.fromEntries(Object.entries(sbNeighbors(nb)).map(([k, v]) => [k, v.map((x) => x.name)])); }
   await sharedPut(env, SB_KEY, state);
-  if (events.length && env.SB_WEBHOOK_URL) for (const e of events.filter((x) => x.event === "CRITICAL_TRANSITION" || x.event === "ZOMBIE_STALE")) { // push: адрес и токен только в секретах
+  if (events.length && env.SB_WEBHOOK_URL) for (const e of events.filter((x) => x.event === "CRITICAL_TRANSITION" || x.event === "ZOMBIE_STALE" || x.event === "CALIBRATION_DRIFT")) { // push: адрес и токен только в секретах
     await fetch(env.SB_WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(env.SB_WEBHOOK_AUTH ? { Authorization: env.SB_WEBHOOK_AUTH } : {}) }, body: JSON.stringify(e), signal: AbortSignal.timeout(5000) }).catch(() => null);
   }
   return { readings: state.stats, events: events.length };
@@ -9696,7 +9698,7 @@ const MCP_TOOLS = [
     description: "From 30 days of half-hour radar records: readings, lag-1 autocorrelation, effective independent readings n(1-rho)/(1+rho) and the 95% Dvoretzky-Kiefer-Wolfowitz band sqrt(ln(40)/(2n)). percentile_uncertain when the band is above 10 points: do not say 'highest in 30 days' or quote an exact percentile. Rule-based, no AI. In honour of Aryeh Dvoretzky (1916-2008).",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: "get_active_anomalies", title: "Sensor bridge: active anomalies in an H3 cell",
-    description: "Active (not expired) state transitions from the Orb Studio sensor bridge: Elbe 1.5 m+ above mean high water at Hamburg St. Pauli or Cuxhaven, Rhine at Kaub 80 cm or lower, Elbtunnel jam 30+ min. Hysteresis (separate trigger and reset), events only on real transitions, UTC times, H3 index, confidence decays with data age, TTL. Also lists unhealthy gauges (ZOMBIE_STALE = frozen value, suppress; SILENCE_ANOMALY = silent, treat as no data) with recommended_action. h3_index: any H3 cell (a coarser cell includes its children); empty = all. Thresholds are working assumptions, not official warnings.",
+    description: "Active (not expired) state transitions from the Orb Studio sensor bridge: Elbe 1.5 m+ above mean high water at Hamburg St. Pauli or Cuxhaven, Rhine at Kaub 80 cm or lower, Elbtunnel jam 30+ min. Hysteresis (separate trigger and reset), events only on real transitions, UTC times, H3 index, confidence decays with data age, TTL. Also lists unhealthy gauges (ZOMBIE_STALE = frozen value, suppress; SILENCE_ANOMALY = silent, treat as no data; CALIBRATION_DRIFT = disagrees with neighbouring gauges); triggers carry cross_check.corroborated with recommended_action. h3_index: any H3 cell (a coarser cell includes its children); empty = all. Thresholds are working assumptions, not official warnings.",
     inputSchema: { type: "object", properties: { h3_index: { type: "string", description: "H3 cell of any resolution; empty for all" } }, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: "get_sensor_bridge_summary", title: "Sensor bridge: summary of triggers and sensors",
     description: "Compact summary: active triggers, every bridged sensor with its last value and thresholds, recent transition events. Same as the resource sensor://state/summary.",

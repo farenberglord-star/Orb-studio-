@@ -40,7 +40,7 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 <p>1. Раз в 6 минут шлюз берёт свежие замеры из открытых источников: PEGELONLINE (WSV) для Эльбы и Рейна, Autobahn GmbH для тоннеля.</p>
 <p>2. У каждого датчика два порога: <b style="color:var(--hot)">тревога</b> и <b style="color:var(--up)">отбой</b>. Между ними состояние не меняется.</p>
 <p>3. Сообщение появляется только при настоящем переходе: «тревога началась» или «тревога закончилась». Уверенность падает, если данные старые; забытая тревога сама снимается по сроку жизни.</p>
-<p>Кроме тревог шлюз следит за здоровьем самих приборов: число застыло (прибор завис), прибор замолчал, показания начали дрожать ещё до тревоги, замер пришёл с опозданием. Такой датчик не поднимает тревогу, а честно говорит «не доверяйте мне сейчас».</p>
+<p>Кроме тревог шлюз следит за здоровьем самих приборов: число застыло (прибор завис), прибор замолчал, показания начали дрожать ещё до тревоги, замер пришёл с опозданием, прибор разошёлся с соседними приборами на той же реке. Такой датчик не поднимает тревогу, а честно говорит «не доверяйте мне сейчас».</p>
 <p class="dim small">Пороги — рабочие допущения Orb Studio, а не официальные предупреждения. Для штормового нагона смотрите BSH, для пробок — радио и навигатор.</p></section>
 <section class="card"><h2>Для ИИ-агентов</h2><p>MCP: <code>get_active_anomalies</code>, <code>get_sensor_bridge_summary</code>, ресурс <code>sensor://state/summary</code>. JSON: <a href="/api/v1/sensor-bridge">/api/v1/sensor-bridge</a>, по району карты: <code>?h3=&lt;ячейка&gt;</code>.</p></section>
 <footer class="dim small" id="foot">Источники: PEGELONLINE, Wasserstraßen- und Schifffahrtsverwaltung des Bundes; Autobahn GmbH des Bundes (открытые данные).</footer>
@@ -49,8 +49,8 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 const RU = { "elbe-st-pauli": ["Эльба · Гамбург, Санкт-Паули", "относительно обычного уровня прилива", "Штормовой нагон начинается от +150 см"], "elbe-cuxhaven": ["Эльба · Куксхафен", "относительно обычного уровня прилива", "Нагон приходит в Гамбург примерно через 4 часа"], "rhine-kaub": ["Рейн · Кауб", "уровень у поста", "При 80 см и ниже баржи идут недогруженными"], "a7-elbtunnel": ["A7 · Эльбский тоннель", "задержка в пробке", "Тревога от 30 минут задержки"] };
 const fmtT = (s) => s ? new Date(s).toLocaleString("ru-RU", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const HEALTH = { OK: '<span style="color:var(--up)">● прибор живой</span>', ZOMBIE_STALE: '<span style="color:var(--hot)">● число застыло — похоже, прибор завис, не доверяем</span>', SILENCE_ANOMALY: '<span style="color:var(--hot)">● прибор молчит — «нет данных», а не «спокойно»</span>' };
-const EV = { RECOVERY: ["Отбой", "var(--up)"], CRITICAL_TRANSITION: ["Тревога", "var(--hot)"], ZOMBIE_STALE: ["Прибор завис", "var(--hot)"], SILENCE_ANOMALY: ["Прибор молчит", "var(--hot)"], PRE_FAILURE_TREMOR: ["Прибор дрожит", "#e0a030"], LATE_OUT_OF_ORDER: ["Опоздавший замер", "var(--dim)"] };
+const HEALTH = { OK: '<span style="color:var(--up)">● прибор живой</span>', ZOMBIE_STALE: '<span style="color:var(--hot)">● число застыло — похоже, прибор завис, не доверяем</span>', SILENCE_ANOMALY: '<span style="color:var(--hot)">● прибор молчит — «нет данных», а не «спокойно»</span>', CALIBRATION_DRIFT: '<span style="color:#e0a030">● расходится с соседними приборами — перепроверить</span>' };
+const EV = { RECOVERY: ["Отбой", "var(--up)"], CRITICAL_TRANSITION: ["Тревога", "var(--hot)"], ZOMBIE_STALE: ["Прибор завис", "var(--hot)"], SILENCE_ANOMALY: ["Прибор молчит", "var(--hot)"], PRE_FAILURE_TREMOR: ["Прибор дрожит", "#e0a030"], LATE_OUT_OF_ORDER: ["Опоздавший замер", "var(--dim)"], CALIBRATION_DRIFT: ["Расходится с соседями", "#e0a030"] };
 function card(s) {
   const [title, what, hint] = RU[s.sensor_id] || [s.name, "", ""], th = s.thresholds || {}, low = th.direction === "low";
   const lo = low ? Math.min(th.trigger, s.value ?? th.trigger) - 40 : Math.min(th.reset, s.value ?? 0) - 60, hi = low ? Math.max(th.reset, s.value ?? th.reset) + 60 : Math.max(th.trigger, s.value ?? 0) + 60;
@@ -62,7 +62,8 @@ function card(s) {
   <div class="bar"><div class="fill" style="width:${s.value == null ? 0 : pos(s.value)}%"></div>
    <div class="mark mt" style="left:${pos(th.trigger)}%"><span>тревога ${th.trigger}</span></div><div class="mark mr" style="left:${pos(th.reset)}%"><span>отбой ${th.reset}</span></div></div>
   <div class="dim small">${esc(hint)} · замер ${fmtT(s.at_utc)}</div>
-  <div class="small" style="margin-top:4px">${HEALTH[s.health] || HEALTH.OK}${s.confidence != null ? ` · доверие ${Math.round(s.confidence * 100)} %` : ""}${s.clock_skew_s > 3600 ? " · данные пришли с опозданием" : ""}</div></div>`;
+  <div class="small" style="margin-top:4px">${HEALTH[s.health] || HEALTH.OK}${s.confidence != null ? ` · доверие ${Math.round(s.confidence * 100)} %` : ""}${s.clock_skew_s > 3600 ? " · данные пришли с опозданием" : ""}</div>
+  ${s.cross_check && s.cross_check.neighbors && s.cross_check.neighbors.length ? `<div class="dim small">Сверка с соседями: ${esc(s.cross_check.neighbors.join(", "))}${s.cross_check.available ? (s.cross_check.corroborated ? " — согласны" : " — не согласны") : " — пока учится (первые ~3 часа)"}</div>` : ""}</div>`;
 }
 fetch("/api/v1/sensor-bridge").then((r) => r.json()).then((d) => {
   const n = d.active_triggers || 0;

@@ -66,6 +66,7 @@ function confidenceOf(st, cfg, nowMs) {
   let c = freshness(age, cfg.max_age_seconds) * (st.quality ?? 1);
   if (st.skew_s != null && cfg.max_skew_s && st.skew_s > cfg.max_skew_s) c *= CORE.skew_penalty;   // часы источника отстают
   if (st.health === "ZOMBIE_STALE") c *= 0.1;
+  if (st.drift && st.drift.flag) c *= 0.5;   // соседи не согласны
   return Math.round(c * 1000) / 1000;
 }
 function envelope(st, cfg, kind, nowMs, extra = {}) {
@@ -83,7 +84,7 @@ function envelope(st, cfg, kind, nowMs, extra = {}) {
     physics_constraint: { transition_cost: cost, cooldown_seconds: cooldown },
     implication: imp, confidence: confidenceOf(st, cfg, nowMs),
     recommended_action: ACTION[kind], advice: crit ? cfg.recommended_action : kind === "RECOVERY" ? "Close the incident; keep watching the trend." : null,
-    clock_skew_s: st.skew_s ?? null, thresholds: { direction: cfg.direction, trigger: cfg.trigger, reset: cfg.reset }, source: cfg.source };
+    clock_skew_s: st.skew_s ?? null, cross_check: crossCheck(st), thresholds: { direction: cfg.direction, trigger: cfg.trigger, reset: cfg.reset }, source: cfg.source };
 }
 function emit(state, st, cfg, kind, nowMs, extra) {
   const last = (st.last_signal || {})[kind], cd = (COST[kind] || [0, 600])[1] * 1000;
@@ -164,30 +165,86 @@ export function checkSilence(state, nowMs = Date.now(), metrics = SB_METRICS) {
   return out;
 }
 
+// ---------- CALIBRATION_DRIFT: соседние приборы на той же реке ----------
+// Разница «наш прибор − медиана соседей» обычно держится в своём коридоре (смещение нулей, ход прилива).
+// Если она ушла за коридор и держится там 30 минут — один из приборов врёт.
+export const SB_NEIGHBORS = {
+  "elbe-st-pauli": { match: [/SEEMANNSH/i, /SCHULAU/i], floor: 25 },
+  "elbe-cuxhaven": { match: [/BRUNSB/i, /OTTERNDORF/i], floor: 30 },
+  "rhine-kaub": { match: [/BINGEN/i, /GOAR/i, /OBERWESEL/i], floor: 15 },
+};
+export const DRIFT = { alpha_min: 0.005, warmup: 30, k_on: 4, k_off: 2, dwell_on: 5, dwell_off: 3, max_gap_ms: 20 * 60e3 };
+// stations: список PEGELONLINE (stations.json с includeTimeseries и includeCurrentMeasurement)
+export function neighborsFrom(stations, conf = SB_NEIGHBORS) {
+  const out = {};
+  for (const [id, c] of Object.entries(conf)) {
+    out[id] = [];
+    for (const re of c.match) {
+      const st = (stations || []).find((x) => re.test(String(x.shortname || "")));
+      const W = st && (st.timeseries || []).find((t) => t.shortname === "W"), m = W && W.currentMeasurement;
+      if (m && Number.isFinite(+m.value) && toUtc(m.timestamp)) out[id].push({ name: st.shortname, value: +m.value, ts: toUtc(m.timestamp).getTime() });
+    }
+  }
+  return out;
+}
+export function checkDrift(state, neighbors, nowMs = Date.now(), conf = SB_NEIGHBORS, metrics = SB_METRICS) {
+  const out = [];
+  for (const [id, list] of Object.entries(neighbors || {})) {
+    const st = state.sensors[id], c = conf[id]; if (!st || !c || st.last_ts == null) continue;
+    const cfg = metrics[st.metric], d = (st.drift ||= { n: 0, base: 0, scale: c.floor / 4, on: 0, off: 0, flag: false, t: null });
+    const near = list.filter((x) => Math.abs(x.ts - st.last_ts) <= DRIFT.max_gap_ms);
+    d.neighbors = near.map((x) => x.name);
+    if (!near.length || d.t === st.last_ts || st.health === "ZOMBIE_STALE") continue;
+    d.t = st.last_ts;
+    const diff = st.last_value - median(near.map((x) => x.value));
+    if (d.n === 0) { d.base = diff; d.n = 1; continue; }
+    const dev = diff - d.base, lim = Math.max(c.floor, DRIFT.k_on * d.scale);
+    d.dev = Math.round(dev);
+    if (d.n >= DRIFT.warmup && !d.flag) {
+      d.on = Math.abs(dev) > lim ? d.on + 1 : 0;
+      if (d.on >= DRIFT.dwell_on) { d.flag = true; d.off = 0;
+        const e = emit(state, st, cfg, "CALIBRATION_DRIFT", nowMs, { text: `This gauge disagrees with its neighbours (${d.neighbors.join(", ")}) by ${Math.abs(d.dev)} ${cfg.unit} beyond their usual gap for 30+ minutes: one of the gauges is probably wrong. Cross-check before acting on it.` });
+        if (e) out.push(e); }
+    } else if (d.flag) {
+      d.off = Math.abs(dev) < Math.max(c.floor / 2, DRIFT.k_off * d.scale) ? d.off + 1 : 0;
+      if (d.off >= DRIFT.dwell_off) { d.flag = false; d.on = 0; }
+    }
+    if (!d.flag && d.on === 0) {   // учимся только на спокойных замерах, чтобы не «привыкнуть» к сбою
+      const a = Math.max(DRIFT.alpha_min, 1 / (d.n + 1));
+      d.base += a * dev; d.scale += a * (Math.abs(dev) - d.scale); d.n++;
+    }
+  }
+  return out;
+}
+export function crossCheck(st) {
+  const d = st && st.drift; if (!d || !d.neighbors) return { available: false };
+  return { available: d.n >= DRIFT.warmup && d.neighbors.length > 0, neighbors: d.neighbors, learned_readings: d.n, disagreement: d.dev ?? 0, corroborated: d.n >= DRIFT.warmup ? !d.flag : null };
+}
+
 export function activeAnomalies(state, h3Index = null, nowMs = Date.now(), metrics = SB_METRICS) {
   for (const [k, a] of Object.entries(state.active || {})) if (a.expires <= nowMs) delete state.active[k];
   let res = null; if (h3Index) { try { res = getResolution(h3Index); } catch { return { error: "invalid h3_index" }; } }
   const inCell = (c) => !h3Index || (getResolution(c) >= res && cellToParent(c, res) === h3Index);
   const crit = Object.values(state.active || {}).filter((a) => inCell(a.env.h3_index)).map((a) => { const st = state.sensors[a.env.sensor_id], cfg = metrics[st.metric];
     return { ...a.env, confidence: confidenceOf(st, cfg, nowMs), expires_utc: iso(a.expires) }; });
-  const health = Object.values(state.sensors || {}).filter((st) => inCell(st.h3_index) && (st.health === "ZOMBIE_STALE" || st.silent_flag))
-    .map((st) => ({ sensor_id: st.sensor_id, name: st.name, h3_index: st.h3_index, signal_type: st.health === "ZOMBIE_STALE" ? "ZOMBIE_STALE" : "SILENCE_ANOMALY", last_value: st.last_value, last_event_time_utc: iso(st.last_ts),
-      recommended_action: st.health === "ZOMBIE_STALE" ? "SUPPRESS_SENSOR" : "RECHECK_CROSS_MODALITY", confidence: confidenceOf(st, metrics[st.metric], nowMs) }));
+  const health = Object.values(state.sensors || {}).filter((st) => inCell(st.h3_index) && (st.health === "ZOMBIE_STALE" || st.silent_flag || (st.drift && st.drift.flag)))
+    .map((st) => ({ sensor_id: st.sensor_id, name: st.name, h3_index: st.h3_index, signal_type: st.health === "ZOMBIE_STALE" ? "ZOMBIE_STALE" : st.silent_flag ? "SILENCE_ANOMALY" : "CALIBRATION_DRIFT", last_value: st.last_value, last_event_time_utc: iso(st.last_ts),
+      recommended_action: st.health === "ZOMBIE_STALE" ? "SUPPRESS_SENSOR" : "RECHECK_CROSS_MODALITY", cross_check: crossCheck(st), confidence: confidenceOf(st, metrics[st.metric], nowMs) }));
   return [...crit.sort((x, y) => (x.timestamp_utc < y.timestamp_utc ? 1 : -1)), ...health];
 }
 
 export function bridgeSummary(state, nowMs = Date.now()) {
   const act = activeAnomalies(state, null, nowMs), trig = act.filter((a) => a.signal_type === "CRITICAL_TRANSITION");
-  return { envelope_version: "2.0", generated_utc: iso(nowMs), sensors_tracked: Object.keys(state.sensors || {}).length, active_triggers: trig.length, health_flags: act.length - trig.length,
+  return { envelope_version: "2.0", generated_utc: iso(nowMs), sensors_tracked: Object.keys(state.sensors || {}).length, active_triggers: trig.length, health_flags: act.length - trig.length, neighbors_seen: state.neighbors_seen || null,
     triggers: trig.map((a) => ({ sensor_id: a.sensor_id, name: a.name, h3_index: a.h3_index, metric: a.state.metric, value: a.state.current_value, unit: a.state.unit, confidence: a.confidence, since_utc: a.timestamp_utc })),
     sensors: Object.values(state.sensors || {}).map((s) => { const cfg = SB_METRICS[s.metric] || {};
-      return { sensor_id: s.sensor_id, name: s.name, modality: cfg.modality, status: s.status, health: s.silent_flag ? "SILENCE_ANOMALY" : s.health || "OK", value: s.last_value, unit: cfg.unit,
+      return { sensor_id: s.sensor_id, name: s.name, modality: cfg.modality, status: s.status, health: s.health === "ZOMBIE_STALE" ? "ZOMBIE_STALE" : s.silent_flag ? "SILENCE_ANOMALY" : s.drift && s.drift.flag ? "CALIBRATION_DRIFT" : "OK", cross_check: crossCheck(s), value: s.last_value, unit: cfg.unit,
         at_utc: s.last_ts ? iso(s.last_ts) : null, ingest_utc: s.last_ingest ? iso(s.last_ingest) : null, clock_skew_s: s.skew_s ?? null, expected_interval_s: s.expected_interval_s ?? null,
         rolling_variance: s.rolling_variance != null ? r6(s.rolling_variance) : null, variance_growth_ratio: s.variance_growth_ratio ?? null, confidence: s.last_ts ? confidenceOf(s, cfg, nowMs) : null, h3_index: s.h3_index,
         thresholds: { direction: cfg.direction, trigger: cfg.trigger, reset: cfg.reset } }; }),
     recent_events: (state.events || []).slice(0, 12), stats: state.stats,
-    detectors: ["CRITICAL_TRANSITION / RECOVERY (hysteresis)", "ZOMBIE_STALE (no movement at all on a gauge that always moves)", "SILENCE_ANOMALY (gap > 3 × usual interval)", "PRE_FAILURE_TREMOR (jitter of second differences grew > 100% while still in range)", "LATE_OUT_OF_ORDER (late readings kept for history only)", "clock skew lowers confidence"],
-    note: "Readings every 6 minutes from open sources (PEGELONLINE, Autobahn GmbH). Thresholds are Orb Studio working assumptions, not official warnings. Cross-sensor CALIBRATION_DRIFT needs several modalities in one area and is not active yet." };
+    detectors: ["CRITICAL_TRANSITION / RECOVERY (hysteresis)", "ZOMBIE_STALE (no movement at all on a gauge that always moves)", "SILENCE_ANOMALY (gap > 3 × usual interval)", "PRE_FAILURE_TREMOR (jitter of second differences grew > 100% while still in range)", "LATE_OUT_OF_ORDER (late readings kept for history only)", "CALIBRATION_DRIFT (gauge leaves its usual gap to neighbouring gauges on the same river for 30+ min; triggers carry cross_check.corroborated)", "clock skew lowers confidence"],
+    note: "Readings every 6 minutes from open sources (PEGELONLINE, Autobahn GmbH). Thresholds are Orb Studio working assumptions, not official warnings. Neighbour gauges: Seemannshöft and Schulau for St. Pauli, Brunsbüttel and Otterndorf for Cuxhaven, Bingen, St. Goar and Oberwesel for Kaub (whichever PEGELONLINE publishes). The usual gap is learned over the first ~3 hours." };
 }
 
 // Из ответов наших датчиков — в замеры шлюза
