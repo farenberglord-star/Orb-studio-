@@ -269,6 +269,7 @@ export function describeSignal(s) {
     case "value_power_swing": return `tomorrow's average German power price is ${s.change_pct > 0 ? "+" : ""}${s.change_pct}% against today`;
     case "value_alarm_factor": return `the ${s.radar} radar's word group "${s.factor}" lit up for the first time in a day`;
     case "value_stablecoin_depeg": return `the USDC stablecoin is ${Math.abs(s.peg_deviation_pct)}% away from the dollar`;
+    case "value_gps_jam": return `the Baltic GPS interference sensor shows strong disturbance: ${s.share_now_pct}% of aircraft report degraded accuracy against a usual ${s.baseline_pct}%`;
     case "value_market_stress": return `the market stress sensor shows storm for ${s.name || s.market}`;
     case "value_crypto_spike": return `${s.coin} moved ${s.move_pct}% in one hour on Kraken`;
     case "value_attention_surge": return `the Wikipedia article "${s.article}" is read ${s.ratio} times more than usual`;

@@ -78,6 +78,7 @@ ANS = {
 # ---------------- Датчики ----------------
 # Заголовки по задаче: поисковик и агент ищут по вопросу, а не по имени учёного; имя остаётся в заголовке после задачи.
 TASK_TITLE = {
+    'fitts_pm': {'en': 'Is GPS being disturbed over the Baltic right now', 'ru': 'Глушат ли GPS над Балтикой прямо сейчас', 'de': 'Wird GPS über der Ostsee gerade gestört'},
     'craik': {'en': 'Is the soil warm yet, or only the calendar saying so', 'ru': 'Почва уже тёплая или только календарь так говорит', 'de': 'Ist der Boden schon warm oder sagt es nur der Kalender'},
     'hamilton': {'en': 'What works and what is paused on the site', 'ru': 'Что работает и что отложено на сайте', 'de': 'Was auf der Seite läuft und was pausiert'},
     'mikrin': {'en': 'How fast news reaches the broadcast', 'ru': 'Как быстро новость доходит до эфира', 'de': 'Wie schnell Nachrichten im Sendebetrieb ankommen'},
@@ -307,6 +308,8 @@ AGENT_ONLY = [
    {"ru": "Сколько изданий вышло с заголовком о событии в первые 15 минут после первого, и сколько времени ушло до последнего?", "de": "Wie viele Medien brachten in den ersten 15 Minuten nach der ersten Schlagzeile zum selben Ereignis eine eigene, und wie lange bis zur letzten?", "en": "How many outlets ran a headline on one event within 15 minutes of the first, and how long until the last?"}),
   ("boiteux", "/api/v1/boiteux", "Marcel Boiteux (1922–2023), Peter O. Steiner (1922–2010)", "https://en.wikipedia.org/wiki/Marcel_Boiteux",
    {"ru": "Насколько цена электричества в пик выше, чем вне пика, и не переезжает ли час с максимальной ценой в другой блок суток?", "de": "Wie viel teurer ist der Strompreis zur Spitzenzeit als außerhalb, und wandert die teuerste Stunde in einen anderen Tagesabschnitt?", "en": "How much dearer is the electricity price at peak hours than off peak, and does the highest-price hour move to another block of the day?"}),
+  ("fitts_pm", "/api/v1/gps-jam", "Paul M. Fitts (1912–1965)", "https://en.wikipedia.org/wiki/Paul_Fitts",
+   {"ru": "Глушат ли GPS над Балтикой: какая доля самолётов сообщает об ухудшенной точности по сравнению с обычной?", "de": "Wird GPS über der Ostsee gestört: wie groß ist der Anteil der Flugzeuge mit verschlechterter Genauigkeit im Vergleich zum Üblichen?", "en": "Is GPS being disturbed over the Baltic: what share of aircraft report degraded accuracy compared with the usual?"}),
   ("shewhart", "/api/v1/shewhart", "Walter A. Shewhart (1891–1967)", "https://en.wikipedia.org/wiki/Walter_A._Shewhart",
    {"ru": "Тихо ли сдвинулся уровень радара, шире ли стал разброс, держится ли подъём по инерции?", "de": "Hat sich das Niveau eines Radars still verschoben, ist die Streuung breiter geworden, hält sich ein Anstieg aus Trägheit?", "en": "Has a radar's level quietly shifted, has its spread widened, is a rise held by inertia?"}),
   ("mendenhall", "/api/v1/mendenhall", "Thomas Corwin Mendenhall (1841–1924)", "https://en.wikipedia.org/wiki/Thomas_Corwin_Mendenhall",

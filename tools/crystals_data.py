@@ -3296,7 +3296,7 @@ NEEDS['parasuraman_r'] = ('needs_idea', 'share of jumps missed after a long run 
 NEEDS['moray_n'] = ('needs_idea', 'share of updates on rare events in the whole headline stream, every 30 min; bridge rare_channel_missed; not computed yet')
 NEEDS['helmreich_rl'] = ('needs_idea', 'share of corrections and differences between successive summaries of one event, every 30 min; bridge versions_differ; not computed yet')
 
-NEEDS['fitts_pm'] = ('needs_idea', 'which steps the agent does by number and which it hands to a person; bridge human_or_agent_step; rule without number')
+NEEDS['fitts_pm'] = ('covered', 'the Baltic GPS sensor (/api/v1/gps-jam) hands satellite-position steps to a person or a second source when interference is raised; bridge gps_trust; also human_or_agent_step', None, 'gps_jam')
 NEEDS['jeffs_jgh'] = ('needs_idea', 'a go answer only after the passport check was read; bridge hold_until_checked; rule without number')
 NEEDS['league_aw'] = ('needs_idea', 'a plain go/hold state at the end of an answer; bridge hold_until_checked; rule without number')
 NEEDS['kerckhoffs_a'] = ('needs_idea', 'open method, secret only the key; bridge open_method_only_key; rule without number')

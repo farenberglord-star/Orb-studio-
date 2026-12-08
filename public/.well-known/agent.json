@@ -179,6 +179,7 @@
     "bradford": "https://orbstudio.org/api/v1/bradford",
     "zipf": "https://orbstudio.org/api/v1/zipf",
     "crypto_passport": "https://orbstudio.org/api/v1/crypto-passport",
+    "gps_jam_baltic": "https://orbstudio.org/api/v1/gps-jam",
     "market_stress": "https://orbstudio.org/api/v1/markets",
     "crystal_bridges": "https://orbstudio.org/api/v1/crystal-bridges",
     "method": "https://orbstudio.org/api/v1/method",
