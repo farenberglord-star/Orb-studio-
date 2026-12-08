@@ -14,7 +14,7 @@ export const VF_FAQ = [
 export function vorfahrtModel({ roads, insp, dwd, sun, now = Date.now() } = {}) {
   const r = roads && roads.summary ? roads : null;
   const jams = r ? (r.jams || []).slice(0, 6).map((j) => ({ road: j.road, title: j.title, direction: j.direction, delay_min: j.delay_min, blocked: j.blocked })) : [];
-  const closures = r ? (r.closures || []).slice(0, 5).map((j) => ({ road: j.road, title: j.title, direction: j.direction })) : [];
+  const seen = new Set(), closures = r ? (r.closures || []).map((j) => ({ road: j.road, title: j.title, direction: j.direction })).filter((c) => { const k = c.road + "|" + c.title + "|" + c.direction; return seen.has(k) ? false : seen.add(k); }).slice(0, 5) : []; // одинаковые строки Autobahn GmbH показываем один раз
   const st = (d, code) => { const s = d && d.ok !== false && d.status !== "unavailable" ? (d.by_state || [])[0] || { state: code, warnings: 0, max_level: 0, max_level_label: null } /* dwdWarnData уже отфильтрован по земле */ : null;
     return s ? { state: code, warnings: s.warnings || 0, max_level: s.max_level || 0, label: s.max_level_label, severe: (d.severe_level3_plus || []).slice(0, 3) } : { state: code, status: "unavailable" }; };
   const sunsetMin = sun && sun.sunset ? (() => { const [h, m] = sun.sunset.split(":").map(Number); const t = new Date(now).toLocaleString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).split(":").map(Number); return h * 60 + m - (t[0] * 60 + t[1]); })() : null;
