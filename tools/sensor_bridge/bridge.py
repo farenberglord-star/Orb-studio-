@@ -34,6 +34,7 @@ class SensorConfig:
     stale_window_s: int = 1800   # столько без изменения выше шума = ZOMBIE_STALE
     noise_eps: float = 0.05      # изменение меньше этого — «не изменилось» (фон/округление)
     check_frozen: bool = True    # False для величин, у которых «ноль неделями» — норма (пробки): там слепоту ловит возраст замера
+    drain_factor: float = 1.0    # сколько «долга» (ед·мин) гасит 1 ед запаса ниже reset_low за минуту; рабочее допущение
     implication: str = ""
     recommended_action: str = ""
 
@@ -77,6 +78,7 @@ class SensorState:
     rate: float = 0.0                        # Δ/Δt, ед/с
     active: bool = False                     # внутри аномалии (память гистерезиса)
     anomaly_ts: Optional[datetime] = None
+    debt: float = 0.0                        # накопленный долг очереди, ед·мин (Backlog Integrator)
 
 @dataclass
 class Event:
@@ -104,6 +106,7 @@ class Bridge:
         self.queue: asyncio.Queue = asyncio.Queue(maxsize=10_000)
         self.hooks: list[Hook] = []        # точка расширения: push агенту (webhook, очередь, чат)
         self.events: list[dict] = []       # журнал переходов (последние 500)
+        self.singularities: dict = {"as_of": None, "items": []}  # LOCAL_SINGULARITY (мультимасштаб), см. multiscale.py
 
     # --- приём: REST/MQTT-адаптеры вызывают только это ---
     async def ingest(self, raw: dict) -> None:
@@ -138,6 +141,12 @@ class Bridge:
         st.rate = 0.0 if prev_ts is None else delta / max((now - prev_ts).total_seconds(), 1e-9)
         if prev is None or abs(delta) > cfg.noise_eps:
             st.last_change_ts = now
+        if prev is not None:  # 19. Backlog Integrator: избыток над reset_low копится, запас ниже него гасит
+            dt_min = (now - prev_ts).total_seconds() / 60
+            if st.active or st.debt > 0 or prev > cfg.reset_low:
+                if st.active or st.debt > 0:
+                    st.debt = max(0.0, st.debt + max(prev - cfg.reset_low, 0) * dt_min
+                                  - max(cfg.reset_low - prev, 0) * dt_min * cfg.drain_factor)
         st.value, st.ts = v, now
 
         kind = None
@@ -150,10 +159,11 @@ class Bridge:
 
         ev = Event(cfg.sensor_id, st.h3_index, iso(now), cfg.ttl_seconds,
                    {"status": kind, "metric": cfg.metric, "current_value": v,
-                    "delta": round(delta, 4), "rate_per_s": round(st.rate, 6), "unit": cfg.unit},
-                   cfg.implication if kind == "CRITICAL_TRANSITION" else "Показатель вернулся ниже порога сброса.",
+                    "delta": round(delta, 4), "rate_per_s": round(st.rate, 6), "unit": cfg.unit,
+                    "backlog_debt": round(st.debt, 2), "recovery": self.recovery(st)},
+                   cfg.implication if kind == "CRITICAL_TRANSITION" else ("Показатель ниже порога сброса, но накопленный долг ещё не погашен." if st.debt > 0 else "Показатель вернулся ниже порога сброса."),
                    self.confidence(st, now),
-                   cfg.recommended_action if kind == "CRITICAL_TRANSITION" else "Снять ограничения после повторной проверки.",
+                   cfg.recommended_action if kind == "CRITICAL_TRANSITION" else ("Не возвращать полную нагрузку, пока долг не погашен." if st.debt > 0 else "Снять ограничения после повторной проверки."),
                    kind).to_dict()
         self.events = (self.events + [ev])[-500:]
         if kind == "CRITICAL_TRANSITION":
@@ -181,6 +191,12 @@ class Bridge:
             return "ZOMBIE_STALE"
         return "OK"
 
+    def recovery(self, st: SensorState) -> str:
+        """ACTIVE (внутри аномалии) / RECOVERING (порог сброса пройден, долг > 0) / SETTLED."""
+        if st.active:
+            return "ACTIVE"
+        return "RECOVERING" if st.debt > 0.01 else "SETTLED"
+
     # --- запросы агента ---
     def active_anomalies(self, h3_index: str) -> list[dict]:
         now, out = self.clock(), []
@@ -202,7 +218,13 @@ class Bridge:
         now = self.clock()
         health = {sid: self.health(st, now) for sid, st in self.sensors.items()}
         active = [a for h in {s.h3_index for s in self.sensors.values()} for a in self.active_anomalies(h)]
+        recovering = [{"sensor_id": s.cfg.sensor_id, "backlog_debt": round(s.debt, 2), "unit": s.cfg.unit + "·мин",
+                       "advice": "Показатель уже ниже порога, но хвост не рассосался: не возвращать полную нагрузку."}
+                      for s in self.sensors.values() if self.recovery(s) == "RECOVERING" and health[s.cfg.sensor_id] == "OK"]
+        sg = self.singularities
+        fresh = bool(sg["as_of"]) and (now - sg["as_of"]).total_seconds() <= 1800
         return {"as_of_utc": iso(now), "sensor_health": health,
+                "recovering": recovering, "local_singularities": sg["items"] if fresh else [],
                 "blind_domains": sorted(s for s, h in health.items() if h != "OK"),
                 "rule": "Выводы по датчикам не в статусе OK запрещены; нет данных не значит нормально.",
                 "active_anomalies": active}

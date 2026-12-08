@@ -9,7 +9,9 @@
 """
 from __future__ import annotations
 import asyncio, json, sys, urllib.request
+from datetime import timezone
 from bridge import Bridge, SensorConfig, to_utc, iso
+from multiscale import find_singularities
 
 BASE = "https://orbstudio.org"
 
@@ -36,6 +38,10 @@ def parse_roads(doc: dict) -> list[dict]:
     return [{"sensor_id": "hh_max_jam_delay", "value": float(s["max_delay_min"]), "ts": ts},
             {"sensor_id": "elbtunnel_delay", "value": float(tunnel), "ts": ts}]
 
+def parse_singularities(doc: dict) -> list[dict]:
+    complete = doc.get("sources_ok") is not None and doc.get("sources_ok") == doc.get("sources_total")
+    return find_singularities([i for i in doc.get("jams") or [] if not i.get("future")], complete)
+
 def fetch_roads(base: str = BASE) -> dict:
     with urllib.request.urlopen(urllib.request.Request(base + "/api/v1/roads", headers={"User-Agent": "sensor-bridge/0.1"}), timeout=20) as r:
         return json.load(r)
@@ -43,8 +49,11 @@ def fetch_roads(base: str = BASE) -> dict:
 async def poll(bridge: Bridge, stop: asyncio.Event, every: float = 300, fetch=fetch_roads) -> None:
     while not stop.is_set():
         try:
-            for raw in parse_roads(await asyncio.to_thread(fetch)):
+            doc = await asyncio.to_thread(fetch)
+            for raw in parse_roads(doc):
                 await bridge.ingest(raw)
+            if parse_roads(doc):  # только полная картина
+                bridge.singularities = {"as_of": to_utc(doc["updated"]), "items": parse_singularities(doc)}
         except Exception as e:  # сеть упала — молчим, датчик сам станет BLIND по возрасту замера
             print("poll error:", repr(e), file=sys.stderr)
         try:
@@ -58,8 +67,11 @@ async def main(once: bool) -> None:
     b.on_critical(push)
     asyncio.create_task(b.run(stop))
     if once:
-        for raw in parse_roads(await asyncio.to_thread(fetch_roads)):
+        doc = await asyncio.to_thread(fetch_roads)
+        for raw in parse_roads(doc):
             await b.process(raw)
+        if parse_roads(doc):
+            b.singularities = {"as_of": to_utc(doc["updated"]), "items": parse_singularities(doc)}
         print(json.dumps(b.summary(), ensure_ascii=False, indent=1)); return
     await poll(b, stop)
 

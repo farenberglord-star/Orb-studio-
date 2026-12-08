@@ -87,3 +87,14 @@ def test_mcp_tool_and_resource():
             return r, res
     r, res = asyncio.run(go())
     assert "s1" in str(r) and "sensor_health" in str(res)
+
+def test_backlog_debt_recovery_not_settled_at_once():
+    b, clock = mk()
+    # 80..90 держится 10 минут, потом падает ниже reset_low=70 ненадолго: порог сброса пройден, долг остался
+    series = [60] + [90] * 60 + [65] * 6 + [40] * 60
+    evs, _ = feed(b, clock, series)
+    rec = [e for e in evs if e["state"]["status"] == "RECOVERY"][0]
+    assert rec["state"]["backlog_debt"] > 0 and rec["state"]["recovery"] == "RECOVERING"
+    assert "долг" in rec["implication"]
+    st = b.sensors["s1"]
+    assert b.recovery(st) == "SETTLED" and st.debt == 0.0      # хвост ушёл только потом
