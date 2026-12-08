@@ -38,6 +38,7 @@
   },
   "dependencies": {
     "@resvg/resvg-wasm": "2.6.2",
+    "h3-js": "4.5.0",
     "qrcode-generator": "1.4.4"
   }
 }

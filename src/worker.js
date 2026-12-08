@@ -141,6 +141,7 @@ import { viterbiReport } from "./viterbi.js";
 import { brandenburgReport } from "./brandenburg.js";
 import { readingChecks } from "./reading-checks.js";
 import { vorfahrtModel, vorfahrtHtml } from "./vorfahrt.js";
+import { SB_KEY, emptyState as sbEmpty, ingest as sbIngest, activeAnomalies as sbActive, bridgeSummary as sbSummary, readingsFrom as sbReadings } from "./sensor-bridge.js";
 import { benjaminiReport } from "./benjamini.js";
 import { pilzModel, pilzJson, pilzHtml, dailyFromHourly, brightskyRangeUrl, PILZ_DAYS } from "./pilzwetter.js";
 import { schelerReport, SCHELER_HOURS } from "./scheler.js";
@@ -2583,6 +2584,19 @@ async function vorfahrtNow(env) { // «Vor der Fahrt Hamburg»: автобаны
   const [roads, insp, hh, ni] = await Promise.all([race(roadsData(env)), race(roadsInspection(env)), race(dwdWarnData(env, "HH")), race(dwdWarnData(env, "NI"))]);
   return vorfahrtModel({ roads, insp, dwd: { HH: hh, NI: ni }, sun: sunInfo(53.55, 9.99, day) });
 }
+async function sensorBridgeTick(env) { // «Сенсорный шлюз»: раз в 6 минут замеры → гистерезис → события только при переходе
+  if (!env.DB) return null;
+  const race = (x) => Promise.race([x, new Promise((r) => setTimeout(() => r(null), 9000))]).catch(() => null);
+  const [hydro, rhine, roads] = await Promise.all([race(hydroData("all")), race(rhineData("kaub")), race(roadsData(env))]);
+  const state = (await sharedGet(env, SB_KEY, 1e13).catch(() => null)) || sbEmpty(), now = Date.now(), events = [];
+  for (const r of sbReadings({ hydro, rhine, roads })) { const e = sbIngest(state, r, now); if (e) events.push(e); }
+  await sharedPut(env, SB_KEY, state);
+  if (events.length && env.SB_WEBHOOK_URL) for (const e of events.filter((x) => x.event === "CRITICAL_TRANSITION")) { // push: адрес и токен только в секретах
+    await fetch(env.SB_WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(env.SB_WEBHOOK_AUTH ? { Authorization: env.SB_WEBHOOK_AUTH } : {}) }, body: JSON.stringify(e), signal: AbortSignal.timeout(5000) }).catch(() => null);
+  }
+  return { readings: state.stats, events: events.length };
+}
+async function sensorBridgeState(env) { return (await sharedGet(env, SB_KEY, 1e13).catch(() => null)) || sbEmpty(); }
 async function nyquistNow(env) { // «Найквист»: успеваем ли мы записывать радар чаще, чем он меняется
   const c = await sharedGet(env, "nyquist-v1", 30 * 60e3).catch(() => null); if (c) return c;
   let rows = []; try { rows = (await env.DB.prepare("SELECT ts, c, g, k, b, p, e, n, j, w FROM ix_hist WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 30 * 864e5).all()).results || []; } catch {}
@@ -4740,6 +4754,8 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/nyquist") return json(await nyquistNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/benjamini") return json(await benjaminiNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/dvoretzky") return json(await dvoretzkyNow(env), { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" });
+  if (p === "/api/v1/sensor-bridge") { const st = await sensorBridgeState(env), h = url.searchParams.get("h3");
+    return json(h ? { h3_index: h, anomalies: sbActive(st, h), note: "Active anomalies inside this H3 cell (any resolution)." } : sbSummary(st), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" }); }
   if (p === "/api/v1/vor-der-fahrt") return json({ ...(await vorfahrtNow(env)), page: "https://orbstudio.org/de/vor-der-fahrt-hamburg", sources: "Autobahn GmbH des Bundes (open data); Deutscher Wetterdienst; sun times computed for Hamburg", note: "Before driving in Hamburg: motorway jams and closures now, Elbtunnel, the buffer a jam really costs (inspection paradox, our half-hourly snapshots), official DWD warnings for HH and NI, sunset. A record of what is published now, not a forecast." }, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/brandenburg") return json(await brandenburgNow(env), { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/kleinrock") return json(await kleinrockNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
@@ -7321,6 +7337,7 @@ const NEW_TOOLS = [
   { since: "2026-12-05", tool: "get_market_stress", url: "https://orbstudio.org/api/v1/markets", what: "Has the storm reached stocks and credit: S&P 500, Nasdaq, DAX, Nikkei, VIX, US and euro high-yield spreads, US 10-year yield (daily closes from FRED, intraday quotes from Stooq); regime calm / nervous / storm and spillover from crypto (spreading, crypto_only, markets_only, none). Not a forecast." },
   { since: "2026-12-02", tool: "get_benjamini", url: "https://orbstudio.org/api/v1/benjamini", what: "Many radar checks at once (each radar over 2 h, 6 h, 24 h against 30 days): how many alarms chance alone gives, and which survive the Benjamini-Hochberg false discovery rate. In honour of Yoav Benjamini (born 1949, living)." },
   { since: "2026-12-02", tool: "get_dvoretzky", url: "https://orbstudio.org/api/v1/dvoretzky", what: "How many independent readings stand behind a radar's 30-day percentile: effective readings after autocorrelation and the 95% DKW band; above 10 points do not quote an exact percentile. In honour of Aryeh Dvoretzky (1916-2008)." },
+  { since: "2026-12-08", tool: "get_active_anomalies", url: "https://orbstudio.org/api/v1/sensor-bridge", what: "Sensor bridge: state transitions instead of raw numbers. Elbe storm-surge level at Hamburg and Cuxhaven, Rhine low water at Kaub, Elbtunnel jam delay; hysteresis, events only on real transitions, UTC, H3 cells, freshness confidence, TTL. Resource sensor://state/summary." },
   { since: "2026-12-02", tool: "get_brandenburg", url: "https://orbstudio.org/api/v1/brandenburg", what: "Does a loud story mask the quiet ones: after a radar jumps 10+ points, new stories on the other radars in the next 6 h against their usual count, 30 days. Association in time, never cause. In honour of Karlheinz Brandenburg and Manfred R. Schroeder (auditory masking, MP3)." },
   { since: "2026-12-02", tool: "get_kleinrock", url: "https://orbstudio.org/api/v1/kleinrock", what: "Is our own feed fetching near full load: network calls per radar refresh against the budget of 30, waiting factor 1/(1-load), failures and budget skips in the busiest third of slots. If near full load, our headlines may be late or missing. In honour of Leonard Kleinrock." },
   { since: "2026-12-02", tool: "get_viterbi", url: "https://orbstudio.org/api/v1/viterbi", what: "Is the crypto passport regime really changing or flickering: raw calm/nervous/storm switches against the Viterbi most likely path, per day for 7 days. Never a trade direction. In honour of Andrew Viterbi." },
@@ -9676,6 +9693,12 @@ const MCP_TOOLS = [
   { name: "get_dvoretzky", title: "Dvoretzky sensor: how many readings stand behind a radar percentile",
     description: "From 30 days of half-hour radar records: readings, lag-1 autocorrelation, effective independent readings n(1-rho)/(1+rho) and the 95% Dvoretzky-Kiefer-Wolfowitz band sqrt(ln(40)/(2n)). percentile_uncertain when the band is above 10 points: do not say 'highest in 30 days' or quote an exact percentile. Rule-based, no AI. In honour of Aryeh Dvoretzky (1916-2008).",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
+  { name: "get_active_anomalies", title: "Sensor bridge: active anomalies in an H3 cell",
+    description: "Active (not expired) state transitions from the Orb Studio sensor bridge: Elbe 1.5 m+ above mean high water at Hamburg St. Pauli or Cuxhaven, Rhine at Kaub 80 cm or lower, Elbtunnel jam 30+ min. Hysteresis (separate trigger and reset), events only on real transitions, UTC times, H3 index, confidence decays with data age, TTL. h3_index: any H3 cell (a coarser cell includes its children); empty = all. Thresholds are working assumptions, not official warnings.",
+    inputSchema: { type: "object", properties: { h3_index: { type: "string", description: "H3 cell of any resolution; empty for all" } }, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
+  { name: "get_sensor_bridge_summary", title: "Sensor bridge: summary of triggers and sensors",
+    description: "Compact summary: active triggers, every bridged sensor with its last value and thresholds, recent transition events. Same as the resource sensor://state/summary.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: "get_brandenburg", title: "Brandenburg sensor: does a loud story mask the quiet ones",
     description: "After each radar jump of 10+ points held about 2 h (30 days): new stories on the other radars in the next 6 h divided by their usual 6-h count; median others_ratio below 0.7 = masked. After a masking jump, say other topics may be under-covered and look at the quietest radars before calling them calm. Association in time, never cause. In honour of Karlheinz Brandenburg and Manfred R. Schroeder.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
@@ -10178,6 +10201,8 @@ async function mcpTool(name, args, env, ctx, origin, request) {
   if (name === "get_nyquist") return { ...(await nyquistNow(env)), referral: ref };
   if (name === "get_benjamini") return { ...(await benjaminiNow(env)), referral: ref };
   if (name === "get_dvoretzky") return { ...(await dvoretzkyNow(env)), referral: ref };
+  if (name === "get_active_anomalies") { const st = await sensorBridgeState(env), h = String((args && args.h3_index) || "").trim(); return { anomalies: sbActive(st, h || null), h3_index: h || null, summary_resource: "sensor://state/summary", referral: ref }; }
+  if (name === "get_sensor_bridge_summary") return { ...sbSummary(await sensorBridgeState(env)), referral: ref };
   if (name === "get_brandenburg") return { ...(await brandenburgNow(env)), referral: ref };
   if (name === "get_kleinrock") return { ...(await kleinrockNow(env)), referral: ref };
   if (name === "get_viterbi") return { ...(await viterbiNow(env)), referral: ref };
@@ -10327,6 +10352,7 @@ const MCP_HEADERS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-
 // ================= MCP: ресурсы, готовые сценарии (prompts) и карточка сервера =================
 // Ресурсы — те же данные, что у инструментов, но клиент может просто «приложить» их к разговору.
 const MCP_RESOURCES = [
+  { uri: "sensor://state/summary", name: "sensor-bridge", title: "Sensor bridge summary", tool: "get_sensor_bridge_summary", args: {}, description: "Active triggers of the sensor bridge (Elbe surge level, Rhine low water, Elbtunnel jam) with hysteresis, H3 cells and confidence." },
   { uri: "https://orbstudio.org/api/v1/broadcast/latest", name: "broadcast", title: "Latest broadcast", tool: "get_broadcast", args: { lang: "en" }, description: "Top headlines across all radars with short anchor lines and the track of the day." },
   { uri: "https://orbstudio.org/api/v1/radars", name: "radars", title: "All news radars", tool: "get_radars", args: {}, description: "Risk index 0–100 and 24h change for every radar." },
   { uri: "https://orbstudio.org/api/v1/sensors", name: "sensors", title: "Sensors", tool: "get_sensors", args: {}, description: "Open market and network data: power price, internet outages, sanctions, Bitcoin, ECB, inflation." },
@@ -10749,7 +10775,7 @@ export default {
     if (EMO_RETIRED) env = { ...env, EMO_RELAY: RETIRED_RELAY };
     // EMO и радар: своё расписание раз в 2 часа; ежедневные задачи (торговля, скрипка и т. д.) — только по своему расписанию, как раньше
     if (event.cron === AVI_CRON) { ctx.waitUntil(gpsJamNow(env).catch(() => null)); // помехи GPS: кэш 10 минут, история раз в час ctx.waitUntil(freshnessData(env, ctx, "https://orbstudio.org").catch(() => null)); // карта задержек: перепроверка по очереди и без заходов на страницу
-      ctx.waitUntil(ixRecord(env, ctx).catch(() => null)); ctx.waitUntil(radiationData(undefined, undefined, env).catch(() => null)); ctx.waitUntil(schelerTick(env).catch(() => null)); ctx.waitUntil(cryptoPassportRecord(env, ctx).catch(() => null)); ctx.waitUntil(roadsSnapshot(env).catch(() => null)); ctx.waitUntil(pulseRefresh(env, false).catch(() => null)); ctx.waitUntil(aviationPoll(env, ctx).catch(() => null)); ctx.waitUntil(duoWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRegionWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioSensorsWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRadarWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioHealthTick(env, ctx).catch(() => null)); ctx.waitUntil(parkWarm(env, ctx).catch(() => null)); ctx.waitUntil(zivTick(env, ctx).catch(() => null)); ctx.waitUntil(coxTick(env, ctx).catch(() => null)); ctx.waitUntil(rabinTick(env, ctx).catch(() => null)); ctx.waitUntil(rinneTick(env, ctx).catch(() => null)); ctx.waitUntil(rtWarm(env, ctx, rtDeps("https://" + (env.MAIN_HOST || "orbstudio.org"))).catch(() => null)); ctx.waitUntil(rqTick(env, rqDeps(env)).catch(() => null)); ctx.waitUntil(usdcPoll(env).catch(() => null)); ctx.waitUntil(purgeInbox(env).catch(() => null)); ctx.waitUntil(voiceWarm(env, ctx).catch((e) => sharedPut(env, "voice-last-error", { at: new Date().toISOString(), error: "warm: " + String(e && e.message || e).slice(0, 300) }))); if (!EMO_RETIRED) ctx.waitUntil(emoDiagnostic(env).catch(() => null)); return; }
+      ctx.waitUntil(ixRecord(env, ctx).catch(() => null)); ctx.waitUntil(radiationData(undefined, undefined, env).catch(() => null)); ctx.waitUntil(schelerTick(env).catch(() => null)); ctx.waitUntil(cryptoPassportRecord(env, ctx).catch(() => null)); ctx.waitUntil(sensorBridgeTick(env).catch(() => null)); ctx.waitUntil(roadsSnapshot(env).catch(() => null)); ctx.waitUntil(pulseRefresh(env, false).catch(() => null)); ctx.waitUntil(aviationPoll(env, ctx).catch(() => null)); ctx.waitUntil(duoWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRegionWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioSensorsWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRadarWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioHealthTick(env, ctx).catch(() => null)); ctx.waitUntil(parkWarm(env, ctx).catch(() => null)); ctx.waitUntil(zivTick(env, ctx).catch(() => null)); ctx.waitUntil(coxTick(env, ctx).catch(() => null)); ctx.waitUntil(rabinTick(env, ctx).catch(() => null)); ctx.waitUntil(rinneTick(env, ctx).catch(() => null)); ctx.waitUntil(rtWarm(env, ctx, rtDeps("https://" + (env.MAIN_HOST || "orbstudio.org"))).catch(() => null)); ctx.waitUntil(rqTick(env, rqDeps(env)).catch(() => null)); ctx.waitUntil(usdcPoll(env).catch(() => null)); ctx.waitUntil(purgeInbox(env).catch(() => null)); ctx.waitUntil(voiceWarm(env, ctx).catch((e) => sharedPut(env, "voice-last-error", { at: new Date().toISOString(), error: "warm: " + String(e && e.message || e).slice(0, 300) }))); if (!EMO_RETIRED) ctx.waitUntil(emoDiagnostic(env).catch(() => null)); return; }
     if (event.cron === EMO_RADAR_CRON) {
       ctx.waitUntil(podcastTick(env, ctx).catch(() => null));   // подкаст для агентов: одна новая тема за тик
       ctx.waitUntil(anomalyRecord(env).catch(() => null));   // детектор аномалий интереса агентов
