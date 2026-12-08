@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сенсорный шлюз: Эльба, Рейн, Эльбский тоннель — тревоги только при переходе · Orb Studio</title>
+<meta name="description" content="Живой сенсорный шлюз Orb Studio: уровень Эльбы в Гамбурге и Куксхафене, мелководье Рейна у Кауба, пробка у Эльбского тоннеля. Два порога, события только при настоящей смене состояния.">
+<link rel="canonical" href="https://orbstudio.org/tools/sensor-bridge">
+<link rel="alternate" type="application/json" href="/api/v1/sensor-bridge">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--up:#4fd8a4;--hot:#ff5d7a;--warn:#ffc857;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0 0 8px;color:var(--holo)}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}.lead{color:var(--dim);margin:2px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.card p{margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.s{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.s.crit{border-color:var(--hot);box-shadow:0 0 18px rgba(255,93,122,.25)}.s.near{border-color:var(--warn)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.name{font-weight:600}
+.badge{font-family:ui-monospace,monospace;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--up);color:var(--up)}
+.crit .badge{border-color:var(--hot);color:var(--hot)}.near .badge{border-color:var(--warn);color:var(--warn)}
+.v{font-size:28px;font-weight:700}.u{font-size:14px;color:var(--dim);font-weight:400}
+.bar{position:relative;height:10px;border-radius:6px;background:#0f1a30;overflow:visible;margin:10px 0 18px}
+.fill{position:absolute;top:0;bottom:0;left:0;border-radius:6px;background:var(--up)}.crit .fill{background:var(--hot)}.near .fill{background:var(--warn)}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px}.mark span{position:absolute;top:16px;transform:translateX(-50%);font-size:10px;color:var(--dim);white-space:nowrap}
+.mt{background:var(--hot)}.mr{background:var(--up)}
+.dim{color:var(--dim)}.small{font-size:12px}code{font-family:ui-monospace,monospace;color:var(--holo)}
+.ev{border-top:1px solid var(--line);padding:6px 0;font-size:14px}
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="eyebrow">Датчик · сенсорный шлюз · обновляется раз в 6 минут</div><h1>Сенсорный шлюз</h1>
+<p class="lead">Сырые замеры превращаются в понятные события. Тревога включается за одним порогом и снимается только за другим, поэтому колебания у границы не дают ложных тревог.</p></header>
+<section class="card" id="summary"><p class="dim">Загружаю показания…</p></section>
+<div class="grid" id="sensors"></div>
+<section class="card"><h2>Последние события</h2><div id="events"><p class="dim">Пока ни одного перехода: все датчики в норме с момента запуска.</p></div></section>
+<section class="card"><h2>Как это работает</h2>
+<p>1. Раз в 6 минут шлюз берёт свежие замеры из открытых источников: PEGELONLINE (WSV) для Эльбы и Рейна, Autobahn GmbH для тоннеля.</p>
+<p>2. У каждого датчика два порога: <b style="color:var(--hot)">тревога</b> и <b style="color:var(--up)">отбой</b>. Между ними состояние не меняется.</p>
+<p>3. Сообщение появляется только при настоящем переходе: «тревога началась» или «тревога закончилась». Уверенность падает, если данные старые; забытая тревога сама снимается по сроку жизни.</p>
+<p class="dim small">Пороги — рабочие допущения Orb Studio, а не официальные предупреждения. Для штормового нагона смотрите BSH, для пробок — радио и навигатор.</p></section>
+<section class="card"><h2>Для ИИ-агентов</h2><p>MCP: <code>get_active_anomalies</code>, <code>get_sensor_bridge_summary</code>, ресурс <code>sensor://state/summary</code>. JSON: <a href="/api/v1/sensor-bridge">/api/v1/sensor-bridge</a>, по району карты: <code>?h3=&lt;ячейка&gt;</code>.</p></section>
+<footer class="dim small" id="foot">Источники: PEGELONLINE, Wasserstraßen- und Schifffahrtsverwaltung des Bundes; Autobahn GmbH des Bundes (открытые данные).</footer>
+</main>
+<script>
+const RU = { "elbe-st-pauli": ["Эльба · Гамбург, Санкт-Паули", "над обычным уровнем прилива", "Штормовой нагон начинается от +150 см"], "elbe-cuxhaven": ["Эльба · Куксхафен", "над обычным уровнем прилива", "Нагон приходит в Гамбург примерно через 4 часа"], "rhine-kaub": ["Рейн · Кауб", "уровень у поста", "При 80 см и ниже баржи идут недогруженными"], "a7-elbtunnel": ["A7 · Эльбский тоннель", "задержка в пробке", "Тревога от 30 минут задержки"] };
+const fmtT = (s) => s ? new Date(s).toLocaleString("ru-RU", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function card(s) {
+  const [title, what, hint] = RU[s.sensor_id] || [s.name, "", ""], th = s.thresholds || {}, low = th.direction === "low";
+  const lo = low ? Math.min(th.trigger, s.value ?? th.trigger) - 40 : Math.min(th.reset, s.value ?? 0) - 60, hi = low ? Math.max(th.reset, s.value ?? th.reset) + 60 : Math.max(th.trigger, s.value ?? 0) + 60;
+  const pos = (x) => Math.max(0, Math.min(100, ((x - lo) / (hi - lo)) * 100));
+  const crit = s.status === "CRITICAL", near = !crit && s.value != null && (low ? s.value <= th.reset : s.value >= th.reset);
+  const sign = s.sensor_id.startsWith("elbe") && s.value > 0 ? "+" : "";
+  return `<div class="s ${crit ? "crit" : near ? "near" : ""}"><div class="top"><span class="name">${esc(title)}</span><span class="badge">${crit ? "ТРЕВОГА" : near ? "у порога" : "норма"}</span></div>
+  <div class="v">${s.value == null ? "–" : sign + s.value} <span class="u">${esc(s.unit || "")} · ${esc(what)}</span></div>
+  <div class="bar"><div class="fill" style="width:${s.value == null ? 0 : pos(s.value)}%"></div>
+   <div class="mark mt" style="left:${pos(th.trigger)}%"><span>тревога ${th.trigger}</span></div><div class="mark mr" style="left:${pos(th.reset)}%"><span>отбой ${th.reset}</span></div></div>
+  <div class="dim small">${esc(hint)} · замер ${fmtT(s.at_utc)}</div></div>`;
+}
+fetch("/api/v1/sensor-bridge").then((r) => r.json()).then((d) => {
+  const n = d.active_triggers || 0;
+  document.getElementById("summary").innerHTML = `<h2>Сейчас</h2><p style="font-size:18px">${n ? `<b style="color:var(--hot)">Активных тревог: ${n}</b>` : `<b style="color:var(--up)">Тревог нет</b>, все ${d.sensors_tracked} датчика в норме`}.</p><p class="dim small">Сводка: ${fmtT(d.generated_utc)} · замеров принято: ${d.stats ? d.stats.ingested : "–"}</p>`;
+  document.getElementById("sensors").innerHTML = (d.sensors || []).map(card).join("");
+  if ((d.recent_events || []).length) document.getElementById("events").innerHTML = d.recent_events.map((e) => `<div class="ev"><b style="color:${e.event === "RECOVERY" ? "var(--up)" : "var(--hot)"}">${e.event === "RECOVERY" ? "Отбой" : "Тревога"}</b> · ${esc((RU[e.sensor_id] || [e.name])[0])} · ${e.state.current_value} ${esc(e.state.unit)} · ${fmtT(e.timestamp_utc)}<div class="dim small">${esc(e.implication)}</div></div>`).join("");
+}).catch(() => { document.getElementById("summary").innerHTML = `<p class="dim">Показания сейчас не загрузились. Попробуйте обновить страницу.</p>`; });
+</script>
+</body>
+</html>
