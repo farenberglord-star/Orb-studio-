@@ -33,6 +33,7 @@ class SensorConfig:
     ttl_seconds: int = 900       # сколько аномалия считается актуальной без обновлений
     stale_window_s: int = 1800   # столько без изменения выше шума = ZOMBIE_STALE
     noise_eps: float = 0.05      # изменение меньше этого — «не изменилось» (фон/округление)
+    check_frozen: bool = True    # False для величин, у которых «ноль неделями» — норма (пробки): там слепоту ловит возраст замера
     implication: str = ""
     recommended_action: str = ""
 
@@ -176,7 +177,7 @@ class Bridge:
         now = now or self.clock()
         if st.ts is None or (now - st.ts).total_seconds() > st.cfg.stale_window_s:
             return "BLIND"
-        if (now - st.last_change_ts).total_seconds() > st.cfg.stale_window_s:
+        if st.cfg.check_frozen and (now - st.last_change_ts).total_seconds() > st.cfg.stale_window_s:
             return "ZOMBIE_STALE"
         return "OK"
 
