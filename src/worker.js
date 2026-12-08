@@ -140,6 +140,7 @@ import { kleinrockReport } from "./kleinrock.js";
 import { viterbiReport } from "./viterbi.js";
 import { brandenburgReport } from "./brandenburg.js";
 import { readingChecks } from "./reading-checks.js";
+import { vorfahrtModel, vorfahrtHtml } from "./vorfahrt.js";
 import { benjaminiReport } from "./benjamini.js";
 import { pilzModel, pilzJson, pilzHtml, dailyFromHourly, brightskyRangeUrl, PILZ_DAYS } from "./pilzwetter.js";
 import { schelerReport, SCHELER_HOURS } from "./scheler.js";
@@ -2558,6 +2559,12 @@ async function readingChecksNow(env, ctx) { // датчики учёных, вс
   const [dwork, pinsker, brandenburg, kleinrock, viterbi] = await Promise.all([t(dworkNow(env, ctx)), t(pinskerNow(env)), t(brandenburgNow(env)), t(kleinrockNow(env)), t(viterbiNow(env))]);
   const r = readingChecks({ dwork, pinsker, brandenburg, kleinrock, viterbi }); await sharedPut(env, "reading-checks-v1", r).catch(() => {}); return r;
 }
+async function vorfahrtNow(env) { // «Vor der Fahrt Hamburg»: автобаны сейчас, запас на пробку, DWD HH/NI, закат
+  const race = (x) => Promise.race([x, new Promise((r) => setTimeout(() => r(null), 7000))]).catch(() => null);
+  const day = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
+  const [roads, insp, hh, ni] = await Promise.all([race(roadsData(env)), race(roadsInspection(env)), race(dwdWarnData(env, "HH")), race(dwdWarnData(env, "NI"))]);
+  return vorfahrtModel({ roads, insp, dwd: { HH: hh, NI: ni }, sun: sunInfo(53.55, 9.99, day) });
+}
 async function nyquistNow(env) { // «Найквист»: успеваем ли мы записывать радар чаще, чем он меняется
   const c = await sharedGet(env, "nyquist-v1", 30 * 60e3).catch(() => null); if (c) return c;
   let rows = []; try { rows = (await env.DB.prepare("SELECT ts, c, g, k, b, p, e, n, j, w FROM ix_hist WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 30 * 864e5).all()).results || []; } catch {}
@@ -4714,6 +4721,7 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/nyquist") return json(await nyquistNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/benjamini") return json(await benjaminiNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/dvoretzky") return json(await dvoretzkyNow(env), { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" });
+  if (p === "/api/v1/vor-der-fahrt") return json({ ...(await vorfahrtNow(env)), page: "https://orbstudio.org/de/vor-der-fahrt-hamburg", sources: "Autobahn GmbH des Bundes (open data); Deutscher Wetterdienst; sun times computed for Hamburg", note: "Before driving in Hamburg: motorway jams and closures now, Elbtunnel, the buffer a jam really costs (inspection paradox, our half-hourly snapshots), official DWD warnings for HH and NI, sunset. A record of what is published now, not a forecast." }, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/brandenburg") return json(await brandenburgNow(env), { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/kleinrock") return json(await kleinrockNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/viterbi") return json(await viterbiNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
@@ -11199,6 +11207,12 @@ async function handleRequest(request, env, ctx) {
       let pw = null;
       try { const sn = await Promise.race([sensorsData(env, ctx), new Promise((r) => setTimeout(() => r(null), 6000))]) || await sharedGet(env, "sensors-v8", 2 * 86400e3); pw = sn && sn.power; } catch (e) {}
       return new Response(strompreisHtml(strompreisModel(pw), url.origin), { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Language": "de", "Cache-Control": pw ? "public, max-age=300" : "no-store" } });
+    }
+    // «Vor der Fahrt Hamburg»: страница для людей из поиска (мостики «В дороге»), целиком на сервере
+    if (/^\/(?:de\/)?vor-der-fahrt(?:-hamburg)?(?:\.html)?\/?$/.test(url.pathname)) {
+      if (url.pathname !== "/de/vor-der-fahrt-hamburg") return Response.redirect(url.origin + "/de/vor-der-fahrt-hamburg" + url.search, 301);
+      const vm = await vorfahrtNow(env);
+      return new Response(vorfahrtHtml(vm, url.origin), { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Language": "de", "Cache-Control": vm.status === "ok" ? "public, max-age=300" : "no-store" } });
     }
     // «Pilzwetter Hamburg»: дождь и температура DWD против правил грибников, страница целиком на сервере (для людей из поиска)
     if (/^\/(?:de\/)?pilzwetter(?:-hamburg)?(?:\.html)?\/?$/.test(url.pathname)) {
