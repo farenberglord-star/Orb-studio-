@@ -2615,11 +2615,11 @@ async function labSeries(env, id) { // «Лаборатория датчиков
       const all = await (await fetch("https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json?waters=ELBE,RHEIN", { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/tools/sensor-lab)", Accept: "application/json" } })).json();
       const stn = (all || []).find((x) => re.test(String(x.shortname || "")));
       if (stn) {
-        const arr = await (await fetch(`https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/${encodeURIComponent(stn.uuid)}/W/measurements.json?start=P7D`, { signal: AbortSignal.timeout(9000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/tools/sensor-lab)", Accept: "application/json" } })).json();
+        const arr = await (await fetch(`https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/${encodeURIComponent(stn.uuid)}/W/measurements.json?start=P7D`, { signal: AbortSignal.timeout(15000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/tools/sensor-lab)", Accept: "application/json" } })).json();
         const step = src.step_min * 60e3; let lastSlot = null;
         for (const m of arr || []) { const t = Date.parse(m.timestamp), sl = Math.floor(t / step); if (Number.isFinite(t) && Number.isFinite(+m.value) && sl !== lastSlot) { out.push({ t, v: +m.value }); lastSlot = sl; } }
         const st = (await sensorBridgeState(env)).sensors[src.gauge];   // Эльба: тот же сдвиг «к среднему приливу», что и в шлюзе
-        if (st && st.hist && st.hist.length && src.gauge !== "rhine-kaub") { const h = st.hist[st.hist.length - 1], raw = out.find((x) => Math.abs(x.t - h.t) < 3 * 60e3); const off = raw ? h.v - raw.v : null; out = off == null ? [] : out.map((x) => ({ t: x.t, v: Math.round(x.v + off) })); }
+        if (st && st.hist && st.hist.length && src.gauge !== "rhine-kaub") { const h = st.hist[st.hist.length - 1], raw = out.reduce((b, x) => (!b || Math.abs(x.t - h.t) < Math.abs(b.t - h.t) ? x : b), null) && [out.reduce((b, x) => (!b || Math.abs(x.t - h.t) < Math.abs(b.t - h.t) ? x : b), null)].find((x) => Math.abs(x.t - h.t) <= 15 * 60e3); const off = raw ? h.v - raw.v : null; out = off == null ? [] : out.map((x) => ({ t: x.t, v: Math.round(x.v + off) })); }
       }
     } catch {}
   }
