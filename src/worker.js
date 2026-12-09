@@ -2610,7 +2610,7 @@ async function labSeries(env, id) { // «Лаборатория датчиков
   } else if (src.gauge === "a7-elbtunnel") {
     const st = (await sensorBridgeState(env)).sensors[src.gauge]; out = ((st && st.hist) || []).map((h) => ({ t: h.t, v: h.v }));
   } else {
-    const re = { "elbe-st-pauli": /^ST\.? ?PAULI/i, "elbe-cuxhaven": /CUXHAVEN/i, "rhine-kaub": /^KAUB/i }[src.gauge];
+    const re = { "elbe-st-pauli": /ST\. ?PAULI/i, "elbe-cuxhaven": /CUXHAVEN/i, "rhine-kaub": /^KAUB/i }[src.gauge];
     try {
       const all = await (await fetch("https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json?waters=ELBE,RHEIN", { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/tools/sensor-lab)", Accept: "application/json" } })).json();
       const stn = (all || []).find((x) => re.test(String(x.shortname || "")));
