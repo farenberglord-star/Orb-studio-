@@ -34,36 +34,42 @@ select,input,button{background:#0f1a30;color:var(--fg);border:1px solid var(--li
 </head>
 <body><main class="wrap">
 <header><div class="eyebrow">Тестовый режим · не официальное предупреждение и не прогноз</div><h1>Лаборатория датчиков</h1>
-<p class="lead">Свой датчик из готовых кубиков: выберите, за каким числом следить, и правило. Датчик сразу проверяется на нашей же истории: сколько раз он сработал бы и не шумит ли он.</p></header>
-<section><h2>Три пробных датчика</h2><div class="grid" id="presets"><p class="dim">Загружаю…</p></div></section>
+<p class="lead">Свой датчик из готовых кубиков: выберите, за каким числом следить, и одно или два правила. Каждое правило — мостик из Библиотеки кристаллов, то есть идея конкретных учёных. Датчик сразу проверяется на нашей же истории: сколько раз он сработал бы и не шумит ли он.</p></header>
+<section><h2>Пробные датчики</h2><div class="grid" id="presets"><p class="dim">Загружаю…</p></div></section>
 <section class="card"><h2>Собрать свой</h2>
 <div class="row"><label>Число</label><select id="source"></select></div>
 <div class="row"><label>Правило</label><select id="block"></select></div>
 <div class="row" id="params"></div>
+<div class="row"><label>И второе правило (должны сработать оба)</label><select id="block2"><option value="">— без второго —</option></select></div>
+<div class="row" id="params2"></div>
 <div class="row"><button id="go">Проверить на истории</button></div>
 <div id="result"></div></section>
-<section class="card"><h2>Для ИИ-агентов</h2><p>JSON: <a href="/api/v1/lab/presets">/api/v1/lab/presets</a>, свой датчик: <code>/api/v1/lab/sensor?source=gauge:rhine-kaub&amp;block=below&amp;trigger=90&amp;reset=100&amp;dwell=8</code>. Пока это проба: если датчики окажутся полезны, они станут постоянными.</p></section>
+<section class="card"><h2>Для ИИ-агентов</h2><p>JSON: <a href="/api/v1/lab/presets">/api/v1/lab/presets</a>, свой датчик: <code>/api/v1/lab/sensor?source=gauge:rhine-kaub&amp;block=below&amp;trigger=90&amp;reset=100&amp;dwell=8</code>, два правила: <code>&amp;block2=rhythm&amp;2.k=2&amp;2.side=low</code>. Пока это проба: если датчики окажутся полезны, они станут постоянными.</p></section>
 </main>
 <script>
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmtT = (t) => t ? new Date(t).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }) : "–";
-const PL = { trigger: ["порог тревоги", 90], reset: ["порог отбоя", 100], dwell: ["замеров подряд", 2], size: ["сдвиг на", 10], hold_h: ["держится часов", 2], hours: ["часов без движения", 6], factor: ["во сколько раз вырос разброс", 3], window: ["замеров в окне", 6] };
-const EV = { ON: "включился", OFF: "отбой", JUMP_UP: "скачок вверх", JUMP_DOWN: "скачок вниз", FROZEN: "застыл", MOVING_AGAIN: "снова движется", CALM: "успокоился" };
+const PL = { trigger: ["порог тревоги", 90], reset: ["порог отбоя", 100], dwell: ["замеров подряд", 2], size: ["сдвиг на", 10], hold_h: ["держится часов", 2], hours: ["часов без движения", 6], factor: ["во сколько раз вырос разброс", 3], window: ["замеров в окне", 6], k: ["насколько необычно (в разбросах)", 2], side: ["low = тише обычного, high = громче", "low"] };
+const EV = { BOTH_ON: "оба правила сработали", UNUSUALLY_LOW: "необычно тихо", UNUSUALLY_HIGH: "необычно громко", ON: "включился", OFF: "отбой", JUMP_UP: "скачок вверх", JUMP_DOWN: "скачок вниз", FROZEN: "застыл", MOVING_AGAIN: "снова движется", CALM: "успокоился" };
 function card(r, title) {
   const ev = (r.backtest.events || []).slice(-4).reverse().map((e) => `<div class="dim small">${fmtT(e.at_utc)} · ${esc(EV[e.event] || e.event.replace("TREMOR_x", "дрожь ×").replace(/^GAP_(\d+)_MIN$/, "пауза $1 мин"))} · ${esc(e.value)}</div>`).join("");
   return `<div class="s ${r.now.active ? "on" : ""}"><div class="top"><span class="name">${esc(title || r.source.name_ru)}</span><span class="badge">${r.now.active ? "ГОРИТ" : "спокоен"}</span></div>
   <div class="v">${r.now.value ?? "–"} <span class="u">${esc(r.source.unit)} · ${esc(r.source.name_ru)}</span></div>
-  <div>${esc(r.verdict_ru)}</div><div class="dim small">История: ${r.history_days} дн., ${r.points} замеров${r.backtest.per_week != null ? ` · в среднем ${r.backtest.per_week} раз в неделю` : ""}</div>${ev}</div>`;
+  <div>${esc(r.verdict_ru)}</div>${(r.bridges || []).length ? `<div class="dim small">Мостики: ${r.bridges.map((b) => `${esc(b.ru)}${b.scientists_ru.length ? ` (${esc(b.scientists_ru.slice(0, 3).join(", "))})` : ""}`).join("; ")}</div>` : ""}<div class="dim small">История: ${r.history_days} дн., ${r.points} замеров${r.backtest.per_week != null ? ` · в среднем ${r.backtest.per_week} раз в неделю` : ""}</div>${ev}</div>`;
 }
 fetch("/api/v1/lab/presets").then((r) => r.json()).then((d) => {
   document.getElementById("presets").innerHTML = d.presets.map((p) => card(p, p.title_ru)).join("");
   const S = document.getElementById("source"), B = document.getElementById("block");
   S.innerHTML = Object.entries(d.sources).map(([k, v]) => `<option value="${k}">${esc(v.ru)}</option>`).join("");
-  B.innerHTML = Object.entries(d.blocks).map(([k, v]) => `<option value="${k}">${esc(v.ru)}</option>`).join("");
-  const draw = () => { document.getElementById("params").innerHTML = d.blocks[B.value].params.map((p) => `<label>${PL[p][0]} <input id="p_${p}" type="number" step="any" value="${PL[p][1]}" style="width:90px"></label>`).join(""); };
-  B.onchange = draw; draw();
+  const opts = Object.entries(d.blocks).map(([k, v]) => `<option value="${k}">${esc(v.ru)}</option>`).join("");
+  B.innerHTML = opts; const B2 = document.getElementById("block2"); B2.innerHTML += opts.replace(/<option value="silence">.*?<\/option>/, "");
+  const inp = (p, pre) => p === "side" ? `<label>${PL[p][0]} <select id="${pre}${p}"><option>low</option><option>high</option><option>both</option></select></label>` : `<label>${PL[p][0]} <input id="${pre}${p}" type="number" step="any" value="${PL[p][1]}" style="width:90px"></label>`;
+  const draw = () => { document.getElementById("params").innerHTML = d.blocks[B.value].params.map((p) => inp(p, "p_")).join("");
+    document.getElementById("params2").innerHTML = B2.value ? d.blocks[B2.value].params.map((p) => inp(p, "q_")).join("") : ""; };
+  B.onchange = draw; B2.onchange = draw; draw();
   document.getElementById("go").onclick = () => {
     const q = new URLSearchParams({ source: S.value, block: B.value }); for (const p of d.blocks[B.value].params) q.set(p, document.getElementById("p_" + p).value);
+    if (B2.value) { q.set("block2", B2.value); for (const p of d.blocks[B2.value].params) q.set("2." + p, document.getElementById("q_" + p).value); }
     document.getElementById("result").innerHTML = '<p class="dim">Считаю…</p>';
     fetch("/api/v1/lab/sensor?" + q).then((r) => r.json()).then((r) => { document.getElementById("result").innerHTML = r.error ? `<p class="dim">Не получилось: ${esc(r.error)}</p>` : card(r); });
   };

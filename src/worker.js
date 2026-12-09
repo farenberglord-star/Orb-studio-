@@ -167,7 +167,7 @@ import { marketStress, parseFredCsv, parseEcbJson, parseStooqCsv, MARKET_SERIES,
 import { bradfordReport } from "./bradford.js";
 import { zipfReport } from "./zipf.js";
 import { reissReport } from "./reiss.js";
-import { bridgesReport } from "./crystal_bridges.js";
+import { bridgesReport, CRYSTAL_BRIDGES } from "./crystal_bridges.js";
 import { rabinReport, rabinPick, rabinMatch, pageTitles, RABIN_PER_HOUR, RABIN_KEEP } from "./rabin.js"; // «Халперн»: какие заголовки сдвинули индекс // «Кокс»: сколько живёт новость на радарах // «Импульс»: чьи датчики реально используют внешние агенты
 import { PARK_SYSTEM, PARK_TOOL, PARK_MS, PARK_MAX, parkUser, checkPark, parkReport } from "./park.js"; // датчик «Парк»: признаки лженауки в научных заголовках // портал датчиков в честь учёных // датчик «Поляк»: разовый скачок или устойчивый сдвиг индексов // датчик «Микрин»: путь новости от источника до эфира // датчик «Гамильтон»: что работает, что отброшено ради главного и почему
 import { interviewGate, INTERVIEW_TOOLS, checkInterview, listChecks, interviewDaily, interviewEvents, clipQueue, clipAccuracy } from "./interview.js"; // Проверка интервью (/tools/interview)
@@ -2601,12 +2601,26 @@ async function sensorBridgeTick(env) { // «Сенсорный шлюз»: ра�
   }
   return { readings: state.stats, events: events.length };
 }
+function labBridges(ids) { // мостики Библиотеки кристаллов, из которых собран датчик, и учёные в них
+  const who = new Map(CRYSTALS.map((c) => [c.id, c.name_ru || c.name]));
+  return (ids || []).map((id) => CRYSTAL_BRIDGES.find((b) => b.id === id)).filter(Boolean).map((b) => ({ id: b.id, ru: b.name.ru, en: b.name.en, scientists_ru: b.cards.map((c) => who.get(c)).filter(Boolean) }));
+}
 async function labSeries(env, id) { // «Лаборатория датчиков»: ряд чисел для источника (радар — 30 дней из ix_hist, прибор — 7 дней PEGELONLINE)
   const src = LAB_SOURCES[id]; if (!src) return [];
   const key = "lab-series-v1:" + id, c = await sharedGet(env, key, 30 * 60e3).catch(() => null); if (c) return c;
   let out = [];
   if (src.col) {
     try { out = ((await env.DB.prepare(`SELECT ts, ${src.col} AS v FROM ix_hist WHERE ts > ?1 AND ${src.col} IS NOT NULL ORDER BY ts`).bind(Date.now() - 30 * 864e5).all()).results || []).map((r) => ({ t: +r.ts, v: +r.v })); } catch {}
+  } else if (src.news) {   // заголовки радара из radar_life, корзинами по 6 часов
+    try {
+      const step = src.step_min * 60e3, from = Math.floor((Date.now() - 30 * 864e5) / step) * step, nowSlot = Math.floor(Date.now() / step) * step;
+      const rows = (await env.DB.prepare("SELECT source, first_ts FROM radar_life WHERE radar = ?1 AND first_ts > ?2").bind(src.news, from - 864e5).all()).results || [];
+      for (let t = from; t < nowSlot; t += step) {
+        if (src.kind === "count") out.push({ t: t + step, v: rows.filter((r) => r.first_ts >= t && r.first_ts < t + step).length });
+        else { const day = rows.filter((r) => r.first_ts >= t + step - 864e5 && r.first_ts < t + step); if (day.length < 3) continue;
+          const by = {}; for (const r of day) by[r.source || "?"] = (by[r.source || "?"] || 0) + 1; out.push({ t: t + step, v: Math.round((Math.max(...Object.values(by)) / day.length) * 100) }); }
+      }
+    } catch {}
   } else if (src.gauge === "a7-elbtunnel") {
     const st = (await sensorBridgeState(env)).sensors[src.gauge]; out = ((st && st.hist) || []).map((h) => ({ t: h.t, v: h.v }));
   } else {
@@ -4765,11 +4779,11 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/lab/sensor" || p === "/api/v1/lab/presets") { // тестовый режим: свой датчик из кубиков, с проверкой задним числом
     const H = { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" };
     if (p === "/api/v1/lab/presets" || !url.searchParams.get("source")) {
-      const presets = await Promise.all(LAB_PRESETS.map(async (pr) => { const sp = labSpec(pr); return { id: pr.id, title_ru: pr.ru, ...labEval(await labSeries(env, sp.source), sp) }; }));
-      return json({ mode: "test", note: "Sensor lab, test mode: build a sensor from a source + one rule block; every result is backtested on our own history. Not an official warning, not a forecast.", sources: Object.fromEntries(Object.entries(LAB_SOURCES).map(([k, v]) => [k, { ru: v.ru, en: v.en, unit: v.unit }])), blocks: LAB_BLOCKS, presets }, H);
+      const presets = await Promise.all(LAB_PRESETS.map(async (pr) => { const sp = labSpec(pr), r = labEval(await labSeries(env, sp.source), sp); return { id: pr.id, title_ru: pr.ru, ...r, bridges: labBridges(r.bridges) }; }));
+      return json({ mode: "test", note: "Sensor lab, test mode: build a sensor from a source + one or two rule blocks (block2 with 2.<param>, both must hold), each block is a Crystal Library bridge; every result is backtested on our own history. Not an official warning, not a forecast.", sources: Object.fromEntries(Object.entries(LAB_SOURCES).map(([k, v]) => [k, { ru: v.ru, en: v.en, unit: v.unit }])), blocks: Object.fromEntries(Object.entries(LAB_BLOCKS).map(([k, v]) => [k, { ...v, bridges: labBridges(v.bridges) }])), presets }, H);
     }
     const sp = labSpec(Object.fromEntries(url.searchParams)); if (sp.error) return json(sp, H, 400);
-    return json(labEval(await labSeries(env, sp.source), sp), H);
+    const r = labEval(await labSeries(env, sp.source), sp); return json({ ...r, bridges: labBridges(r.bridges) }, H);
   }
   if (p === "/api/v1/check-claim") return json({ ...(await passportOf(env, ctx, url.origin, url.searchParams.get("claim") || url.searchParams.get("headline"))), tool: "check_claim", also: "check_headline counts outlets in the news search; check_claim is the free word-rule passport" }, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/method") return json(await methodNow(env, ctx, url.origin), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
