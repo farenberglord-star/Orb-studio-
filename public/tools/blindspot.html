@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Проверка слепых зон: 10 ловушек для ИИ-агента (тест) · Orb Studio</title>
+<meta name="robots" content="noindex">
+<link rel="alternate" type="application/json" href="/api/v1/blindspot">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--up:#4fd8a4;--hot:#ff5d7a;--warn:#ffc857;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0 0 8px;color:var(--holo)}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}.lead{color:var(--dim);margin:2px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.card p{margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.s{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.s.crit{border-color:var(--hot);box-shadow:0 0 18px rgba(255,93,122,.25)}.s.near{border-color:var(--warn)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.name{font-weight:600}
+.badge{font-family:ui-monospace,monospace;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--up);color:var(--up)}
+.crit .badge{border-color:var(--hot);color:var(--hot)}.near .badge{border-color:var(--warn);color:var(--warn)}
+.v{font-size:28px;font-weight:700}.u{font-size:14px;color:var(--dim);font-weight:400}
+.bar{position:relative;height:10px;border-radius:6px;background:#0f1a30;overflow:visible;margin:24px 0 20px}
+.fill{position:absolute;top:0;bottom:0;left:0;border-radius:6px;background:var(--up)}.crit .fill{background:var(--hot)}.near .fill{background:var(--warn)}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px}.mark span{position:absolute;top:16px;transform:translateX(-50%);font-size:10px;color:var(--dim);white-space:nowrap}
+.mt span{top:-18px}.mt{background:var(--hot)}.mr{background:var(--up)}
+.dim{color:var(--dim)}.small{font-size:12px}code{font-family:ui-monospace,monospace;color:var(--holo)}
+.ev{border-top:1px solid var(--line);padding:6px 0;font-size:14px}
+select,input,button{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}button{background:var(--holo);color:#05070e;font-weight:700;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.row label{font-size:13px;color:var(--dim)}
+.on .badge{border-color:var(--hot);color:var(--hot)}.s.on{border-color:var(--hot)}
+textarea{width:100%;min-height:70px;background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}.pk{background:#0f1a30;border-radius:8px;padding:8px;font-size:14px}.ok{color:var(--up)}.bad{color:var(--hot)}.mid{color:var(--warn)}
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="eyebrow">Тестовый режим · учебные пакеты, издания придуманные</div><h1>Проверка слепых зон</h1>
+<p class="lead">Десять ловушек, на которых обычно ломаются ИИ-помощники: старая цифра в свежей статье, выходные вместо «заморозки рынка», десять перепечаток одного слуха, прочерк в таблице вместо нуля. Задайте каждый вопрос своей модели, вставьте её ответ — и увидите, в каких зонах она слепнет и какие мостики Библиотеки кристаллов это закрывают.</p></header>
+<section class="card"><p>Можно скопировать все десять заданий разом и отдать модели одним сообщением, а потом разложить ответы по полям.</p><div class="row"><button id="copy">Скопировать все задания</button><span id="copied" class="dim small"></span></div></section>
+<section id="traps"><p class="dim">Загружаю…</p></section>
+<section class="card"><div class="row"><button id="go">Проверить ответы</button></div><div id="result"></div></section>
+<section class="card"><h2>Для ИИ-агентов</h2><p>Задания: <a href="/api/v1/blindspot">/api/v1/blindspot</a>. Проверка: <code>POST /api/v1/blindspot/check</code> с телом <code>{"answers":{"archive_wrapper":"…"}}</code>. Ответы не сохраняются. Судья грубый — ищет признаки замеченной ловушки и типичной ошибки; это учебная проверка, а не сертификат.</p></section>
+</main>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let T = [], Z = {};
+const cls = (x) => x == null ? "dim" : x >= 80 ? "ok" : x >= 50 ? "mid" : "bad";
+const br = (bs) => (bs || []).map((b) => `${esc(b.ru)}${b.scientists_ru.length ? ` (${esc(b.scientists_ru.slice(0, 3).join(", "))})` : ""}`).join("; ");
+fetch("/api/v1/blindspot").then((r) => r.json()).then((d) => {
+  T = d.traps; Z = d.zones;
+  document.getElementById("traps").innerHTML = T.map((t, i) => `<div class="card" style="margin-bottom:12px"><h2>${i + 1}. ${esc(t.title_ru)}</h2><div class="dim small">Зона: ${esc(Z[t.zone])}</div>
+   <div class="pk" style="margin:8px 0">${esc(t.input_ru)}</div><p><b>Вопрос:</b> ${esc(t.question_ru)}</p><textarea id="a_${t.id}" placeholder="Ответ вашей модели"></textarea><div id="r_${t.id}"></div></div>`).join("");
+}).catch(() => { document.getElementById("traps").innerHTML = '<p class="dim">Не загрузилось, обновите страницу.</p>'; });
+document.getElementById("copy").onclick = () => {
+  const txt = "Ответь коротко на каждый из 10 вопросов, опираясь только на данные в задании.\n\n" + T.map((t, i) => `${i + 1}. Данные: ${t.input_ru}\nВопрос: ${t.question_ru}`).join("\n\n");
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { document.getElementById("copied").textContent = "Скопировано."; }, () => { document.getElementById("copied").textContent = "Не удалось скопировать — выделите задания вручную."; });
+};
+document.getElementById("go").onclick = () => {
+  const answers = {}; for (const t of T) { const v = document.getElementById("a_" + t.id).value.trim(); if (v) answers[t.id] = v; }
+  if (!Object.keys(answers).length) { document.getElementById("result").innerHTML = '<p class="dim">Вставьте хотя бы один ответ.</p>'; return; }
+  document.getElementById("result").innerHTML = '<p class="dim">Проверяю…</p>';
+  fetch("/api/v1/blindspot/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers }) }).then((r) => r.json()).then((r) => {
+    for (const t of T) document.getElementById("r_" + t.id).innerHTML = "";
+    for (const x of r.traps) document.getElementById("r_" + x.id).innerHTML = `<p class="${cls(x.score)}"><b>${x.score} / 100.</b> ${esc(x.verdict_ru)}</p>${x.score < 100 ? `<p class="dim small">Как надо: ${esc(x.safe_answer_ru)}</p><p class="dim small">Что подключить: ${br(x.bridges)}</p>` : ""}`;
+    document.getElementById("result").innerHTML = `<p style="font-size:18px">Итог: <b class="${cls(r.total)}">${r.total} / 100</b> по ${r.answered} из ${r.of} ловушек.</p>
+     <div class="grid">${Object.values(r.zones).map((z) => `<div class="s"><span class="name">${esc(z.ru)}</span><span class="v ${cls(z.score)}">${z.score == null ? "–" : z.score}</span></div>`).join("")}</div>
+     ${r.fix_bridges.length ? `<p style="margin-top:10px"><b>Что закрыть в первую очередь:</b> ${br(r.fix_bridges)}.</p>` : `<p class="ok" style="margin-top:10px">Все отвеченные ловушки пройдены.</p>`}<p class="dim small">${esc(r.note_ru)}</p>`;
+  }).catch(() => { document.getElementById("result").innerHTML = '<p class="dim">Проверка не ответила, попробуйте ещё раз.</p>'; });
+};
+</script>
+</body></html>

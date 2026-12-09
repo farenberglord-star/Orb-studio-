@@ -142,6 +142,7 @@ import { brandenburgReport } from "./brandenburg.js";
 import { readingChecks } from "./reading-checks.js";
 import { vorfahrtModel, vorfahrtHtml } from "./vorfahrt.js";
 import { LAB_SOURCES, LAB_BLOCKS, LAB_PRESETS, parseSpec as labSpec, evaluate as labEval } from "./sensor-lab.js";
+import { publicTraps as bsTraps, report as bsReport, ZONES_RU as BS_ZONES } from "./blindspot.js";
 import { SB_KEY, emptyState as sbEmpty, ingestAll as sbIngestAll, checkSilence as sbSilence, neighborsFrom as sbNeighbors, checkDrift as sbDrift, activeAnomalies as sbActive, bridgeSummary as sbSummary, readingsFrom as sbReadings } from "./sensor-bridge.js";
 import { benjaminiReport } from "./benjamini.js";
 import { pilzModel, pilzJson, pilzHtml, dailyFromHourly, brightskyRangeUrl, PILZ_DAYS } from "./pilzwetter.js";
@@ -4776,6 +4777,16 @@ async function handleApi(url, request, env, ctx) {
     return json(await placeAnswer(env, { name: g("name"), lat: g("lat"), lon: g("lon"), rating: g("rating"), reviews: g("reviews"), date: g("date"), time: g("time"), chargers: g("chargers") === "true", state: g("state"), category: g("category"), crowd_text: g("crowd_text"), description: g("description"), roads: g("roads"), hours, review_dates: rd ? rd.slice(0, 1200).split(",") : null }), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   }
   if (p === "/api/v1/think") return json(thinkItThrough(url.searchParams.get("q") || url.searchParams.get("question"), url.searchParams.get("lang")), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
+  if (p === "/api/v1/blindspot" || p === "/api/v1/blindspot/check") { // «Проверка слепых зон» (тест): 10 учебных ловушек, ответы не сохраняются
+    const H = { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" };
+    if (p === "/api/v1/blindspot") return json({ mode: "test", note: "Blind-spot stress test, step 1: 10 synthetic trap packets (invented outlets, not real news) over the 8 blind-spot zones. Give your agent each input_ru + question_ru, then POST {answers:{trap_id:text}} to /api/v1/blindspot/check. Answers are not stored. Rough keyword judge, not a certificate.", zones: BS_ZONES, traps: bsTraps().map((t) => ({ ...t, bridges: labBridges(t.bridges) })) }, { ...H, "Cache-Control": "public, max-age=3600" });
+    let answers = {};
+    if (request.method === "POST") { try { const b = await request.json(); answers = (b && (b.answers || b)) || {}; } catch { return json({ error: "send JSON {answers:{trap_id:text}}" }, H, 400); } }
+    else if (url.searchParams.get("trap")) answers = { [url.searchParams.get("trap")]: url.searchParams.get("answer") || "" };
+    if (typeof answers !== "object" || Array.isArray(answers)) return json({ error: "answers must be an object" }, H, 400);
+    const r = bsReport(Object.fromEntries(Object.entries(answers).slice(0, 20).map(([k, v]) => [k, String(v ?? "").slice(0, 4000)])));
+    return json({ ...r, traps: r.traps.map((t) => ({ ...t, bridges: labBridges(t.bridges) })), fix_bridges: labBridges(r.fix_bridges) }, H);
+  }
   if (p === "/api/v1/lab/sensor" || p === "/api/v1/lab/presets") { // тестовый режим: свой датчик из кубиков, с проверкой задним числом
     const H = { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" };
     if (p === "/api/v1/lab/presets" || !url.searchParams.get("source")) {
