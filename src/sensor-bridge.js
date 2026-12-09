@@ -13,11 +13,11 @@ export const SB_METRICS = {
   surge_hh: { unit: "cm", metric: "water_above_mean_high", direction: "high", trigger: 150, reset: 120, ttl_seconds: 3 * 3600, max_age_seconds: 1800, min_dwell: 2, h3_resolution: 8,
     implication: "Elbe at Hamburg St. Pauli 1.5 m+ above mean high water: by the BSH definition that is storm-surge level; low quays (Fischmarkt) can flood.",
     recommended_action: "Say it is a measurement, not a warning; point to the official BSH storm-surge service; avoid the Fischmarkt and low quays.",
-    source: "PEGELONLINE (WSV), current level minus the station's mean high water", modality: "water_level", noise: true, max_static_s: 3600, max_skew_s: 3600, tremor_floor: 9 },
+    source: "PEGELONLINE (WSV), current level minus the station's mean high water", modality: "water_level", noise: true, max_static_s: 3600, max_skew_s: 3600, tremor_floor: 9, tide_period_s: 44712 },
   surge_cux: { unit: "cm", metric: "water_above_mean_high", direction: "high", trigger: 150, reset: 120, ttl_seconds: 3 * 3600, max_age_seconds: 1800, min_dwell: 2, h3_resolution: 8,
     implication: "Elbe mouth at Cuxhaven 1.5 m+ above mean high water: storm-surge level arrives in Hamburg about 4 hours later.",
     recommended_action: "Watch St. Pauli over the next hours; refer to the official BSH storm-surge service.",
-    source: "PEGELONLINE (WSV), current level minus the station's mean high water", modality: "water_level", noise: true, max_static_s: 3600, max_skew_s: 3600, tremor_floor: 9 },
+    source: "PEGELONLINE (WSV), current level minus the station's mean high water", modality: "water_level", noise: true, max_static_s: 3600, max_skew_s: 3600, tremor_floor: 9, tide_period_s: 44712 },
   rhine_kaub_low: { unit: "cm", metric: "water_level", direction: "low", trigger: 80, reset: 100, ttl_seconds: 6 * 3600, max_age_seconds: 3600, min_dwell: 2, h3_resolution: 8,
     implication: "Rhine at Kaub at 80 cm or lower: barges must sail partly loaded, freight on the Rhine gets dearer.",
     recommended_action: "Mention shipping limits on the middle Rhine; it is a gauge reading, not a closure.",
@@ -47,7 +47,7 @@ const r6 = (x) => Math.round(x * 1e6) / 1e6;
 export function emptyState() { return { sensors: {}, active: {}, stats: { ingested: 0, ignored_out_of_order: 0, duplicates: 0, transitions: 0 }, events: [] }; }
 
 // ---------- Cognitive Sensor Core: детекторы здоровья датчика (v2) ----------
-export const CORE = { allowed_lateness_s: 15 * 60, history: 40, silence_factor: 3, tremor_k: 1.0, tremor_window: 8, skew_penalty: 0.5 };
+export const CORE = { allowed_lateness_s: 15 * 60, history: 150, tide_tremor_k: 2.0, silence_factor: 3, tremor_k: 1.0, tremor_window: 8, skew_penalty: 0.5 };
 const COST = { CRITICAL_TRANSITION: ["HIGH", 600], RECOVERY: ["MEDIUM", 600], SILENCE_ANOMALY: ["LOW", 3600], ZOMBIE_STALE: ["MEDIUM", 6 * 3600], PRE_FAILURE_TREMOR: ["LOW", 3 * 3600], LATE_OUT_OF_ORDER: ["LOW", 3600], CALIBRATION_DRIFT: ["MEDIUM", 3600] };
 const ACTION = { CRITICAL_TRANSITION: "NOTIFY_OPERATOR", RECOVERY: "NONE", SILENCE_ANOMALY: "RECHECK_CROSS_MODALITY", ZOMBIE_STALE: "SUPPRESS_SENSOR", PRE_FAILURE_TREMOR: "RECHECK_CROSS_MODALITY", LATE_OUT_OF_ORDER: "NONE", CALIBRATION_DRIFT: "RECHECK_CROSS_MODALITY" };
 const variance = (a) => { if (a.length < 2) return 0; const m = a.reduce((x, y) => x + y, 0) / a.length; return a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1); };
@@ -59,6 +59,13 @@ export function tremorRatio(values, w = CORE.tremor_window, floor = 0) {
   const d2 = []; for (let i = 2; i < values.length; i++) d2.push(values[i] - 2 * values[i - 1] + values[i - 2]);
   if (d2.length < 2 * w) return null;
   const now = variance(d2.slice(-w)), before = variance(d2.slice(-2 * w, -w));
+  return { now, before, ratio: now / Math.max(before, floor || 1e-9) };
+}
+export function tideTremor(hist, nowTs, periodMs, floor = 0, winMs = CORE.tremor_window * 6 * 60e3) {
+  const d2 = []; for (let i = 2; i < hist.length; i++) d2.push({ t: hist[i].t, v: hist[i].v - 2 * hist[i - 1].v + hist[i - 2].v });
+  const cur = d2.filter((x) => x.t > nowTs - winMs).map((x) => x.v), old = d2.filter((x) => x.t > nowTs - periodMs - winMs && x.t <= nowTs - periodMs + 6 * 60e3).map((x) => x.v);
+  if (cur.length < 5 || old.length < 5) return null;
+  const now = variance(cur), before = variance(old);
   return { now, before, ratio: now / Math.max(before, floor || 1e-9) };
 }
 function confidenceOf(st, cfg, nowMs) {
@@ -139,9 +146,12 @@ export function ingestAll(state, reading, nowMs = Date.now(), sensors = SB_SENSO
   } else if (st.status === "CRITICAL" && state.active[st.sensor_id]) state.active[st.sensor_id] = { env: envelope(st, cfg, "CRITICAL_TRANSITION", nowMs, {}), expires: ts + cfg.ttl_seconds * 1000 };
   // PRE_FAILURE_TREMOR: среднее ещё в норме, а дрожь выросла больше чем на K
   if (cfg.noise && st.status === "NORMAL") {
-    const tr = tremorRatio(vals, CORE.tremor_window, cfg.tremor_floor);
+    // У приливных приборов дрожь сравниваем с тем же моментом прошлого прилива (12 ч 25 мин назад):
+    // на повороте воды кривизна всегда больше, и это не поломка.
+    const tr = cfg.tide_period_s ? tideTremor(st.hist, ts, cfg.tide_period_s * 1000, cfg.tremor_floor) : tremorRatio(vals, CORE.tremor_window, cfg.tremor_floor);
+    const k = cfg.tide_period_s ? CORE.tide_tremor_k : CORE.tremor_k;
     st.variance_growth_ratio = tr ? Math.round(tr.ratio * 100) / 100 : 1;
-    if (tr && tr.now > (cfg.tremor_floor || 0) && tr.ratio > 1 + CORE.tremor_k) { const e = emit(state, st, cfg, "PRE_FAILURE_TREMOR", nowMs, { growth_pct: Math.round((tr.ratio - 1) * 100) }); if (e) out.push(e); }
+    if (tr && tr.now > (cfg.tremor_floor || 0) && tr.ratio > 1 + k) { const e = emit(state, st, cfg, "PRE_FAILURE_TREMOR", nowMs, { growth_pct: Math.round((tr.ratio - 1) * 100) }); if (e) out.push(e); }
   }
   return out;
 }
@@ -169,9 +179,9 @@ export function checkSilence(state, nowMs = Date.now(), metrics = SB_METRICS) {
 // Разница «наш прибор − медиана соседей» обычно держится в своём коридоре (смещение нулей, ход прилива).
 // Если она ушла за коридор и держится там 30 минут — один из приборов врёт.
 export const SB_NEIGHBORS = {
-  "elbe-st-pauli": { match: [/SEEMANNSH/i, /SCHULAU/i], floor: 25 },
-  "elbe-cuxhaven": { match: [/BRUNSB/i, /OTTERNDORF/i], floor: 30 },
-  "rhine-kaub": { match: [/BINGEN/i, /GOAR/i, /OBERWESEL/i], floor: 15 },
+  "elbe-st-pauli": { match: [/SEEMANNSH/i, /SCHULAU/i], floor: 15, window_s: 44712 },
+  "elbe-cuxhaven": { match: [/BRUNSB/i, /OTTERNDORF/i], floor: 15, window_s: 44712 },
+  "rhine-kaub": { match: [/BINGEN/i, /GOAR/i, /OBERWESEL/i], floor: 10, window_s: 2 * 3600 },
 };
 export const DRIFT = { alpha_min: 0.005, warmup: 30, k_on: 4, k_off: 2, dwell_on: 5, dwell_off: 3, max_gap_ms: 20 * 60e3 };
 // stations: список PEGELONLINE (stations.json с includeTimeseries и includeCurrentMeasurement)
@@ -187,32 +197,36 @@ export function neighborsFrom(stations, conf = SB_NEIGHBORS) {
   }
   return out;
 }
+// Сравниваем не отдельные замеры (у соседей прилив приходит на 10–40 минут раньше или позже),
+// а среднюю разницу за целый прилив: ход воды усредняется, остаётся сдвиг самого прибора.
 export function checkDrift(state, neighbors, nowMs = Date.now(), conf = SB_NEIGHBORS, metrics = SB_METRICS) {
   const out = [];
   for (const [id, list] of Object.entries(neighbors || {})) {
     const st = state.sensors[id], c = conf[id]; if (!st || !c || st.last_ts == null) continue;
-    const cfg = metrics[st.metric], d = (st.drift ||= { n: 0, base: 0, scale: c.floor / 4, on: 0, off: 0, flag: false, t: null });
+    const cfg = metrics[st.metric];
+    if (!st.drift || st.drift.v !== 2) st.drift = { v: 2, gaps: [], n: 0, base: null, scale: c.floor / 3, on: 0, off: 0, flag: false, t: null };
+    const d = st.drift, W = (c.window_s || 7200) * 1000;
     const near = list.filter((x) => Math.abs(x.ts - st.last_ts) <= DRIFT.max_gap_ms);
     d.neighbors = near.map((x) => x.name);
     if (!near.length || d.t === st.last_ts || st.health === "ZOMBIE_STALE") continue;
     d.t = st.last_ts;
-    const diff = st.last_value - median(near.map((x) => x.value));
-    if (d.n === 0) { d.base = diff; d.n = 1; continue; }
-    const dev = diff - d.base, lim = Math.max(c.floor, DRIFT.k_on * d.scale);
+    d.gaps.push([st.last_ts, st.last_value - median(near.map((x) => x.value))]);
+    d.gaps = d.gaps.filter((g) => g[0] > st.last_ts - W);
+    if (d.gaps[0][0] > st.last_ts - 0.8 * W || d.gaps.length < 8) continue;   // окно ещё не накрыло прилив
+    const mean = d.gaps.reduce((x, g) => x + g[1], 0) / d.gaps.length;
+    if (d.base == null) { d.base = mean; d.n = 1; continue; }
+    const dev = mean - d.base, lim = Math.max(c.floor, DRIFT.k_on * d.scale);
     d.dev = Math.round(dev);
     if (d.n >= DRIFT.warmup && !d.flag) {
       d.on = Math.abs(dev) > lim ? d.on + 1 : 0;
       if (d.on >= DRIFT.dwell_on) { d.flag = true; d.off = 0;
-        const e = emit(state, st, cfg, "CALIBRATION_DRIFT", nowMs, { text: `This gauge disagrees with its neighbours (${d.neighbors.join(", ")}) by ${Math.abs(d.dev)} ${cfg.unit} beyond their usual gap for 30+ minutes: one of the gauges is probably wrong. Cross-check before acting on it.` });
+        const e = emit(state, st, cfg, "CALIBRATION_DRIFT", nowMs, { text: `Averaged over ${Math.round(W / 36e5 * 10) / 10} h, this gauge sits ${Math.abs(d.dev)} ${cfg.unit} away from its usual gap to its neighbours (${d.neighbors.join(", ")}): one of the gauges is probably off. Cross-check before acting on it.` });
         if (e) out.push(e); }
     } else if (d.flag) {
       d.off = Math.abs(dev) < Math.max(c.floor / 2, DRIFT.k_off * d.scale) ? d.off + 1 : 0;
       if (d.off >= DRIFT.dwell_off) { d.flag = false; d.on = 0; }
     }
-    if (!d.flag && d.on === 0) {   // учимся только на спокойных замерах, чтобы не «привыкнуть» к сбою
-      const a = Math.max(DRIFT.alpha_min, 1 / (d.n + 1));
-      d.base += a * dev; d.scale += a * (Math.abs(dev) - d.scale); d.n++;
-    }
+    if (!d.flag && d.on === 0) { const a = Math.max(DRIFT.alpha_min, 1 / (d.n + 1)); d.base += a * dev; d.scale += a * (Math.abs(dev) - d.scale); d.n++; }
   }
   return out;
 }
@@ -244,7 +258,7 @@ export function bridgeSummary(state, nowMs = Date.now()) {
         thresholds: { direction: cfg.direction, trigger: cfg.trigger, reset: cfg.reset } }; }),
     recent_events: (state.events || []).slice(0, 12), stats: state.stats,
     detectors: ["CRITICAL_TRANSITION / RECOVERY (hysteresis)", "ZOMBIE_STALE (no movement at all on a gauge that always moves)", "SILENCE_ANOMALY (gap > 3 × usual interval)", "PRE_FAILURE_TREMOR (jitter of second differences grew > 100% while still in range)", "LATE_OUT_OF_ORDER (late readings kept for history only)", "CALIBRATION_DRIFT (gauge leaves its usual gap to neighbouring gauges on the same river for 30+ min; triggers carry cross_check.corroborated)", "clock skew lowers confidence"],
-    note: "Readings every 6 minutes from open sources (PEGELONLINE, Autobahn GmbH). Thresholds are Orb Studio working assumptions, not official warnings. Neighbour gauges: Seemannshöft and Schulau for St. Pauli, Brunsbüttel and Otterndorf for Cuxhaven, Bingen, St. Goar and Oberwesel for Kaub (whichever PEGELONLINE publishes). The usual gap is learned over the first ~3 hours." };
+    note: "Readings every 6 minutes from open sources (PEGELONLINE, Autobahn GmbH). Thresholds are Orb Studio working assumptions, not official warnings. Neighbour gauges: Seemannshöft and Schulau for St. Pauli, Brunsbüttel and Otterndorf for Cuxhaven, Bingen, St. Goar and Oberwesel for Kaub (whichever PEGELONLINE publishes). The gap is averaged over a whole tide (12.4 h; 2 h on the Rhine), so the tide arriving earlier at one gauge does not count as drift; the usual gap is learned over the first ~15 hours." };
 }
 
 // Из ответов наших датчиков — в замеры шлюза

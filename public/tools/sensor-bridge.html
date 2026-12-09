@@ -63,7 +63,7 @@ function card(s) {
    <div class="mark mt" style="left:${pos(th.trigger)}%"><span>тревога ${th.trigger}</span></div><div class="mark mr" style="left:${pos(th.reset)}%"><span>отбой ${th.reset}</span></div></div>
   <div class="dim small">${esc(hint)} · замер ${fmtT(s.at_utc)}</div>
   <div class="small" style="margin-top:4px">${HEALTH[s.health] || HEALTH.OK}${s.confidence != null ? ` · доверие ${Math.round(s.confidence * 100)} %` : ""}${s.clock_skew_s > 3600 ? " · данные пришли с опозданием" : ""}</div>
-  ${s.cross_check && s.cross_check.neighbors && s.cross_check.neighbors.length ? `<div class="dim small">Сверка с соседями: ${esc(s.cross_check.neighbors.join(", "))}${s.cross_check.available ? (s.cross_check.corroborated ? " — согласны" : " — не согласны") : " — пока учится (первые ~3 часа)"}</div>` : ""}</div>`;
+  ${s.cross_check && s.cross_check.neighbors && s.cross_check.neighbors.length ? `<div class="dim small">Сверка с соседями: ${esc(s.cross_check.neighbors.join(", "))}${s.cross_check.available ? (s.cross_check.corroborated ? " — согласны" : " — не согласны") : " — пока учится (около суток после запуска)"}</div>` : ""}</div>`;
 }
 fetch("/api/v1/sensor-bridge").then((r) => r.json()).then((d) => {
   const n = d.active_triggers || 0;

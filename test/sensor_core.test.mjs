@@ -22,12 +22,17 @@ test("SILENCE_ANOMALY after 3x usual gap, once", () => {
   assert.ok(activeAnomalies(st, null, last + 50 * M).some((a) => a.signal_type === "SILENCE_ANOMALY"));
 });
 test("PRE_FAILURE_TREMOR on growing jitter inside thresholds", () => {
-  const smooth = Array.from({ length: 22 }, (_, i) => 50 + 10 * Math.sin(i / 4));
-  const shaky = Array.from({ length: 10 }, (_, i) => 50 + 10 * Math.sin((22 + i) / 4) + (i % 2 ? 9 : -9));
-  const tr = tremorRatio([...smooth, ...shaky], 8, 9); assert.ok(tr.ratio > 2);
-  const st = emptyState(); const ev = feed(st, "elbe-st-pauli", [...smooth, ...shaky]);
+  const smooth = Array.from({ length: 22 }, (_, i) => 150 + 10 * Math.sin(i / 4));
+  const shaky = Array.from({ length: 10 }, (_, i) => 150 + 10 * Math.sin((22 + i) / 4) + (i % 2 ? 9 : -9));
+  const tr = tremorRatio([...smooth, ...shaky], 8, 4); assert.ok(tr.ratio > 2);
+  const st = emptyState(); const ev = feed(st, "rhine-kaub", [...smooth, ...shaky]);
   assert.ok(ev.some((e) => e.event === "PRE_FAILURE_TREMOR" && e.physics_constraint.cooldown_seconds > 0));
-  assert.equal(st.sensors["elbe-st-pauli"].status, "NORMAL");
+  assert.equal(st.sensors["rhine-kaub"].status, "NORMAL");
+});
+test("Tide alone (sharp low-water turn) is not tremor", () => {
+  const tide = (i) => { const ph = ((i * 6) % 745) / 745; return Math.round(ph < 0.6 ? -350 * Math.sin(Math.PI * ph / 0.6) : 120 * Math.sin(Math.PI * (ph - 0.6) / 0.4)); };
+  const st = emptyState(); const ev = feed(st, "elbe-st-pauli", Array.from({ length: 300 }, (_, i) => tide(i)));
+  assert.ok(!ev.some((e) => e.event === "PRE_FAILURE_TREMOR"));
 });
 test("LATE_OUT_OF_ORDER flagged, not triggering", () => {
   const st = emptyState(); feed(st, "rhine-kaub", [120, 121, 122]);
