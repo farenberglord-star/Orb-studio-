@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лаборатория датчиков (тест): собери свой датчик и проверь его на истории · Orb Studio</title>
+<meta name="robots" content="noindex">
+<link rel="alternate" type="application/json" href="/api/v1/lab/presets">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--up:#4fd8a4;--hot:#ff5d7a;--warn:#ffc857;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0 0 8px;color:var(--holo)}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}.lead{color:var(--dim);margin:2px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.card p{margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.s{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.s.crit{border-color:var(--hot);box-shadow:0 0 18px rgba(255,93,122,.25)}.s.near{border-color:var(--warn)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.name{font-weight:600}
+.badge{font-family:ui-monospace,monospace;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--up);color:var(--up)}
+.crit .badge{border-color:var(--hot);color:var(--hot)}.near .badge{border-color:var(--warn);color:var(--warn)}
+.v{font-size:28px;font-weight:700}.u{font-size:14px;color:var(--dim);font-weight:400}
+.bar{position:relative;height:10px;border-radius:6px;background:#0f1a30;overflow:visible;margin:24px 0 20px}
+.fill{position:absolute;top:0;bottom:0;left:0;border-radius:6px;background:var(--up)}.crit .fill{background:var(--hot)}.near .fill{background:var(--warn)}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px}.mark span{position:absolute;top:16px;transform:translateX(-50%);font-size:10px;color:var(--dim);white-space:nowrap}
+.mt span{top:-18px}.mt{background:var(--hot)}.mr{background:var(--up)}
+.dim{color:var(--dim)}.small{font-size:12px}code{font-family:ui-monospace,monospace;color:var(--holo)}
+.ev{border-top:1px solid var(--line);padding:6px 0;font-size:14px}
+select,input,button{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}button{background:var(--holo);color:#05070e;font-weight:700;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.row label{font-size:13px;color:var(--dim)}
+.on .badge{border-color:var(--hot);color:var(--hot)}.s.on{border-color:var(--hot)}
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="eyebrow">Тестовый режим · не официальное предупреждение и не прогноз</div><h1>Лаборатория датчиков</h1>
+<p class="lead">Свой датчик из готовых кубиков: выберите, за каким числом следить, и правило. Датчик сразу проверяется на нашей же истории: сколько раз он сработал бы и не шумит ли он.</p></header>
+<section><h2>Три пробных датчика</h2><div class="grid" id="presets"><p class="dim">Загружаю…</p></div></section>
+<section class="card"><h2>Собрать свой</h2>
+<div class="row"><label>Число</label><select id="source"></select></div>
+<div class="row"><label>Правило</label><select id="block"></select></div>
+<div class="row" id="params"></div>
+<div class="row"><button id="go">Проверить на истории</button></div>
+<div id="result"></div></section>
+<section class="card"><h2>Для ИИ-агентов</h2><p>JSON: <a href="/api/v1/lab/presets">/api/v1/lab/presets</a>, свой датчик: <code>/api/v1/lab/sensor?source=gauge:rhine-kaub&amp;block=below&amp;trigger=90&amp;reset=100&amp;dwell=8</code>. Пока это проба: если датчики окажутся полезны, они станут постоянными.</p></section>
+</main>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtT = (t) => t ? new Date(t).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }) : "–";
+const PL = { trigger: ["порог тревоги", 90], reset: ["порог отбоя", 100], dwell: ["замеров подряд", 2], size: ["сдвиг на", 10], hold_h: ["держится часов", 2], hours: ["часов без движения", 6], factor: ["во сколько раз вырос разброс", 3], window: ["замеров в окне", 6] };
+const EV = { ON: "включился", OFF: "отбой", JUMP_UP: "скачок вверх", JUMP_DOWN: "скачок вниз", FROZEN: "застыл", MOVING_AGAIN: "снова движется", CALM: "успокоился" };
+function card(r, title) {
+  const ev = (r.backtest.events || []).slice(-4).reverse().map((e) => `<div class="dim small">${fmtT(e.at_utc)} · ${esc(EV[e.event] || e.event.replace("TREMOR_x", "дрожь ×").replace(/^GAP_(\d+)_MIN$/, "пауза $1 мин"))} · ${esc(e.value)}</div>`).join("");
+  return `<div class="s ${r.now.active ? "on" : ""}"><div class="top"><span class="name">${esc(title || r.source.name_ru)}</span><span class="badge">${r.now.active ? "ГОРИТ" : "спокоен"}</span></div>
+  <div class="v">${r.now.value ?? "–"} <span class="u">${esc(r.source.unit)} · ${esc(r.source.name_ru)}</span></div>
+  <div>${esc(r.verdict_ru)}</div><div class="dim small">История: ${r.history_days} дн., ${r.points} замеров${r.backtest.per_week != null ? ` · в среднем ${r.backtest.per_week} раз в неделю` : ""}</div>${ev}</div>`;
+}
+fetch("/api/v1/lab/presets").then((r) => r.json()).then((d) => {
+  document.getElementById("presets").innerHTML = d.presets.map((p) => card(p, p.title_ru)).join("");
+  const S = document.getElementById("source"), B = document.getElementById("block");
+  S.innerHTML = Object.entries(d.sources).map(([k, v]) => `<option value="${k}">${esc(v.ru)}</option>`).join("");
+  B.innerHTML = Object.entries(d.blocks).map(([k, v]) => `<option value="${k}">${esc(v.ru)}</option>`).join("");
+  const draw = () => { document.getElementById("params").innerHTML = d.blocks[B.value].params.map((p) => `<label>${PL[p][0]} <input id="p_${p}" type="number" step="any" value="${PL[p][1]}" style="width:90px"></label>`).join(""); };
+  B.onchange = draw; draw();
+  document.getElementById("go").onclick = () => {
+    const q = new URLSearchParams({ source: S.value, block: B.value }); for (const p of d.blocks[B.value].params) q.set(p, document.getElementById("p_" + p).value);
+    document.getElementById("result").innerHTML = '<p class="dim">Считаю…</p>';
+    fetch("/api/v1/lab/sensor?" + q).then((r) => r.json()).then((r) => { document.getElementById("result").innerHTML = r.error ? `<p class="dim">Не получилось: ${esc(r.error)}</p>` : card(r); });
+  };
+}).catch(() => { document.getElementById("presets").innerHTML = '<p class="dim">Не загрузилось, обновите страницу.</p>'; });
+</script>
+</body></html>

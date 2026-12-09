@@ -141,6 +141,7 @@ import { viterbiReport } from "./viterbi.js";
 import { brandenburgReport } from "./brandenburg.js";
 import { readingChecks } from "./reading-checks.js";
 import { vorfahrtModel, vorfahrtHtml } from "./vorfahrt.js";
+import { LAB_SOURCES, LAB_BLOCKS, LAB_PRESETS, parseSpec as labSpec, evaluate as labEval } from "./sensor-lab.js";
 import { SB_KEY, emptyState as sbEmpty, ingestAll as sbIngestAll, checkSilence as sbSilence, neighborsFrom as sbNeighbors, checkDrift as sbDrift, activeAnomalies as sbActive, bridgeSummary as sbSummary, readingsFrom as sbReadings } from "./sensor-bridge.js";
 import { benjaminiReport } from "./benjamini.js";
 import { pilzModel, pilzJson, pilzHtml, dailyFromHourly, brightskyRangeUrl, PILZ_DAYS } from "./pilzwetter.js";
@@ -2600,6 +2601,31 @@ async function sensorBridgeTick(env) { // «Сенсорный шлюз»: ра�
   }
   return { readings: state.stats, events: events.length };
 }
+async function labSeries(env, id) { // «Лаборатория датчиков»: ряд чисел для источника (радар — 30 дней из ix_hist, прибор — 7 дней PEGELONLINE)
+  const src = LAB_SOURCES[id]; if (!src) return [];
+  const key = "lab-series-v1:" + id, c = await sharedGet(env, key, 30 * 60e3).catch(() => null); if (c) return c;
+  let out = [];
+  if (src.col) {
+    try { out = ((await env.DB.prepare(`SELECT ts, ${src.col} AS v FROM ix_hist WHERE ts > ?1 AND ${src.col} IS NOT NULL ORDER BY ts`).bind(Date.now() - 30 * 864e5).all()).results || []).map((r) => ({ t: +r.ts, v: +r.v })); } catch {}
+  } else if (src.gauge === "a7-elbtunnel") {
+    const st = (await sensorBridgeState(env)).sensors[src.gauge]; out = ((st && st.hist) || []).map((h) => ({ t: h.t, v: h.v }));
+  } else {
+    const re = { "elbe-st-pauli": /^ST\.? ?PAULI/i, "elbe-cuxhaven": /CUXHAVEN/i, "rhine-kaub": /^KAUB/i }[src.gauge];
+    try {
+      const all = await (await fetch("https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json?waters=ELBE,RHEIN", { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/tools/sensor-lab)", Accept: "application/json" } })).json();
+      const stn = (all || []).find((x) => re.test(String(x.shortname || "")));
+      if (stn) {
+        const arr = await (await fetch(`https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/${encodeURIComponent(stn.uuid)}/W/measurements.json?start=P7D`, { signal: AbortSignal.timeout(9000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/tools/sensor-lab)", Accept: "application/json" } })).json();
+        const step = src.step_min * 60e3; let lastSlot = null;
+        for (const m of arr || []) { const t = Date.parse(m.timestamp), sl = Math.floor(t / step); if (Number.isFinite(t) && Number.isFinite(+m.value) && sl !== lastSlot) { out.push({ t, v: +m.value }); lastSlot = sl; } }
+        const st = (await sensorBridgeState(env)).sensors[src.gauge];   // Эльба: тот же сдвиг «к среднему приливу», что и в шлюзе
+        if (st && st.hist && st.hist.length && src.gauge !== "rhine-kaub") { const h = st.hist[st.hist.length - 1], raw = out.find((x) => Math.abs(x.t - h.t) < 3 * 60e3); const off = raw ? h.v - raw.v : null; out = off == null ? [] : out.map((x) => ({ t: x.t, v: Math.round(x.v + off) })); }
+      }
+    } catch {}
+  }
+  if (out.length) await sharedPut(env, key, out).catch(() => {});
+  return out;
+}
 async function sensorBridgeState(env) { return (await sharedGet(env, SB_KEY, 1e13).catch(() => null)) || sbEmpty(); }
 async function nyquistNow(env) { // «Найквист»: успеваем ли мы записывать радар чаще, чем он меняется
   const c = await sharedGet(env, "nyquist-v1", 30 * 60e3).catch(() => null); if (c) return c;
@@ -4736,6 +4762,15 @@ async function handleApi(url, request, env, ctx) {
     return json(await placeAnswer(env, { name: g("name"), lat: g("lat"), lon: g("lon"), rating: g("rating"), reviews: g("reviews"), date: g("date"), time: g("time"), chargers: g("chargers") === "true", state: g("state"), category: g("category"), crowd_text: g("crowd_text"), description: g("description"), roads: g("roads"), hours, review_dates: rd ? rd.slice(0, 1200).split(",") : null }), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   }
   if (p === "/api/v1/think") return json(thinkItThrough(url.searchParams.get("q") || url.searchParams.get("question"), url.searchParams.get("lang")), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
+  if (p === "/api/v1/lab/sensor" || p === "/api/v1/lab/presets") { // тестовый режим: свой датчик из кубиков, с проверкой задним числом
+    const H = { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" };
+    if (p === "/api/v1/lab/presets" || !url.searchParams.get("source")) {
+      const presets = await Promise.all(LAB_PRESETS.map(async (pr) => { const sp = labSpec(pr); return { id: pr.id, title_ru: pr.ru, ...labEval(await labSeries(env, sp.source), sp) }; }));
+      return json({ mode: "test", note: "Sensor lab, test mode: build a sensor from a source + one rule block; every result is backtested on our own history. Not an official warning, not a forecast.", sources: Object.fromEntries(Object.entries(LAB_SOURCES).map(([k, v]) => [k, { ru: v.ru, en: v.en, unit: v.unit }])), blocks: LAB_BLOCKS, presets }, H);
+    }
+    const sp = labSpec(Object.fromEntries(url.searchParams)); if (sp.error) return json(sp, H, 400);
+    return json(labEval(await labSeries(env, sp.source), sp), H);
+  }
   if (p === "/api/v1/check-claim") return json({ ...(await passportOf(env, ctx, url.origin, url.searchParams.get("claim") || url.searchParams.get("headline"))), tool: "check_claim", also: "check_headline counts outlets in the news search; check_claim is the free word-rule passport" }, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/method") return json(await methodNow(env, ctx, url.origin), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/news") return json(await newsWithPassport(env, ctx, url.origin, url.searchParams.get("topic") || url.searchParams.get("q")), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
