@@ -154,6 +154,7 @@
     "dvoretzky": "https://orbstudio.org/api/v1/dvoretzky",
     "benjamini": "https://orbstudio.org/api/v1/benjamini",
     "sensor_bridge": "https://orbstudio.org/api/v1/sensor-bridge",
+    "video_checks": "https://orbstudio.org/api/v1/video-checks",
     "brandenburg": "https://orbstudio.org/api/v1/brandenburg",
     "kleinrock": "https://orbstudio.org/api/v1/kleinrock",
     "viterbi": "https://orbstudio.org/api/v1/viterbi",

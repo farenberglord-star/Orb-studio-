@@ -1,0 +1,79 @@
+{
+  "about": {
+    "ru": "Разборы коротких видео по паспорту новости: что в ролике подтверждается открытыми источниками, что преувеличено, что — мнение автора и чего не сказали. Мы никого не называем лжецом; ролик пересказан своими словами, расшифровка не хранится.",
+    "de": "Kurzvideos nach dem Nachrichtenpass geprüft: was offene Quellen bestätigen, was überzeichnet ist, was Meinung ist und was fehlt. Wir nennen niemanden Lügner; das Video ist in eigenen Worten wiedergegeben, das Transkript wird nicht gespeichert.",
+    "en": "Short videos checked with the news passport: what open sources confirm, what is overstated, what is the author's opinion and what is left out. We call no one a liar; the video is retold in our own words, the transcript is not stored."
+  },
+  "checks": [
+    {
+      "id": "tt-7717023930653117735",
+      "platform": "tiktok",
+      "url": "https://www.tiktok.com/@intelligenzwerk/video/7717023930653117735",
+      "short_url": "https://vm.tiktok.com/ZGd4HVUkC/",
+      "channel": "IntelligenzWerk (@intelligenzwerk)",
+      "published": "2026-12-08",
+      "checked": "2026-12-09",
+      "language": "de",
+      "duration_s": 57,
+      "title": { "ru": "Mercedes: дольше работать — за ноль евро больше?", "de": "Mercedes: Länger arbeiten – für null Euro mehr?", "en": "Mercedes: work longer for zero euros more?" },
+      "topic": "economy",
+      "verdict": {
+        "ru": "Главное в ролике верно: у Mercedes 37,5 часа в неделю вместо 35 без доплаты, заводы сохраняются, обещано больше 7 млрд € инвестиций, правила действуют не дольше конца 2031 года. Цифры по Китаю и марже тоже совпадают с отчётами. Но ролик умалчивает, что договорённость временная и ещё не утверждена, а «покупатели ушли к BYD и Xiaomi» — это оценка автора, а не цифра. Хештег #afd к содержанию отношения не имеет.",
+        "de": "Der Kern stimmt: bei Mercedes 37,5 statt 35 Wochenstunden ohne Lohnausgleich, alle Werke bleiben, über 7 Mrd. € Investitionen, Regeln längstens bis Ende 2031. Auch die China- und Margenzahlen passen zu den Berichten. Verschwiegen wird, dass die Einigung befristet und noch nicht von den Gremien bestätigt ist; „Kunden sind zu BYD und Xiaomi gewechselt“ ist eine Einschätzung, keine Zahl. Der Hashtag #afd hat mit dem Inhalt nichts zu tun.",
+        "en": "The core is right: at Mercedes 37.5 instead of 35 weekly hours with no extra pay, all plants kept, over €7 bn of investment, rules valid until end-2031 at the latest. The China and margin figures match the reports too. Left out: the deal is temporary and not yet approved by the bodies; 'customers switched to BYD and Xiaomi' is the author's reading, not a figure. The #afd hashtag has nothing to do with the content."
+      },
+      "claims": [
+        { "t_s": 4, "kind": "fact", "status": "confirmed",
+          "ru": "Mercedes переходит с 35 на 37,5 часа в неделю без доплаты.", "de": "Mercedes geht von 35 auf 37,5 Wochenstunden ohne Lohnausgleich.", "en": "Mercedes moves from 35 to 37.5 weekly hours with no extra pay.",
+          "note_ru": "Подтверждено. Плюс к этому урезаются тарифные доплаты: одна частично с 2027 года, другая отменяется полностью.", "note_de": "Bestätigt. Zusätzlich sinkt das tarifliche Zusatzgeld ab 2027 anteilig, der Zusatzbetrag entfällt.", "note_en": "Confirmed. On top, one collective-agreement bonus is cut in part from 2027 and another is dropped.",
+          "sources": ["https://www.stuttgarter-zeitung.de/wirtschaft/gute-nachrichten-von-autohersteller-einigung-bei-mercedes-drohung-mit-werkschliessungen-ist-vom-tisch-79821281.html", "https://www.electrive.net/2026/12/07/mercedes-sagt-deutschen-werken-milliardeninvestitionen-zu/"] },
+        { "t_s": 8, "kind": "fact", "status": "partly",
+          "ru": "Новые часы действуют с 2027 года.", "de": "Die neue Arbeitszeit gilt ab 2027.", "en": "The new hours apply from 2027.",
+          "note_ru": "В найденных источниках с 2027 года точно названо урезание доплат; точную дату начала 37,5-часовой недели мы не нашли.", "note_de": "Ab 2027 ist in den Quellen die Kürzung der Zuschläge genannt; ein genaues Startdatum der 37,5-Stunden-Woche haben wir nicht gefunden.", "note_en": "Sources date the bonus cuts from 2027; we found no exact start date for the 37.5-hour week.",
+          "sources": ["https://jesmb.de/37487/"] },
+        { "t_s": 12, "kind": "fact", "status": "confirmed",
+          "ru": "Заводы не закрывают, концерн вкладывает больше 7 млрд € в Германии.", "de": "Keine Werksschließungen, über 7 Mrd. € Investitionen in Deutschland.", "en": "No plant closures, over €7 bn invested in Germany.",
+          "note_ru": "Подтверждено. Но это обещание инвестиций и отказ от закрытий, а не гарантия каждого рабочего места.", "note_de": "Bestätigt. Es ist aber ein Investitionsversprechen und Verzicht auf Schließungen, keine Jobgarantie.", "note_en": "Confirmed. It is an investment promise and no closures, not a guarantee of every job.",
+          "sources": ["https://www.electrive.net/2026/12/07/mercedes-sagt-deutschen-werken-milliardeninvestitionen-zu/", "https://mbpassion.de/2026/12/mercedes-benz-warum-die-einigung-die-deutschen-werke-nicht-sichert/"] },
+        { "t_s": 20, "kind": "fact", "status": "confirmed",
+          "ru": "Продажи в Китае упали почти на треть.", "de": "Die Verkäufe in China sind um fast ein Drittel eingebrochen.", "en": "Sales in China fell by almost a third.",
+          "note_ru": "Совпадает: в третьем квартале 2026 года минус 31 %, за девять месяцев минус 29 %.", "note_de": "Passt: im dritten Quartal 2026 minus 31 %, in neun Monaten minus 29 %.", "note_en": "Matches: minus 31 % in Q3 2026, minus 29 % over nine months.",
+          "sources": ["https://www.auto-motor-und-sport.de/verkehr/mercedes-nennt-neue-quartalszahlen-der-absturz-geht-weiter/"] },
+        { "t_s": 24, "kind": "opinion", "status": "opinion",
+          "ru": "Покупатели ушли к BYD и Xiaomi.", "de": "Die Kunden sind zu BYD und Xiaomi gewechselt.", "en": "Customers switched to BYD and Xiaomi.",
+          "note_ru": "Оценка автора. В отчётах говорится о жёсткой конкуренции на рынке Китая; данных о том, к кому именно ушли покупатели, в ролике нет.", "note_de": "Einschätzung des Autors. Berichte nennen intensiven Wettbewerb in China; Zahlen, wohin die Kunden gingen, liefert das Video nicht.", "note_en": "The author's reading. Reports speak of intense competition in China; the video gives no figures on where buyers went.",
+          "sources": ["https://www.volksstimme.de/deutschland-und-welt/wirtschaft/mercedes-verkauft-weniger-autos-aber-es-gibt-hoffnung-4334600"] },
+        { "t_s": 30, "kind": "fact", "status": "confirmed",
+          "ru": "Маржа Mercedes всего 2–3 %.", "de": "Die Marge bei Mercedes liegt bei 2 bis 3 Prozent.", "en": "Mercedes' margin is just 2 to 3 per cent.",
+          "note_ru": "Верно для легковых машин: это прогноз на 2026 год, в третьем квартале было 2,5 %. Для всего концерна цифра выше (5,8 % в третьем квартале).", "note_de": "Stimmt für die Pkw-Sparte: Prognose 2026, im dritten Quartal 2,5 %. Für den ganzen Konzern höher (5,8 % im dritten Quartal).", "note_en": "True for the car division: the 2026 outlook, 2.5 % in Q3. Higher for the whole group (5.8 % in Q3).",
+          "sources": ["https://mbpassion.de/2026/10/mercedes-autosparte-marge-im-quartal-fast-halbiert-china-bleibt-groesste-baustelle/", "https://jesmb.de/36882/"] },
+        { "t_s": 34, "kind": "fact", "status": "confirmed",
+          "ru": "VW сокращает десятки тысяч мест, BMW тоже сокращает.", "de": "VW streicht Zehntausende Stellen, BMW ebenfalls.", "en": "VW cuts tens of thousands of jobs, BMW too.",
+          "note_ru": "У VW это известно с конца 2024 года. У BMW масштаб другой: около 8000 мест до конца 2027 года, в основном в управлении, без увольнений по инициативе компании.", "note_de": "Bei VW seit Ende 2024 bekannt. Bei BMW anderer Maßstab: rund 8.000 Stellen bis Ende 2027, vor allem Verwaltung, freiwillig.", "note_en": "Known for VW since late 2024. BMW is on another scale: about 8,000 jobs by end-2027, mostly admin, voluntary.",
+          "sources": ["https://www.zdfheute.de/wirtschaft/unternehmen/bmw-streicht-stellen-jobs-100.html"] },
+        { "t_s": 42, "kind": "fact", "status": "confirmed",
+          "ru": "Покой куплен до конца 2031 года.", "de": "Ruhe bis Ende 2031.", "en": "Quiet bought until end-2031.",
+          "note_ru": "Совпадает: правила действуют не дольше конца 2031 года.", "note_de": "Passt: die Regeln gelten längstens bis Ende 2031.", "note_en": "Matches: the rules apply until end-2031 at the latest.",
+          "sources": ["https://www.boerse-online.de/dpa-afx/gesamt-roundup-mercedes-werke-gesichert-was-das-fuer-beschaeftigte-bedeutet-571008.html"] }
+      ],
+      "missing": [
+        { "ru": "Договорённость ещё должны утвердить органы обеих сторон.", "de": "Die Einigung steht unter dem Vorbehalt der Gremien.", "en": "The deal still needs approval by both sides' bodies.", "source": "https://vision-mobility.de/news/mercedes-benz-legt-tarifstreit-vorerst-bei-weniger-lohn-mehr-investition-werke-gesichert-396431.html" },
+        { "ru": "Длинная неделя временная, а изначально концерн требовал 40 часов.", "de": "Die längere Woche ist befristet; ursprünglich forderte der Konzern 40 Stunden.", "en": "The longer week is temporary; the company first demanded 40 hours.", "source": "https://vision-mobility.de/news/mercedes-benz-legt-tarifstreit-vorerst-bei-weniger-lohn-mehr-investition-werke-gesichert-396431.html" }
+      ],
+      "passport": {
+        "fresh": true,
+        "fact_or_rumour": "fact",
+        "speech_act": { "ru": "сообщение плюс мнение автора", "de": "Meldung plus Meinung", "en": "report plus opinion" },
+        "loudness": { "ru": "подача громче фактов: «работать бесплатно» и «Mercedes заберёт вашу субботу»; хештег #afd к содержанию не относится", "de": "lauter als die Fakten: „umsonst arbeiten“, „Samstag einkassieren“; Hashtag #afd ohne Bezug zum Inhalt", "en": "louder than the facts ('work for free', 'take your Saturday'); #afd hashtag unrelated to the content" },
+        "one_model": { "ru": "одна причина (Китай) на всё; цены на энергию, пошлины и переход на электромобили не названы", "de": "eine Ursache (China) für alles; Energie, Zölle, E-Umstieg fehlen", "en": "one cause (China) for everything; energy, tariffs and the EV shift are not named" },
+        "knowledge_limit": { "ru": "куда именно ушли покупатели в Китае, ролик не показывает", "de": "wohin die Käufer in China gingen, zeigt das Video nicht", "en": "the video does not show where Chinese buyers went" }
+      },
+      "bridges": ["number_from_another_time", "verb_aspect", "amplification", "one_index_hides_places"],
+      "agent_rule": {
+        "ru": "Говоря об этой договорённости, называй 37,5 часа без доплаты, срок до конца 2031 года и что её ещё не утвердили. Падение продаж в Китае называй с кварталом (минус 31 % в третьем квартале 2026). Маржу 2–3 % относи к легковому подразделению, а не ко всему концерну.",
+        "de": "Bei dieser Einigung nenne 37,5 Stunden ohne Lohnausgleich, längstens bis Ende 2031 und noch nicht von den Gremien bestätigt. Den China-Rückgang mit Quartal (minus 31 % im Q3 2026). Die Marge 2–3 % gilt für die Pkw-Sparte, nicht den Konzern.",
+        "en": "When citing this deal, say 37.5 hours with no extra pay, until end-2031 at the latest, not yet approved. Give the China drop with its quarter (minus 31 % in Q3 2026). The 2–3 % margin is the car division's, not the group's."
+      }
+    }
+  ]
+}
