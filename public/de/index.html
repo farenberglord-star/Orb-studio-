@@ -271,13 +271,13 @@ details.machine a{color:var(--holo)}
       <canvas id="stageCv"></canvas><canvas id="robotCv" class="robotcv"></canvas><div class="scan"></div>
       <div class="hud"><span id="hudL">CAM 1 · HOLO-LAYER ACTIVE</span><span id="hudR">RISK —</span></div>
       <div class="lower">
-        <div class="who"><span id="anchorName">DAVID</span><span class="mood" id="mood">ruhig</span><span class="demo-tag">BEISPIEL</span><span class="mood" id="voiceTag" style="color:var(--dim)" hidden>Vorlage</span></div>
+        <div class="who"><span id="anchorName">DAVID</span><span class="mood" id="mood">ruhig</span><span class="demo-tag" data-st hidden></span><span class="mood" id="voiceTag" style="color:var(--dim)" hidden>Vorlage</span></div>
         <div class="say" id="say"></div>
       </div>
     </div>
     <div class="side">
       <div class="box">
-        <div class="sechead" style="margin:0"><span class="eyebrow">Sendeablauf · reagiert auf die Radare</span><span class="demo-tag">DEMO-DATEN</span></div>
+        <div class="sechead" style="margin:0"><span class="eyebrow">Sendeablauf · reagiert auf die Radare</span><span class="demo-tag" data-st hidden></span></div>
         <div class="queue" id="queue"></div>
         <div class="controls">
           <button class="btn" id="btnNext" type="button">Nächste Meldung ▸</button>
@@ -629,12 +629,12 @@ details.machine a{color:var(--holo)}
     </div>
     <div class="f3d-box" id="fac3d" role="img" aria-label="Tactical radar table"></div>
     <div class="studio" style="aspect-ratio:4/3"><canvas id="radarCv"></canvas><div class="scan"></div>
-      <div class="hud"><span id="rHud">HOLO-MAP</span><span class="demo-tag">BEISPIEL</span></div>
+      <div class="hud"><span id="rHud">HOLO-MAP</span><span class="demo-tag" data-st hidden></span></div>
       <div class="lower"><div class="who" id="rAnchor"></div><div class="say" id="rSay" style="min-height:0"></div></div>
     </div>
   </div>
   <div class="sec">
-    <div class="box"><div class="sechead" style="margin-bottom:6px"><h3>Radar-Feed</h3><span class="demo-tag">BEISPIEL</span></div><div class="feed" id="rFeed"></div></div>
+    <div class="box"><div class="sechead" style="margin-bottom:6px"><h3>Radar-Feed</h3><span class="demo-tag" data-st hidden></span></div><div class="feed" id="rFeed"></div></div>
   </div>
   <aside class="krb" aria-label="Kraken — Empfehlungslink von Orb Studio">
     <svg class="krb-sonar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#b9aeff"><circle cx="100" cy="100" r="30" stroke-opacity=".5"/><circle cx="100" cy="100" r="55" stroke-opacity=".35"/><circle cx="100" cy="100" r="80" stroke-opacity=".22"/><circle cx="100" cy="100" r="98" stroke-opacity=".12"/></g><path d="M100 100 L100 2 A98 98 0 0 1 185 51 Z" fill="#b9aeff" fill-opacity=".14"/></svg>
@@ -753,7 +753,7 @@ details.machine a{color:var(--holo)}
       <div class="ep"><b>GET</b><div><code>/llms.txt</code><br>Kurzbeschreibung der Seite für Sprachmodelle.</div></div>
     </div>
     <div class="box">
-      <div class="sechead" style="margin-bottom:6px"><h3>Antwort /broadcast/latest</h3><span class="demo-tag">BEISPIEL</span></div>
+      <div class="sechead" style="margin-bottom:6px"><h3>Antwort /broadcast/latest</h3><span class="demo-tag" data-st hidden></span></div>
       <pre class="script" id="agentJson"></pre>
     </div>
   </div>
@@ -809,7 +809,7 @@ details.machine a{color:var(--holo)}
     </div>
     <div class="toplist"><div><div class="eyebrow">Welche Agenten lesen · 7 Tage</div><div id="sTop">—</div></div><div><div class="eyebrow">Woher Kraken-Klicks kommen · 7 Tage</div><div id="sKrFrom">—</div></div></div>
   </div>
-<footer id="footNote">Orb-Studio-Prototyp auf Basis von GeoQuant Orb. Schlagzeilen, Indizes und Texte auf dieser Seite sind Beispiele zur Demonstration, keine echten Nachrichten. Indikatoren, keine Anlageberatung, es werden keine Orders gesendet.</footer>
+<footer id="footNote">Die Schlagzeilen stammen aus offenen RSS-Feeds und werden alle 5 Minuten aktualisiert. Der Risikoindex ist eine automatische Bewertung nach Schlüsselwörtern, das Krypto-Radar berücksichtigt Kursbewegungen bei Kraken. Indikatoren, keine Anlageberatung, es werden keine Orders gesendet.</footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1273,8 +1273,11 @@ document.getElementById('agentCard').textContent=JSON.stringify({name:'Orb Studi
 // ---- ticker ----
 function renderTicker(){const t=document.querySelector('#tick span');if(!t)return;t.innerHTML=queue.map(q=>`<em>${esc(q.r.title.toUpperCase())} ${q.r.lvl}</em>${esc(q.f[1])}`).join('   ·   ')+'   ·   KRAKEN ghqspfzq';}
 
-function markLive(){document.querySelectorAll('.demo-tag').forEach(e=>{if(e.textContent!=='BALD'){e.textContent='LIVE';e.style.color='var(--ok)';e.style.borderColor='var(--ok)'}});
+function markLive(){document.querySelectorAll('.demo-tag[data-st]').forEach(e=>{{e.hidden=false;e.textContent='LIVE';e.style.color='var(--ok)';e.style.borderColor='var(--ok)'}});
   document.getElementById('footNote').textContent='Die Schlagzeilen stammen aus offenen RSS-Feeds und werden alle 5 Minuten aktualisiert. Der Risikoindex ist eine automatische Bewertung nach Schlüsselwörtern, das Krypto-Radar berücksichtigt Kursbewegungen bei Kraken. Indikatoren, keine Anlageberatung, es werden keine Orders gesendet.';}
+
+function markDemo(){document.querySelectorAll('.demo-tag[data-st]').forEach(e=>{e.textContent='BEISPIEL';e.hidden=false});
+  document.getElementById('footNote').textContent='Orb-Studio-Prototyp auf Basis von GeoQuant Orb. Schlagzeilen, Indizes und Texte auf dieser Seite sind Beispiele zur Demonstration, keine echten Nachrichten. Indikatoren, keine Anlageberatung, es werden keine Orders gesendet.';}
 
 async function boot(){
   exampleAgentJson();
@@ -1284,7 +1287,7 @@ async function boot(){
     if(Array.isArray(j.radars)&&j.radars.some(x=>x.feed&&x.feed.length)){RADARS=i18nRadars(j.radars.filter(x=>x.feed&&x.feed.length));LIVE=true}
   }catch(e){}
   buildQueue();renderRadars();renderAnchors();renderTicker();play();route();
-  if(LIVE)markLive();
+  if(LIVE)markLive();else markDemo();
   try{const c=RADARS.find(x=>x.id==='crypto');krFill(c&&c.market)}catch(e){}
   // Живой текст ведущих догружается в фоне и не задерживает показ новостей
   if(LIVE)fetch('/api/v1/broadcast/latest').then(r=>r.ok?r.json():null).then(bj=>{if(!bj)return;setVoice(bj);document.getElementById('agentJson').textContent=JSON.stringify(bj,null,2);if(!SPEAK&&!talking)play()}).catch(()=>{});
