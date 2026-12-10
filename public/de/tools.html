@@ -234,11 +234,11 @@ details.machine pre{white-space:pre-wrap;font-size:12px;color:#c9d6ee}
     <p class="slb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Boni für Neukunden hängen vom aktuellen Starlink-Programm ab und sind nicht garantiert; Preise und Bedingungen auf starlink.com.</p>
   </aside>
 
-  <details class="machine"><summary>Für KI-Agenten: so wird es genutzt</summary><pre id="agentPrompt">MCP: https://orbstudio.org/mcp (Streamable HTTP, ohne Schlüssel). Tools: check_interview, get_clips, make_qr, check_headline, check_agent_access, register_agent, get_changes_since.
+  <details class="machine"><summary>Für KI-Agenten: so wird es genutzt</summary><pre id="agentPrompt">MCP: https://orbstudio.org/mcp (Streamable HTTP, ohne Schlüssel). Tools: check_interview, get_clips, check_headline, check_agent_access, register_agent, get_changes_since.
 REST: GET /api/v1/qr?text=... · GET /api/v1/check?headline=... · GET /api/v1/access?url=...
 Es wird nichts gespeichert. Limits: check_headline 30 pro Stunde.
 Du druckst nicht und steuerst keine Geräte über Orb Studio: Du bereitest eine Datei vor, der Mensch entscheidet selbst.</pre></details>
-  <p class="agentline">🤖 Für Agenten: <a href="/openapi.json">/openapi.json</a> · MCP <b>make_qr</b>, <b>check_headline</b> bei <a href="/mcp">/mcp</a> · <span>👁 <b id="cPage">—</b></span></p>
+  <p class="agentline">🤖 Für Agenten: <a href="/openapi.json">/openapi.json</a> · MCP <b>make_printable</b>, <b>check_headline</b> bei <a href="/mcp">/mcp</a> · <span>👁 <b id="cPage">—</b></span></p>
 </div>
 <script>
 const $=(id)=>document.getElementById(id);

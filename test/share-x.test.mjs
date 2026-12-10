@@ -9,5 +9,5 @@ test("every tool can be shared on X with an English text", () => {
   for (const [k, s] of Object.entries(SHARE_X)) { assert.ok(s.text.length + 24 <= 280, k + " fits a post"); assert.ok(!/[а-яё]|[äöüß]/i.test(s.text), k + " is in English"); assert.match(s.path, /^\/en\//); }
   const u = new URL(shareUrl("get_hamilton", "get_hamilton")); assert.equal(u.origin + u.pathname, "https://x.com/intent/post"); assert.match(u.searchParams.get("url"), /^https:\/\/orbstudio\.org\/en\/tools\/hamilton$/);
   assert.match(new URL(shareUrl("new_tool", "new_tool")).searchParams.get("text"), /new_tool: a free tool for AI agents/, "a new tool without its own text still gets one");
-  assert.equal(toolKey("get_clips · predict_clip"), "get_clips"); assert.ok(isToolName("make_qr")); assert.ok(!isToolName("🖨 Принтер"));
+  assert.equal(toolKey("get_clips · predict_clip"), "get_clips"); assert.ok(isToolName("make_printable")); assert.ok(!isToolName("🖨 Принтер"));
 });

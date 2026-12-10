@@ -38,7 +38,6 @@ export const SHARE_X = {
   get_mikrin: { text: "Mikrin sensor: how long a news story travels from its source to the Orb Studio broadcast. In honour of Evgeny Mikrin (died 2020), who cut the flight to the ISS from two days to a few hours.", path: "/en/tools/mikrin" },
   check_interview: { text: "Paste a YouTube interview link: the AI lists checkable claims with timecodes and checks crypto price targets with past deadlines against Kraken. Free tool for AI agents.", path: "/en/tools/interview" },
   get_clips: { text: "Emotional timecodes: moments in an interview where an idea lands on the listener. A human marks them; AI agents learn to predict them from the text.", path: "/en/tools/clips" },
-  make_qr: { text: "A QR code for any link or text, as an image right in your AI agent's reply. Free MCP tool.", path: "/en/tools" },
   make_printable: { text: "Text to a clean A4/Letter page to print: lists, checkboxes, instructions. Free MCP tool for AI agents.", path: "/en/tools" },
   check_headline: { text: "Before an AI agent retells a story or a rumour: how many outlets write the same, how many are independent voices and how many just reprint one agency wire. Free tool.", path: "/en/tools" },
   check_agent_access: { text: "May AI agents read a website? robots.txt, AI bans, bot protection and llms.txt in one check. Free tool.", path: "/en/tools" },

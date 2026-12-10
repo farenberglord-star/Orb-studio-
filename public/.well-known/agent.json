@@ -310,7 +310,6 @@
       "get_crisis",
       "propose_exit_path",
       "rate_exit_path",
-      "make_qr",
       "make_printable",
       "check_headline",
       "get_ai_pulse",
