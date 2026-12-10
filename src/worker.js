@@ -6952,7 +6952,12 @@ async function sensorsCompute(prev, env) {
       // Тогда берём те же контракты Kraken Futures из открытого зеркала CoinGecko (без ключа). Фандинг там округлён до 0,001 %, прогноза фандинга нет (null, а не ноль).
       let via = null;
       const mirror = async () => {
-        const j = await sensorsFetchJson("https://api.coingecko.com/api/v3/derivatives/exchanges/kraken_futures?include_tickers=unexpired", 12000);
+        // Без ключа CoinGecko часто отвечает воркерам 429 (общие IP Cloudflare). Бесплатный Demo-ключ — секрет COINGECKO_API_KEY (только в Cloudflare).
+        const key = env && env.COINGECKO_API_KEY;
+        const u = "https://api.coingecko.com/api/v3/derivatives/exchanges/kraken_futures?include_tickers=unexpired";
+        const r = await fetch(u, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/sensors)", Accept: "application/json", ...(key ? { "x-cg-demo-api-key": key } : {}) } });
+        if (!r.ok) throw new Error("coingecko " + r.status + (key ? " (with key)" : " (no key)"));
+        const j = await r.json();
         const m = {};
         for (const x of (j.tickers || [])) {
           const last = +x.last, oiUsd = +x.open_interest_usd;
