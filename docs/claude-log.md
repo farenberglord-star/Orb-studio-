@@ -790,3 +790,9 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 
 ## 10.12.2026 — датчик деривативов Kraken
 - С 03.12 futures.kraken.com и cryptofacilities.com отвечают воркеру 526 (из браузера API работает). Добавлен запасной путь: те же контракты Kraken Futures из зеркала CoinGecko (derivatives/exchanges/kraken_futures), поле via; фандинг округлён до 0,001 %, прогноз фандинга null.
+
+## 10.12.2026 — задача №17 (разведка источников Грока): что взято
+- Подключены два бесключевых источника: **Federal Register США** (`src/fedreg.js`, /api/v1/us-federal-register, MCP get_us_federal_register: президентские документы за 14 дней + число финальных и проектов правил агентств за 7 дней; null — нет ответа, не ноль) и **RIPEstat** (`src/ripe-routing.js`, /api/v1/internet-routing, MCP get_internet_routing: видимые в BGP IPv4-префиксы и ASN для DE, UA, RU, IR, IL, TR против медианы 7 дней; fewer_routes при −5 %).
+- Обе строки в каталоге свежести (`src/freshness.js`), NEW_TOOLS, MCP_INSTRUCTIONS, llms.txt, agent.json. Тесты: test/fedreg-routing.test.mjs. Формат ответа RIPEstat проверен только по документации (из сессии сеть до stat.ripe.net закрыта) — после выкладки сверить живой ответ.
+- Уже были: NASA FIRMS (/api/v1/fires), Google Trends RSS (датчик «Тренды»).
+- Ждут ключа владельца (секреты Cloudflare): SoSoValue ETF (закрывает дыру «ETF flows»), ENTSO-E, EIA. Не взяты: OpenSanctions (CC BY-NC, у сайта есть платные продукты), ACLED (лицензия запрещает переупаковку), CBECI (нет стабильного API), Bundesbank (пересекается с ECB Data Portal), TED (отложен: поиск через POST, отдельная задача).

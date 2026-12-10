@@ -43,6 +43,10 @@ export const CATALOG = [
     name: { ru: "Вспышки болезней (ВОЗ)", de: "Krankheitsausbrüche (WHO)", en: "Disease outbreaks (WHO)" }, get: (d) => d && d.latest_published },
   { id: "displacement", src: "displacement", endpoint: "/api/v1/displacement", expect_h: 365 * 24, kind: "measure", source: "UNHCR Refugee Data Finder",
     name: { ru: "Вынужденно перемещённые (УВКБ)", de: "Vertriebene (UNHCR)", en: "Forcibly displaced (UNHCR)" }, get: (d) => d && d.ok !== false && d.as_of },
+  { id: "us_federal_register", src: "fedreg", endpoint: "/api/v1/us-federal-register", expect_h: 4 * 24, kind: "event", source: "US Federal Register",
+    name: { ru: "Федеральный реестр США (указы)", de: "US Federal Register (Erlasse)", en: "US Federal Register (orders)" }, get: (d) => d && d.ok !== false && d.latest && d.latest[0] && d.latest[0].published },
+  { id: "internet_routing", src: "routing", endpoint: "/api/v1/internet-routing", expect_h: 48, kind: "measure", source: "RIPEstat (RIPE NCC RIS)",
+    name: { ru: "Маршруты интернета по странам", de: "Internet-Routen nach Ländern", en: "Internet routes by country" }, get: (d) => d && d.ok !== false && d.countries && (d.countries.find((c) => c.as_of_utc) || {}).as_of_utc },
   { id: "chokepoints", src: "chokepoints", endpoint: "/api/v1/chokepoints", expect_h: 17 * 24, // файл HDX раз в неделю + опоздание данных ~9 дней: нормальный возраст 9–16 дней
     kind: "measure", source: "IMF PortWatch (via HDX)",
     name: { ru: "Морские узкие места (Ормуз и др.)", de: "Meerengen (Hormus u. a.)", en: "Maritime chokepoints (Hormuz etc.)" }, get: (d) => d && d.ok !== false && d.data_through },
