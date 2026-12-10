@@ -33,6 +33,8 @@ export const CATALOG = [
     name: { ru: "Внимание к темам (en.wikipedia)", de: "Aufmerksamkeit (en.wikipedia)", en: "Topic attention (en.wikipedia)" }, get: (d) => blk(d, "attention", "day") },
   { id: "earthquakes", src: "quakes", endpoint: "/api/v1/quakes", expect_h: 1, kind: "measure", source: "USGS",
     name: { ru: "Землетрясения", de: "Erdbeben", en: "Earthquakes" }, get: (d) => d && d.feed_generated },
+  { id: "fires_de", src: "fires", endpoint: "/api/v1/fires", expect_h: 14, kind: "measure", source: "NASA FIRMS (VIIRS)",
+    name: { ru: "Спутник видит огонь (DE)", de: "Satellit sieht Feuer (DE)", en: "Satellite sees fire (DE)" }, get: (d) => d && d.last_pass_utc },
   { id: "disasters", src: "disasters", endpoint: "/api/v1/disasters", expect_h: null, kind: "event", source: "GDACS (UN, European Commission)",
     name: { ru: "Катастрофы по миру", de: "Katastrophen weltweit", en: "Disasters worldwide" }, get: (d) => d && (d.latest_update || d.read_at) }, // нет текущих тревог → у событий нет времени; тогда берём время нашего успешного чтения GDACS
   { id: "food_prices_world", src: "food", endpoint: "/api/v1/food-prices", expect_h: 70 * 24, kind: "measure", source: "FAO Food Price Index",
