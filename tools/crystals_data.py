@@ -2552,6 +2552,11 @@ C = [
  'Count two headlines as one report when most of their word triples are shared; a reprint is not a second source.'),
 ('shenker_s', 'Scott Shenker', 'Скотт Шенкер', '1956–', 'https://en.wikipedia.org/wiki/Scott_Shenker', 'one_model', 'American computer scientist (UC Berkeley, ICSI); with Demers and Keshav gave the first practical fair queueing algorithm (SIGCOMM 1989): bandwidth is shared fairly across senders so one heavy sender cannot crowd out the rest. Paris Kanellakis Award 2017.', 'Американский информатик (UC Berkeley, ICSI); с Демерсом и Кешавом предложил первый практичный алгоритм справедливой очереди (SIGCOMM 1989): полоса делится поровну между отправителями, и один тяжёлый не вытесняет остальных. Премия Канеллакиса 2017.', 'Amerikanischer Informatiker (UC Berkeley, ICSI); gab mit Demers und Keshav 1989 den ersten praktischen Fair-Queueing-Algorithmus: die Bandbreite wird fair auf die Sender verteilt, sodass ein schwerer Sender die anderen nicht verdrängt.',
  'Give each outlet a fair share of the top headlines; when one outlet fills the list, the index tells you about that outlet, not the news.'),
+('fleiss_jl', 'Joseph L. Fleiss', 'Джозеф Флайсс', '1937–2003', 'https://en.wikipedia.org/wiki/Joseph_L._Fleiss', 'one_model',
+ "'Measuring nominal scale agreement among many raters' (1971): agreement among many raters is judged against the agreement chance alone would give, category by category.",
+ '«Measuring nominal scale agreement among many raters» (1971): согласие многих оценщиков сравнивается с тем, что дал бы один случай, по каждой категории отдельно.',
+ '„Measuring nominal scale agreement among many raters“ (1971): Die Übereinstimmung vieler Beurteiler wird an der zufälligen Übereinstimmung gemessen, Kategorie für Kategorie.',
+ 'When many outlets label one story, check per label whether they agree beyond chance; agreement on one label does not mean agreement on all.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3128,6 +3133,7 @@ NEEDS['pelc_j'] = ('covered', 'the Searle sensor already separates claims, promi
 NEEDS['kotarbinski_t'] = ('needs_idea', 'per answer: number of sources checked and how much each further check moved the Harman confidence; when the last checks moved it by under a few points, further checking is waste; needs the confidence trace stored per answer; bridge economy_of_checking', None)
 NEEDS['lukasiewicz_j'] = ('covered', 'the Searle sensor already gives not_yet_happened_pct: promises, threats and demands are neither true nor false yet; bridge not_yet_true', None, 'searle')
 NEEDS['ossowska_m'] = ('covered', 'the news passport tone line already separates loaded (evaluative) wording from the event; bridge tone', None)
+NEEDS['fleiss_jl'] = ('covered', 'the Krippendorff sensor (/api/v1/krippendorff) already measures chance-corrected agreement of speech-act labels across many outlets; Fleiss adds the per-label reading', None, 'krippendorff')
 NEEDS['krippendorff_k'] = ('covered', 'the Krippendorff sensor (/api/v1/krippendorff) gives the alpha of Searle speech-act labels across outlets for the same event, 48 h of radar stories', None, 'krippendorff')
 NEEDS['kendall_dg'] = ('covered', 'the Kendall sensor (/api/v1/kendall-rumour) lists live stories that stopped gaining outlets while still a statement, promise, threat or demand', None, 'kendall_rumour')
 NEEDS['durbin_j'] = ('covered', 'the Shewhart sensor gives durbin_watson per radar; below 1 the radar is sticky and its spread is underestimated; bridge sticky_series', None, 'shewhart')

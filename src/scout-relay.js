@@ -86,7 +86,7 @@ async function geminiSearch(env, system, user) {
 export function step1Prompt(zones) {
   const system = "You are DeepSeek, scout planner for Orb Studio, a site that builds tools closing AI agents' blind spots, each named after a deceased scientist whose own published rule or measure can be computed on our data. Your job now: write web-search queries (keywords) that another model with live Google search will run. Answer with JSON only.";
   const user = JSON.stringify({
-    task: "For each zone write 3 search queries (English; add one Russian or German query where it helps). Search from the number, not from the person: which named law / index / coefficient / test / effect / paradox / scale fits our data, and who (died 1900-2026) published it. Avoid famous names, military and medical topics, forecasts and trading signals.",
+    task: "For each zone write 4 search queries (English; add one Russian or German query where it helps). Search from the number, not from the person: which named law / index / coefficient / test / effect / paradox / scale fits our data, and who (died 1900-2026) published it. Avoid famous names, military and medical topics, forecasts and trading signals.",
     our_data: OUR_DATA,
     zones: zones.map((z) => ({ zone: z.zone, blind_spot: ZONE_TEXT[z.zone], working_bridges: z.working })),
     answer_format: { queries: [{ zone: "zone id", query: "search query", why: "what measure we hope to find, <= 15 words" }] },
@@ -102,7 +102,7 @@ export function step2Prompt(queries) {
     "Запросы:\n" + queries.map((q, i) => (i + 1) + ". [" + q.zone + "] " + q.query + (q.why ? " — " + q.why : "")).join("\n"),
     "Не предлагать имена из этого списка (фамилия и год рождения; тёзку с другим годом можно):\n" + KNOWN_NAMES,
     "Не предлагать: военные и медицинские темы и работы, выросшие из военных задач; прогнозы и торговые сигналы; слова «первый» и «уникальный»; правило из поздней критики, а не из собственной работы; живых людей.",
-    "Верни до 15 строк строго в формате, без вступления:\nИмя Фамилия | годы жизни | зона | правило для агента ≤ 20 слов | подлинное название работы, год | число: что мерить из наших данных и как часто | ссылка на источник даты смерти",
+    "Сделай по каждому запросу отдельный поиск. Цель — 8–15 новых имён; если честно нашлось меньше, верни сколько есть.\nВерни до 15 строк строго в формате, без вступления:\nИмя Фамилия | годы жизни | зона | правило для агента ≤ 20 слов | подлинное название работы, год | число: что мерить из наших данных и как часто | ссылка на источник даты смерти",
     "После списка одна строка: в каких датах ты не уверена.",
   ].join("\n\n");
   return { system, user };

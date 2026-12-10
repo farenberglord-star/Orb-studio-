@@ -18233,6 +18233,25 @@ export const CRYSTALS = [
 "code": "covered",
 "note": "the Dwork sensor (/api/v1/dwork) shows when one outlet carries a radar index"
 }
+},
+{
+"id": "fleiss_jl",
+"name": "Joseph L. Fleiss",
+"name_ru": "Джозеф Флайсс",
+"years": "1937–2003",
+"wiki": "https://en.wikipedia.org/wiki/Joseph_L._Fleiss",
+"zone": "one_model",
+"idea": {
+"en": "'Measuring nominal scale agreement among many raters' (1971): agreement among many raters is judged against the agreement chance alone would give, category by category.",
+"ru": "«Measuring nominal scale agreement among many raters» (1971): согласие многих оценщиков сравнивается с тем, что дал бы один случай, по каждой категории отдельно.",
+"de": "„Measuring nominal scale agreement among many raters“ (1971): Die Übereinstimmung vieler Beurteiler wird an der zufälligen Übereinstimmung gemessen, Kategorie für Kategorie."
+},
+"rule": "When many outlets label one story, check per label whether they agree beyond chance; agreement on one label does not mean agreement on all.",
+"needs": {
+"code": "covered",
+"note": "the Krippendorff sensor (/api/v1/krippendorff) already measures chance-corrected agreement of speech-act labels across many outlets; Fleiss adds the per-label reading",
+"covered_by": "krippendorff"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
