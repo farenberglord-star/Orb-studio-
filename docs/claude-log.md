@@ -796,3 +796,5 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Обе строки в каталоге свежести (`src/freshness.js`), NEW_TOOLS, MCP_INSTRUCTIONS, llms.txt, agent.json. Тесты: test/fedreg-routing.test.mjs. Формат ответа RIPEstat проверен только по документации (из сессии сеть до stat.ripe.net закрыта) — после выкладки сверить живой ответ.
 - Уже были: NASA FIRMS (/api/v1/fires), Google Trends RSS (датчик «Тренды»).
 - Ждут ключа владельца (секреты Cloudflare): SoSoValue ETF (закрывает дыру «ETF flows»), ENTSO-E, EIA. Не взяты: OpenSanctions (CC BY-NC, у сайта есть платные продукты), ACLED (лицензия запрещает переупаковку), CBECI (нет стабильного API), Bundesbank (пересекается с ECB Data Portal), TED (отложен: поиск через POST, отдельная задача).
+
+- 2026-12-10: эстафета разведчиков DeepSeek → Gemini (поиск Google) → DeepSeek, src/scout-relay.js, /api/v1/scout-relay(/run); первый пробный прогон по просьбе владельца.

@@ -173,6 +173,7 @@ import { bradfordReport } from "./bradford.js";
 import { zipfReport } from "./zipf.js";
 import { reissReport } from "./reiss.js";
 import { bridgesReport, CRYSTAL_BRIDGES } from "./crystal_bridges.js";
+import { relayRun, relayStatus } from "./scout-relay.js"; // эстафета разведчиков DeepSeek → Gemini → DeepSeek (только отчёт, ничего не публикует)
 import { rabinReport, rabinPick, rabinMatch, pageTitles, RABIN_PER_HOUR, RABIN_KEEP } from "./rabin.js"; // «Халперн»: какие заголовки сдвинули индекс // «Кокс»: сколько живёт новость на радарах // «Импульс»: чьи датчики реально используют внешние агенты
 import { PARK_SYSTEM, PARK_TOOL, PARK_MS, PARK_MAX, parkUser, checkPark, parkReport } from "./park.js"; // датчик «Парк»: признаки лженауки в научных заголовках // портал датчиков в честь учёных // датчик «Поляк»: разовый скачок или устойчивый сдвиг индексов // датчик «Микрин»: путь новости от источника до эфира // датчик «Гамильтон»: что работает, что отброшено ради главного и почему
 import { interviewGate, INTERVIEW_TOOLS, checkInterview, listChecks, interviewDaily, interviewEvents, clipQueue, clipAccuracy } from "./interview.js"; // Проверка интервью (/tools/interview)
@@ -4880,6 +4881,8 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/news") return json(await newsWithPassport(env, ctx, url.origin, url.searchParams.get("topic") || url.searchParams.get("q")), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/news-passport-table") return json(newsTable(), { "Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/ask") return json(askReport(url.searchParams.get("q"), await allRadars(env, ctx, "https://orbstudio.org").catch(() => []), MCP_TOOLS), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
+  if (p === "/api/v1/scout-relay") return json(await relayStatus(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+  if (p === "/api/v1/scout-relay/run") return json(await relayRun(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
   if (p === "/api/v1/crystal-bridges" || p === "/api/v1/bridges") return json(bridgesReport(), { "Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/zipf") return json(await zipfNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/bradford") return json(await bradfordNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });

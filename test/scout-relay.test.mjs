@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { weakZones, isKnown, step1Prompt, step2Prompt, step3Prompt, ZONE_TEXT, relayRun } from "../src/scout-relay.js";
+
+test("scout relay: weak zones are real zones, known names are recognised", () => {
+  const z = weakZones(4);
+  assert.equal(z.length, 4);
+  for (const r of z) assert.ok(ZONE_TEXT[r.zone]);
+  assert.equal(isKnown("Ernst Abbe", "1840–1905"), true);
+  assert.equal(isKnown("Ernst Abbe", "1901–1960"), false);
+  assert.equal(isKnown("Nobody Zzyzx", "1900–1990"), false);
+});
+
+test("scout relay: prompts carry the rules and the queries", () => {
+  assert.match(step1Prompt(weakZones(2)).user, /blind_spot/);
+  const p2 = step2Prompt([{ zone: "stale_data", query: "data freshness index", why: "x" }]);
+  assert.match(p2.user, /data freshness index/);
+  assert.match(p2.user, /Abbe \(1840\)/);
+  assert.match(step3Prompt({ text: "a | b", sources: [] }).user, /gemini_answer/);
+});
+
+test("scout relay: off without keys or with switch", async () => {
+  assert.equal((await relayRun({ SCOUT_RELAY: "0" })).status, "off");
+  assert.equal((await relayRun({})).status, "off");
+});
