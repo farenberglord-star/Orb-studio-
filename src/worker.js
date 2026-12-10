@@ -6925,7 +6925,7 @@ async function sensorsCompute(prev, env) {
         [t, ...alts] = await Promise.all([tick("PF_XBTUSD"), ...Object.values(ALTS).map((sym) => tick(sym).catch(() => null))]);
       } catch (e) {
         let m;
-        try { m = await mirror(); } catch (e2) { throw new Error(String(e.message || e).slice(0, 150) + " | " + String(e2.message || e2).slice(0, 60)); }
+        try { m = await mirror(); } catch (e2) { throw new Error("mirror: " + String(e2.message || e2).replace("https://", "").slice(-60) + " | kraken: " + String(e.message || e).slice(0, 70)); }
         via = "CoinGecko mirror of Kraken Futures (direct Kraken Futures API unreachable from Cloudflare: HTTP 526)";
         t = m.PF_XBTUSD; alts = Object.values(ALTS).map((sym) => (good(m[sym]) ? m[sym] : null));
       }
