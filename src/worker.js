@@ -2599,9 +2599,10 @@ async function firmsTick(env, force = false) { // «Спутник видит о
   const res = await Promise.all(urls.map((u) => fetch(u, { signal: AbortSignal.timeout(20000), headers: FIRMS_UA }).then((r) => (r.ok ? r.text() : null)).catch(() => null)));
   const ok = res.filter((t) => t && /latitude/.test(t.slice(0, 200)));
   if (!ok.length) { if (old) { old.last_error = new Date().toISOString(); await sharedPut(env, FIRMS_KEY, old); } return old; }
-  const now = Date.now(), points = ok.flatMap(parseFirms).filter((p) => p.lon >= DE_BBOX[0] && p.lon <= DE_BBOX[2] && p.lat >= DE_BBOX[1] && p.lat <= DE_BBOX[3] && p.at > now - 26 * 36e5);
+  const all = ok.flatMap(parseFirms), lastAny = all.length ? Math.max(...all.map((p) => p.at)) : null;   // последний пролёт над Европой, а не последняя точка в Германии
+  const now = Date.now(), points = all.filter((p) => p.lon >= DE_BBOX[0] && p.lon <= DE_BBOX[2] && p.lat >= DE_BBOX[1] && p.lat <= DE_BBOX[3] && p.at > now - 26 * 36e5);
   const daily = firmsDaily(await sharedGet(env, FIRMS_DAILY, 1e13).catch(() => null), points.filter((p) => inDEp(p)), now);
-  const st = { fetched: now, mode: key ? "api_key" : "open_files", sources_ok: ok.length, sources_total: urls.length, points };
+  const st = { fetched: now, last_any: lastAny, mode: key ? "api_key" : "open_files", sources_ok: ok.length, sources_total: urls.length, points };
   await sharedPut(env, FIRMS_KEY, st); await sharedPut(env, FIRMS_DAILY, daily);
   return st;
 }
@@ -2611,7 +2612,9 @@ async function firmsData(env) {
   if (!st) st = await firmsTick(env, true).catch(() => null);
   const daily = (await sharedGet(env, FIRMS_DAILY, 1e13).catch(() => null)) || {};
   const pts = (st && st.points) || [];
-  return { st, pts, out: { sensor: "Satellite sees fire (NASA FIRMS, VIIRS)", area: "Germany", ...firmsSummary(pts, daily, Date.now()), fetched_utc: st ? new Date(st.fetched).toISOString() : null, mode: st && st.mode,
+  const sm = firmsSummary(pts, daily, Date.now());
+  if (st && st.last_any && (!sm.last_pass_utc || st.last_any > Date.parse(sm.last_pass_utc))) { sm.last_pass_utc = new Date(st.last_any).toISOString(); sm.pass_age_h = Math.round(((Date.now() - st.last_any) / 36e5) * 10) / 10; }
+  return { st, pts, out: { sensor: "Satellite sees fire (NASA FIRMS, VIIRS)", area: "Germany", ...sm, fetched_utc: st ? new Date(st.fetched).toISOString() : null, mode: st && st.mode,
     page: "https://orbstudio.org/tools/fires", source: "NASA FIRMS (VIIRS S-NPP, NOAA-20, NOAA-21), near real time; we acknowledge the use of data from NASA's Fire Information for Resource Management System (FIRMS).",
     caveats: ["The satellite sees heat, not the cause: wildfire, industrial flare, bonfire or burning field look the same.", "No heat seen does not mean no fire: clouds, pass timing (2-4 passes a day) or a small blaze.", "Germany outline is approximate near borders (about 10 km)."],
     bridges: labBridges(["not_confirmed", "quiet_or_broken"]) } };
