@@ -1,10 +1,165 @@
 {
   "about": {
-    "ru": "Разборы коротких видео по паспорту новости: что в ролике подтверждается открытыми источниками, что преувеличено, что — мнение автора и чего не сказали. Мы никого не называем лжецом; ролик пересказан своими словами, расшифровка не хранится.",
-    "de": "Kurzvideos nach dem Nachrichtenpass geprüft: was offene Quellen bestätigen, was überzeichnet ist, was Meinung ist und was fehlt. Wir nennen niemanden Lügner; das Video ist in eigenen Worten wiedergegeben, das Transkript wird nicht gespeichert.",
-    "en": "Short videos checked with the news passport: what open sources confirm, what is overstated, what is the author's opinion and what is left out. We call no one a liar; the video is retold in our own words, the transcript is not stored."
+    "ru": "Разборы видео и статей по паспорту новости: что подтверждается открытыми источниками, что преувеличено, что — мнение автора и чего не сказали. Мы никого не называем лжецом; материал пересказан своими словами, расшифровки не хранятся.",
+    "de": "Videos und Artikel nach dem Nachrichtenpass geprüft: was offene Quellen bestätigen, was überzeichnet ist, was Meinung ist und was fehlt. Wir nennen niemanden Lügner; in eigenen Worten wiedergegeben, ohne gespeicherte Transkripte.",
+    "en": "Videos and articles checked with the news passport: what open sources confirm, what is overstated, what is opinion and what is left out. We call no one a liar; retold in our own words, no transcripts stored."
   },
   "checks": [
+    {
+      "id": "ns-golfstrim-2026-12-09",
+      "platform": "article",
+      "url": "https://naked-science.ru/article/climate/zamedlenie-golfstrima-ne-sdelaet-evropu-holodnee",
+      "channel": "Naked Science",
+      "published": "2026-12-09",
+      "checked": "2026-12-10",
+      "language": "ru",
+      "topic": "climate",
+      "title": {
+        "ru": "«Замедление Гольфстрима не сделает Европу холоднее»",
+        "de": "„Eine Abschwächung des Golfstroms macht Europa nicht kälter“",
+        "en": "'A slowing Gulf Stream won't make Europe colder'"
+      },
+      "verdict": {
+        "ru": "Статья в главном опирается на настоящую работу (Nature, 2026; судя по всему — Гамбургский университет и ETH Цюрих), но заголовок увереннее вывода. У авторов исследования акцент обратный: при низких выбросах и сильном ослаблении течения заметные части Европы могут остыть ниже доиндустриального уровня, а при высоких выбросах похолодание перекрывает само потепление. «Холоднее» в заголовке не уточняет, чем что: учёные сравнивают с доиндустриальной эпохой, а не с сегодняшним днём. Фраза «вероятность близка к нулю» — мнение автора статьи.",
+        "de": "Der Artikel stützt sich auf eine echte Studie (Nature, 2026; offenbar Universität Hamburg und ETH Zürich), die Überschrift ist aber sicherer als das Ergebnis. Die Studie betont das Gegenteil: bei niedrigen Emissionen und starker AMOC-Abschwächung könnten größere Teile Europas unter vorindustrielle Temperaturen fallen; bei hohen Emissionen gleicht die Erwärmung die Abkühlung aus. „Kälter“ sagt nicht, als was: verglichen wird mit vorindustriell, nicht mit heute. „Wahrscheinlichkeit nahe null“ ist Meinung des Autors.",
+        "en": "The article rests on a real study (Nature, 2026; apparently University of Hamburg and ETH Zurich), but the headline is surer than the finding. The study's emphasis is the reverse: with low emissions and strong AMOC weakening, sizeable parts of Europe could cool below preindustrial; with high emissions, warming offsets the cooling. 'Colder' does not say than what: the baseline is preindustrial, not today. 'Probability close to zero' is the article author's opinion."
+      },
+      "claims": [
+        {
+          "t_s": null,
+          "kind": "fact",
+          "status": "partly",
+          "ru": "Учёные рассчитали: замедление Гольфстрима не сделает Европу холоднее.",
+          "de": "Forscher haben berechnet: ein schwächerer Golfstrom macht Europa nicht kälter.",
+          "en": "Scientists calculated that a slower Gulf Stream won't make Europe colder.",
+          "note_ru": "Отчасти. Верно для высоких выбросов и для континента. При низких выбросах и сильном ослаблении течения, по предварительной версии работы, заметные части Европы могут остыть ниже доиндустриального уровня.",
+          "note_de": "Teilweise. Stimmt für hohe Emissionen und den Kontinent. Bei niedrigen Emissionen und starker Abschwächung könnten laut Vorabfassung größere Teile Europas unter vorindustriell fallen.",
+          "note_en": "Partly. True for high emissions and the continent. With low emissions and strong weakening, the preprint says sizeable parts of Europe could cool below preindustrial.",
+          "sources": [
+            "https://felixschaumann.github.io/publication/2026-amoc-europe",
+            "https://meetingorganizer.copernicus.org/EGU26/EGU26-11518.html"
+          ]
+        },
+        {
+          "t_s": null,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "Чем сильнее потепление, тем сильнее слабеет течение, но тем сильнее потепление перекрывает похолодание.",
+          "de": "Je stärker die Erwärmung, desto schwächer die AMOC, desto stärker gleicht die Erwärmung die Abkühlung aus.",
+          "en": "Stronger warming weakens the AMOC more but also offsets more of its cooling.",
+          "note_ru": "Совпадает с работой: при высоких выбросах большинство регионов чистого похолодания не почувствуют.",
+          "note_de": "Passt zur Studie: bei hohen Emissionen kühlen die meisten Regionen netto nicht ab.",
+          "note_en": "Matches the study: under high emissions most regions see no net cooling.",
+          "sources": [
+            "https://felixschaumann.github.io/publication/2026-amoc-europe"
+          ]
+        },
+        {
+          "t_s": null,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "Исключения — Ирландия и, слабее, Великобритания.",
+          "de": "Ausnahmen: Irland und schwächer Großbritannien.",
+          "en": "Exceptions: Ireland and, less so, Britain.",
+          "note_ru": "В статье это сказано, но в заголовок не попало.",
+          "note_de": "Steht im Text, nicht in der Überschrift.",
+          "note_en": "Stated in the text, missing from the headline.",
+          "sources": [
+            "https://naked-science.ru/article/climate/zamedlenie-golfstrima-ne-sdelaet-evropu-holodnee"
+          ]
+        },
+        {
+          "t_s": null,
+          "kind": "opinion",
+          "status": "opinion",
+          "ru": "Вероятность такого похолодания близка к нулю.",
+          "de": "Die Wahrscheinlichkeit einer solchen Abkühlung ist nahe null.",
+          "en": "The probability of such cooling is close to zero.",
+          "note_ru": "Оценка автора статьи, а не число из исследования.",
+          "note_de": "Einschätzung des Autors, keine Zahl aus der Studie.",
+          "note_en": "The article author's estimate, not a figure from the study.",
+          "sources": [
+            "https://naked-science.ru/article/climate/zamedlenie-golfstrima-ne-sdelaet-evropu-holodnee"
+          ]
+        },
+        {
+          "t_s": null,
+          "kind": "fact",
+          "status": "partly",
+          "ru": "120 тысяч лет назад Англия при таком же тепле стала теплее (бегемоты в реках).",
+          "de": "Vor 120.000 Jahren wurde England bei ähnlicher Wärme wärmer (Flusspferde).",
+          "en": "120,000 years ago England got warmer at similar warmth (hippos in rivers).",
+          "note_ru": "Факт о бегемотах известен, но тогда планета грелась по другим причинам (орбита Земли), поэтому прямым доказательством для нашего века это не является.",
+          "note_de": "Die Flusspferde sind belegt, doch die Erwärmung hatte damals andere Ursachen (Erdbahn); kein direkter Beleg für dieses Jahrhundert.",
+          "note_en": "The hippos are real, but that warmth had other causes (Earth's orbit), so it is not direct evidence for this century.",
+          "sources": [
+            "https://naked-science.ru/article/climate/zamedlenie-golfstrima-ne-sdelaet-evropu-holodnee"
+          ]
+        },
+        {
+          "t_s": null,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "Мягкий климат Европы держится прежде всего на западных ветрах, а не только на Гольфстриме.",
+          "de": "Europas mildes Klima kommt vor allem von den Westwinden, nicht nur vom Golfstrom.",
+          "en": "Europe's mild climate comes mainly from westerly winds, not just the Gulf Stream.",
+          "note_ru": "Верное и полезное уточнение.",
+          "note_de": "Richtiger, nützlicher Hinweis.",
+          "note_en": "A correct, useful point.",
+          "sources": [
+            "https://naked-science.ru/article/climate/zamedlenie-golfstrima-ne-sdelaet-evropu-holodnee"
+          ]
+        }
+      ],
+      "missing": [
+        {
+          "ru": "Авторы и институт не названы; работа, судя по всему, из Гамбурга (Аластруэ де Асенхо) и Цюриха (Шауманн).",
+          "de": "Autoren und Institut fehlen; die Studie stammt offenbar aus Hamburg (Alastrué de Asenjo) und Zürich (Schaumann).",
+          "en": "Authors and institution are not named; the study apparently comes from Hamburg (Alastrué de Asenjo) and Zurich (Schaumann).",
+          "source": "https://meetingorganizer.copernicus.org/EGU26/EGU26-11518.html"
+        },
+        {
+          "ru": "Похолодание считают от доиндустриального уровня: относительно сегодняшнего климата Европа может остыть, даже не опустившись ниже XIX века.",
+          "de": "Die Abkühlung wird gegen vorindustriell gerechnet: gegenüber heute kann Europa abkühlen, ohne unter das 19. Jahrhundert zu fallen.",
+          "en": "Cooling is measured against preindustrial: Europe can cool relative to today without dropping below the 19th century.",
+          "source": "https://felixschaumann.github.io/publication/2026-amoc-europe"
+        }
+      ],
+      "passport": {
+        "fresh": true,
+        "fact_or_rumour": "fact",
+        "speech_act": {
+          "ru": "научная новость плюс мнение автора",
+          "de": "Wissenschaftsmeldung plus Meinung",
+          "en": "science news plus opinion"
+        },
+        "loudness": {
+          "ru": "заголовок увереннее исследования: «не сделает холоднее» без «при каких выбросах» и «холоднее, чем что»",
+          "de": "Überschrift sicherer als die Studie: ohne Emissionsszenario und Bezugswert",
+          "en": "headline surer than the study: no emissions scenario, no baseline"
+        },
+        "one_model": {
+          "ru": "вывод держится на одном сценарии (высокие выбросы); сценарий низких выбросов, где риск выше, почти не обсуждается",
+          "de": "Fazit beruht auf einem Szenario (hohe Emissionen); das riskantere Niedrigemissionsszenario fehlt fast",
+          "en": "rests on one scenario (high emissions); the riskier low-emissions case is barely discussed"
+        },
+        "knowledge_limit": {
+          "ru": "страница Nature нам недоступна; финальный текст после рецензии мог измениться",
+          "de": "Nature-Seite für uns nicht abrufbar; Endfassung kann abweichen",
+          "en": "the Nature page was not reachable for us; the final text may differ from the preprint"
+        }
+      },
+      "bridges": [
+        "amplification",
+        "scale_decides",
+        "not_confirmed"
+      ],
+      "agent_rule": {
+        "ru": "Пересказывая, всегда называй сценарий и точку отсчёта: «при высоких выбросах Европа почти наверняка не станет холоднее доиндустриальной эпохи; при низких выбросах и сильном ослаблении течения часть Европы, особенно северо-запад, может остыть». Не пиши «учёные доказали, что похолодания не будет».",
+        "de": "Nenne immer Szenario und Bezugswert: „Bei hohen Emissionen wird Europa kaum kälter als vorindustriell; bei niedrigen Emissionen und starker AMOC-Abschwächung kann Teil-Europa, vor allem der Nordwesten, abkühlen.“ Nicht: „Forscher beweisen, es wird nicht kälter.“",
+        "en": "Always state the scenario and baseline: 'under high emissions Europe is unlikely to get colder than preindustrial; under low emissions with strong AMOC weakening, parts of Europe, especially the northwest, could cool.' Never: 'scientists proved there will be no cooling.'"
+      }
+    },
     {
       "id": "tt-7717023930653117735",
       "platform": "tiktok",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Правда ли то, что говорят в ролике? Разбор видео · Orb Studio</title>
+<title>Правда ли то, что говорят в ролике или статье? Разбор видео и статей · Orb Studio</title>
 <meta name="description" content="Короткие видео по паспорту новости: что подтверждается открытыми источниками, что преувеличено, что мнение и чего не сказали. Первый разбор: Mercedes, 37,5 часа без доплаты.">
 <link rel="canonical" href="https://orbstudio.org/tools/video-checks">
 <link rel="alternate" type="application/json" href="/api/v1/video-checks">
@@ -47,12 +47,12 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 </main>
 <script>
 const T = {
-  ru: { eyebrow: "Разбор видео · паспорт новости", h1: "Разбор видео", agents: "Для ИИ-агентов", agents_t: "В каждой карточке — утверждения ролика с тайм-кодами и статусом, чего не сказали, строки паспорта и правило для агента: как пересказывать эту историю без ошибок.", partners: "Партнёры Orb Studio · реферальные ссылки",
-    st: { confirmed: "подтверждено", partly: "отчасти", opinion: "мнение", wrong: "не подтверждается" }, verdict: "Итог", claims: "Что говорится в ролике", missing: "Чего не сказали", passport: "Паспорт", rule: "Правило для агента", watch: "Смотреть ролик", checked: "проверено", loud: "Подача", one: "Одна модель", lim: "Граница знания", sh: "Поделиться в X" },
-  de: { eyebrow: "Videocheck · Nachrichtenpass", h1: "Videocheck", agents: "Für KI-Agenten", agents_t: "Jede Karte: Aussagen mit Zeitmarke und Status, was fehlt, Passzeilen und eine Regel für Agenten, wie man die Geschichte fehlerfrei wiedergibt.", partners: "Partner von Orb Studio · Empfehlungslinks",
-    st: { confirmed: "bestätigt", partly: "teilweise", opinion: "Meinung", wrong: "nicht bestätigt" }, verdict: "Fazit", claims: "Was im Video gesagt wird", missing: "Was fehlt", passport: "Pass", rule: "Regel für Agenten", watch: "Video ansehen", checked: "geprüft", loud: "Tonlage", one: "Ein Modell", lim: "Wissensgrenze", sh: "Auf X teilen" },
-  en: { eyebrow: "Video check · news passport", h1: "Video check", agents: "For AI agents", agents_t: "Each card: the video's claims with timecodes and status, what was left out, passport lines and a rule for agents on retelling the story without errors.", partners: "Orb Studio partners · referral links",
-    st: { confirmed: "confirmed", partly: "partly", opinion: "opinion", wrong: "not confirmed" }, verdict: "Verdict", claims: "What the video says", missing: "Left out", passport: "Passport", rule: "Rule for agents", watch: "Watch the video", checked: "checked", loud: "Tone", one: "One model", lim: "Knowledge limit", sh: "Share on X" } };
+  ru: { eyebrow: "Разбор видео · паспорт новости", h1: "Разбор видео и статей", agents: "Для ИИ-агентов", agents_t: "В каждой карточке — утверждения ролика с тайм-кодами и статусом, чего не сказали, строки паспорта и правило для агента: как пересказывать эту историю без ошибок.", partners: "Партнёры Orb Studio · реферальные ссылки",
+    st: { confirmed: "подтверждено", partly: "отчасти", opinion: "мнение", wrong: "не подтверждается" }, verdict: "Итог", claims: "Что утверждается", missing: "Чего не сказали", passport: "Паспорт", rule: "Правило для агента", watch: "Смотреть ролик", read: "Читать статью", checked: "проверено", loud: "Подача", one: "Одна модель", lim: "Граница знания", sh: "Поделиться в X" },
+  de: { eyebrow: "Videocheck · Nachrichtenpass", h1: "Video- und Artikelcheck", agents: "Für KI-Agenten", agents_t: "Jede Karte: Aussagen mit Zeitmarke und Status, was fehlt, Passzeilen und eine Regel für Agenten, wie man die Geschichte fehlerfrei wiedergibt.", partners: "Partner von Orb Studio · Empfehlungslinks",
+    st: { confirmed: "bestätigt", partly: "teilweise", opinion: "Meinung", wrong: "nicht bestätigt" }, verdict: "Fazit", claims: "Was behauptet wird", missing: "Was fehlt", passport: "Pass", rule: "Regel für Agenten", watch: "Video ansehen", read: "Artikel lesen", checked: "geprüft", loud: "Tonlage", one: "Ein Modell", lim: "Wissensgrenze", sh: "Auf X teilen" },
+  en: { eyebrow: "Video check · news passport", h1: "Video and article check", agents: "For AI agents", agents_t: "Each card: the video's claims with timecodes and status, what was left out, passport lines and a rule for agents on retelling the story without errors.", partners: "Orb Studio partners · referral links",
+    st: { confirmed: "confirmed", partly: "partly", opinion: "opinion", wrong: "not confirmed" }, verdict: "Verdict", claims: "What is claimed", missing: "Left out", passport: "Passport", rule: "Rule for agents", watch: "Watch the video", read: "Read the article", checked: "checked", loud: "Tone", one: "One model", lim: "Knowledge limit", sh: "Share on X" } };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const mmss = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
@@ -68,9 +68,9 @@ function draw() {
   document.getElementById("about").textContent = D.about[L];
   document.getElementById("list").innerHTML = D.checks.map((c) => `<section class="card" id="${esc(c.id)}">
     <div class="eyebrow">${esc(c.channel)} · ${esc(c.published)} · ${t.checked} ${esc(c.checked)}</div><h2 style="font-size:20px;color:var(--fg);letter-spacing:0">${esc(c.title[L])}</h2>
-    <p><a href="${esc(c.url)}" target="_blank" rel="noopener">${t.watch} ↗</a></p>
+    <p><a href="${esc(c.url)}" target="_blank" rel="noopener">${c.platform === "article" ? t.read : t.watch} ↗</a></p>
     <h2>${t.verdict}</h2><p>${esc(c.verdict[L])}</p>
-    <h2 style="margin-top:12px">${t.claims}</h2>${c.claims.map((x) => `<div class="cl"><div class="top"><span><span class="dim small">${mmss(x.t_s)}</span> ${esc(x[L])}</span><span class="st ${x.status}">${t.st[x.status] || x.status}</span></div>
+    <h2 style="margin-top:12px">${t.claims}</h2>${c.claims.map((x) => `<div class="cl"><div class="top"><span>${x.t_s != null ? `<span class="dim small">${mmss(x.t_s)}</span> ` : ""}${esc(x[L])}</span><span class="st ${x.status}">${t.st[x.status] || x.status}</span></div>
       <div class="dim small">${esc(x["note_" + L])}</div><div class="src">${(x.sources || []).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))} ↗</a>`).join("")}</div></div>`).join("")}
     <h2 style="margin-top:12px">${t.missing}</h2>${c.missing.map((m) => `<div class="cl">${esc(m[L])} <span class="src"><a href="${esc(m.source)}" target="_blank" rel="noopener">${esc(host(m.source))} ↗</a></span></div>`).join("")}
     <h2 style="margin-top:12px">${t.passport}</h2><div class="cl"><b>${t.loud}:</b> ${esc(c.passport.loudness[L])}</div><div class="cl"><b>${t.one}:</b> ${esc(c.passport.one_model[L])}</div><div class="cl"><b>${t.lim}:</b> ${esc(c.passport.knowledge_limit[L])}</div>
