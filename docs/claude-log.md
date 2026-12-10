@@ -787,3 +787,6 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Мостик `gps_trust` (fitts_pm + jeffs_jgh, зона one_model, статус sensor, number указан). Карточка fitts_pm теперь covered. Страница датчика на /tools/scientists (TASK_TITLE и AGENT_ONLY в tools/honour_pages.py).
 - Правило агенту: при raised/strong не давать агенту решать в одиночку шаг, зависящий от спутникового места в регионе; второй источник или человек. Не причина, не прогноз, не про стороны.
 - Тесты: test/gps-jam.test.mjs (9), `node --test`: 830 pass, 2 fail (старые, scripts/x402-buy: нет viem).
+
+## 10.12.2026 — датчик деривативов Kraken
+- С 03.12 futures.kraken.com и cryptofacilities.com отвечают воркеру 526 (из браузера API работает). Добавлен запасной путь: те же контракты Kraken Futures из зеркала CoinGecko (derivatives/exchanges/kraken_futures), поле via; фандинг округлён до 0,001 %, прогноз фандинга null.

@@ -6905,15 +6905,40 @@ async function sensorsCompute(prev, env) {
       };
       // ETH и XRP — по просьбе криптофинансиста (30.11.2026): фандинг и открытый интерес; сбой одной монеты не роняет блок BTC
       const ALTS = { ETH: "PF_ETHUSD", XRP: "PF_XRPUSD" };
-      const [t, ...alts] = await Promise.all([tick("PF_XBTUSD"), ...Object.values(ALTS).map((sym) => tick(sym).catch(() => null))]);
+      // Запасной путь (10.12.2026): с 03.12 Kraken Futures отвечает воркерам Cloudflare 526, хотя из браузера API работает.
+      // Тогда берём те же контракты Kraken Futures из открытого зеркала CoinGecko (без ключа). Фандинг там округлён до 0,001 %, прогноза фандинга нет (null, а не ноль).
+      let via = null;
+      const mirror = async () => {
+        const j = await sensorsFetchJson("https://api.coingecko.com/api/v3/derivatives/exchanges/kraken_futures?include_tickers=unexpired", 12000);
+        const m = {};
+        for (const x of (j.tickers || [])) {
+          const last = +x.last, oiUsd = +x.open_interest_usd;
+          if (!Number.isFinite(last) || last <= 0 || !Number.isFinite(oiUsd)) continue;
+          m[x.symbol] = { markPrice: last, openInterest: oiUsd / last, relativeFundingRate: Number.isFinite(+x.funding_rate) ? +x.funding_rate / 100 : NaN,
+            relativeFundingRatePrediction: NaN, change24h: x.h24_percentage_change, lastTime: x.last_traded ? new Date(x.last_traded * 1000).toISOString() : new Date().toISOString() };
+        }
+        if (!good(m.PF_XBTUSD)) throw new Error("coingecko mirror: no PF_XBTUSD");
+        return m;
+      };
+      let t, alts;
+      try {
+        [t, ...alts] = await Promise.all([tick("PF_XBTUSD"), ...Object.values(ALTS).map((sym) => tick(sym).catch(() => null))]);
+      } catch (e) {
+        let m;
+        try { m = await mirror(); } catch (e2) { throw new Error(String(e.message || e).slice(0, 150) + " | " + String(e2.message || e2).slice(0, 60)); }
+        via = "CoinGecko mirror of Kraken Futures (direct Kraken Futures API unreachable from Cloudflare: HTTP 526)";
+        t = m.PF_XBTUSD; alts = Object.values(ALTS).map((sym) => (good(m[sym]) ? m[sym] : null));
+      }
+      const fin = (v) => (Number.isFinite(v) ? v : null);
       const coins = {};
       Object.entries(ALTS).forEach(([c, sym], i) => { const a = alts[i];
         coins[c] = a && Number.isFinite(+a.markPrice) ? { symbol: sym, source_url: "https://futures.kraken.com/trade/futures/" + sym, mark_usd: a.markPrice,
-          funding_relative_pct: a.relativeFundingRate * 100, funding_relative_next_pct: a.relativeFundingRatePrediction * 100,
+          funding_relative_pct: fin(a.relativeFundingRate * 100), funding_relative_next_pct: fin(a.relativeFundingRatePrediction * 100),
           open_interest: a.openInterest, open_interest_unit: c, open_interest_usd: Math.round(a.openInterest * a.markPrice), price_change_24h_pct: a.change24h, at: a.lastTime }
           : { symbol: sym, status: "not_read" }; });
-      return { source: "Kraken Futures, BTC perpetual (PF_XBTUSD)", source_url: "https://futures.kraken.com/trade/futures/PF_XBTUSD",
-        mark_usd: t.markPrice, funding_relative_pct: t.relativeFundingRate * 100, funding_relative_next_pct: t.relativeFundingRatePrediction * 100,
+      return { source: "Kraken Futures, BTC perpetual (PF_XBTUSD)" + (via ? " · via CoinGecko" : ""), source_url: "https://futures.kraken.com/trade/futures/PF_XBTUSD",
+        ...(via ? { via, via_url: "https://www.coingecko.com/en/exchanges/kraken_futures", via_note: "Funding rounded by CoinGecko to 0.001 %; next funding not available (null); mark = last price." } : {}),
+        mark_usd: t.markPrice, funding_relative_pct: fin(t.relativeFundingRate * 100), funding_relative_next_pct: fin(t.relativeFundingRatePrediction * 100),
         funding_note: "Relative funding rate per funding period as reported by Kraken. Positive: long positions pay shorts.",
         open_interest_btc: t.openInterest, open_interest_usd: Math.round(t.openInterest * t.markPrice), change_24h_pct: t.change24h, at: t.lastTime,
         coins, coins_note: "ETH and XRP perpetuals on Kraken Futures (PF_ETHUSD, PF_XRPUSD): funding per funding period, open interest in coins and USD, 24 h price change. A coin that could not be read has status not_read, never zero." };
