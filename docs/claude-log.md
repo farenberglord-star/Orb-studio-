@@ -798,4 +798,4 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Ждут ключа владельца (секреты Cloudflare): SoSoValue ETF (закрывает дыру «ETF flows»), ENTSO-E, EIA. Не взяты: OpenSanctions (CC BY-NC, у сайта есть платные продукты), ACLED (лицензия запрещает переупаковку), CBECI (нет стабильного API), Bundesbank (пересекается с ECB Data Portal), TED (отложен: поиск через POST, отдельная задача).
 
 - 2026-12-10: эстафета разведчиков DeepSeek → Gemini (поиск Google) → DeepSeek, src/scout-relay.js, /api/v1/scout-relay(/run); первый пробный прогон по просьбе владельца.
-- 2026-12-10: эстафета #1 → Флайсс (fleiss_jl, каппа 1971) в мостик outlets_agree_on_act; Сёренсен = формула Дайса (dice_lr уже есть), Ховланд отсеян (работа 1949 выросла из исследований армии США).
+- 2026-12-10: эстафета #1 (прогон id 1, разобран) → Флайсс (fleiss_jl, каппа 1971) в мостик outlets_agree_on_act; Сёренсен = формула Дайса (dice_lr уже есть), Ховланд отсеян (работа 1949 выросла из исследований армии США).
