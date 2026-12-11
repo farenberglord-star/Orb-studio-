@@ -69,11 +69,11 @@ async function deepseekSearch(env, system, user, maxTokens) {
   // Поиск DeepSeek медленный (11.12.2026: не уложился в 110 с) — даём 170 с и просим не больше 6 поисков.
   const r = await fetch("https://api.deepseek.com/chat/completions", { method: "POST", signal: AbortSignal.timeout(170000),
     headers: { "content-type": "application/json", authorization: "Bearer " + env.DEEPSEEK_API_KEY },
-    body: JSON.stringify({ model, max_tokens: Math.min(maxTokens, 2500), tools: [{ type: "deepseek_web_search" }], messages: [{ role: "system", content: system + " Budget: at most 6 web searches, then answer." }, { role: "user", content: user }] }) });
+    body: JSON.stringify({ model, max_tokens: Math.min(Math.max(maxTokens, 4000), 4500), tools: [{ type: "deepseek_web_search" }], messages: [{ role: "system", content: system + " Budget: at most 6 web searches, then answer." }, { role: "user", content: user }] }) });
   if (!r.ok) throw new Error("deepseek search " + r.status + " " + (await r.text()).slice(0, 160));
   const j = await r.json(); const c = j.choices?.[0]?.message?.content;
   const text = Array.isArray(c) ? c.map((p) => p.text || "").join("") : String(c || "");
-  if (!text.trim()) throw new Error("deepseek search: empty answer");
+  if (!text.trim()) throw new Error("deepseek search: empty answer (finish=" + (j.choices?.[0]?.finish_reason || "?") + ", tokens=" + (j.usage?.completion_tokens ?? "?") + ")");
   // 11.12.2026 (прогон открытий id 4): DeepSeek вернул только вступление «I'll search…» без списка —
   // такой ответ считаем сбоем поиска, чтобы роль ответила без поиска, а не пустым списком.
   const finish = j.choices?.[0]?.finish_reason || "";
