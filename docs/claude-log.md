@@ -807,3 +807,4 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - 2026-12-11: карусель ролей в обеих эстафетах (src/relay-models.js), по просьбе владельца.
 - 2026-12-11: веб-поиск для DeepSeek (deepseek_web_search) и Grok (web_search, /v1/responses) в роли поисковика обеих эстафет; запасной путь без поиска с пометкой.
 - 2026-12-11: журнал эффективности эстафет (src/relay-efficiency.js, /api/v1/relay-efficiency, D1 relay_integrated); заполнен задним числом: scout 1, 4, 5 и discovery 1 — все встроенные находки от Gemini (до карусели).
+- 2026-12-11: паспорт новости связан с датчиком «Киберпредупреждения» (cyberCheck, official_record, строка ведущим; уверенность не меняется). Проверено на 15 живых кибер-заголовках: 11 «бюллетеня нет», 3 вне темы CERT (крипта), 1 не кибер (Cyber Monday).

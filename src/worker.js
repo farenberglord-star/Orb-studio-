@@ -88,7 +88,7 @@ import { leamerReport } from "./leamer.js";
 import { bairdReport } from "./baird.js";
 import { lybergRadar, lybergReport, regionQuota } from "./lyberg.js";
 import { stateTag } from "./statemedia.js";
-import { newsPassport, PASSPORT_RULE, mergeVoices, sigSimilar, contentWordCount } from "./passport.js";
+import { newsPassport, PASSPORT_RULE, mergeVoices, sigSimilar, contentWordCount, setCyberSnapshot } from "./passport.js";
 import { measuredCrypto, finalVerdict, isDebunkText, hostOf as verdictHost } from "./verdict.js";
 import { methodReport } from "./method.js";
 import { timeMachineReport } from "./timemachine.js";
@@ -1279,7 +1279,7 @@ async function duoAudio(env, ctx, origin, url, quiet = false) {
   ctx.waitUntil(env.DB.prepare("INSERT OR IGNORE INTO tts_cache (k, day, voice, chars, audio, ts) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(key, today(), voice, text.length, buf, Date.now()).run().catch(() => null));
   return new Response(buf, { headers: head });
 }
-async function duoBuild(env, ctx, origin, items, lines, ms, avoid, recent, carousel) {
+async function duoBuild(env, ctx, origin, items, lines, ms, avoid, recent, carousel) { await cyberData().catch(() => null); // кибер-заголовки в эфире сверяются с бюллетенями CERT
   const [cp, gas, sensors] = await Promise.all([chokepointsData(env, ctx).catch(() => null), gasData(env).catch(() => null), sensorsData(env, ctx).catch(() => null)]);
   const allFacts = buildFacts({ chokepoints: cp, gas, sensors });
   let model = null;
@@ -2067,7 +2067,7 @@ async function briefStamp(env, ctx, origin, lang) { // штамп и JSON-LD д�
   const b = await Promise.race([briefData(env, ctx, origin, "news").catch(() => null), new Promise((r) => setTimeout(() => r(null), 1200))]);
   return b ? { stamp: stampHtml(b, lang), ld: datasetLd(b, origin) } : null;
 }
-async function passportOf(env, ctx, origin, headline) { // паспорт любого заголовка: если он есть на радарах — с числом изданий, возрастом и усилением
+async function passportOf(env, ctx, origin, headline) { await cyberData().catch(() => null); // паспорт любого заголовка: если он есть на радарах — с числом изданий, возрастом и усилением
   const h = String(headline || "").replace(/\s+/g, " ").trim().slice(0, 300); if (h.length < 8) return { error: "headline_too_short", note: "Send a headline of at least 8 characters." };
   if (contentWordCount(h) < 2) return { error: "no_content_words", note: "After removing function words (the, and, of, der, und, и, в …) fewer than 2 content words are left: there is nothing to judge. Send a real headline." };
   const norm = (t) => String(t || "").toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim(), nh = norm(h);
@@ -2085,7 +2085,7 @@ async function passportOf(env, ctx, origin, headline) { // паспорт люб
   return { ...p, ...(unseen ? { confidence: "unknown", confidence_note: "No outlet count was made for this headline (it is not on the radars and check_headline has not run): confidence is unknown, not medium. Run check_headline to count outlets." } : {}), on_radars: !!hit, ...(hit ? { radar: hit.radar, source: hit.source, link: hit.link } : { note: "This headline is not on the Orb Studio radars right now: the passport uses word rules only (status, checkability); outlets, age and amplification are unknown. check_headline searches the news for outlets." }),
     rule: PASSPORT_RULE, page: origin + "/tools/method" };
 }
-async function newsWithPassport(env, ctx, origin, topic) { // «Новости по теме с паспортом»: радарные заголовки по теме, у каждой строки паспорта — датчик и кристалл
+async function newsWithPassport(env, ctx, origin, topic) { await cyberData().catch(() => null); // «Новости по теме с паспортом»: радарные заголовки по теме, у каждой строки паспорта — датчик и кристалл
   const toks = askTokens(topic), all = [];
   for (const r of await allRadars(env, ctx, origin).catch(() => [])) (r.feed || []).forEach((f, j) => { if (f[1] && (!toks.length || askHit(f[1], toks))) all.push({ headline: f[1], source: f[2], link: f[4], radar: r.id, confirm: r.verify ? r.verify[j] : null, published_at: Number.isFinite(f[5]) && f[5] > 0 ? new Date(f[5]).toISOString() : null, ...stateTag(f[2], f[4]) }); });
   const pick = all.sort((a, b) => (toks.length ? askHit(b.headline, toks) - askHit(a.headline, toks) : 0) || (b.confirm || 0) - (a.confirm || 0)).slice(0, 14), joins = {};
@@ -3069,6 +3069,7 @@ async function cyberData() {
     if (!r.ok) throw new Error(r.reason);
     return r;
   }, "CERT-EU, CERT-Bund and NVD did not answer and there is no recent copy. Nothing is estimated.");
+  setCyberSnapshot(d); // паспорт новости сверяет кибер-заголовки с официальными бюллетенями
   return { ...d, source: CYBER_ATTR, source_url: "https://cert.europa.eu",
     scope_note: "Official cyber-security bulletins, keyless: the newest advisories of CERT-EU (EU institutions) and BSI CERT-Bund WID (Germany) with title, date and link, how many each published in the last 7 days, and how many new CVEs the NIST National Vulnerability Database published in the last 7 days and how many of them are rated critical (CVSS v3). Titles and counts only; the threat itself is not assessed here. no_signal / null means the source did not answer, not zero.",
     agent_rule: "Quote the advisory title with its link and the issuing body; a news report about a vulnerability is not the advisory. A high CVE count is a publication count, not a measure of attacks.",
@@ -11008,7 +11009,7 @@ export default {
   async scheduled(event, env, ctx) {
     if (EMO_RETIRED) env = { ...env, EMO_RELAY: RETIRED_RELAY };
     // EMO и радар: своё расписание раз в 2 часа; ежедневные задачи (торговля, скрипка и т. д.) — только по своему расписанию, как раньше
-    if (event.cron === AVI_CRON) { ctx.waitUntil(relayRun(env).catch(() => null)); ctx.waitUntil(discoveryRun(env, RADARS.map((r) => r.id + ": " + r.title)).catch(() => null)); // эстафета открытий #19: шаг за тик // эстафета разведчиков: один шаг за тик, новый прогон раз в 3 часа (src/scout-relay.js)
+    if (event.cron === AVI_CRON) { ctx.waitUntil(relayRun(env).catch(() => null)); ctx.waitUntil(cyberData().catch(() => null)); // снимок киберпредупреждений для паспорта (копия 3 ч, наружу редко) ctx.waitUntil(discoveryRun(env, RADARS.map((r) => r.id + ": " + r.title)).catch(() => null)); // эстафета открытий #19: шаг за тик // эстафета разведчиков: один шаг за тик, новый прогон раз в 3 часа (src/scout-relay.js)
       ctx.waitUntil(gpsJamNow(env).catch(() => null)); // помехи GPS: кэш 10 минут, история раз в час ctx.waitUntil(freshnessData(env, ctx, "https://orbstudio.org").catch(() => null)); // карта задержек: перепроверка по очереди и без заходов на страницу
       ctx.waitUntil(ixRecord(env, ctx).catch(() => null)); ctx.waitUntil(radiationData(undefined, undefined, env).catch(() => null)); ctx.waitUntil(schelerTick(env).catch(() => null)); ctx.waitUntil(cryptoPassportRecord(env, ctx).catch(() => null)); ctx.waitUntil(sensorBridgeTick(env).catch(() => null)); ctx.waitUntil(firmsTick(env).catch(() => null)); ctx.waitUntil(roadsSnapshot(env).catch(() => null)); ctx.waitUntil(pulseRefresh(env, false).catch(() => null)); ctx.waitUntil(aviationPoll(env, ctx).catch(() => null)); ctx.waitUntil(duoWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRegionWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioSensorsWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRadarWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioHealthTick(env, ctx).catch(() => null)); ctx.waitUntil(parkWarm(env, ctx).catch(() => null)); ctx.waitUntil(zivTick(env, ctx).catch(() => null)); ctx.waitUntil(coxTick(env, ctx).catch(() => null)); ctx.waitUntil(rabinTick(env, ctx).catch(() => null)); ctx.waitUntil(rinneTick(env, ctx).catch(() => null)); ctx.waitUntil(rtWarm(env, ctx, rtDeps("https://" + (env.MAIN_HOST || "orbstudio.org"))).catch(() => null)); ctx.waitUntil(rqTick(env, rqDeps(env)).catch(() => null)); ctx.waitUntil(usdcPoll(env).catch(() => null)); ctx.waitUntil(purgeInbox(env).catch(() => null)); ctx.waitUntil(voiceWarm(env, ctx).catch((e) => sharedPut(env, "voice-last-error", { at: new Date().toISOString(), error: "warm: " + String(e && e.message || e).slice(0, 300) }))); if (!EMO_RETIRED) ctx.waitUntil(emoDiagnostic(env).catch(() => null)); return; }
     if (event.cron === EMO_RADAR_CRON) {

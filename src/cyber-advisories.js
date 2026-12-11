@@ -41,7 +41,8 @@ export function summarize(feeds, nvd = {}, now = Date.now()) {
     const items = parseFeed(xml).sort((a, b) => String(b.published || "").localeCompare(String(a.published || "")));
     const dated = items.filter((i) => i.published);
     return { id: f.id, name: f.name, region: f.region, status: "ok", feed: f.url,
-      count_7d: dated.length ? dated.filter((i) => Date.parse(i.published) >= week).length : null, newest: dated[0] ? dated[0].published : null, latest: items.slice(0, 5) };
+      count_7d: dated.length ? dated.filter((i) => Date.parse(i.published) >= week).length : null, newest: dated[0] ? dated[0].published : null, latest: items.slice(0, 5),
+      recent: items.filter((i) => !i.published || Date.parse(i.published) >= now - 14 * 864e5).slice(0, 40) };
   });
   const n = (x) => (x && Number.isFinite(Number(x.totalResults)) ? Number(x.totalResults) : null);
   const all = n(nvd.all), crit = n(nvd.critical);
@@ -50,4 +51,40 @@ export function summarize(feeds, nvd = {}, now = Date.now()) {
   if (!ok) return { ok: false, reason: "no advisory feed and no NVD answer" };
   return { ok: true, as_of: new Date(now).toISOString(), newest_advisory: newest, sources,
     nvd_7d: { new_cves: all, critical: crit, critical_share_pct: all && crit != null ? Math.round((1000 * crit) / all) / 10 : null } };
+}
+
+// ---------- Связка с паспортом новости (просьба владельца 11.12.2026) ----------
+// Заголовок про взлом, уязвимость или утечку → есть ли официальный бюллетень CERT-EU / BSI CERT-Bund за 14 дней.
+// Это проверка «слух или факт» на настоящих данных. Уверенность паспорта она не меняет (калибровка «Хармана»), только добавляет строку для ведущих.
+export const CYBER_TOPIC = /(?<![\p{L}])(hack\p{L}*|cyber\p{L}*|ransomware|malware|spyware|zero[- ]day|vulnerabilit\p{L}*|exploit\p{L}*|data breach\p{L}*|data leak\p{L}*|phishing|ddos|botnet|CVE-\d{4}-\d{3,}|Hacker\p{L}*|Cyberangriff\p{L}*|Cyberattacke\p{L}*|Sicherheitslücke\p{L}*|Schwachstelle\p{L}*|Datenleck\p{L}*|Erpressersoftware|хакер\p{L}*|кибер\p{L}*|уязвимост\p{L}*|утечк\p{L}* данных|вирус\p{L}*-вымогател\p{L}*|фишинг\p{L}*)(?![\p{L}])/iu;
+const GENERIC = new Set("hack hacker hackers hacked hacking cyber cyberattack attack attacks breach data leak security vulnerability vulnerabilities exploit exploited critical patch update warning warns users systems system millions thousands company companies government agency report says after over with from into their this that bank banks server servers network networks software update hackerangriff sicherheitslücke angriff warnung nutzer kunden millionen".split(" "));
+const tokens = (s) => (String(s || "").match(/[\p{L}\p{N}][\p{L}\p{N}.-]{2,}/gu) || []).map((w) => w.toLowerCase().replace(/[.-]+$/, ""));
+// Не кибер-атака: распродажа «Cyber Monday». Кражи у криптобирж и DeFi — не тема CERT: бюллетеня не будет, строку не ставим.
+const NOT_CYBER = /cyber\s*monday|cyber\s*week/i;
+const CRYPTO_CTX = /(?<![\p{L}])(bitcoin|btc|ether\p{L}*|crypto\p{L}*|krypto\p{L}*|крипт\p{L}*|defi|blockchain|token\p{L}*|binance|bybit|coinbase|kraken|stablecoin\p{L}*|usdt|usdc|wallet\p{L}*|chain|miners?|exchange)(?![\p{L}])/iu;
+export function cyberCheck(headline, snap) {
+  const h = String(headline || "");
+  if (!CYBER_TOPIC.test(h.replace(/cyber\s*(monday|week)/gi, ""))) return null;
+  if (CRYPTO_CTX.test(h) && !/CVE-\d{4}-\d{3,}/i.test(h)) return { topic: "cyber", status: "out_of_scope", matches: [], say: "" };
+  const pool = snap && snap.ok !== false && Array.isArray(snap.sources) ? snap.sources.filter((s) => s.status === "ok") : [];
+  if (!pool.length) return { topic: "cyber", status: "no_signal", matches: [],
+    say: "Cyber topic: the official advisory feeds (CERT-EU, BSI CERT-Bund) could not be checked right now; say it is reported, not that it is officially confirmed." };
+  const cves = (h.match(/CVE-\d{4}-\d{3,}/gi) || []).map((x) => x.toUpperCase());
+  // отличительные слова: имена производителей и продуктов (с большой буквы или с цифрами), не общие слова
+  const marks = [...new Set((h.match(/[\p{Lu}][\p{L}\p{N}.-]{2,}|[\p{L}]*\d[\p{L}\p{N}.-]*/gu) || []).map((w) => w.toLowerCase().replace(/[.-]+$/, "")).filter((w) => w.length >= 4 && !GENERIC.has(w) && !CYBER_TOPIC.test(w)))];
+  const matches = [];
+  for (const src of pool) for (const a of src.recent || src.latest || []) {
+    const t = String(a.title || ""), tt = new Set(tokens(t));
+    const byCve = cves.find((c) => t.toUpperCase().includes(c));
+    const byName = marks.filter((m) => tt.has(m));
+    if (byCve || byName.length) matches.push({ body: src.name, region: src.region, title: t, url: a.url, published: a.published, matched_on: byCve ? byCve : byName.slice(0, 3).join(", "), strong: !!byCve || byName.length >= 2 });
+  }
+  matches.sort((a, b) => Number(b.strong) - Number(a.strong) || String(b.published || "").localeCompare(String(a.published || "")));
+  if (matches.length) {
+    const m = matches[0];
+    return { topic: "cyber", status: m.strong ? "advisory_found" : "advisory_maybe", matches: matches.slice(0, 3),
+      say: (m.strong ? "An official advisory exists: " : "A possibly related official advisory: ") + m.body + " — \"" + m.title.slice(0, 140) + "\"" + (m.published ? " (" + m.published.slice(0, 10) + ")" : "") + ". Quote the advisory with its link; the bulletin, not the retelling, is the source." + (m.strong ? "" : " The match is by product name only — check it is the same flaw.") };
+  }
+  return { topic: "cyber", status: "no_advisory_found", matches: [],
+    say: "No matching CERT-EU or BSI CERT-Bund advisory in the last 14 days: present it as reported by the media. The bulletin may still come, or the story may not concern EU or German systems." };
 }

@@ -7,6 +7,10 @@ import { toneOf } from "./tone.js";
 import { searleHeadline } from "./searle.js";
 import { frankfurtHeadline } from "./frankfurt.js";
 import { regionsOf } from "./lyberg.js";
+import { cyberCheck } from "./cyber-advisories.js";
+// Снимок «Киберпредупреждений» (CERT-EU, BSI CERT-Bund): воркер обновляет его при каждом чтении датчика; нет снимка — строки нет.
+let CYBER_SNAP = null;
+export function setCyberSnapshot(d) { if (d && d.ok !== false && Array.isArray(d.sources)) CYBER_SNAP = d; }
 
 export const PASSPORT_STATUS = { event: "reported_event", claim: "statement", promise: "plan_or_promise", threat: "threat_or_warning", demand: "demand", forecast: "forecast_or_speculation", question: "question_headline" };
 // «Трамп: Иран …», «Kremlin: …» — заявление с двоеточием; прогнозы и догадки; заголовок-вопрос
@@ -89,12 +93,15 @@ export function newsPassport(it, now = Date.now()) {
     poll && "poll", meta && "metaphor", tone && tone.loaded && "tone", it && it.state_media && "state_media",
     amp && amp.outlets_peak >= 3 && amp.outlets_peak >= 2 * Math.max(1, amp.outlets_first) && "amplified",
   ].filter(Boolean);
+  // официальный бюллетень по кибертеме: строка для ведущих, уверенность не меняет
+  const cy = cyberCheck(headline, it && it.cyber !== undefined ? it.cyber : CYBER_SNAP), offRec = cy ? { topic: cy.topic, status: cy.status, matches: cy.matches } : null;
+  if (cy && cy.say && cy.status !== "no_signal" && cy.status !== "out_of_scope") say.push(cy.say);
   return {
     what: headline, status, voices, age_hours: age == null ? null : Math.round(age * 10) / 10,
     checkability: chk.class, speech_act: act.act, state_media: (it && it.state_media) || null,
     amplified: amp && amp.outlets_peak >= 3 && amp.outlets_peak >= 2 * Math.max(1, amp.outlets_first) ? { from: amp.outlets_first, to: amp.outlets_peak } : null,
     first_source: (amp && amp.first_source) || null, quoted: QUOTED.test(headline), found_document: foundDoc, metaphor: meta, tone: tone && tone.loaded ? tone : null, rumour_risk: rumourRisk,
-    confidence: high ? "high" : low ? "low" : "medium", fired, say,
+    confidence: high ? "high" : low ? "low" : "medium", fired, say, official_record: offRec,
     verdict: finalVerdict({ headline, voices, debunk: (it && it.debunk) || 0, measured: (it && it.measured) || null, host: hostOf(it && it.link), act: act.act, rumourRisk, checkability: chk.class }),
     chain: evidenceChain({ act: act.act, voices, age, check: chk.class, first: (amp && amp.first_source) || null, quoted: QUOTED.test(headline), metaphor: !!meta, tone: !!(tone && tone.loaded) }),
     steps: ["freshness (Mikrin, Cox)", "independent voices (check_headline)", "speech act (Searle)", "checkability (Frankfurt)", "state media (Lyberg)", "retellings vs first source (Kasperson, Zajonc)", "extraordinary claims need stronger evidence (Hume, Laplace)", "quotes out of context (Derrida, Schleiermacher)", "found documents: date, wording, origin (Valla, Dobrovsky, Chasles)", "first source, not the count of retellings (Schleicher)", "metaphor is not the fact (Max Müller)", "loaded words: evaluation, potency, activity (Osgood, Elias)", "grave + few outlets + unclear = rumour risk (Allport, Cantril)", "do not amplify, say where facts stop (Kasperson, Lindley)"],
