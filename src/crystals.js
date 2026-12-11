@@ -18252,6 +18252,42 @@ export const CRYSTALS = [
 "note": "the Krippendorff sensor (/api/v1/krippendorff) already measures chance-corrected agreement of speech-act labels across many outlets; Fleiss adds the per-label reading",
 "covered_by": "krippendorff"
 }
+},
+{
+"id": "brown_w",
+"name": "William Brown",
+"name_ru": "Уильям Браун",
+"years": "1881–1952",
+"wiki": "https://en.wikipedia.org/wiki/William_Brown_(psychologist)",
+"zone": "one_model",
+"idea": {
+"en": "'Some experimental results in the correlation of mental abilities' (1910), the Spearman-Brown formula: n parallel measures each with reliability r combine to n·r / (1 + (n−1)·r), so adding sources helps a lot at first and then less and less.",
+"ru": "«Some experimental results in the correlation of mental abilities» (1910), формула Спирмена–Брауна: n параллельных измерений с надёжностью r дают вместе n·r / (1 + (n−1)·r) — новые источники сперва сильно добавляют надёжности, потом всё меньше.",
+"de": "„Some experimental results in the correlation of mental abilities“ (1910), Spearman-Brown-Formel: n parallele Messungen mit Reliabilität r ergeben zusammen n·r / (1 + (n−1)·r); weitere Quellen helfen erst viel, dann immer weniger."
+},
+"rule": "Before trusting the combined reading of several outlets, ask how well they agree pairwise: many weakly agreeing outlets can be worth less than a few that agree.",
+"needs": {
+"code": "ready",
+"note": "bridge 'how many outlets make a reliable reading' (Brown + Spearman + Fleiss + Krippendorff): mean pairwise agreement of outlets on a story's speech act is already measured by the Krippendorff sensor"
+}
+},
+{
+"id": "kemeny_jg",
+"name": "John G. Kemeny",
+"name_ru": "Джон Кемени",
+"years": "1926–1992",
+"wiki": "https://en.wikipedia.org/wiki/John_G._Kemeny",
+"zone": "one_model",
+"idea": {
+"en": "'Mathematics without numbers' (Daedalus, 1959): the consensus of several rankings is the order with the smallest total number of pairwise disagreements with all of them (the Kemeny median).",
+"ru": "«Mathematics without numbers» (Daedalus, 1959): согласованный порядок нескольких ранжирований — тот, у которого меньше всего попарных расхождений со всеми ними (медиана Кемени).",
+"de": "„Mathematics without numbers“ (Daedalus, 1959): Der Konsens mehrerer Rangfolgen ist die Ordnung mit der kleinsten Gesamtzahl paarweiser Widersprüche zu allen (Kemeny-Median)."
+},
+"rule": "When sources rank the same items differently, report the consensus order and how far each source is from it, not one source's order.",
+"needs": {
+"code": "needs_idea",
+"note": "bridge 'consensus order of several rankings' (Kemeny + Kendall + Arrow): needs orderings of the same items by several sources"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

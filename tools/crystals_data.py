@@ -2557,6 +2557,16 @@ C = [
  '«Measuring nominal scale agreement among many raters» (1971): согласие многих оценщиков сравнивается с тем, что дал бы один случай, по каждой категории отдельно.',
  '„Measuring nominal scale agreement among many raters“ (1971): Die Übereinstimmung vieler Beurteiler wird an der zufälligen Übereinstimmung gemessen, Kategorie für Kategorie.',
  'When many outlets label one story, check per label whether they agree beyond chance; agreement on one label does not mean agreement on all.'),
+('brown_w', 'William Brown', 'Уильям Браун', '1881–1952', 'https://en.wikipedia.org/wiki/William_Brown_(psychologist)', 'one_model',
+ "'Some experimental results in the correlation of mental abilities' (1910), the Spearman-Brown formula: n parallel measures each with reliability r combine to n·r / (1 + (n−1)·r), so adding sources helps a lot at first and then less and less.",
+ '«Some experimental results in the correlation of mental abilities» (1910), формула Спирмена–Брауна: n параллельных измерений с надёжностью r дают вместе n·r / (1 + (n−1)·r) — новые источники сперва сильно добавляют надёжности, потом всё меньше.',
+ '„Some experimental results in the correlation of mental abilities“ (1910), Spearman-Brown-Formel: n parallele Messungen mit Reliabilität r ergeben zusammen n·r / (1 + (n−1)·r); weitere Quellen helfen erst viel, dann immer weniger.',
+ 'Before trusting the combined reading of several outlets, ask how well they agree pairwise: many weakly agreeing outlets can be worth less than a few that agree.'),
+('kemeny_jg', 'John G. Kemeny', 'Джон Кемени', '1926–1992', 'https://en.wikipedia.org/wiki/John_G._Kemeny', 'one_model',
+ "'Mathematics without numbers' (Daedalus, 1959): the consensus of several rankings is the order with the smallest total number of pairwise disagreements with all of them (the Kemeny median).",
+ '«Mathematics without numbers» (Daedalus, 1959): согласованный порядок нескольких ранжирований — тот, у которого меньше всего попарных расхождений со всеми ними (медиана Кемени).',
+ '„Mathematics without numbers“ (Daedalus, 1959): Der Konsens mehrerer Rangfolgen ist die Ordnung mit der kleinsten Gesamtzahl paarweiser Widersprüche zu allen (Kemeny-Median).',
+ 'When sources rank the same items differently, report the consensus order and how far each source is from it, not one source\'s order.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3364,3 +3374,5 @@ NEEDS['daubechies_i'] = ('covered', 'the Winsor sensor (/api/v1/winsor) separate
 NEEDS['pearl_j'] = ('covered', 'the Michotte sensor (/api/v1/michotte) reports headlines before jumps as association in time, never cause')
 NEEDS['broder_az'] = ('needs_idea', 'shingle resemblance between headlines of one event; bridge same_story_measures')
 NEEDS['shenker_s'] = ('covered', 'the Dwork sensor (/api/v1/dwork) shows when one outlet carries a radar index')
+NEEDS['brown_w'] = ('ready', "bridge 'how many outlets make a reliable reading' (Brown + Spearman + Fleiss + Krippendorff): mean pairwise agreement of outlets on a story's speech act is already measured by the Krippendorff sensor", None)
+NEEDS['kemeny_jg'] = ('needs_idea', "bridge 'consensus order of several rankings' (Kemeny + Kendall + Arrow): needs orderings of the same items by several sources", None)
