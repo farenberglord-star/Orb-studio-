@@ -1,5 +1,5 @@
 /* Компактные баннеры Kraken и Starlink в стиле главной (11.12.2026). На странице: <div class="orb-partners" data-from="ИМЯ"></div>
-   (+ <link rel="stylesheet" href="/partners.css"> и <script src="/partners.js" defer></script>). Язык — data-lang или <html lang>. Клики считает /go/… как раньше. */
+   (+ <link rel="stylesheet" href="/partners.css"> и <script src="/partners.js" defer></script>). Язык — data-lang или <html lang>. Клики считает /go/… как раньше. Код реферальной ссылки на компактных баннерах не показываем (просьба владельца 11.12.2026: некрасиво). */
 (function () {
   var T = {
     ru: { eye: "Партнёр Orb Studio · реферальная ссылка", kh: 'Торгуй на <b>Kraken</b> — бирже, с которой наш радар берёт котировки', ks: "Купить биткоин за евро, Kraken Pro, стейкинг. Лицензия MiCA в ЕС.", kg: "Открыть счёт на Kraken ↗", code: "код", kn: "Orb Studio может получить вознаграждение. Не инвестиционный совет: криптоактивы волатильны.",
@@ -16,14 +16,9 @@
     box.setAttribute("aria-label", L === "ru" ? "Партнёры Orb Studio" : L === "de" ? "Partner von Orb Studio" : "Orb Studio partners");
     box.innerHTML =
       '<aside class="krb">' + SONAR + '<div class="krb-eye">' + t.eye + '</div><h3>' + t.kh + '</h3><p class="krb-sub">' + t.ks + '</p>' +
-      '<div class="krb-cta"><a class="krb-go" href="/go/kraken?from=' + from + '" target="_blank" rel="sponsored noopener">' + t.kg + '</a>' +
-      '<button class="krb-code" type="button" data-code="ghqspfzq">' + t.code + ' <b>ghqspfzq</b> ⧉</button></div><p class="krb-note">' + t.kn + '</p></aside>' +
+      '<div class="krb-cta"><a class="krb-go" href="/go/kraken?from=' + from + '" target="_blank" rel="sponsored noopener">' + t.kg + '</a></div><p class="krb-note">' + t.kn + '</p></aside>' +
       '<aside class="slb">' + ORBIT + '<div class="slb-eye">' + t.eye + '</div><h3>' + t.sh + '</h3><p class="slb-sub">' + t.ss + '</p>' +
       '<a class="slb-go" href="/go/starlink?from=' + from + '" target="_blank" rel="sponsored noopener">' + t.sg + '</a><p class="slb-note">' + t.sn + '</p></aside>';
-    var btn = box.querySelector(".krb-code");
-    btn.addEventListener("click", function () {
-      try { navigator.clipboard.writeText("ghqspfzq"); var b = btn.innerHTML; btn.innerHTML = t.copied + " ✓"; setTimeout(function () { btn.innerHTML = b; }, 1600); } catch (e) {}
-    });
   }
   function all() { var bs = document.querySelectorAll(".orb-partners"); for (var i = 0; i < bs.length; i++) render(bs[i]); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", all); else all();
