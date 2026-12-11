@@ -74,6 +74,10 @@ async function deepseekSearch(env, system, user, maxTokens) {
   const j = await r.json(); const c = j.choices?.[0]?.message?.content;
   const text = Array.isArray(c) ? c.map((p) => p.text || "").join("") : String(c || "");
   if (!text.trim()) throw new Error("deepseek search: empty answer");
+  // 11.12.2026 (прогон открытий id 4): DeepSeek вернул только вступление «I'll search…» без списка —
+  // такой ответ считаем сбоем поиска, чтобы роль ответила без поиска, а не пустым списком.
+  const finish = j.choices?.[0]?.finish_reason || "";
+  if ((finish && finish !== "stop") || text.trim().length < 200) throw new Error("deepseek search: no final answer (finish=" + (finish || "?") + ", " + text.trim().length + " chars)");
   const searches = j.usage?.server_tool_use?.web_search_requests ?? null;
   return { text, model: j.model || model, tokens: j.usage?.total_tokens || 0, web_search: true, searches };
 }
