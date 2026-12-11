@@ -43,6 +43,8 @@ export const CATALOG = [
     name: { ru: "Вспышки болезней (ВОЗ)", de: "Krankheitsausbrüche (WHO)", en: "Disease outbreaks (WHO)" }, get: (d) => d && d.latest_published },
   { id: "displacement", src: "displacement", endpoint: "/api/v1/displacement", expect_h: 365 * 24, kind: "measure", source: "UNHCR Refugee Data Finder",
     name: { ru: "Вынужденно перемещённые (УВКБ)", de: "Vertriebene (UNHCR)", en: "Forcibly displaced (UNHCR)" }, get: (d) => d && d.ok !== false && d.as_of },
+  { id: "icu_capacity", src: "icu", endpoint: "/api/v1/icu-capacity", expect_h: 2 * 24, kind: "measure", source: "Robert Koch-Institut, DIVI-Intensivregister",
+    name: { ru: "Загрузка реанимаций по землям", de: "Intensivbetten-Auslastung nach Ländern", en: "Intensive-care load by German state" }, get: (d) => d && d.ok !== false && d.data_day },
   { id: "cyber_advisories", src: "cyber", endpoint: "/api/v1/cyber-advisories", expect_h: 3 * 24, kind: "event", source: "CERT-EU, BSI CERT-Bund, NIST NVD",
     name: { ru: "Киберпредупреждения (CERT-EU, BSI, NVD)", de: "Cyber-Warnungen (CERT-EU, BSI, NVD)", en: "Cyber advisories (CERT-EU, BSI, NVD)" }, get: (d) => d && d.ok !== false && d.newest_advisory },
   { id: "us_federal_register", src: "fedreg", endpoint: "/api/v1/us-federal-register", expect_h: 4 * 24, kind: "event", source: "US Federal Register",
