@@ -805,3 +805,4 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - 2026-12-11: эстафета открытий по задаче #19 (src/discovery-relay.js, D1 discovery_runs/discovery_seen, крон 6 мин, раз в 3 ч); XAI_API_KEY уже есть в секретах (с 18.11).
 - 2026-12-11: эстафета открытий, прогон id 1 (разобран): встроен датчик «Киберпредупреждения» (src/cyber-advisories.js, /api/v1/cyber-advisories, get_cyber_advisories, карта свежести): CERT-EU + BSI CERT-Bund RSS + NVD (новые/критические CVE за 7 дней). Отложен UN Comtrade Preview (effort med, месячные данные). Отклонён EMODnet CSW (каталог метаданных, не измерения).
 - 2026-12-11: карусель ролей в обеих эстафетах (src/relay-models.js), по просьбе владельца.
+- 2026-12-11: веб-поиск для DeepSeek (deepseek_web_search) и Grok (web_search, /v1/responses) в роли поисковика обеих эстафет; запасной путь без поиска с пометкой.

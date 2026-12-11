@@ -1,6 +1,7 @@
 // Общие вызовы моделей для эстафет (scout-relay, discovery-relay) и карусель ролей (просьба владельца 11.12.2026):
 // после каждого прогона модели меняются местами — кто писал запросы, тот в следующий раз ищет или проверяет.
-// Веб-поиск есть только у Gemini (google_search). У DeepSeek и Grok в роли поисковика ответ из знаний; адреса потом проверяет воркер, даты — Клод.
+// Веб-поиск у всех трёх в роли поисковика: Gemini — google_search, DeepSeek — deepseek_web_search (deepseek-flash, с 13.11.2026),
+// Grok — web_search через Responses API (/v1/responses; Live Search в chat/completions устарел). Если поиск у DeepSeek или Grok не сработал — ответ без поиска, с пометкой web_search=false.
 export const ORDER = ["deepseek", "gemini", "grok"];
 export const NAMES = { deepseek: "DeepSeek", gemini: "Gemini", grok: "Grok (xAI)" };
 
@@ -62,11 +63,47 @@ async function geminiCall(env, system, user, { search = false, json = false, max
   throw new Error("Gemini " + fails.join(" | "));
 }
 
-// Текстовый ответ (поисковик). search — только для Gemini.
+// DeepSeek с поиском: chat/completions + встроенный инструмент deepseek_web_search (модель решает сама, сколько искать).
+async function deepseekSearch(env, system, user, maxTokens) {
+  const model = env.DEEPSEEK_SEARCH_MODEL || "deepseek-flash";
+  const r = await fetch("https://api.deepseek.com/chat/completions", { method: "POST", signal: AbortSignal.timeout(110000),
+    headers: { "content-type": "application/json", authorization: "Bearer " + env.DEEPSEEK_API_KEY },
+    body: JSON.stringify({ model, max_tokens: maxTokens, tools: [{ type: "deepseek_web_search" }], messages: [{ role: "system", content: system }, { role: "user", content: user }] }) });
+  if (!r.ok) throw new Error("deepseek search " + r.status + " " + (await r.text()).slice(0, 160));
+  const j = await r.json(); const c = j.choices?.[0]?.message?.content;
+  const text = Array.isArray(c) ? c.map((p) => p.text || "").join("") : String(c || "");
+  if (!text.trim()) throw new Error("deepseek search: empty answer");
+  const searches = j.usage?.server_tool_use?.web_search_requests ?? null;
+  return { text, model: j.model || model, tokens: j.usage?.total_tokens || 0, web_search: true, searches };
+}
+// Grok с поиском: Responses API + инструмент web_search.
+export function responsesText(j) {
+  if (typeof j?.output_text === "string" && j.output_text.trim()) return j.output_text;
+  return (j?.output || []).filter((o) => o.type === "message").flatMap((o) => o.content || []).map((p) => p.text || "").join("");
+}
+async function grokSearch(env, system, user, maxTokens) {
+  const model = env.RELAY_XAI_MODEL || env.XAI_MODEL || "grok-4.3";
+  const r = await fetch("https://api.x.ai/v1/responses", { method: "POST", signal: AbortSignal.timeout(110000),
+    headers: { "content-type": "application/json", authorization: "Bearer " + env.XAI_API_KEY },
+    body: JSON.stringify({ model, max_output_tokens: maxTokens, tools: [{ type: "web_search" }], input: [{ role: "system", content: system }, { role: "user", content: user }] }) });
+  if (!r.ok) throw new Error("grok search " + r.status + " " + (await r.text()).slice(0, 160));
+  const j = await r.json(); const text = responsesText(j);
+  if (!text.trim()) throw new Error("grok search: empty answer");
+  const searches = (j.output || []).filter((o) => o.type === "web_search_call").length;
+  return { text, model: j.model || model, tokens: j.usage?.total_tokens || ((j.usage?.input_tokens || 0) + (j.usage?.output_tokens || 0)), web_search: true, searches };
+}
+
+// Текстовый ответ (поисковик), всегда с попыткой веб-поиска.
 export async function callText(env, who, system, user, maxTokens = 3000) {
-  if (who === "gemini") return { who, ...(await geminiCall(env, system, user, { search: true })) };
-  if (who === "deepseek") return { who, search: false, ...(await openaiChat("https://api.deepseek.com/chat/completions", env.DEEPSEEK_API_KEY, env.DEEPSEEK_MODEL || "deepseek-chat", system, user, maxTokens, false)) };
-  if (who === "grok") return { who, search: false, ...(await openaiChat("https://api.x.ai/v1/chat/completions", env.XAI_API_KEY, env.RELAY_XAI_MODEL || env.XAI_MODEL || "grok-4.3", system, user, maxTokens, false)) };
+  if (who === "gemini") return { who, web_search: true, ...(await geminiCall(env, system, user, { search: true })) };
+  if (who === "deepseek") {
+    try { return { who, ...(await deepseekSearch(env, system, user, maxTokens)) }; }
+    catch (e) { return { who, web_search: false, search_error: String(e?.message || e).slice(0, 160), ...(await openaiChat("https://api.deepseek.com/chat/completions", env.DEEPSEEK_API_KEY, env.DEEPSEEK_MODEL || "deepseek-chat", system, user, maxTokens, false)) }; }
+  }
+  if (who === "grok") {
+    try { return { who, ...(await grokSearch(env, system, user, maxTokens)) }; }
+    catch (e) { return { who, web_search: false, search_error: String(e?.message || e).slice(0, 160), ...(await openaiChat("https://api.x.ai/v1/chat/completions", env.XAI_API_KEY, env.RELAY_XAI_MODEL || env.XAI_MODEL || "grok-4.3", system, user, maxTokens, false)) }; }
+  }
   throw new Error("no model for " + who);
 }
 // JSON-ответ (планировщик, проверяющий).

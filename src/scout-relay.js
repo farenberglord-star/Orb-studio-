@@ -58,7 +58,7 @@ export function step1Prompt(zones, who = "deepseek") {
 }
 
 export function step2Prompt(queries, who = "gemini") {
-  const system = "You are " + NAMES[who] + ", scout for Orb Studio. " + (who === "gemini" ? "Use Google search actively and thoroughly: Wikipedia in several languages, Google Scholar, Google Books, obituaries. " : "You have no live web search in this run: answer from what you know reliably and give the Wikipedia link you are sure of. ") + "Answer in Russian. Invent nothing: if you are not sure of a death date or a work title, leave the name out.";
+  const system = "You are " + NAMES[who] + ", scout for Orb Studio. " + "Use " + (who === "gemini" ? "Google search" : "your web search tool") + " actively (about 8-12 searches, no more): Wikipedia in several languages, scholar pages, obituaries. " + "Answer in Russian. Invent nothing: if you are not sure of a death date or a work title, leave the name out.";
   const user = [
     "Задача: по этим поисковым запросам (их составила другая модель команды) найди учёных, умерших в 1900–2026 годах, у которых есть названная мера или правило, считающееся на наших данных.",
     "Наши данные: " + OUR_DATA + ".",
@@ -146,7 +146,7 @@ export async function relayRun(env, now = Date.now()) {
     } else if (run.step === 1) {
       const who = pick(env, roles.searcher); const p = step2Prompt(run.data.keywords.queries, who);
       const g = await callText(env, who, p.system, p.user, 3000);
-      run.data.gemini = { by: who, model: g.model, text: g.text.slice(0, 12000), sources: g.sources || [], search_queries: g.search_queries || [], web_search: who === "gemini" };
+      run.data.gemini = { by: who, model: g.model, text: g.text.slice(0, 12000), sources: g.sources || [], search_queries: g.search_queries || [], web_search: !!g.web_search, searches: g.searches ?? null, search_error: g.search_error || null };
       run.step = 2;
     } else if (run.step === 2) {
       const who = pick(env, roles.reviewer); const p = step3Prompt(run.data.gemini, who, NAMES[run.data.gemini.by || "gemini"]);

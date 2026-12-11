@@ -1,5 +1,5 @@
 // Эстафета открытий (задача #19, владелец 11.12.2026): планировщик → два поисковика параллельно → проверка адресов данных воркером → проверяющий, строгий фильтр.
-// Роли DeepSeek / Gemini / Grok меняются по карусели после каждого прогона (src/relay-models.js); веб-поиск только у Gemini.
+// Роли DeepSeek / Gemini / Grok меняются по карусели после каждого прогона (src/relay-models.js); веб-поиск у всех трёх.
 // Ищет три вещи: слепые зоны радаров, новые мостики/датчики (открытые бесплатные API и ленты), новых агентов и возможности для /orb7.
 // Состояние и история — D1 (discovery_runs, discovery_seen). Один шаг за тик крона (каждые 6 минут), новый прогон раз в DISCOVERY_INTERVAL_HOURS (по умолчанию 3).
 // Ничего не публикует сам: отчёт разбирает Клод, встраивает подходящее и отчитывается в задаче #19. Выключатель: DISCOVERY_RELAY = "0".
@@ -73,9 +73,8 @@ export function step1Prompt(summary, seenSample, who = "deepseek") {
   };
 }
 export function step2Prompt(summary, angles, seenSample, who) {
-  const system = who === "gemini"
-    ? "You are Gemini, scout of the Orb Studio discovery relay. SEARCH FIRST: run Google searches for every angle before answering, and only report what the search results show. Prefer official primary sources (statistics offices, agencies, open-data portals, exchanges, scientific services)."
-    : "You are " + NAMES[who] + ", scout of the Orb Studio discovery relay. You have no live web search in this run: use what you know reliably about open data services, live trends and emerging agent protocols. Give only endpoint URLs you are confident exist (they will be tested); leave out anything you are unsure of.";
+  const tool = who === "gemini" ? "Google search" : "your web search tool";
+  const system = "You are " + NAMES[who] + ", scout of the Orb Studio discovery relay. SEARCH FIRST: use " + tool + " for every angle before answering (about 8-12 searches in total, no more), and only report what the search results show. Prefer official primary sources (statistics offices, agencies, open-data portals, exchanges, scientific services). Give only endpoint URLs you actually found; they will be tested.";
   const user = [
     "Site: " + summary,
     "Angles from the planner:\n" + angles.map((a, i) => (i + 1) + ". [" + a.type + "] " + a.query + (a.why ? " — " + a.why : "")).join("\n"),
@@ -168,7 +167,7 @@ export async function discoveryRun(env, radars = [], now = Date.now(), force = f
       const scouts = [...new Set(roles.searchers.map((w) => pick(env, w)).filter(Boolean))];
       const res = await Promise.allSettled(scouts.map((w) => { const p = step2Prompt(summary, run.data.angles, sample, w); return callText(env, w, p.system, p.user, 2500); }));
       run.data.finds = []; run.data.find_errors = [];
-      res.forEach((x, i) => { if (x.status === "fulfilled") { run.data.finds.push({ by: scouts[i], model: x.value.model, web_search: scouts[i] === "gemini", grounding_hits: x.value.grounding_hits || 0, text: x.value.text.slice(0, 12000) }); run.data.tokens += x.value.tokens || 0; } else run.data.find_errors.push(scouts[i] + ": " + String(x.reason?.message || x.reason).slice(0, 300)); });
+      res.forEach((x, i) => { if (x.status === "fulfilled") { run.data.finds.push({ by: scouts[i], model: x.value.model, web_search: !!x.value.web_search, searches: x.value.searches ?? null, search_error: x.value.search_error || null, grounding_hits: x.value.grounding_hits || 0, text: x.value.text.slice(0, 12000) }); run.data.tokens += x.value.tokens || 0; } else run.data.find_errors.push(scouts[i] + ": " + String(x.reason?.message || x.reason).slice(0, 300)); });
       if (!run.data.finds.length) throw new Error(run.data.find_errors.join(" / "));
       run.step = 2;
     } else if (run.step === 2) {

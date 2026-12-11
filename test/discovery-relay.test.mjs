@@ -41,3 +41,9 @@ test("carousel: roles rotate every run and skip models without a key", () => {
   assert.equal(pick({ GEMINI_API_KEY: "x" }, "grok"), "deepseek" === "x" ? null : "gemini");
   assert.equal(pick({}, "grok"), null);
 });
+
+import { responsesText } from "../src/relay-models.js";
+test("grok responses: text from output items", () => {
+  assert.equal(responsesText({ output: [{ type: "web_search_call" }, { type: "message", content: [{ type: "output_text", text: "SOURCE | a" }] }] }), "SOURCE | a");
+  assert.equal(responsesText({ output_text: "x" }), "x");
+});
