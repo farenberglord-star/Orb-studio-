@@ -444,7 +444,25 @@ async function fetchFeed(url, env, fc) {
   if (st) { if (old) st.stale++; else st.none++; }
   return old ? c.items : [];
 }
+// Запасной путь для поисковых лент Google News (11.12.2026: с серверов Cloudflare они двое суток почти не отвечали за 7 с):
+// тот же запрос уходит в новостную ленту Bing. «when:1d» Bing не понимает — убираем, свежесть и так по дате.
+function gnewsToBing(url) {
+  try {
+    const u = new URL(url); if (u.hostname !== "news.google.com" || !u.pathname.startsWith("/rss/search")) return null;
+    const q = (u.searchParams.get("q") || "").replace(/\s*when:\d+[dh]\b/gi, "").trim(); if (!q) return null;
+    const hl = (u.searchParams.get("hl") || "en").slice(0, 2), gl = (u.searchParams.get("gl") || "US").toUpperCase();
+    return `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&mkt=${hl}-${gl}`;
+  } catch { return null; }
+}
 async function fetchFeedNow(url, out) {
+  const items = await fetchFeedOnce(url, out);
+  if (items.length || !url.includes("news.google.com")) return items;
+  const alt = gnewsToBing(url); if (!alt) return items;
+  const o2 = {}, more = await fetchFeedOnce(alt, o2);
+  if (more.length && out) { out.reason = undefined; out.via = "bing"; }
+  return more;
+}
+async function fetchFeedOnce(url, out) {
   try {
     const r = await fetch(url, {
       signal: AbortSignal.timeout(7000), // медленная лента пропускается, а не тормозит весь радар
@@ -456,7 +474,7 @@ async function fetchFeedNow(url, out) {
     const items = xml.split(/<item[\s>]/i).slice(1, 25);
     return items.map((b) => {
       let title = tag(b, "title");
-      let source = tag(b, "source");
+      let source = tag(b, "source") || tag(b, "News:Source"); // Bing News: <News:Source>
       // Google News: "Заголовок - Издание"
       if (!source && url.includes("news.google.com") && / - [^-]+$/.test(title)) source = title.split(" - ").pop(); // только Google News: «Заголовок - Издание»
       if (source && title.endsWith(" - " + source)) title = title.slice(0, -(source.length + 3));
