@@ -123,6 +123,8 @@ details.machine h3{font-size:14px;margin:12px 0 6px}details.machine ul{margin:0;
 <link rel="alternate" hreflang="en" href="https://orbstudio.org/en/archive">
 <link rel="alternate" hreflang="x-default" href="https://orbstudio.org/archive">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><!--orb-nav--><header class="onav"><div class="onav-in"><a class="onav-brand" href="/" aria-label="Orb Studio – home"><i></i><span>ORB STUDIO</span></a><nav class="onav-tabs" aria-label="Orb Studio sections"><a href="/">Home</a><a href="/world" class="on" aria-current="page">World now</a><a href="/ground">On the ground</a><a href="/air">Broadcast</a><a href="/deck">Bridge</a><a href="/for-agents">For agents</a></nav><!--orb-lang--><div class="onav-lang" role="group" aria-label="Language / Sprache / Язык"><a href="/ru/archive" hreflang="ru" lang="ru">RU</a><a href="/de/archive" hreflang="de" lang="de">DE</a><a href="/en/archive" hreflang="en" lang="en" class="on" aria-current="true">EN</a></div><!--/orb-lang--></div></header><script>(function(){var a=document.querySelector(".onav-tabs a.on");if(a)a.scrollIntoView({block:"nearest",inline:"center"})})()</script><!--/orb-nav-->
 <div class="wrap">
@@ -140,31 +142,7 @@ details.machine h3{font-size:14px;margin:12px 0 6px}details.machine ul{margin:0;
   <div class="days" id="days"></div>
   <div class="snap" id="snap"><div>Choose a day.</div></div>
 
-  <aside class="krb" aria-label="Kraken – Orb Studio referral link">
-    <div class="krb-eye">Orb Studio partner · referral link</div>
-    <h3>The archive keeps the history of the radars. Quote history is on <b>Kraken</b></h3>
-    <p class="krb-sub">Kraken crypto exchange: buy bitcoin with euros, Kraken Pro for active trading, staking. Orb Studio’s crypto radar quotes come from the Kraken API.</p>
-    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <div class="krb-cta">
-      <a class="krb-go" href="/go/kraken?from=archive" target="_blank" rel="sponsored noopener">Open a Kraken account ↗</a>
-      <button class="krb-code" type="button" data-code="ghqspfzq" aria-label="Copy referral code ghqspfzq">code <b>ghqspfzq</b> ⧉</button>
-    </div>
-    <p class="krb-note">Referral link: Orb Studio may receive a reward. Kraken may give new customers a bonus if the exchange’s conditions are met; the bonus is not guaranteed, terms at kraken.com. Not investment advice. Crypto assets are volatile; you may lose money.</p>
-  </aside>
-  <aside class="slb" aria-label="Starlink – Orb Studio referral link">
-    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
-    <div class="slb-eye">Orb Studio partner · referral link</div>
-    <h3>The archive remembers everything. And <b>STARLINK</b> keeps you connected where there is no cable</h3>
-    <p class="slb-sub">SpaceX satellite internet for home, cabin, camping and travel. Works where there is no cable and no stable mobile signal.</p>
-    <ul class="slb-facts">
-      <li><b>LEO</b><span>low-orbit satellites</span></li>
-      <li><b>no cable</b><span>dish and a power socket</span></li>
-      <li><b>home and travel</b><span>choice of plans</span></li>
-      <li><b>DE · EU</b><span>available in Germany</span></li>
-    </ul>
-    <a class="slb-go" href="/go/starlink?from=archive" target="_blank" rel="sponsored noopener">Get Starlink ↗</a>
-    <p class="slb-note">Referral link: Orb Studio may receive a reward. New-customer bonuses depend on Starlink’s current programme and are not guaranteed; prices and terms at starlink.com.</p>
-  </aside>
+  <div class="orb-partners" data-from="archive" data-lang="en"><p class="pstrip"><a href="/go/kraken?from=archive" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=archive" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 
   <p class="agentline">🤖 For agents: the archive as JSON → <a href="/api/v1/history">/api/v1/history</a> · day: <a href="/api/v1/history?date=2026-10-30">?date=YYYY-MM-DD</a> · MCP <b>get_history</b> · <span id="counter">👁 <b id="cPage">—</b></span></p>
   <details class="machine"><summary>Text version of the radars · for humans and AI agents</summary><section id="machine-feed"><p>Data: <a href="/api/v1/history">/api/v1/history</a>.</p></section></details>

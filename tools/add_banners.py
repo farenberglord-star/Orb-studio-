@@ -81,13 +81,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('.krb-code');if(!
 <script src="/banners.js" defer></script>
 """
 def main(page, tag, marker=None):
+    # С 11.12.2026 (просьба владельца): на всех страницах, кроме главной, — компактные баннеры в стиле главной
+    # (public/partners.css + partners.js, без реферального кода). Большой набор CSS/ASIDE выше оставлен только для истории.
     p = os.path.join(ROOT, page + ".html"); s = open(p, encoding="utf-8").read()
-    if 'class="krb"' in s: print(page, "— баннеры уже есть"); return
-    s = s.replace("</head>", CSS + "</head>", 1)
-    block = "\n" + ASIDE.replace("from=court", "from=" + tag) + "\n"
+    if 'class="orb-partners"' in s or 'class="krb"' in s: print(page, "— баннеры уже есть"); return
+    if "/partners.css" not in s:
+        s = s.replace("</head>", '<link rel="stylesheet" href="/partners.css">\n<script src="/partners.js" defer></script>\n</head>', 1)
+    block = ('\n<div class="orb-partners" data-from="' + tag + '"><p class="pstrip"><a href="/go/kraken?from=' + tag + '" target="_blank" rel="sponsored noopener">Kraken ↗</a> '
+             '<a href="/go/starlink?from=' + tag + '" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>\n')
     if marker and marker in s: s = s.replace(marker, block + marker, 1)
+    elif "</main>" in s: s = s.replace("</main>", block + "</main>", 1)
     else: s = s.replace("</body>", block + "</body>", 1)
-    if "/banners.js" not in s: s = s.replace("</body>", JS + "</body>", 1)
     open(p, "w", encoding="utf-8").write(s); print(page, "— баннеры добавлены")
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)

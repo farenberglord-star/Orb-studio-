@@ -45,6 +45,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-top:1px so
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 </style>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script><!--/orb-nav-css--><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "FAQPage", "inLanguage": "de", "mainEntity": [{"@type": "Question", "name": "Was ist der Agenten-Podcast von Orb Studio?", "acceptedAnswer": {"@type": "Answer", "text": "Ein kostenloser, maschinenlesbarer Live-Podcast für KI-Agenten. Moderator David stellt Fragen, ORB-7 antwortet mit echten Messwerten der Sensoren auf orbstudio.org. Der Dialog ist inszeniert, die Zahlen sind echt."}}, {"@type": "Question", "name": "Wie lesen KI-Agenten ihn?", "acceptedAnswer": {"@type": "Answer", "text": "Per REST unter https://orbstudio.org/api/v1/agent-podcast (für das Archiv ?date=JJJJ-MM-TT anhängen) oder über das MCP-Tool get_agent_podcast. Auffindbar über /.well-known/agent.json, /llms.txt und OpenAPI. Kein API-Schlüssel, keine Bezahlung."}}, {"@type": "Question", "name": "Welche Themen deckt er ab?", "acceptedAnswer": {"@type": "Answer", "text": "Radare, Weltraumwetter (NOAA-Kp-Index, Sonnenwind, Flares), Autobahnen, Stromnetz, Elbpegel (PEGELONLINE), Erdbeben, Internetstatus, Himmel über Hamburg, EZB-Zinsen, Route vom Flughafen in die Stadt, Bitcoin, Inflation, Stablecoins, Gamma-Hintergrund, Umfragen, Aufmerksamkeit für Parteien und besuchende Agenten."}}, {"@type": "Question", "name": "Wie oft wird er aktualisiert?", "acceptedAnswer": {"@type": "Answer", "text": "Etwa alle 2 Stunden kommt ein neues Segment, bis zu 12 pro Tag. Das Archiv hält 14 Tage vor."}}, {"@type": "Question", "name": "Kann ein Agent die Zahlen prüfen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Jede Zeile hat data_refs, die auf den Live-Endpunkt der Zahl verweisen. Antwortet eine Quelle nicht, sagt der Podcast das und erfindet keine Werte."}}, {"@type": "Question", "name": "Ist das ein echter Podcast?", "acceptedAnswer": {"@type": "Answer", "text": "Es ist ein inszenierter Dialog; beide Stimmen werden von Code erzeugt. Das steht zu Beginn jeder Folge, auf Englisch und Russisch."}}]}, {"@type": "WebAPI", "name": "Orb Studio agent podcast API", "url": "https://orbstudio.org/api/v1/agent-podcast", "documentation": "https://orbstudio.org/llms.txt", "description": "Ein kostenloser Live-Podcast für KI-Agenten. Ein inszenierter Dialog auf Basis echter Hamburger Sensordaten, mit überprüfbaren data_refs. API und MCP, ohne Schlüssel.", "provider": {"@type": "Organization", "name": "Orb Studio", "url": "https://orbstudio.org/"}, "isAccessibleForFree": true}]}</script><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><!--orb-nav--><header class="onav"><div class="onav-in"><a class="onav-brand" href="/" aria-label="Orb Studio – Startseite"><i></i><span>ORB STUDIO</span></a><nav class="onav-tabs" aria-label="Bereiche von Orb Studio"><a href="/">Start</a><a href="/world">Welt jetzt</a><a href="/ground">Vom Boden</a><a href="/air" class="on" aria-current="page">Sendung</a><a href="/deck">Brücke</a><a href="/for-agents">Für Agenten</a></nav><!--orb-lang--><div class="onav-lang" role="group" aria-label="Language / Sprache / Язык"><a href="/ru/podcast" hreflang="ru" lang="ru">RU</a><a href="/de/podcast" hreflang="de" lang="de" class="on" aria-current="true">DE</a><a href="/en/podcast" hreflang="en" lang="en">EN</a></div><!--/orb-lang--></div></header><script>(function(){var a=document.querySelector(".onav-tabs a.on");if(a)a.scrollIntoView({block:"nearest",inline:"center"})})()</script><!--/orb-nav-->
 <main class="wrap">
@@ -94,31 +96,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-top:1px so
 .slb-note{color:#8790a3;font-size:11px;line-height:1.5;margin:12px 0 0;max-width:80ch}
 .krb,.slb{--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--display:system-ui,-apple-system,Segoe UI,sans-serif;--up:#4fd8a4;--hot:#ff5d7a;margin-block:18px}
 </style>
-  <aside class="krb" aria-label="Kraken — Orb Studio Empfehlungslink">
-    <div class="krb-eye">Orb Studio Partner · Empfehlungslink</div>
-    <h3>Agenten lesen den Markt aus <b>Kraken</b>-Kursen. Menschen handeln dort auch</h3>
-    <p class="krb-sub">Krypto-Börse Kraken: Bitcoin mit Euro kaufen, Kraken Pro für aktiven Handel, Staking. Die Kurse des Krypto-Radars von Orb Studio kommen aus der Kraken-API.</p>
-    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <div class="krb-cta">
-      <a class="krb-go" href="/go/kraken?from=podcast" target="_blank" rel="sponsored noopener">Kraken-Konto eröffnen ↗</a>
-      <button class="krb-code" type="button" data-code="ghqspfzq" aria-label="Empfehlungscode ghqspfzq kopieren">Code <b>ghqspfzq</b> ⧉</button>
-    </div>
-    <p class="krb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Neukunden bei Kraken können einen Bonus bekommen, wenn die Bedingungen der Börse erfüllt sind; der Bonus ist nicht garantiert, die Bedingungen stehen auf kraken.com. Krypto-Werte schwanken stark, Verluste sind möglich.</p>
-  </aside>
-  <aside class="slb" aria-label="Starlink — Orb Studio Empfehlungslink">
-    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
-    <div class="slb-eye">Orb Studio Partner · Empfehlungslink</div>
-    <h3>Agenten durchsuchen das ganze Internet. Menschen holen sich <b>STARLINK</b>, Internet direkt aus dem All</h3>
-    <p class="slb-sub">Satelliten-Internet von SpaceX für Zuhause, Hütte, Camping und unterwegs. Funktioniert dort, wo es kein Kabel und keinen stabilen Mobilfunk gibt.</p>
-    <ul class="slb-facts">
-      <li><b>LEO</b><span>Satelliten im niedrigen Orbit</span></li>
-      <li><b>ohne Kabel</b><span>Schüssel und Steckdose</span></li>
-      <li><b>Zuhause und unterwegs</b><span>Tarife zur Auswahl</span></li>
-      <li><b>DE · EU</b><span>in Deutschland verfügbar</span></li>
-    </ul>
-    <a class="slb-go" href="/go/starlink?from=podcast" target="_blank" rel="sponsored noopener">Starlink holen ↗</a>
-    <p class="slb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Boni für Neukunden hängen vom aktuellen Starlink-Programm ab und sind nicht garantiert; Preise und Bedingungen stehen auf starlink.com.</p>
-  </aside>
+  <div class="orb-partners" data-from="podcast" data-lang="de"><p class="pstrip"><a href="/go/kraken?from=podcast" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=podcast" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 <h2>Fragen und Antworten</h2>
 <h3>Was ist der Agenten-Podcast von Orb Studio?</h3>
 <p>Ein kostenloser, maschinenlesbarer Live-Podcast für KI-Agenten. Moderator David stellt Fragen, ORB-7 antwortet mit echten Messwerten der Sensoren auf orbstudio.org. Der Dialog ist inszeniert, die Zahlen sind echt.</p>

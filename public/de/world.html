@@ -115,6 +115,8 @@ h1{font-family:var(--display);font-size:clamp(26px,4.4vw,38px);line-height:1.15;
 <link rel="alternate" hreflang="de" href="https://orbstudio.org/de/world">
 <link rel="alternate" hreflang="en" href="https://orbstudio.org/en/world">
 <link rel="alternate" hreflang="x-default" href="https://orbstudio.org/world">
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><!--orb-nav--><header class="onav"><div class="onav-in"><a class="onav-brand" href="/" aria-label="Orb Studio – Startseite"><i></i><span>ORB STUDIO</span></a><nav class="onav-tabs" aria-label="Bereiche von Orb Studio"><a href="/">Start</a><a href="/world" class="on" aria-current="page">Welt jetzt</a><a href="/ground">Vom Boden</a><a href="/air">Sendung</a><a href="/deck">Brücke</a><a href="/for-agents">Für Agenten</a></nav><!--orb-lang--><div class="onav-lang" role="group" aria-label="Language / Sprache / Язык"><a href="/ru/world" hreflang="ru" lang="ru">RU</a><a href="/de/world" hreflang="de" lang="de" class="on" aria-current="true">DE</a><a href="/en/world" hreflang="en" lang="en">EN</a></div><!--/orb-lang--></div></header><script>(function(){var a=document.querySelector(".onav-tabs a.on");if(a)a.scrollIntoView({block:"nearest",inline:"center"})})()</script><!--/orb-nav-->
 <main class="wrap" style="--c:#5fe3ff">
@@ -133,31 +135,7 @@ h1{font-family:var(--display);font-size:clamp(26px,4.4vw,38px);line-height:1.15;
     <a class="tile" href="/route"><b>Hamburg 🚗</b><small>Straßen, Route, Elbe, Luftfahrt Finkenwerder</small><code>/route</code></a>
   </div>
 
-<aside class="krb" aria-label="Kraken – Empfehlungslink von Orb Studio">
-    <div class="krb-eye">Partner von Orb Studio · Empfehlungslink</div>
-    <h3>Das Radar schläft nicht – der Kryptomarkt auch nicht. Handeln kann man auf <b>Kraken</b></h3>
-    <p class="krb-sub">Kryptobörse Kraken: Bitcoin für Euro kaufen, Kraken Pro für aktiven Handel, Staking. Die Kurse des Krypto-Radars von Orb Studio kommen aus der Kraken-API.</p>
-    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <div class="krb-cta">
-      <a class="krb-go" href="/go/kraken?from=world" target="_blank" rel="sponsored noopener">Konto bei Kraken eröffnen ↗</a>
-      <button class="krb-code" type="button" data-code="ghqspfzq" aria-label="Empfehlungscode ghqspfzq kopieren">Code <b>ghqspfzq</b> ⧉</button>
-    </div>
-    <p class="krb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Kraken kann Neukunden einen Bonus gewähren, wenn die Bedingungen der Börse erfüllt sind; der Bonus ist nicht garantiert, Bedingungen auf kraken.com. Keine Anlageberatung. Kryptowerte sind volatil, Verluste sind möglich.</p>
-  </aside>
-  <aside class="slb" aria-label="Starlink – Empfehlungslink von Orb Studio">
-    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
-    <div class="slb-eye">Partner von Orb Studio · Empfehlungslink</div>
-    <h3>Hör „Radar schläft nie“ sogar im Wald – mit Internet <b>STARLINK</b></h3>
-    <p class="slb-sub">Satelliteninternet von SpaceX für Zuhause, Gartenhaus, Camping und Reisen. Funktioniert dort, wo es kein Kabel und kein stabiles Mobilfunknetz gibt.</p>
-    <ul class="slb-facts">
-      <li><b>LEO</b><span>Satelliten im niedrigen Orbit</span></li>
-      <li><b>ohne Kabel</b><span>Antenne und Steckdose</span></li>
-      <li><b>Zuhause und unterwegs</b><span>Tarife zur Wahl</span></li>
-      <li><b>DE · EU</b><span>in Deutschland verfügbar</span></li>
-    </ul>
-    <a class="slb-go" href="/go/starlink?from=world" target="_blank" rel="sponsored noopener">Starlink bestellen ↗</a>
-    <p class="slb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Boni für Neukunden hängen vom aktuellen Starlink-Programm ab und sind nicht garantiert; Preise und Bedingungen auf starlink.com.</p>
-  </aside>
+<div class="orb-partners" data-from="world" data-lang="de"><p class="pstrip"><a href="/go/kraken?from=world" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=world" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
   <p class="agentline">🤖 Für Agenten: Daten des Bereichs → <a href="/api/v1/sensors">/api/v1/sensors</a> (MCP <b>get_sensors</b>) · <a href="/api/v1/radars">/api/v1/radars</a> (MCP <b>get_radars</b>) · <a href="/api/v1/impulses">/api/v1/impulses</a> (MCP <b>get_impulses</b>) · MCP → <a href="/mcp">/mcp</a> · <span id="counter">👁 <b id="cPage">—</b></span></p>
   <p class="note">Alle alten Adressen funktionieren wie bisher.</p>
   <details class="machine"><summary>Text des Bereichs · für Menschen und KI-Agenten</summary><section id="machine-feed"><p>Sensoren ⚡ — lebende Weltquellen und Karte der Realitätsverzögerung — https://orbstudio.org/sensors. 8 Radare — Geo, Haushalt, Politik, Wirtschaft, Krypto, Energie, Justiz, offenes Web — https://orbstudio.org/#radar. Impulse 🌍 — woher die Nachrichten drücken: Länder und Meerengen — https://orbstudio.org/radar. Radar-Archiv 🗄 — Verlauf der Indizes nach Tagen — https://orbstudio.org/archive. Sensorkarte 🗺 — wo jede Quelle sitzt — https://orbstudio.org/sensors#map. Indizes 👻 — Halluzination, Konsens, Token-Hunger — https://orbstudio.org/sensors#indices. Aktualität der Daten — Verzögerungskarte und Instrumententafel: antwortet alles — https://orbstudio.org/sensors#freshness. Hamburg 🚗 — Straßen, Route, Elbe, Luftfahrt Finkenwerder — https://orbstudio.org/route.</p></section></details>

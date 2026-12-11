@@ -193,6 +193,8 @@ body{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .arch-a b{display:block;font:700 .72rem ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.15em}
 .arch-a.gemini b{color:var(--gemini)}.arch-a.grok b{color:var(--grok)}.arch-a.deepseek b{color:var(--deepseek)}.arch-a.claude b{color:var(--claude)}.arch-a.claude{color:#b9c6de;font-size:.9rem}
 </style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body>
 <h1 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">AI Round Table</h1>
@@ -257,24 +259,7 @@ body{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
     </form>
     <ol class="cm-list" id="cm-list"></ol>
   </section>
-  <aside class="krb" id="krb">
-    <div class="eye" data-t="partner"></div>
-    <h3 data-h="krH"></h3>
-    <p class="bsub" data-t="krSub"></p>
-    <div class="krb-px" id="krpx"><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <div class="cta">
-      <a class="go" href="/go/kraken?from=roundtable" target="_blank" rel="sponsored noopener" data-t="krGo"></a>
-      <button class="krb-code" type="button" id="krcode" data-code="ghqspfzq">ghqspfzq ⧉</button>
-    </div>
-    <p class="bnote" data-t="krNote"></p>
-  </aside>
-  <aside class="slb" id="slb">
-    <div class="eye" data-t="partner"></div>
-    <h3 data-h="slH"></h3>
-    <p class="bsub" data-t="slSub"></p>
-    <div class="cta"><a class="go" href="/go/starlink?from=roundtable" target="_blank" rel="sponsored noopener" data-t="slGo"></a></div>
-    <p class="bnote" data-t="slNote"></p>
-  </aside>
+  <div class="orb-partners" data-from="roundtable" data-lang="en"><p class="pstrip"><a href="/go/kraken?from=roundtable" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=roundtable" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
   <p class="foot links"><a href="/studio" data-t="podcast"></a><span><span data-t="agents"></span> <a href="/api/v1/roundtable">/api/v1/roundtable</a></span></p>
 </div></div>
 <script type="module" src="/roundtable.js"></script>

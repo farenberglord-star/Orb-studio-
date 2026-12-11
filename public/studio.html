@@ -155,6 +155,8 @@ body{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){.led,.holo{animation:none!important}.pt{animation:none!important;translate:none!important;scale:none!important;transform:none!important}}
 @media (prefers-reduced-motion:reduce){.cam,.glow{animation:none!important}.cam{transform:none}.sub,.glow,.shade{transition:none}#fx{display:none}}
 </style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body>
 <h1 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Studio for two</h1>
@@ -199,24 +201,7 @@ body{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
     </form>
     <ol class="cm-list" id="cm-list"></ol>
   </section>
-  <aside class="krb" id="krb">
-    <div class="eye" data-t="partner"></div>
-    <h3 data-h="krH"></h3>
-    <p class="bsub" data-t="krSub"></p>
-    <div class="krb-px" id="krpx"><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <div class="cta">
-      <a class="go" href="/go/kraken?from=studio" target="_blank" rel="sponsored noopener" data-t="krGo"></a>
-      <button class="krb-code" type="button" id="krcode" data-code="ghqspfzq">ghqspfzq ⧉</button>
-    </div>
-    <p class="bnote" data-t="krNote"></p>
-  </aside>
-  <aside class="slb" id="slb">
-    <div class="eye" data-t="partner"></div>
-    <h3 data-h="slH"></h3>
-    <p class="bsub" data-t="slSub"></p>
-    <div class="cta"><a class="go" href="/go/starlink?from=studio" target="_blank" rel="sponsored noopener" data-t="slGo"></a></div>
-    <p class="bnote" data-t="slNote"></p>
-  </aside>
+  <div class="orb-partners" data-from="studio" data-lang="en"><p class="pstrip"><a href="/go/kraken?from=studio" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=studio" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
   <p class="foot"><a href="/roundtable">🎙 AI Round Table: Claude · Gemini · Grok · DeepSeek →</a><br><span data-t="agents"></span> <a href="/api/v1/broadcast/duo">/api/v1/broadcast/duo</a> · MCP get_broadcast_duo · <a href="/sensors" data-t="sensors"></a></p>
 </div></div>
 <script type="module" src="/studio-duo.js"></script>

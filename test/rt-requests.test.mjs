@@ -148,7 +148,7 @@ test("страница: форма, три языка, переход к сле�
   for (const id of ["rq-f", "rq-url", "rq-name", "rq-go", "rq-msg", "rq-list", "rq-list-h", "rqp", "rqp-bar", "rqp-pc", "rqp-t", "board-bar", "board-fill", "wshare", "fshare", "xshare"]) assert.ok(html.includes('id="' + id + '"'), id);
   for (const l of ["en", "ru", "de"]) for (const k of ["rqH", "rqSub", "rqUrl", "rqName", "rqGo", "rqQueued", "rqReady", "rqRej", "rqFail", "rqErr", "rqList", "rqEmpty", "rqLabel", "rqNote", "rqSt_passport", "rqSt_plan", "rqSt_guests", "rqSt_close", "rqSt_translate", "rqWait", "rqLeave", "shareWa", "shareFb"]) assert.ok(T[l][k], l + "." + k);
   assert.match(js, /orbRqActive/, "после перезагрузки шкала возвращается"); assert.match(js, /wa\.me\/\?text=/); assert.match(js, /facebook\.com\/sharer/); assert.match(js, /nextReq\(\)/); assert.match(js, /requests\?next=1/);
-  assert.ok(html.indexOf('id="rq"') < html.indexOf('id="krb"'), "форма стоит до баннеров");
+  { const ban = html.indexOf('class="orb-partners"'); assert.ok(ban > 0 && html.indexOf('id="rq"') < ban, "форма стоит до баннеров"); }
   assert.match(html, /go\/kraken/); assert.match(html, /go\/starlink/);
 });
 
