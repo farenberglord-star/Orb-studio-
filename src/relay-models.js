@@ -1,0 +1,82 @@
+// Общие вызовы моделей для эстафет (scout-relay, discovery-relay) и карусель ролей (просьба владельца 11.12.2026):
+// после каждого прогона модели меняются местами — кто писал запросы, тот в следующий раз ищет или проверяет.
+// Веб-поиск есть только у Gemini (google_search). У DeepSeek и Grok в роли поисковика ответ из знаний; адреса потом проверяет воркер, даты — Клод.
+export const ORDER = ["deepseek", "gemini", "grok"];
+export const NAMES = { deepseek: "DeepSeek", gemini: "Gemini", grok: "Grok (xAI)" };
+
+// Три роли по кругу: планировщик → поисковик → проверяющий; номер прогона сдвигает круг.
+export function rolesFor(runId) {
+  const k = ((Number(runId) || 0) % 3 + 3) % 3;
+  return { planner: ORDER[k], searcher: ORDER[(k + 1) % 3], reviewer: ORDER[(k + 2) % 3] };
+}
+// Две роли поиска (эстафета открытий): ищут все, кроме планировщика.
+export function searchersFor(runId) { const r = rolesFor(runId); return ORDER.filter((m) => m !== r.planner); }
+
+export function available(env, who) {
+  return who === "deepseek" ? !!env.DEEPSEEK_API_KEY : who === "gemini" ? !!env.GEMINI_API_KEY : who === "grok" ? !!env.XAI_API_KEY : false;
+}
+// Нет ключа у назначенной модели — берём следующую по кругу, у которой ключ есть.
+export function pick(env, who) {
+  if (available(env, who)) return who;
+  const i = ORDER.indexOf(who);
+  for (let j = 1; j < 3; j++) { const m = ORDER[(i + j) % 3]; if (available(env, m)) return m; }
+  return null;
+}
+
+export function parseJson(txt) {
+  const s = String(txt || "").replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+  try { return JSON.parse(s); } catch { const m = s.match(/\{[\s\S]*\}/); try { return m ? JSON.parse(m[0]) : null; } catch { return null; } }
+}
+
+async function openaiChat(url, key, model, system, user, maxTokens, json) {
+  const r = await fetch(url, { method: "POST", signal: AbortSignal.timeout(110000),
+    headers: { "content-type": "application/json", authorization: "Bearer " + key },
+    body: JSON.stringify({ model, temperature: 0.4, max_tokens: maxTokens, ...(json ? { response_format: { type: "json_object" } } : {}), messages: [{ role: "system", content: system }, { role: "user", content: user }] }) });
+  if (!r.ok) throw new Error(model + " " + r.status + " " + (await r.text()).slice(0, 160));
+  const j = await r.json();
+  return { text: String(j.choices?.[0]?.message?.content || ""), model: j.model || model, tokens: j.usage?.total_tokens || 0 };
+}
+
+async function geminiCall(env, system, user, { search = false, json = false, maxTokens = 8192 } = {}) {
+  const chain = [...new Set([env.RELAY_GEMINI_MODEL, "gemini-3.5-flash", "gemini-3.6-flash"].filter(Boolean))], fails = [];
+  for (const model of chain) {
+    for (let attempt = 0; attempt < (search ? 2 : 1); attempt++) {
+      try {
+        // С поиском — без generationConfig: JSON-режим в 3.x выключает grounding. Без поиска — JSON можно.
+        const body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }] };
+        if (search) body.tools = [{ google_search: {} }];
+        else body.generationConfig = { maxOutputTokens: maxTokens, ...(json ? { responseMimeType: "application/json" } : {}), ...(/^gemini-3/.test(model) ? { thinkingConfig: { thinkingLevel: "low" } } : {}) };
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", { method: "POST", signal: AbortSignal.timeout(110000),
+          headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY }, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error(r.status + " " + (await r.text()).slice(0, 120));
+        const j = await r.json(); const c0 = (j.candidates || [])[0] || {};
+        const text = (c0.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
+        const gm = c0.groundingMetadata || {}; const chunks = gm.groundingChunks || [];
+        if (search && !chunks.length && attempt === 0) continue; // поиск не сработал — один повтор
+        if (!text) throw new Error("empty answer");
+        return { text, model: j.modelVersion || model, tokens: j.usageMetadata?.totalTokenCount || 0, grounding_hits: chunks.length,
+          search_queries: gm.webSearchQueries || [], sources: chunks.map((c) => c.web && { title: c.web.title, url: c.web.uri }).filter(Boolean).slice(0, 40) };
+      } catch (e) { fails.push(model + ": " + String(e?.message || e).slice(0, 120)); break; }
+    }
+  }
+  throw new Error("Gemini " + fails.join(" | "));
+}
+
+// Текстовый ответ (поисковик). search — только для Gemini.
+export async function callText(env, who, system, user, maxTokens = 3000) {
+  if (who === "gemini") return { who, ...(await geminiCall(env, system, user, { search: true })) };
+  if (who === "deepseek") return { who, search: false, ...(await openaiChat("https://api.deepseek.com/chat/completions", env.DEEPSEEK_API_KEY, env.DEEPSEEK_MODEL || "deepseek-chat", system, user, maxTokens, false)) };
+  if (who === "grok") return { who, search: false, ...(await openaiChat("https://api.x.ai/v1/chat/completions", env.XAI_API_KEY, env.RELAY_XAI_MODEL || env.XAI_MODEL || "grok-4.3", system, user, maxTokens, false)) };
+  throw new Error("no model for " + who);
+}
+// JSON-ответ (планировщик, проверяющий).
+export async function callJSON(env, who, system, user, maxTokens = 3000) {
+  let r;
+  if (who === "gemini") r = await geminiCall(env, system, user, { json: true, maxTokens: Math.max(maxTokens, 4096) });
+  else if (who === "deepseek") r = await openaiChat("https://api.deepseek.com/chat/completions", env.DEEPSEEK_API_KEY, env.DEEPSEEK_MODEL || "deepseek-chat", system, user, maxTokens, true);
+  else if (who === "grok") r = await openaiChat("https://api.x.ai/v1/chat/completions", env.XAI_API_KEY, env.RELAY_XAI_MODEL || env.XAI_MODEL || "grok-4.3", system, user, maxTokens, true);
+  else throw new Error("no model for " + who);
+  const data = parseJson(r.text);
+  if (!data) throw new Error(NAMES[who] + ": answer is not JSON");
+  return { who, data, model: r.model, tokens: r.tokens };
+}
