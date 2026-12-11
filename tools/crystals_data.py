@@ -2567,6 +2567,11 @@ C = [
  '«Mathematics without numbers» (Daedalus, 1959): согласованный порядок нескольких ранжирований — тот, у которого меньше всего попарных расхождений со всеми ними (медиана Кемени).',
  '„Mathematics without numbers“ (Daedalus, 1959): Der Konsens mehrerer Rangfolgen ist die Ordnung mit der kleinsten Gesamtzahl paarweiser Widersprüche zu allen (Kemeny-Median).',
  'When sources rank the same items differently, report the consensus order and how far each source is from it, not one source\'s order.'),
+('mcnemar_q', 'Quinn McNemar', 'Куинн Макнемар', '1900–1986', 'https://en.wikipedia.org/wiki/Quinn_McNemar', 'one_model',
+ "'Note on the sampling error of the difference between correlated proportions or percentages' (Psychometrika, 1947), McNemar's test: when two judges label the same items, only the items where they disagree tell you whether one of them leans one way; compare b (A yes, B no) with c (A no, B yes) by (b−c)²/(b+c).",
+ '«Note on the sampling error of the difference between correlated proportions or percentages» (Psychometrika, 1947), тест Макнемара: когда двое оценивают одни и те же объекты, о перекосе одного из них говорят только расхождения; сравни b (A да, B нет) с c (A нет, B да) по (b−c)²/(b+c).',
+ '„Note on the sampling error of the difference between correlated proportions or percentages“ (Psychometrika, 1947), McNemar-Test: Bewerten zwei dieselben Fälle, zeigen nur die Abweichungen, ob einer in eine Richtung neigt; vergleiche b mit c über (b−c)²/(b+c).',
+ 'When two outlets disagree about the same stories, check whether the disagreements run one way: an outlet that is always the one calling it a threat is tilting, not just noisy.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3376,3 +3381,4 @@ NEEDS['broder_az'] = ('needs_idea', 'shingle resemblance between headlines of on
 NEEDS['shenker_s'] = ('covered', 'the Dwork sensor (/api/v1/dwork) shows when one outlet carries a radar index')
 NEEDS['brown_w'] = ('ready', "bridge 'how many outlets make a reliable reading' (Brown + Spearman + Fleiss + Krippendorff): mean pairwise agreement of outlets on a story's speech act is already measured by the Krippendorff sensor", None)
 NEEDS['kemeny_jg'] = ('needs_idea', "bridge 'consensus order of several rankings' (Kemeny + Kendall + Arrow): needs orderings of the same items by several sources", None)
+NEEDS['mcnemar_q'] = ('ready', "bridge 'which outlet tilts the story' (McNemar + Krippendorff + Searle + Fleiss): speech-act labels of different outlets on the same radar stories are already collected for the Krippendorff sensor", None)

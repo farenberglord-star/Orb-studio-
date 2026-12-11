@@ -18288,6 +18288,24 @@ export const CRYSTALS = [
 "code": "needs_idea",
 "note": "bridge 'consensus order of several rankings' (Kemeny + Kendall + Arrow): needs orderings of the same items by several sources"
 }
+},
+{
+"id": "mcnemar_q",
+"name": "Quinn McNemar",
+"name_ru": "Куинн Макнемар",
+"years": "1900–1986",
+"wiki": "https://en.wikipedia.org/wiki/Quinn_McNemar",
+"zone": "one_model",
+"idea": {
+"en": "'Note on the sampling error of the difference between correlated proportions or percentages' (Psychometrika, 1947), McNemar's test: when two judges label the same items, only the items where they disagree tell you whether one of them leans one way; compare b (A yes, B no) with c (A no, B yes) by (b−c)²/(b+c).",
+"ru": "«Note on the sampling error of the difference between correlated proportions or percentages» (Psychometrika, 1947), тест Макнемара: когда двое оценивают одни и те же объекты, о перекосе одного из них говорят только расхождения; сравни b (A да, B нет) с c (A нет, B да) по (b−c)²/(b+c).",
+"de": "„Note on the sampling error of the difference between correlated proportions or percentages“ (Psychometrika, 1947), McNemar-Test: Bewerten zwei dieselben Fälle, zeigen nur die Abweichungen, ob einer in eine Richtung neigt; vergleiche b mit c über (b−c)²/(b+c)."
+},
+"rule": "When two outlets disagree about the same stories, check whether the disagreements run one way: an outlet that is always the one calling it a threat is tilting, not just noisy.",
+"needs": {
+"code": "ready",
+"note": "bridge 'which outlet tilts the story' (McNemar + Krippendorff + Searle + Fleiss): speech-act labels of different outlets on the same radar stories are already collected for the Krippendorff sensor"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
