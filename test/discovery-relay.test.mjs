@@ -47,3 +47,16 @@ test("grok responses: text from output items", () => {
   assert.equal(responsesText({ output: [{ type: "web_search_call" }, { type: "message", content: [{ type: "output_text", text: "SOURCE | a" }] }] }), "SOURCE | a");
   assert.equal(responsesText({ output_text: "x" }), "x");
 });
+
+import { callJSON } from "../src/relay-models.js";
+test("carousel: a failing model hands its role to the next one", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u) => {
+    if (String(u).includes("generativelanguage")) return new Response(JSON.stringify({ error: { message: "User location is not supported" } }), { status: 400 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: "{\"ok\":1}" } }], model: "m", usage: { total_tokens: 5 } }), { status: 200 });
+  };
+  try {
+    const r = await callJSON({ GEMINI_API_KEY: "g", XAI_API_KEY: "x", DEEPSEEK_API_KEY: "d" }, "gemini", "s", "u", 100);
+    assert.equal(r.data.ok, 1); assert.equal(r.fallback_from, "gemini"); assert.notEqual(r.who, "gemini");
+  } finally { globalThis.fetch = real; }
+});

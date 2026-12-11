@@ -95,7 +95,7 @@ async function grokSearch(env, system, user, maxTokens) {
 }
 
 // Текстовый ответ (поисковик), всегда с попыткой веб-поиска.
-export async function callText(env, who, system, user, maxTokens = 3000) {
+async function callTextOne(env, who, system, user, maxTokens = 3000) {
   if (who === "gemini") return { who, web_search: true, ...(await geminiCall(env, system, user, { search: true })) };
   if (who === "deepseek") {
     try { return { who, ...(await deepseekSearch(env, system, user, maxTokens)) }; }
@@ -108,7 +108,7 @@ export async function callText(env, who, system, user, maxTokens = 3000) {
   throw new Error("no model for " + who);
 }
 // JSON-ответ (планировщик, проверяющий).
-export async function callJSON(env, who, system, user, maxTokens = 3000) {
+async function callJSONOne(env, who, system, user, maxTokens = 3000) {
   let r;
   if (who === "gemini") r = await geminiCall(env, system, user, { json: true, maxTokens: Math.max(maxTokens, 4096) });
   else if (who === "deepseek") r = await openaiChat("https://api.deepseek.com/chat/completions", env.DEEPSEEK_API_KEY, env.DEEPSEEK_MODEL || "deepseek-chat", system, user, maxTokens, true);
@@ -118,3 +118,16 @@ export async function callJSON(env, who, system, user, maxTokens = 3000) {
   if (!data) throw new Error(NAMES[who] + ": answer is not JSON");
   return { who, data, model: r.model, tokens: r.tokens };
 }
+
+// Отказ модели (11.12.2026: Gemini из крона — «User location is not supported») не должен останавливать прогон:
+// роль подхватывает следующая по кругу модель с ключом; в ответе who — кто реально ответил, fallback_from — кого заменили.
+async function withFallback(env, who, fn) {
+  const order = [who, ...ORDER.filter((m) => m !== who)].filter((m) => available(env, m)), fails = [];
+  for (const m of order) {
+    try { const r = await fn(m); return m === who ? r : { ...r, who: m, fallback_from: who, fallback_reason: fails.join(" | ").slice(0, 300) }; }
+    catch (e) { fails.push(m + ": " + String(e?.message || e).slice(0, 140)); }
+  }
+  throw new Error(fails.join(" | "));
+}
+export const callText = (env, who, system, user, maxTokens) => withFallback(env, who, (m) => callTextOne(env, m, system, user, maxTokens));
+export const callJSON = (env, who, system, user, maxTokens) => withFallback(env, who, (m) => callJSONOne(env, m, system, user, maxTokens));
