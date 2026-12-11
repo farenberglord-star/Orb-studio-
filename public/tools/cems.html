@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Где ЕС картирует бедствия со спутников? Экстренное картирование Copernicus · Orb Studio</title>
+<meta name="description" content="Где власти запросили у Евросоюза спутниковые карты бедствий — наводнений, штормов, пожаров, землетрясений: открытые активации Copernicus EMS, новые за неделю и месяц, доля Европы.">
+<link rel="canonical" href="https://orbstudio.org/tools/cems">
+<link rel="alternate" type="application/json" href="/api/v1/emergency-mapping">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--hot:#ff5d7a;--warn:#ffc857;--ok:#4fd8a4;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0 0 8px;color:var(--holo)}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}.eyebrow a{color:var(--holo);text-decoration:none}.lead{color:var(--dim);margin:2px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.card p{margin:4px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.k .v{font-size:32px;font-weight:700}.k .d{color:var(--dim);font-size:13px}
+.act{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.act b{font-weight:600}.act .m{color:var(--dim);font-size:12px;grid-column:1/-1}.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--dim);white-space:nowrap}
+.tag.open{color:var(--warn);border-color:var(--warn)}
+.cats{display:flex;flex-wrap:wrap;gap:6px}.cats span{font-size:12px;background:#0f1a30;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.dim{color:var(--dim)}.small{font-size:12px}code{font-family:ui-monospace,monospace;color:var(--holo)}
+.lang{display:flex;gap:6px}.lang button{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}.lang button.on{border-color:var(--holo);color:var(--holo)}
+.pstrip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 0}.pstrip small{width:100%;opacity:.7}
+.share-x{display:inline-block;padding:.25rem .7rem;border:1px solid currentColor;border-radius:999px;font-size:.85rem;text-decoration:none}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="eyebrow"><a href="/" id="home">← Orb Studio</a> · <span data-i="eye">датчик · Copernicus EMS</span></div>
+<div class="top"><h1 data-i="h1">Где ЕС картирует бедствия?</h1><div class="lang"><button data-l="ru">RU</button><button data-l="de">DE</button><button data-l="en">EN</button></div></div>
+<p class="lead" data-i="lead">Когда случается крупное бедствие, власти могут попросить у Евросоюза срочные спутниковые карты. Здесь видно, где такие запросы открыты сейчас и сколько их было за неделю и месяц.</p>
+<p><a class="share-x" id="share" target="_blank" rel="noopener">𝕏</a></p></header>
+<section class="kpis">
+<div class="k"><div class="d" data-i="open">Открыто сейчас</div><div class="v" id="ov">…</div></div>
+<div class="k"><div class="d" data-i="w">Новых за 7 дней</div><div class="v" id="wv">…</div></div>
+<div class="k"><div class="d" data-i="m">За 30 дней</div><div class="v" id="mv">…</div><div class="d" id="md"></div></div>
+</section>
+<section class="card"><h2 data-i="types">Какие бедствия за 30 дней</h2><div class="cats" id="cats"></div></section>
+<section class="card"><h2 data-i="last">Последние запросы</h2><div id="list"></div></section>
+<section class="card"><h2 data-i="how">Как читать</h2><p data-i="how1">Запрос карт — это сигнал серьёзности: его подаёт уполномоченный орган, когда своих сил мало. Это не измерение самого бедствия: нет запроса — не значит, что беды нет.</p><p data-i="how2">Масштаб события сверяйте с мировым датчиком бедствий GDACS — номер для сверки указан у запроса.</p>
+<p class="dim small">Source: Copernicus Emergency Management Service (© European Union), Rapid Mapping — mapping.emergency.copernicus.eu.</p></section>
+<section class="card"><h2 data-i="ag">Для ИИ-агентов</h2><p>JSON: <a href="/api/v1/emergency-mapping">/api/v1/emergency-mapping</a> · MCP: <code>get_emergency_mapping</code></p></section>
+<aside class="pstrip" aria-label="Partners"><small data-i="partners">Партнёры Orb Studio · реферальные ссылки</small><a href="/go/kraken?from=cems" target="_blank" rel="sponsored noopener">Kraken ↗</a><a href="/go/starlink?from=cems" target="_blank" rel="sponsored noopener">Starlink ↗</a></aside>
+<div class="foot"><a href="/" id="home2">← Orb Studio</a><span><span data-i="views">Просмотров</span>: <span id="vc">—</span></span></div>
+</main>
+<script>
+const T = {
+ ru: { eye: "датчик · Copernicus EMS", h1: "Где ЕС картирует бедствия?", lead: "Когда случается крупное бедствие, власти могут попросить у Евросоюза срочные спутниковые карты. Здесь видно, где такие запросы открыты сейчас и сколько их было за неделю и месяц.", open: "Открыто сейчас", w: "Новых за 7 дней", m: "За 30 дней", types: "Какие бедствия за 30 дней", last: "Последние запросы", how: "Как читать", how1: "Запрос карт — это сигнал серьёзности: его подаёт уполномоченный орган, когда своих сил мало. Это не измерение самого бедствия: нет запроса — не значит, что беды нет.", how2: "Масштаб события сверяйте с мировым датчиком бедствий GDACS — номер для сверки указан у запроса.", ag: "Для ИИ-агентов", partners: "Партнёры Orb Studio · реферальные ссылки", views: "Просмотров",
+  eu: (n) => `из них в Европе: ${n}`, openTag: "открыт", closedTag: "закрыт", req: "запрос", sh: "Поделиться в X" },
+ de: { eye: "Sensor · Copernicus EMS", h1: "Wo kartiert die EU Katastrophen?", lead: "Bei großen Katastrophen können Behörden bei der EU dringend Satellitenkarten anfordern. Hier sehen Sie, wo solche Anfragen gerade offen sind und wie viele es in einer Woche und einem Monat gab.", open: "Jetzt offen", w: "Neu in 7 Tagen", m: "In 30 Tagen", types: "Welche Katastrophen in 30 Tagen", last: "Letzte Anfragen", how: "So liest man es", how1: "Eine Kartenanfrage ist ein Schwere-Signal: Eine befugte Behörde stellt sie, wenn eigene Mittel nicht reichen. Sie misst nicht die Katastrophe selbst – keine Anfrage heißt nicht, dass nichts passiert ist.", how2: "Das Ausmaß mit dem weltweiten Katastrophen-Sensor GDACS abgleichen – die Nummer steht bei der Anfrage.", ag: "Für KI-Agenten", partners: "Partner von Orb Studio · Empfehlungslinks", views: "Aufrufe",
+  eu: (n) => `davon in Europa: ${n}`, openTag: "offen", closedTag: "geschlossen", req: "Anfrage", sh: "Auf X teilen" },
+ en: { eye: "sensor · Copernicus EMS", h1: "Where is the EU mapping disasters?", lead: "When a big disaster strikes, authorities can ask the EU for urgent satellite maps. Here you see where such requests are open now and how many there were in a week and a month.", open: "Open now", w: "New in 7 days", m: "In 30 days", types: "Which disasters in 30 days", last: "Latest requests", how: "How to read it", how1: "A map request is a severity signal: an authorised body files it when its own means are not enough. It does not measure the disaster itself — no request does not mean nothing happened.", how2: "Check the scale against the world disaster sensor GDACS — the matching number is shown with the request.", ag: "For AI agents", partners: "Orb Studio partners · referral links", views: "Views",
+  eu: (n) => `of them in Europe: ${n}`, openTag: "open", closedTag: "closed", req: "request", sh: "Share on X" } };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let L = (navigator.language || "ru").slice(0, 2); if (!T[L]) L = "en"; try { const q = new URLSearchParams(location.search).get("lang"); if (T[q]) L = q; } catch {}
+let D = null;
+const fd = (s) => { const t = Date.parse(s && !/Z$/.test(s) ? s + "Z" : s); return Number.isFinite(t) ? new Date(t).toLocaleDateString(L, { day: "numeric", month: "short" }) : "—"; };
+function draw() {
+  const t = T[L]; document.documentElement.lang = L;
+  document.querySelectorAll("[data-i]").forEach((e) => { if (typeof t[e.dataset.i] === "string") e.textContent = t[e.dataset.i]; });
+  document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.l === L));
+  ["home", "home2"].forEach((id) => (document.getElementById(id).href = L === "ru" ? "/" : "/" + L + "/"));
+  const sh = document.getElementById("share"); sh.textContent = "𝕏 " + t.sh;
+  sh.href = "https://x.com/intent/post?text=" + encodeURIComponent("Where is the EU mapping disasters from space right now? Open Copernicus emergency-mapping requests, live.") + "&url=" + encodeURIComponent("https://orbstudio.org/tools/cems?lang=en");
+  if (!D || D.ok === false) return;
+  document.getElementById("ov").textContent = D.open_now ?? "—";
+  document.getElementById("wv").textContent = D.new_7d ?? "—";
+  document.getElementById("mv").textContent = D.new_30d ?? "—";
+  document.getElementById("md").textContent = D.europe_30d != null ? t.eu(D.europe_30d) : "";
+  document.getElementById("cats").innerHTML = Object.entries(D.by_category_30d || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span>${esc(k)} · ${v}</span>`).join("") || "—";
+  document.getElementById("list").innerHTML = (D.latest || []).slice(0, 10).map((a) => `<div class="act"><span><b>${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name || a.code)}</a>` : esc(a.name || a.code)}</b></span><span class="tag${a.open ? " open" : ""}">${a.open ? t.openTag : t.closedTag}</span><span class="m">${esc(a.code)} · ${esc((a.countries || []).join(", "))} · ${esc(a.category || "")} · ${t.req} ${fd(a.activated)}${a.gdacs_id ? " · GDACS " + esc(a.gdacs_id) : ""}</span></div>`).join("");
+}
+document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => { L = b.dataset.l; draw(); }));
+draw();
+fetch("/api/v1/emergency-mapping").then((r) => r.json()).then((d) => { D = d; draw(); }).catch(() => {});
+try { const first = !sessionStorage.getItem("orbCounted_cems"); if (first) sessionStorage.setItem("orbCounted_cems", "1");
+  (first ? fetch("/api/v1/hit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: "cems", lang: L, auto: !!navigator.webdriver }) }) : fetch("/api/v1/stats?page=cems"))
+    .then((r) => r.json()).then((s) => { if (s && s.page_total != null) document.getElementById("vc").textContent = s.page_total; }).catch(() => {}); } catch (e) {}
+</script>
+</body></html>

@@ -3089,7 +3089,7 @@ async function cemsData() {
   return { ...d, source: CEMS_ATTR, source_url: "https://mapping.emergency.copernicus.eu",
     scope_note: "Copernicus Emergency Management Service Rapid Mapping: where an authorised user asked the EU for satellite emergency maps of a disaster (flood, storm, wildfire, earthquake…). Open activations now, new ones in 7 and 30 days, by category, how many in Europe, the latest with countries, dates, GDACS id and link. An activation is a request for maps — a severity and attention signal, not a measure of the disaster itself.",
     agent_rule: "Say 'EU emergency mapping was activated for…', not 'the disaster is confirmed as…'; quote the activation code and link. Cross-check the scale with GDACS (get_world_disasters) via gdacs_id; no activation does not mean no disaster.",
-    page: "https://orbstudio.org/api/v1/emergency-mapping" };
+    page: "https://orbstudio.org/tools/cems" };
 }
 // ================= Загрузка реанимаций по землям Германии: /api/v1/icu-capacity, MCP get_icu_capacity (эстафета открытий #19, «да» владельца) =================
 async function icuData() {
@@ -5314,7 +5314,7 @@ function classifyAgent(ua) {
   return null; // обычный браузер
 }
 const AGENT_PATHS = /^\/(api\/|llms(-full)?\.txt$|\.well-known\/|robots\.txt$|mcp\/server-card)/;
-const PAGES = new Set(["radio", "studio-listen", "studio-done", "roundtable", "roundtable-listen", "roundtable-done", "world", "ground", "air", "deck", "for-agents", "home", "radar", "anchors", "agents", "orb7", "orbi", "hall", "indices", "music", "prices", "archive", "impulse", "bridge", "quality", "followups", "places", "live", "tariffs", "wallet", "sensors", "violin", "canvas", "tools", "fuel", "court", "dance", "clips", "interview", "studio", "hamilton", "mikrin", "polyak", "park", "scientists", "impulse", "kahneman", "ziv", "cox", "halpern", "howard", "leamer", "baird", "lyberg", "hagenauer", "crystals", "frankfurt", "duckworth", "trevisan", "bertsekas", "rabin", "searle", "simpson", "trackrecord", "kasperson", "method", "timemachine", "newcomb", "pareto", "pearson", "cohen", "harman", "frege"]);
+const PAGES = new Set(["radio", "studio-listen", "icu", "cems", "fires", "studio-done", "roundtable", "roundtable-listen", "roundtable-done", "world", "ground", "air", "deck", "for-agents", "home", "radar", "anchors", "agents", "orb7", "orbi", "hall", "indices", "music", "prices", "archive", "impulse", "bridge", "quality", "followups", "places", "live", "tariffs", "wallet", "sensors", "violin", "canvas", "tools", "fuel", "court", "dance", "clips", "interview", "studio", "hamilton", "mikrin", "polyak", "park", "scientists", "impulse", "kahneman", "ziv", "cox", "halpern", "howard", "leamer", "baird", "lyberg", "hagenauer", "crystals", "frankfurt", "duckworth", "trevisan", "bertsekas", "rabin", "searle", "simpson", "trackrecord", "kasperson", "method", "timemachine", "newcomb", "pareto", "pearson", "cohen", "harman", "frege"]);
 let tableReady = false;
 async function ensureTable(env) {
   if (tableReady) return;

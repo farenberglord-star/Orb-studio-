@@ -20,6 +20,7 @@
   <url><loc>https://orbstudio.org/tools/maps</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://orbstudio.org/de/tools/maps</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://orbstudio.org/en/tools/maps</loc><lastmod>2026-11-26</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://orbstudio.org/tools/cems</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://orbstudio.org/tools/icu</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://orbstudio.org/tools/fires</loc><lastmod>2026-12-10</lastmod><changefreq>hourly</changefreq><priority>0.7</priority></url>
   <url><loc>https://orbstudio.org/tools/video-checks</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
