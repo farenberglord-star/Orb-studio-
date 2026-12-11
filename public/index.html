@@ -811,8 +811,7 @@ details.machine a{color:var(--holo)}
 <footer id="footNote">Заголовки берутся из открытых RSS-лент и обновляются каждые 5 минут. Индекс риска — автоматическая оценка по ключевым словам, крипто-радар учитывает движение цен на Kraken. Индикаторы, не инвестиционный совет, ордера не отправляются.</footer>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/anna-robot.js"></script>
+<script src="/lazy3d.js"></script>
 <script src="/tts.js"></script>
 <script>
 (()=>{
@@ -1293,7 +1292,7 @@ async function boot(){
 }
 buildQueue();renderTicker();route();
 // 3D-робот на главной сцене; если 3D недоступно, остаётся голограмма из частиц
-try{if(window.AnnaRobot&&AnnaRobot.init(document.getElementById('robotCv'),()=>({talking,lvl:stageState.lvl,sev:stageState.sev}))){document.getElementById('stageCv').hidden=true}else{document.getElementById('robotCv').hidden=true}}catch(e){document.getElementById('robotCv').hidden=true}
+document.getElementById('robotCv').hidden=true;Lazy3D(document.getElementById('stageCv'),['three','/anna-robot.js'],function(){try{if(window.AnnaRobot){var rc=document.getElementById('robotCv');rc.hidden=false;if(AnnaRobot.init(rc,()=>({talking,lvl:stageState.lvl,sev:stageState.sev}))){document.getElementById('stageCv').hidden=true}else{rc.hidden=true}}}catch(e){document.getElementById('robotCv').hidden=true}})
 boot();
 // обновление каждые 5 минут
 setInterval(async()=>{try{const r=await fetch('/api/v1/radars?full=1');const j=await r.json();if(j.radars&&j.radars.length){RADARS=i18nRadars(j.radars.filter(x=>x.feed&&x.feed.length));try{const b=await fetch('/api/v1/broadcast/latest');if(b.ok)setVoice(await b.json())}catch(e){}buildQueue();renderRadars();renderTicker()}}catch(e){}},300000);
@@ -1302,18 +1301,19 @@ setInterval(async()=>{try{const r=await fetch('/api/v1/radars?full=1');const j=a
 <script src="/banners.js" defer></script>
 <script src="/news-passport.js" defer></script>
 <script src="/media/david-hero.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script><script src="/orbcore3d.js" defer></script>
-<script src="/factor3d.js" defer></script>
+
 <script>/* «Тактический стол радаров»: очередь радаров по яркости, факторы каждого по очереди */
 window.addEventListener('DOMContentLoaded',function(){var el=document.getElementById('fac3d'),hero=el&&el.parentNode;if(!el)return;
+Lazy3D(el,['three','/factor3d.js'],function(){
 if(!window.OrbFactor3D||!OrbFactor3D.init(el)){el.remove();hero.classList.add('no3d');return}
 function getJ(u){return fetch('/api/v1/'+u).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
 function load(){getJ('radars').then(function(list){var ids=list&&Array.isArray(list.radars)?list.radars.map(function(r){return r&&r.id}).filter(Boolean):[];
  return Promise.all(ids.map(function(id){return getJ('radar/'+encodeURIComponent(id))})).then(function(ds){var det={};ids.forEach(function(id,i){if(ds[i])det[id]=ds[i]});OrbFactor3D.update({radars:list,details:det})})}).catch(function(){OrbFactor3D.update({radars:null})})}
-load();setInterval(function(){if(!document.hidden)load()},300000)});</script>
+load();setInterval(function(){if(!document.hidden)load()},300000)},function(){el.remove();hero.classList.add('no3d')})});</script>
 
 <script>/* «Ядро эфира ORB-7» вместо видео-аватара: если WebGL нет — остаётся прежний эфир */
-window.addEventListener('DOMContentLoaded',function(){var st=document.getElementById('studio');if(!st||!window.OrbCore3D)return;
+window.addEventListener('DOMContentLoaded',function(){var st=document.getElementById('studio');if(!st)return;
+Lazy3D(st,['three','/orbcore3d.js'],function(){if(!window.OrbCore3D)return;
 var box=document.createElement('div');box.className='orbcore';st.appendChild(box);
 if(!OrbCore3D.init(box)){box.remove();return}st.classList.add('has-core');
 var v=st.querySelector('video.davidvid');if(v){try{v.pause()}catch(e){}}
@@ -1321,7 +1321,7 @@ function get(p){return fetch('/api/v1/'+p).then(function(r){return r.ok?r.json()
 function load(){Promise.all([get('radars'),get('broadcast/latest'),get('impulses')]).then(function(a){OrbCore3D.update({radars:a[0],broadcast:a[1],impulses:a[2]})})}
 load();setInterval(function(){if(!document.hidden)load()},300000);
 /* ядро «говорит», пока звучит эфир (голос браузера громкость не отдаёт — огибающая речи) */
-setInterval(function(){var on=(typeof talking!=='undefined'&&talking)||(window.speechSynthesis&&speechSynthesis.speaking);if(on){var t=performance.now()/1000;OrbCore3D.speak(Math.min(1,Math.max(0,Math.sin(t*9.1)*.5+Math.sin(t*23.7)*.3+Math.sin(t*2.3)*.4)))}},60);});</script>
+setInterval(function(){var on=(typeof talking!=='undefined'&&talking)||(window.speechSynthesis&&speechSynthesis.speaking);if(on){var t=performance.now()/1000;OrbCore3D.speak(Math.min(1,Math.max(0,Math.sin(t*9.1)*.5+Math.sin(t*23.7)*.3+Math.sin(t*2.3)*.4)))}},60);})});</script>
 
 </body>
 </html>
