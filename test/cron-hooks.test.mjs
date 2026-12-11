@@ -7,8 +7,8 @@ test("6-minute cron really calls both relays and the cyber snapshot", () => {
   const src = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8");
   const start = src.indexOf("if (event.cron === AVI_CRON) {");
   assert.ok(start > 0);
-  const block = src.slice(start, start + 4000).split("\n").slice(0, 12);
-  for (const call of ["relayRun(env)", "discoveryRun(env", "cyberData()"]) {
+  const block = src.slice(start, start + 4000).split("\n").slice(0, 14);
+  for (const call of ["relayRun(env)", "discoveryRun(env", "cyberData()", "gpsJamNow(env)", "freshnessData(env"]) {
     const line = block.find((l) => l.includes(call));
     assert.ok(line, call + " missing in the cron block");
     const c = line.indexOf("//");
