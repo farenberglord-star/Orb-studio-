@@ -16,6 +16,8 @@ export const MCNEMAR = {
 };
 // пара изданий проверяется, если у неё ≥ 6 расхождений; перекос — если точный двусторонний p < 0,05 (рабочие допущения)
 export const MCN_MIN_DISCORDANT = 6, MCN_P = 0.05, MCN_MIN_EVENTS = 15;
+// окно 7 суток: за 48 ч ни у одной пары изданий не набиралось 6 расхождений (11.12.2026: 20 событий, 33 пары, 0 проверено)
+export const MCN_HOURS = 7 * 24;
 
 // Точный двусторонний биномиальный p для b из n = b + c при p = 1/2 (тест Макнемара без приближения хи-квадрат).
 export function mcnemarExact(b, c) {
@@ -59,7 +61,8 @@ export function mcnemarReport(rows, now = Date.now()) {
     events_with_2plus_outlets: groups.length, outlet_pairs: pairs.size, pairs_tested: tested.length, pairs_tilted: tilted.length,
     tilted_pairs: tilted.slice(0, 6), closest_pairs: tested.filter((r) => !r.tilted).slice(0, 3).map(({ examples, ...r }) => r),
     outlets_by_direction: outlets,
-    rule: `radar stories of the last ${KRIPP_HOURS} h; the same event at different outlets is matched as in the Krippendorff sensor; each outlet's first headline is labelled by the Searle word rules and reduced to 'event' versus 'not yet an event' (claim, promise, threat, demand); for each pair of outlets b = events A frames as happened and B does not, c = the reverse; a pair is tested when b + c >= ${MCN_MIN_DISCORDANT}; exact two-sided binomial McNemar test, tilted when p < ${MCN_P} (working assumption, many pairs are tested at once — read a single tilted pair as a reason to look)`,
+    window_hours: MCN_HOURS,
+    rule: `radar stories of the last ${MCN_HOURS / 24} days; the same event at different outlets is matched as in the Krippendorff sensor (a later headline joins an event within ${KRIPP_HOURS} h of its first one); each outlet's first headline is labelled by the Searle word rules and reduced to 'event' versus 'not yet an event' (claim, promise, threat, demand); for each pair of outlets b = events A frames as happened and B does not, c = the reverse; a pair is tested when b + c >= ${MCN_MIN_DISCORDANT}; exact two-sided binomial McNemar test, tilted when p < ${MCN_P} (working assumption, many pairs are tested at once — read a single tilted pair as a reason to look)`,
     how_to_use: "A tilted pair: when the outlet named reports_as_happened says 'X did', check whether others only report that X said, threatened or promised it, and pass it on in the softer form until a source confirms it happened. no_one_way_tilt: outlets disagree (see Krippendorff) but not systematically in one direction.",
     limits: "Word rules, no AI; headline matching can merge or miss stories; outlets cover different mixes of topics, so a tilt can reflect topic, not habit. Many pairs are tested, so expect about one in twenty to look tilted by chance. Not a verdict on any outlet's honesty.",
     disclaimer: "Indicator, not advice.",

@@ -3393,4 +3393,4 @@ NEEDS['broder_az'] = ('needs_idea', 'shingle resemblance between headlines of on
 NEEDS['shenker_s'] = ('covered', 'the Dwork sensor (/api/v1/dwork) shows when one outlet carries a radar index')
 NEEDS['brown_w'] = ('ready', "bridge 'how many outlets make a reliable reading' (Brown + Spearman + Fleiss + Krippendorff): mean pairwise agreement of outlets on a story's speech act is already measured by the Krippendorff sensor", None)
 NEEDS['kemeny_jg'] = ('needs_idea', "bridge 'consensus order of several rankings' (Kemeny + Kendall + Arrow): needs orderings of the same items by several sources", None)
-NEEDS['mcnemar_q'] = ('covered', 'the McNemar sensor (/api/v1/mcnemar) tests, for each pair of outlets on the same radar events, whether their event-versus-claim framing differences run one way (exact McNemar test, 48 h)', None, 'mcnemar')
+NEEDS['mcnemar_q'] = ('covered', 'the McNemar sensor (/api/v1/mcnemar) tests, for each pair of outlets on the same radar events, whether their event-versus-claim framing differences run one way (exact McNemar test, 7 days)', None, 'mcnemar')

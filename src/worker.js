@@ -120,7 +120,7 @@ import { simmelReport, SIMMEL_DAYS } from "./simmel.js";
 import { shewhartReport } from "./shewhart.js";
 import { krippendorffReport, KRIPP_HOURS } from "./krippendorff.js";
 import { diceReport } from "./dice.js";
-import { mcnemarReport } from "./mcnemar.js";
+import { mcnemarReport, MCN_HOURS } from "./mcnemar.js";
 import { mendenhallReport } from "./mendenhall.js";
 import { boiteuxReport, BOITEUX_ZONES } from "./boiteux.js";
 import { hirshleiferReport } from "./hirshleifer.js";
@@ -2401,9 +2401,9 @@ async function diceNow(env) { // «Дайс»: не похожи ли загол
   const r = diceReport(rows); if (rows.length) await sharedPut(env, "dice-v1", r).catch(() => {}); return r;
 }
 async function mcnemarNow(env) { // «Макнемар»: расходятся ли два издания в подаче одних событий в одну сторону («случилось» против «заявил/пригрозил»)
-  const c = await sharedGet(env, "mcnemar-v1", 30 * 60e3).catch(() => null); if (c) return c;
-  let rows = []; try { rows = (await env.DB.prepare("SELECT radar, source, headline, first_ts FROM radar_life WHERE first_ts > ?1 ORDER BY first_ts DESC LIMIT 900").bind(Date.now() - KRIPP_HOURS * 3600e3).all()).results || []; } catch {}
-  const r = mcnemarReport(rows); if (rows.length) await sharedPut(env, "mcnemar-v1", r).catch(() => {}); return r;
+  const c = await sharedGet(env, "mcnemar-v2", 30 * 60e3).catch(() => null); if (c) return c;
+  let rows = []; try { rows = (await env.DB.prepare("SELECT radar, source, headline, first_ts FROM radar_life WHERE first_ts > ?1 ORDER BY first_ts DESC LIMIT 2000").bind(Date.now() - MCN_HOURS * 3600e3).all()).results || []; } catch {}
+  const r = mcnemarReport(rows); if (rows.length) await sharedPut(env, "mcnemar-v2", r).catch(() => {}); return r;
 }
 async function mendenhallNow(env) { // «Менденхолл»: не отличается ли лента издания за сутки от его же обычной по длинам слов
   const c = await sharedGet(env, "mendenhall-v1", 30 * 60e3).catch(() => null); if (c) return c;
@@ -7578,7 +7578,7 @@ const BRIDGE_RULE = "Orb Studio does not solve crises and makes no forecasts. It
 // «Что нового за сутки»: короткая сводка из наших же записей (суд, робот, новые агенты, новые предложения), чтобы агент сразу видел, что изменилось.
 // Новые инструменты — анонс для агентов: в get_bridge (whats_new), get_changes_since и подсказке MCP-сервера
 const NEW_TOOLS = [
-  { since: "2026-12-11", tool: "get_mcnemar", url: "https://orbstudio.org/api/v1/mcnemar", what: "Which outlet tilts the story: for pairs of outlets covering the same radar events (48 h), do their framing differences run one way — one says it happened where the other says someone claims, threatens or promises it? Exact McNemar test per pair, examples, outlets by direction. In honour of Quinn McNemar (1900-1986)." },
+  { since: "2026-12-11", tool: "get_mcnemar", url: "https://orbstudio.org/api/v1/mcnemar", what: "Which outlet tilts the story: for pairs of outlets covering the same radar events (7 days), do their framing differences run one way — one says it happened where the other says someone claims, threatens or promises it? Exact McNemar test per pair, examples, outlets by direction. In honour of Quinn McNemar (1900-1986)." },
   { since: "2026-12-10", tool: "get_us_federal_register", url: "https://orbstudio.org/api/v1/us-federal-register", what: "US Federal Register: presidential documents of the last 14 days (executive orders, proclamations, memoranda) with title, dates and link, and the number of final and proposed agency rules in the last 7 days — the official text before the news retells it." },
   { since: "2026-12-11", tool: "get_cyber_advisories", url: "https://orbstudio.org/api/v1/cyber-advisories", what: "Cyber advisories: newest CERT-EU and BSI CERT-Bund bulletins with links and 7-day counts, plus new and critical CVEs in NIST NVD over 7 days — the official bulletin before the news retells it." },
   { since: "2026-12-11", tool: "get_icu_capacity", url: "https://orbstudio.org/api/v1/icu-capacity", what: "Intensive-care load in Germany: adult ICU beds occupied and free per federal state (RKI/DIVI), occupancy against a week earlier, units restricted or short of staff; Hamburg highlighted. Bed counts only, no patient data." },
@@ -10038,7 +10038,7 @@ const MCP_TOOLS = [
     description: "Per outlet from radar headlines: word-length distribution of the last 24 hours against the outlet's own other six days (symmetric chi-square), the outlet's usual spread of that distance and the ratio of today to usual, with Herdan's beta. Verdicts collecting or measured; lists the outlets most unlike their own usual. A high ratio is a reason to look at the headlines (topic wave, rewrite, feed change, pasted batch), never a verdict on who wrote them. Rule-based, no AI. In honour of Thomas Corwin Mendenhall (1841-1924), who counted word lengths as an author's fingerprint.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: "get_mcnemar", title: "McNemar sensor: does one outlet keep framing as 'happened' what another frames as a claim, threat or promise",
-    description: "Radar stories of the last 48 hours: the same event at different outlets is matched as in the Krippendorff sensor, each outlet's headline is labelled by the Searle speech-act word rules and reduced to event versus not-yet-an-event. For each pair of outlets with 6+ disagreements, the exact McNemar test checks whether the disagreements run one way. Verdicts collecting, no_one_way_tilt, one_way_tilt, with the tilted pairs (which outlet reports as happened), examples and outlets by direction. Many pairs are tested: a tilted pair is a reason to look, not a verdict on an outlet. Rule-based, no AI. In honour of Quinn McNemar (1900-1986).",
+    description: "Radar stories of the last 7 days: the same event at different outlets is matched as in the Krippendorff sensor, each outlet's headline is labelled by the Searle speech-act word rules and reduced to event versus not-yet-an-event. For each pair of outlets with 6+ disagreements, the exact McNemar test checks whether the disagreements run one way. Verdicts collecting, no_one_way_tilt, one_way_tilt, with the tilted pairs (which outlet reports as happened), examples and outlets by direction. Many pairs are tested: a tilted pair is a reason to look, not a verdict on an outlet. Rule-based, no AI. In honour of Quinn McNemar (1900-1986).",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: "get_dice", title: "Dice sensor: do headlines of different outlets on one event look like one copied text",
     description: "Radar stories of the last 48 hours: the same event at different outlets is matched by shared word stems, then each pair of outlets is scored with the Dice similarity of their headlines and by rare words they share. Verdicts collecting, no_copy_like_pairs, some_copy_like, many_copy_like, with examples naming the earlier and the later outlet. A flag to count two reports as one source, never a verdict on who copied. Rule-based, no AI. In honour of Lee R. Dice (1887-1977).",
