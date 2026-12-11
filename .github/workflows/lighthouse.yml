@@ -36,3 +36,11 @@ jobs:
           configPath: ./.github/lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: true
+
+      - name: Оценки в журнал (чтобы их видел разбор без скачивания отчётов)
+        if: always()
+        run: |
+          for f in .lighthouseci/lhr-*.json; do
+            [ -f "$f" ] || continue
+            jq -r '"\(.finalDisplayedUrl // .finalUrl) | perf \((.categories.performance.score // 0)*100|floor) | a11y \((.categories.accessibility.score // 0)*100|floor) | best \((.categories["best-practices"].score // 0)*100|floor) | seo \((.categories.seo.score // 0)*100|floor)"' "$f"
+          done

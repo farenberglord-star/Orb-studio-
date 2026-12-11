@@ -69,5 +69,6 @@ fetch("/api/v1/radio/tracks").then((r) => (r.ok ? r.json() : null)).catch(() => 
   if (d.tracks[0]) $("curl").textContent = "curl -i \"" + d.tracks[0].buy_url + "\"\n# → HTTP 402 + PAYMENT-REQUIRED\n# → sign, then repeat with: -H \"PAYMENT-SIGNATURE: <base64>\"";
 });
 </script>
+<aside class="pstrip" aria-label="Partners" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 16px 72px;max-width:860px;margin:0 auto"><small style="width:100%;opacity:.7">Orb Studio partners · referral links</small><a href="/go/kraken?from=radio-tracks" target="_blank" rel="sponsored noopener">Kraken ↗</a><a href="/go/starlink?from=radio-tracks" target="_blank" rel="sponsored noopener">Starlink ↗</a></aside>
 </body>
 </html>
