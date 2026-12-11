@@ -32,5 +32,7 @@ jobs:
             https://orbstudio.org/bridge
             https://orbstudio.org/hall
           runs: 1
+          # метка владельца (orb_owner=1): проверка скорости не считается просмотром человека (11.12.2026: новые версии Lighthouse не пишут «Lighthouse» в подписи браузера)
+          configPath: ./.github/lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: true

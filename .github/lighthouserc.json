@@ -1,0 +1,9 @@
+{
+  "ci": {
+    "collect": {
+      "settings": {
+        "extraHeaders": "{\"Cookie\": \"orb_owner=1\"}"
+      }
+    }
+  }
+}

@@ -5290,6 +5290,9 @@ async function ensureTable(env) {
   tableReady = true;
 }
 const today = () => new Date().toISOString().slice(0, 10);
+// Наши собственные проверки сайта: проверка ссылок lychee (.github/workflows/links.yml) и метка владельца.
+const SELF_UA = /^lychee\//i;
+const isSelfCheck = (request) => SELF_UA.test(request.headers.get("user-agent") || "") || isOwner(request);
 const isOwner = (request) => /(?:^|;\s*)orb_owner=1(?:;|$)/.test(request.headers.get("cookie") || "");
 async function recordHit(env, page, kind, name) {
   if (!env.DB) return;
@@ -11085,7 +11088,8 @@ async function handleRequest(request, env, ctx) {
     // визит ИИ-агента или скрипта на машинные адреса
     if (AGENT_PATHS.test(url.pathname) || HTML_PAGES[url.pathname]) {
       const agent = classifyAgent(request.headers.get("user-agent"));
-      if (agent) ctx.waitUntil(recordHit(env, url.pathname.slice(0, 60), "agent", agent));
+      // наши собственные проверки (lychee — проверка ссылок на GitHub после каждой выкладки) в визиты агентов не идут
+      if (agent && !isSelfCheck(request)) ctx.waitUntil(recordHit(env, url.pathname.slice(0, 60), "agent", agent));
       // разбор «неопознанных»: подпись браузера + сеть-владелец (без IP), одна строка на вид в день
       if (agent === "Other bot") { const cf = request.cf || {}; const uaRaw = String(request.headers.get("user-agent") || "").replace(/[\x00-\x1f]/g, " ").slice(0, 140);
         ctx.waitUntil(recordHit(env, "_who", "ua_other", `${String(cf.asOrganization || "?").slice(0, 40)} · ${cf.country || "?"} | ${uaRaw}`)); }
