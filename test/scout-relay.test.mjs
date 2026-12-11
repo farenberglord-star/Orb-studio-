@@ -23,3 +23,11 @@ test("scout relay: off without keys or with switch", async () => {
   assert.equal((await relayRun({ SCOUT_RELAY: "0" })).status, "off");
   assert.equal((await relayRun({})).status, "off");
 });
+
+test("scout relay: Cyrillic names still match the Latin known list", () => {
+  assert.equal(isKnown("Гарольд Иннис", "1894–1952"), true);
+  assert.equal(isKnown("Пол Лазарсфельд", "1901–1976"), true);
+  assert.equal(isKnown("Уолтер Липпман", "1889–1974"), true);
+  assert.equal(isKnown("Курт Левин", "1890–1947"), true);
+  assert.equal(isKnown("Иван Неизвестный", "1901–1976"), false);
+});

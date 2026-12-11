@@ -38,11 +38,19 @@ export function knownSet() {
   return KNOWN_SET;
 }
 function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-zЀ-ӿ -]/g, "").trim(); }
+// Кириллица → латиница (11.12.2026: Grok написал «Гарольд Иннис», а список известных латиницей — повтор не поймали).
+const TR = { а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya" };
+const translit = (s) => String(s || "").toLowerCase().split("").map((c) => (c in TR ? TR[c] : c)).join("");
+const skel = (s) => translit(norm(s)).replace(/[^a-z]/g, "").replace(/w/g, "v").replace(/ph/g, "f").replace(/[ck]/g, "k").replace(/(.)\1+/g, "$1").replace(/[aeiouy]/g, ""); // без гласных и двойных букв; w=v (Lewin/Левин)
+let KNOWN_SKEL = null;
 export function isKnown(name, years) {
   const surname = norm(String(name || "").trim().split(/\s+/).pop());
   const born = (String(years || "").match(/\d{4}/) || [])[0];
   if (!surname || !born) return false;
-  return knownSet().has(surname + "|" + born);
+  if (knownSet().has(surname + "|" + born)) return true;
+  if (!KNOWN_SKEL) { KNOWN_SKEL = new Set(); for (const k of knownSet()) { const [n, y] = k.split("|"); KNOWN_SKEL.add(skel(n) + "|" + y); } }
+  const sk = skel(surname);
+  return sk.length >= 2 && KNOWN_SKEL.has(sk + "|" + born); // год рождения тоже должен совпасть
 }
 
 // ---------- шаги ----------
@@ -58,7 +66,7 @@ export function step1Prompt(zones, who = "deepseek") {
 }
 
 export function step2Prompt(queries, who = "gemini") {
-  const system = "You are " + NAMES[who] + ", scout for Orb Studio. " + "Use " + (who === "gemini" ? "Google search" : "your web search tool") + " actively (about 8-12 searches, no more): Wikipedia in several languages, scholar pages, obituaries. " + "Answer in Russian. Invent nothing: if you are not sure of a death date or a work title, leave the name out.";
+  const system = "You are " + NAMES[who] + ", scout for Orb Studio. " + "Use " + (who === "gemini" ? "Google search" : "your web search tool") + " actively (about 8-12 searches, no more): Wikipedia in several languages, scholar pages, obituaries. " + "Answer in Russian, but write every name in its original Latin spelling (e.g. Harold Innis, not Гарольд Иннис) so duplicates can be found. Invent nothing: if you are not sure of a death date or a work title, leave the name out.";
   const user = [
     "Задача: по этим поисковым запросам (их составила другая модель команды) найди учёных, умерших в 1900–2026 годах, у которых есть названная мера или правило, считающееся на наших данных.",
     "Наши данные: " + OUR_DATA + ".",
