@@ -15983,7 +15983,7 @@ export const CRYSTALS = [
 "name": "John F. Burrows",
 "name_ru": "Джон Ф. Бэрроуз",
 "years": "1928–2019",
-"wiki": "https://en.wikipedia.org/wiki/John_Burrows_(academic)",
+"wiki": "https://humanist.kdl.kcl.ac.uk/volume/33/493",
 "zone": "rumour_vs_fact",
 "idea": {
 "en": "'Delta: a Measure of Stylistic Difference and a Guide to Likely Authorship' (2002): the distance between two texts is the mean absolute difference of standardised frequencies of the most common words.",
@@ -17337,7 +17337,7 @@ export const CRYSTALS = [
 "name": "Sarah Lichtenstein",
 "name_ru": "Сара Лихтенштейн",
 "years": "1933–2017",
-"wiki": "https://en.wikipedia.org/wiki/Sarah_Lichtenstein",
+"wiki": "https://pubmed.ncbi.nlm.nih.gov/31580114/",
 "zone": "own_limits",
 "idea": {
 "en": "American decision researcher (Oregon Research Institute, Decision Research); with Fischhoff and Phillips reviewed \"Calibration of Probabilities\" (1977): people sure of an answer are right far less often than they say.",
