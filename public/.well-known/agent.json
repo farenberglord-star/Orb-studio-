@@ -148,6 +148,7 @@
     "hirshleifer": "https://orbstudio.org/api/v1/hirshleifer",
     "dice": "https://orbstudio.org/api/v1/dice",
     "krippendorff": "https://orbstudio.org/api/v1/krippendorff",
+    "mcnemar": "https://orbstudio.org/api/v1/mcnemar",
     "nyquist": "https://orbstudio.org/api/v1/nyquist",
     "winsor": "https://orbstudio.org/api/v1/winsor",
     "zohary": "https://orbstudio.org/api/v1/zohary",

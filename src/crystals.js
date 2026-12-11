@@ -18303,8 +18303,9 @@ export const CRYSTALS = [
 },
 "rule": "When two outlets disagree about the same stories, check whether the disagreements run one way: an outlet that is always the one calling it a threat is tilting, not just noisy.",
 "needs": {
-"code": "ready",
-"note": "bridge 'which outlet tilts the story' (McNemar + Krippendorff + Searle + Fleiss): speech-act labels of different outlets on the same radar stories are already collected for the Krippendorff sensor"
+"code": "covered",
+"note": "the McNemar sensor (/api/v1/mcnemar) tests, for each pair of outlets on the same radar events, whether their event-versus-claim framing differences run one way (exact McNemar test, 48 h)",
+"covered_by": "mcnemar"
 }
 }
 ];
