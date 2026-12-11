@@ -39,6 +39,8 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 input{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;min-width:0;flex:1}button.go{background:var(--holo);color:#05070e;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
 .chip{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
 </style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><main class="wrap">
 <header><div class="eyebrow"><a href="/" id="home" style="color:var(--holo);text-decoration:none">← Orb Studio</a> · <span data-i="eye">датчик · спутник видит огонь · NASA FIRMS</span></div>
@@ -53,7 +55,7 @@ input{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-rad
 <section class="card"><h2 data-i="how">Как читать</h2><p data-i="how1">Спутник видит жар, а не причину: лесной пожар, факел завода, костёр и горящее поле для него одинаковы.</p><p data-i="how2">«Не видит» не значит «пожара нет»: облака, время пролёта (2–4 раза в сутки) и маленький очаг. Норма — наши же сутки за последний месяц, первую неделю датчик её собирает.</p>
 <p class="dim small">Source: NASA FIRMS (VIIRS S-NPP, NOAA-20, NOAA-21). We acknowledge the use of data and imagery from NASA's Fire Information for Resource Management System (FIRMS).</p></section>
 <section class="card"><h2 data-i="ag">Для ИИ-агентов</h2><p>JSON: <a href="/api/v1/fires">/api/v1/fires</a> · <code>/api/v1/fires/check?place=…</code> · MCP: <code>get_fires</code>, <code>check_fire_rumour</code></p></section>
-<aside class="pstrip" aria-label="Partners"><small data-i="partners">Партнёры Orb Studio · реферальные ссылки</small><a href="/go/kraken?from=fires" target="_blank" rel="sponsored noopener">Kraken ↗</a><a href="/go/starlink?from=fires" target="_blank" rel="sponsored noopener">Starlink ↗</a></aside>
+<div class="orb-partners" data-from="fires"><p class="pstrip"><a href="/go/kraken?from=fires" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=fires" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--dim)"><a href="/" id="home2">← Orb Studio</a><span><span data-i="views">Просмотров</span>: <span id="vc">—</span></span></div>
 </main>
 <script>

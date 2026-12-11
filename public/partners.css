@@ -1,0 +1,57 @@
+/* Компактные баннеры партнёров для всех страниц — уменьшенная копия баннеров главной (11.12.2026, просьба владельца). Стиль .krb/.slb скопирован с public/index.html. */
+.krb{position:relative;overflow:hidden;border-radius:16px;margin-block:18px;padding:18px;border:1px solid rgba(155,140,255,.45);
+  background:radial-gradient(120% 90% at 100% 0%,rgba(155,140,255,.28) 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(95,227,255,.14) 0%,transparent 60%),linear-gradient(160deg,#120f2e 0%,#0b1226 60%,#070b16 100%);color:#e6e9fb}
+.krb::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px)}
+.krb svg.krb-sonar{position:absolute;right:-60px;top:-60px;width:260px;height:260px;opacity:.55;pointer-events:none}
+.krb>*{position:relative}
+.krb-eye{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.16em;color:#b9aeff;text-transform:uppercase}
+.krb h3{font-family:"Chakra Petch",system-ui,sans-serif;font-size:clamp(19px,3.4vw,24px);line-height:1.2;margin:6px 0 4px;max-width:28ch;text-wrap:balance;color:#f4f2ff}
+.krb h3 b{color:#b9aeff;font-weight:700}
+.krb-sub{color:#a3a9c9;font-size:13.5px;margin:0;max-width:60ch}
+.krb-px{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.krb-px span{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;background:rgba(7,11,22,.65);border:1px solid rgba(155,140,255,.3);border-radius:999px;padding:5px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.krb-px i{font-style:normal;margin-left:6px}
+.krb-px .up{color:#4fd8a4}.krb-px .dn{color:#ff5d7a}
+.krb-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px;padding:0;list-style:none}
+@media (max-width:640px){.krb-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.krb-facts li{background:rgba(7,11,22,.55);border:1px solid rgba(155,140,255,.18);border-radius:10px;padding:9px 10px;min-width:0}
+.krb-facts b{display:block;font-family:"Chakra Petch",system-ui,sans-serif;font-size:17px;color:#f4f2ff}
+.krb-facts span{font-size:11.5px;color:#a3a9c9}
+.krb-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.krb-go{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;letter-spacing:.04em;font-size:15px;color:#0b0820;background:linear-gradient(90deg,#b9aeff,#8f7dff);border-radius:10px;padding:11px 16px;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 8px 24px -10px rgba(155,140,255,.8)}
+.krb-go:hover,.krb-go:focus-visible{filter:brightness(1.08);outline:2px solid #e6e1ff;outline-offset:2px}
+.krb-code{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;color:#e6e1ff;background:rgba(7,11,22,.7);border:1px dashed rgba(185,174,255,.6);border-radius:10px;padding:9px 12px;cursor:pointer}
+.krb-code:hover,.krb-code:focus-visible{border-style:solid;outline:none}
+.krb-note{color:#8a8fae;font-size:11px;line-height:1.5;margin:12px 0 0;max-width:80ch}
+.slb{position:relative;overflow:hidden;border-radius:16px;margin-block:18px;padding:18px;border:1px solid rgba(220,228,240,.4);
+  background:radial-gradient(120% 90% at 100% 0%,rgba(220,228,240,.18) 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(111,230,255,.10) 0%,transparent 60%),linear-gradient(160deg,#0d1117 0%,#0a0f1a 60%,#05070c 100%);color:#e8edf5}
+.slb::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px)}
+.slb svg.slb-orbit{position:absolute;right:-50px;top:-40px;width:240px;height:240px;opacity:.6;pointer-events:none}
+.slb svg.slb-orbit .sat{transform-origin:120px 120px;animation:slbspin 14s linear infinite}
+@keyframes slbspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.slb svg.slb-orbit .sat{animation:none}}
+.slb>*{position:relative}
+.slb-eye{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.16em;color:#c9d4e6;text-transform:uppercase}
+.slb h3{font-family:"Chakra Petch",system-ui,sans-serif;font-size:clamp(19px,3.4vw,24px);line-height:1.2;margin:6px 0 4px;max-width:28ch;text-wrap:balance;color:#fff}
+.slb h3 b{color:#dfe8f5;letter-spacing:.06em}
+.slb-sub{color:#a7b1c4;font-size:13.5px;margin:0;max-width:60ch}
+.slb-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0;padding:0;list-style:none}
+@media (max-width:640px){.slb-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slb-facts li{background:rgba(5,8,14,.6);border:1px solid rgba(220,228,240,.16);border-radius:10px;padding:9px 10px;min-width:0}
+.slb-facts b{display:block;font-family:"Chakra Petch",system-ui,sans-serif;font-size:16px;color:#fff}
+.slb-facts span{font-size:11.5px;color:#a7b1c4}
+.slb-go{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;letter-spacing:.04em;font-size:15px;color:#05070c;background:linear-gradient(90deg,#ffffff,#c9d4e6);border-radius:10px;padding:11px 16px;box-shadow:0 8px 24px -10px rgba(220,228,240,.6)}
+.slb-go:hover,.slb-go:focus-visible{filter:brightness(1.05);outline:2px solid #fff;outline-offset:2px}
+.orb-partners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1100px;margin:14px auto;padding:0 2px}
+@media (max-width:720px){.orb-partners{grid-template-columns:1fr}}
+.orb-partners .krb,.orb-partners .slb{margin-block:0;padding:14px 14px 12px;border-radius:14px}
+.orb-partners .krb svg.krb-sonar{width:170px;height:170px;right:-50px;top:-50px}
+.orb-partners .slb svg.slb-orbit{width:160px;height:160px;right:-40px;top:-34px}
+.orb-partners h3{font-size:17px!important;margin:4px 0 2px!important;max-width:24ch}
+.orb-partners .krb-sub,.orb-partners .slb-sub{font-size:12.5px;max-width:46ch}
+.orb-partners .krb-cta{margin-top:10px;gap:8px}
+.orb-partners .krb-go,.orb-partners .slb-go{font-size:13.5px;padding:8px 12px;margin-top:10px}
+.orb-partners .krb-cta .krb-go{margin-top:0}
+.orb-partners .krb-code{font-size:12px;padding:7px 10px}
+.orb-partners .krb-note,.orb-partners .slb-note{font-size:10.5px;margin:8px 0 0;line-height:1.4;color:#8a8fae}
+.orb-partners .krb-eye,.orb-partners .slb-eye{font-size:9.5px}

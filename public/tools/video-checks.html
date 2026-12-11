@@ -35,6 +35,8 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 .pstrip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 0}.pstrip small{width:100%;opacity:.7}
 .share-x{display:inline-block;padding:.25rem .7rem;border:1px solid currentColor;border-radius:999px;font-size:.85rem;text-decoration:none}
 </style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><main class="wrap">
 <header><div class="eyebrow" data-i="eyebrow">Разбор видео · паспорт новости</div>
@@ -43,7 +45,7 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 <p><a class="share-x" id="share" target="_blank" rel="noopener">𝕏 Share on X</a></p></header>
 <div id="list"><p class="dim">…</p></div>
 <section class="card"><h2 data-i="agents">Для ИИ-агентов</h2><p>JSON: <a href="/api/v1/video-checks">/api/v1/video-checks</a> · MCP: <code>get_video_checks</code> (<code>id</code>). <span data-i="agents_t">В каждой карточке — утверждения ролика с тайм-кодами и статусом, чего не сказали, строки паспорта и правило для агента: как пересказывать эту историю без ошибок.</span></p></section>
-<aside class="pstrip" aria-label="Partners"><small data-i="partners">Партнёры Orb Studio · реферальные ссылки</small><a href="/go/kraken?from=video-checks" target="_blank" rel="sponsored noopener">Kraken ↗</a><a href="/go/starlink?from=video-checks" target="_blank" rel="sponsored noopener">Starlink ↗</a></aside>
+<div class="orb-partners" data-from="video-checks"><p class="pstrip"><a href="/go/kraken?from=video-checks" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=video-checks" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 </main>
 <script>
 const T = {

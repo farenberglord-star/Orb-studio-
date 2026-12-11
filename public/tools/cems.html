@@ -28,6 +28,8 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 .share-x{display:inline-block;padding:.25rem .7rem;border:1px solid currentColor;border-radius:999px;font-size:.85rem;text-decoration:none}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--dim)}
 </style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><main class="wrap">
 <header><div class="eyebrow"><a href="/" id="home">← Orb Studio</a> · <span data-i="eye">датчик · Copernicus EMS</span></div>
@@ -44,7 +46,7 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 <section class="card"><h2 data-i="how">Как читать</h2><p data-i="how1">Запрос карт — это сигнал серьёзности: его подаёт уполномоченный орган, когда своих сил мало. Это не измерение самого бедствия: нет запроса — не значит, что беды нет.</p><p data-i="how2">Масштаб события сверяйте с мировым датчиком бедствий GDACS — номер для сверки указан у запроса.</p>
 <p class="dim small">Source: Copernicus Emergency Management Service (© European Union), Rapid Mapping — mapping.emergency.copernicus.eu.</p></section>
 <section class="card"><h2 data-i="ag">Для ИИ-агентов</h2><p>JSON: <a href="/api/v1/emergency-mapping">/api/v1/emergency-mapping</a> · MCP: <code>get_emergency_mapping</code></p></section>
-<aside class="pstrip" aria-label="Partners"><small data-i="partners">Партнёры Orb Studio · реферальные ссылки</small><a href="/go/kraken?from=cems" target="_blank" rel="sponsored noopener">Kraken ↗</a><a href="/go/starlink?from=cems" target="_blank" rel="sponsored noopener">Starlink ↗</a></aside>
+<div class="orb-partners" data-from="cems"><p class="pstrip"><a href="/go/kraken?from=cems" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=cems" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 <div class="foot"><a href="/" id="home2">← Orb Studio</a><span><span data-i="views">Просмотров</span>: <span id="vc">—</span></span></div>
 </main>
 <script>

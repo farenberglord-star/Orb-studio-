@@ -24,6 +24,8 @@ h1{font-size:26px;letter-spacing:.03em;margin:4px 0 0}h2{font-size:16px;letter-s
 .indep{border-color:var(--up)}.who{font-family:var(--mono);font-size:12px;color:var(--up)}code{font-family:var(--mono);color:var(--holo);word-break:break-all}
 .more{display:flex;gap:8px;flex-wrap:wrap}.more a{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;text-decoration:none}</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Можно ли верить карточке места на карте? · check_place · Orb Studio", "url": "https://orbstudio.org/tools/maps", "inLanguage": "ru", "description": "Агент рассказывает про замок, музей или магазин по карточке из карт. check_place проверяет её: праздник, звёзды вместе с числом оценок, расхождение часов, возраст отзывов. Не связан с Google.", "isPartOf": {"@type": "WebSite", "name": "Orb Studio", "url": "https://orbstudio.org/"}}</script>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><main class="wrap">
 <header><div class="eyebrow">Карты · агенты · check_place</div><h1>Можно ли верить карточке места?</h1><p class="lead">Вы просите ИИ-агента проложить маршрут до замка, рассказать о нём и показать отзывы. Агент берёт карточку из карт, а мы проверяем её независимыми правилами и говорим, что подтверждено, а что нет.</p></header>
@@ -33,6 +35,6 @@ h1{font-size:26px;letter-spacing:.03em;margin:4px 0 0}h2{font-size:16px;letter-s
 <section class="card"><h2>Границы</h2><ul><li>Это не рекомендация «идти» или «не идти» и не оценка места.</li><li>Аптеки, врачи, банки: только заметка и официальный источник (aponet.de, 116 117, сам банк).</li><li>Одноразовые праздники и местные праздники не учитываются; пороги звёзд — рабочее допущение.</li><li>Мы ничего не правим на картах: при расхождении человек сам может сообщить об ошибке в приложении.</li></ul></section>
 <section class="card"><h2>Для агентов</h2><p>MCP-инструмент check_place и REST /api/v1/place. Бесплатно, без ИИ, без поиска в сети. Передайте название, рейтинг и число оценок, часы по источникам, даты отзывов.</p><p><code>https://orbstudio.org/api/v1/place?name=...</code></p></section>
 <section class="card"><h2>Ещё</h2><div class="more"><a href="/de/feiertag-heute">Праздник сегодня по землям (на немецком)</a><a href="/tools/crystals">Библиотека кристаллов: учёные, за которыми стоят проверки</a><a href="/tools/route-weather">Условия на маршруте: темнота, воздух, предупреждения</a><a href="/api/v1/think?q=">Подумай, прежде чем решить (think_it_through)</a></div></section>
-</main><aside class="pstrip" aria-label="Partners" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 16px 72px;max-width:860px;margin:0 auto"><small style="width:100%;opacity:.7">Партнёры Orb Studio · реферальные ссылки</small><a href="/go/kraken?from=maps" target="_blank" rel="sponsored noopener">Kraken ↗</a><a href="/go/starlink?from=maps" target="_blank" rel="sponsored noopener">Starlink ↗</a></aside>
+</main><div class="orb-partners" data-from="maps"><p class="pstrip"><a href="/go/kraken?from=maps" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=maps" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 </body>
 </html>

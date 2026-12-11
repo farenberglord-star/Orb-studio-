@@ -33,6 +33,8 @@ select,input,button{background:#0f1a30;color:var(--fg);border:1px solid var(--li
 .on .badge{border-color:var(--hot);color:var(--hot)}.s.on{border-color:var(--hot)}
 textarea{width:100%;min-height:70px;background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}.pk{background:#0f1a30;border-radius:8px;padding:8px;font-size:14px}.ok{color:var(--up)}.bad{color:var(--hot)}.mid{color:var(--warn)}
 </style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><main class="wrap">
 <header><div class="eyebrow">Тестовый режим · учебные пакеты, издания придуманные</div><h1>Проверка слепых зон</h1>
@@ -69,5 +71,5 @@ document.getElementById("go").onclick = () => {
   }).catch(() => { document.getElementById("result").innerHTML = '<p class="dim">Проверка не ответила, попробуйте ещё раз.</p>'; });
 };
 </script>
-<aside class="pstrip" aria-label="Partners" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 16px 72px;max-width:860px;margin:0 auto"><small style="width:100%;opacity:.7">Партнёры Orb Studio · реферальные ссылки</small><a href="/go/kraken?from=blindspot" target="_blank" rel="sponsored noopener">Kraken ↗</a><a href="/go/starlink?from=blindspot" target="_blank" rel="sponsored noopener">Starlink ↗</a></aside>
+<div class="orb-partners" data-from="blindspot"><p class="pstrip"><a href="/go/kraken?from=blindspot" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=blindspot" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 </body></html>

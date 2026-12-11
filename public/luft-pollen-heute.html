@@ -19,6 +19,8 @@ select{font:inherit;background:#0d1526;color:var(--fg);border:1px solid var(--li
 .big{font-size:20px;font-weight:700}.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}.scale{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 2px}.scale span{flex:1}
 </style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><div class="wrap">
 <p class="dim"><a href="/">Orb Studio</a> · <a href="/strahlung-heute">Strahlung</a> · <a href="/api/v1/air-quality">Daten Luft</a> · <a href="/api/v1/pollen">Daten Pollen</a></p>
@@ -92,5 +94,5 @@ air();pollen("hamburg");
 fetch("/api/v1/pollen").then(function(r){return r.json()}).then(function(d){var sel=document.getElementById("region");if(d.regions&&sel.options.length<2){sel.textContent="";d.regions.forEach(function(r){var o=el("option",null,r.name);o.value=r.id;sel.appendChild(o)});var h=[].find.call(sel.options,function(o){return /hamburg/i.test(o.textContent)});if(h)sel.value=h.value}}).catch(function(){});
 })();
 </script>
-<aside class="pstrip" aria-label="Partners" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 16px 72px;max-width:860px;margin:0 auto"><small style="width:100%;opacity:.7">Partner von Orb Studio · Empfehlungslinks</small><a href="/go/kraken?from=luft-pollen" target="_blank" rel="sponsored noopener">Kraken ↗</a><a href="/go/starlink?from=luft-pollen" target="_blank" rel="sponsored noopener">Starlink ↗</a></aside>
+<div class="orb-partners" data-from="luft-pollen"><p class="pstrip"><a href="/go/kraken?from=luft-pollen" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=luft-pollen" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 </body></html>

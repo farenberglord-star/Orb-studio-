@@ -32,6 +32,8 @@ select,input,button{background:#0f1a30;color:var(--fg);border:1px solid var(--li
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.row label{font-size:13px;color:var(--dim)}
 .on .badge{border-color:var(--hot);color:var(--hot)}.s.on{border-color:var(--hot)}
 </style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><main class="wrap">
 <header><div class="eyebrow">Тестовый режим · не официальное предупреждение и не прогноз</div><h1>Лаборатория датчиков</h1>
@@ -76,5 +78,5 @@ fetch("/api/v1/lab/presets").then((r) => r.json()).then((d) => {
   };
 }).catch(() => { document.getElementById("presets").innerHTML = '<p class="dim">Не загрузилось, обновите страницу.</p>'; });
 </script>
-<aside class="pstrip" aria-label="Partners" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 16px 72px;max-width:860px;margin:0 auto"><small style="width:100%;opacity:.7">Партнёры Orb Studio · реферальные ссылки</small><a href="/go/kraken?from=sensor-lab" target="_blank" rel="sponsored noopener">Kraken ↗</a><a href="/go/starlink?from=sensor-lab" target="_blank" rel="sponsored noopener">Starlink ↗</a></aside>
+<div class="orb-partners" data-from="sensor-lab"><p class="pstrip"><a href="/go/kraken?from=sensor-lab" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=sensor-lab" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 </body></html>

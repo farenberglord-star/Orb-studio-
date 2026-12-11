@@ -21,6 +21,8 @@ a{color:var(--c)}h1{font-size:1.55rem;line-height:1.2;margin:.2em 0 .4em}h2{font
 pre{background:#060a16;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font:.82rem/1.45 ui-monospace,monospace;color:#cfe1ff;white-space:pre-wrap;word-break:break-all}
 ol{padding-left:1.2em}li{margin:.35em 0}.note{color:var(--mut);font-size:.9rem}
 </style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body>
 <main>
@@ -69,6 +71,6 @@ fetch("/api/v1/radio/tracks").then((r) => (r.ok ? r.json() : null)).catch(() => 
   if (d.tracks[0]) $("curl").textContent = "curl -i \"" + d.tracks[0].buy_url + "\"\n# → HTTP 402 + PAYMENT-REQUIRED\n# → sign, then repeat with: -H \"PAYMENT-SIGNATURE: <base64>\"";
 });
 </script>
-<aside class="pstrip" aria-label="Partners" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 16px 72px;max-width:860px;margin:0 auto"><small style="width:100%;opacity:.7">Orb Studio partners · referral links</small><a href="/go/kraken?from=radio-tracks" target="_blank" rel="sponsored noopener">Kraken ↗</a><a href="/go/starlink?from=radio-tracks" target="_blank" rel="sponsored noopener">Starlink ↗</a></aside>
+<div class="orb-partners" data-from="radio-tracks"><p class="pstrip"><a href="/go/kraken?from=radio-tracks" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=radio-tracks" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 </body>
 </html>

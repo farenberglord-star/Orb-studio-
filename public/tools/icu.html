@@ -28,6 +28,8 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 .share-x{display:inline-block;padding:.25rem .7rem;border:1px solid currentColor;border-radius:999px;font-size:.85rem;text-decoration:none}
 @media (max-width:520px){.row{grid-template-columns:110px 1fr 52px 48px;font-size:13px}}
 </style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><main class="wrap">
 <header><div class="eyebrow"><a href="/" id="home" style="color:var(--holo);text-decoration:none">← Orb Studio</a> · <span data-i="eye">датчик · реанимации · RKI / DIVI</span></div>
@@ -43,7 +45,7 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 <section class="card"><h2 data-i="how">Как читать</h2><p data-i="how1">Это счёт коек, а не диагноз и не сигнал эпидемии. Зимой загрузка 80–90 % бывает часто, поэтому смотрите на изменение за неделю, а не на одно число.</p><p data-i="how2">Больницы сообщают данные каждый день до 12:00, файл RKI выходит на день позже. «—» значит, что земля не сообщила данные, а не ноль.</p><p data-i="how3">Нужна помощь — звоните 112 или своему врачу.</p>
 <p class="dim small">Source: Robert Koch-Institut, DIVI-Intensivregister — Intensivkapazitäten und COVID-19-Intensivbettenbelegung in Deutschland (DOI 10.5281/zenodo.13847967), CC BY 4.0.</p></section>
 <section class="card"><h2 data-i="ag">Для ИИ-агентов</h2><p>JSON: <a href="/api/v1/icu-capacity">/api/v1/icu-capacity</a> · MCP: <code>get_icu_capacity</code></p></section>
-<aside class="pstrip" aria-label="Partners"><small data-i="partners">Партнёры Orb Studio · реферальные ссылки</small><a href="/go/kraken?from=icu" target="_blank" rel="sponsored noopener">Kraken ↗</a><a href="/go/starlink?from=icu" target="_blank" rel="sponsored noopener">Starlink ↗</a></aside>
+<div class="orb-partners" data-from="icu"><p class="pstrip"><a href="/go/kraken?from=icu" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=icu" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--dim)"><a href="/" id="home2">← Orb Studio</a><span><span data-i="views">Просмотров</span>: <span id="vc">—</span></span></div>
 </main>
 <script>

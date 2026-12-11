@@ -26,7 +26,7 @@ def page(sid, lg, c, wiki, render_js, cfg, person):
           "isPartOf": {"@type": "WebSite", "name": "Orb Studio", "url": "https://orbstudio.org/"}, "about": person,
           "mainEntity": {"@type": "Dataset", "name": c["h1"], "description": c["desc"], "url": "https://orbstudio.org/api/v1/" + sid, "isAccessibleForFree": True,
                          "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://orbstudio.org/api/v1/" + sid}}}
-    head = head.replace('</head>', alt + '<meta property="og:locale" content="' + OG_LOCALE[lg] + '">\n<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n<style>' + CSS + '</style>\n</head>', 1)
+    head = head.replace('</head>', alt + '<meta property="og:locale" content="' + OG_LOCALE[lg] + '">\n<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n<link rel="stylesheet" href="/partners.css">\n<script src="/partners.js" defer></script>\n<style>' + CSS + '</style>\n</head>', 1)
     st = STRIP[lg]
     question = c["title"].split(" · ")[0] if sid in TASK_TITLE else c["h1"]
     body = f'''<div class="wrap">
@@ -53,7 +53,7 @@ def page(sid, lg, c, wiki, render_js, cfg, person):
     <p><small>{H.escape(c["note"])}</small></p>
     <p><a href="{("" if lg == "ru" else "/" + lg)}/tools/scientists">{H.escape(PORTAL[lg]["all"])} →</a></p>
   </section>
-  <aside class="pstrip" aria-label="{H.escape(st[0])}"><small>{H.escape(st[0])} · {H.escape(st[3])}</small><a href="/go/kraken?from={sid}" target="_blank" rel="sponsored noopener">{H.escape(st[1])} ↗</a><a href="/go/starlink?from={sid}" target="_blank" rel="sponsored noopener">{H.escape(st[2])} ↗</a></aside>
+  <div class="orb-partners" data-from="{sid}" data-lang="{lg}"><p class="pstrip"><a href="/go/kraken?from={sid}" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from={sid}" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 </div>
 <script>
 const HM={json.dumps(cfg, ensure_ascii=False)};
@@ -400,7 +400,7 @@ def portal(lg):
           "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://orbstudio.org/api/v1/" + sid}}})
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": P["title"], "description": P["desc"], "url": "https://orbstudio.org" + path, "inLanguage": lg, "isPartOf": {"@type": "WebSite", "name": "Orb Studio", "url": "https://orbstudio.org/"},
           "mainEntity": {"@type": "ItemList", "itemListElement": items}}
-    head = head.replace('</head>', alt + '<meta property="og:locale" content="' + OG_LOCALE[lg] + '">\n<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n<style>' + CSS + '.sci{display:grid;gap:.9rem}.sci .card p{margin:.35rem 0}.sci .who{opacity:.8;font-size:.92rem}.sci .now{font-size:.9rem;opacity:.85}.sci small{opacity:.7}</style>\n</head>', 1)
+    head = head.replace('</head>', alt + '<meta property="og:locale" content="' + OG_LOCALE[lg] + '">\n<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n<link rel="stylesheet" href="/partners.css">\n<script src="/partners.js" defer></script>\n<style>' + CSS + '.sci{display:grid;gap:.9rem}.sci .card p{margin:.35rem 0}.sci .who{opacity:.8;font-size:.92rem}.sci .now{font-size:.9rem;opacity:.85}.sci small{opacity:.7}</style>\n</head>', 1)
     cards = []
     for sid, S in SENSORS.items():
         c = S["L"][lg]; who, idea, sim, diff, does = PORTAL_ITEMS[sid][lg]; wiki = S["wiki"].get(lg) or S["wiki"]["ru"]
@@ -412,7 +412,7 @@ def portal(lg):
       '  <section class="panel"><h2>' + H.escape(PORTAL_IMPULSE[lg][0]) + '</h2><p id="impLine">' + H.escape(IMPULSE[lg]["cfg"]["loading"]) + '</p><p><a href="' + pre + '/tools/impulse">' + H.escape(PORTAL_IMPULSE[lg][1]) + ' →</a></p></section>\n'
       '  <section class="panel"><h2>' + H.escape({"ru": "Библиотека кристаллов", "de": "Kristall-Bibliothek", "en": "Crystal Library"}[lg]) + '</h2><p>' + H.escape({"ru": "Идеи всех учёных, которых нашёл разведчик, — и тех, у кого уже есть датчик, и тех, кто ещё ждёт: главная мысль и правило для ИИ-агента.", "de": "Die Ideen aller Forschenden, die der Späher gefunden hat – mit und ohne Sensor: Kerngedanke und Regel für KI-Agenten.", "en": "The ideas of every scientist the scout has found – with or without a sensor yet: the core thought and a rule for AI agents."}[lg]) + '</p><p><a href="' + pre + '/tools/crystals">' + H.escape({"ru": "Открыть библиотеку", "de": "Bibliothek öffnen", "en": "Open the library"}[lg]) + ' →</a></p></section>\n'
       '  <section class="panel sci">\n' + "\n".join(cards) + '\n  </section>\n' + agent_only_section(lg) + '  <section class="panel">\n    <h2>' + H.escape(P["connect_h"]) + '</h2>\n    <p>' + P["connect"] + '</p>\n  </section>\n'
-      '  <aside class="pstrip" aria-label="' + H.escape(st[0]) + '"><small>' + H.escape(st[0]) + ' · ' + H.escape(st[3]) + '</small><a href="/go/kraken?from=scientists" target="_blank" rel="sponsored noopener">' + H.escape(st[1]) + ' ↗</a><a href="/go/starlink?from=scientists" target="_blank" rel="sponsored noopener">' + H.escape(st[2]) + ' ↗</a></aside>\n</div>\n'
+      '  <div class="orb-partners" data-from="scientists" data-lang="' + lg + '"><p class="pstrip"><a href="/go/kraken?from=scientists" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=scientists" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>\n</div>\n'
       '<script>\nconst P=' + json.dumps({"imp_leader": IMPULSE[lg]["cfg"]["leader"], "imp_none": IMPULSE[lg]["cfg"]["none"], "names_s": IMPULSE_COMP[lg], "live": P["live"], "now": P["now"], "min": SENSORS["mikrin"]["L"][lg]["cfg"]["min"], "names": {**SENSORS["hamilton"]["L"][lg]["cfg"]["comp"], **SENSORS["polyak"]["L"][lg]["cfg"]["comp"]}}, ensure_ascii=False) + ';\ntry{if(!sessionStorage.getItem("orbCounted_scientists")){sessionStorage.setItem("orbCounted_scientists","1");fetch("/api/v1/hit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({page:"scientists",lang:"' + lg + '",auto:!!navigator.webdriver})}).catch(()=>{});}}catch(e){}\n'
       'fetch("/api/v1/impulse",{headers:{accept:"application/json"}}).then((r)=>r.ok?r.json():null).then((d)=>{const el=document.getElementById("impLine");if(!el||!d||!Array.isArray(d.sensors))return;const L=d.sensors.find((s)=>s.id===d.leader);el.textContent=L?P.imp_leader.replace("{x}",P.names_s[L.id]||L.id).replace("{n}",L.calls_7d):P.imp_none;}).catch(()=>{});\n'
       'fetch("/api/v1/scientists",{headers:{accept:"application/json"}}).then((r)=>r.ok?r.json():null).then((d)=>{' + PORTAL_RENDER + '}).catch(()=>{});\n</script>\n'
