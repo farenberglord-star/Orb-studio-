@@ -1,4 +1,4 @@
-/* lazy3d.js — 3D-голограммы грузятся, когда страница уже открылась и человек долистал до них (11.12.2026).
+/* lazy3d.js — 3D-голограммы грузятся, когда страница уже открылась, человек долистал до них и начал что-то делать (или через 8 с) (11.12.2026).
    До этого three.js (~600 КБ) и модули голограмм грузились сразу и тормозили первый показ страницы на телефоне.
    Lazy3D(target, scripts, start, fail): scripts — список адресов по порядку ('three' = three.js r128 с cdnjs);
    start() вызывается после загрузки; fail() — если скрипт не загрузился (страница остаётся без 3D, как и было без WebGL). */
@@ -11,10 +11,18 @@
       var s = document.createElement("script"); s.src = src; s.async = false; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
     }));
   }
-  // после события load, небольшой паузы и свободной минуты браузера — чтобы не мешать первому показу
+  // Запуск — по первому действию человека (касание, колесо или движение мыши, клавиша; событие scroll браузер шлёт и сам) или через 8 с после загрузки страницы.
+  // 11.12.2026: при запуске через 1,2 с голограмма крутилась прямо во время замера скорости (TBT 75–84 с у Lighthouse).
+  var acted = false, waiters = [];
+  ["pointerdown", "touchstart", "wheel", "keydown", "mousemove"].forEach(function (ev) {
+    window.addEventListener(ev, function () { if (acted) return; acted = true; var w = waiters; waiters = []; w.forEach(function (f) { f(); }); }, { passive: true, once: true });
+  });
   function whenCalm(cb) {
-    var go = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(cb, { timeout: 2000 }); };
-    if (document.readyState === "complete") setTimeout(go, 1200); else window.addEventListener("load", function () { setTimeout(go, 1200); }, { once: true });
+    var done = false, go = function () { if (done) return; done = true; (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(cb, { timeout: 1500 }); };
+    if (acted) return go();
+    waiters.push(go);
+    var later = function () { setTimeout(go, 8000); };
+    if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
   }
   window.Lazy3D = function (target, scripts, start, fail) {
     var fired = false;
