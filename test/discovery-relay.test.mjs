@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parseLines, classify, hostOf, intervalMs, step2Prompt, siteSummary, discoveryRun } from "../src/discovery-relay.js";
+import { SEED_HOSTS } from "../src/discovery-seed.js";
+
+test("discovery: parses model lines", () => {
+  const t = "Intro text\n- SOURCE | Foo API | https://api.foo.org/v1/data.json | JSON | none | energy | grid data\nBLIND | Africa grids | no coverage\n**AGENT** | Freshness agent | sensors | warns agents\nSOURCE | Bad | homepage only | x";
+  const r = parseLines(t, "gemini");
+  assert.equal(r.sources.length, 1); assert.equal(r.sources[0].url, "https://api.foo.org/v1/data.json");
+  assert.equal(r.blind.length, 1); assert.equal(r.agents.length, 1);
+});
+
+test("discovery: endpoint verdicts", () => {
+  assert.equal(classify(200, "application/json", "{}"), "data");
+  assert.equal(classify(200, "text/html", "<!doctype html>"), "html_page");
+  assert.equal(classify(200, "", "<?xml version"), "data");
+  assert.equal(classify(403, "", ""), "auth_wall");
+  assert.equal(classify(404, "", ""), "dead");
+  assert.equal(hostOf("https://www.Example.org/x"), "example.org");
+  assert.equal(intervalMs({}), 3 * 3600e3);
+  assert.equal(intervalMs({ DISCOVERY_INTERVAL_HOURS: "6" }), 6 * 3600e3);
+});
+
+test("discovery: seed and prompts", () => {
+  assert.ok(SEED_HOSTS.length > 50);
+  const p = step2Prompt(siteSummary(["geo: Гео"]), [{ type: "source", query: "q1", why: "w" }], ["a.org"], "gemini");
+  assert.match(p.system, /SEARCH FIRST/); assert.match(p.user, /a\.org/); assert.match(p.user, /SOURCE \|/);
+});
+
+test("discovery: off without keys", async () => {
+  assert.equal((await discoveryRun({ DISCOVERY_RELAY: "0" })).status, "off");
+  assert.equal((await discoveryRun({})).status, "off");
+});

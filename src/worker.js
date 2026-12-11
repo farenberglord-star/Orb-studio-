@@ -174,7 +174,8 @@ import { bradfordReport } from "./bradford.js";
 import { zipfReport } from "./zipf.js";
 import { reissReport } from "./reiss.js";
 import { bridgesReport, CRYSTAL_BRIDGES } from "./crystal_bridges.js";
-import { relayRun, relayStatus } from "./scout-relay.js"; // эстафета разведчиков DeepSeek → Gemini → DeepSeek (только отчёт, ничего не публикует)
+import { relayRun, relayStatus } from "./scout-relay.js";
+import { discoveryRun, discoveryStatus } from "./discovery-relay.js"; // эстафета открытий (задача #19): DeepSeek → Gemini + Grok → проверка адресов → DeepSeek // эстафета разведчиков DeepSeek → Gemini → DeepSeek (только отчёт, ничего не публикует)
 import { rabinReport, rabinPick, rabinMatch, pageTitles, RABIN_PER_HOUR, RABIN_KEEP } from "./rabin.js"; // «Халперн»: какие заголовки сдвинули индекс // «Кокс»: сколько живёт новость на радарах // «Импульс»: чьи датчики реально используют внешние агенты
 import { PARK_SYSTEM, PARK_TOOL, PARK_MS, PARK_MAX, parkUser, checkPark, parkReport } from "./park.js"; // датчик «Парк»: признаки лженауки в научных заголовках // портал датчиков в честь учёных // датчик «Поляк»: разовый скачок или устойчивый сдвиг индексов // датчик «Микрин»: путь новости от источника до эфира // датчик «Гамильтон»: что работает, что отброшено ради главного и почему
 import { interviewGate, INTERVIEW_TOOLS, checkInterview, listChecks, interviewDaily, interviewEvents, clipQueue, clipAccuracy } from "./interview.js"; // Проверка интервью (/tools/interview)
@@ -4887,6 +4888,12 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/news") return json(await newsWithPassport(env, ctx, url.origin, url.searchParams.get("topic") || url.searchParams.get("q")), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/news-passport-table") return json(newsTable(), { "Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/ask") return json(askReport(url.searchParams.get("q"), await allRadars(env, ctx, "https://orbstudio.org").catch(() => []), MCP_TOOLS), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
+  if (p === "/api/v1/discovery-relay") return json(await discoveryStatus(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+  if (p === "/api/v1/discovery-relay/run") { // ручной запуск — только владелец (вход /me)
+    const au = await adminAuth(adminDeps(env), request);
+    if (!au.ok) return json({ error: "owner only" }, { "Cache-Control": "no-store" }, 403);
+    return json(await discoveryRun(env, RADARS.map((r) => r.id + ": " + r.title), Date.now(), url.searchParams.get("force") === "1"), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+  }
   if (p === "/api/v1/scout-relay") return json(await relayStatus(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
   if (p === "/api/v1/scout-relay/run") return json(await relayRun(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
   if (p === "/api/v1/crystal-bridges" || p === "/api/v1/bridges") return json(bridgesReport(), { "Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*" });
@@ -10977,7 +10984,7 @@ export default {
   async scheduled(event, env, ctx) {
     if (EMO_RETIRED) env = { ...env, EMO_RELAY: RETIRED_RELAY };
     // EMO и радар: своё расписание раз в 2 часа; ежедневные задачи (торговля, скрипка и т. д.) — только по своему расписанию, как раньше
-    if (event.cron === AVI_CRON) { ctx.waitUntil(relayRun(env).catch(() => null)); // эстафета разведчиков: один шаг за тик, новый прогон раз в 3 часа (src/scout-relay.js)
+    if (event.cron === AVI_CRON) { ctx.waitUntil(relayRun(env).catch(() => null)); ctx.waitUntil(discoveryRun(env, RADARS.map((r) => r.id + ": " + r.title)).catch(() => null)); // эстафета открытий #19: шаг за тик // эстафета разведчиков: один шаг за тик, новый прогон раз в 3 часа (src/scout-relay.js)
       ctx.waitUntil(gpsJamNow(env).catch(() => null)); // помехи GPS: кэш 10 минут, история раз в час ctx.waitUntil(freshnessData(env, ctx, "https://orbstudio.org").catch(() => null)); // карта задержек: перепроверка по очереди и без заходов на страницу
       ctx.waitUntil(ixRecord(env, ctx).catch(() => null)); ctx.waitUntil(radiationData(undefined, undefined, env).catch(() => null)); ctx.waitUntil(schelerTick(env).catch(() => null)); ctx.waitUntil(cryptoPassportRecord(env, ctx).catch(() => null)); ctx.waitUntil(sensorBridgeTick(env).catch(() => null)); ctx.waitUntil(firmsTick(env).catch(() => null)); ctx.waitUntil(roadsSnapshot(env).catch(() => null)); ctx.waitUntil(pulseRefresh(env, false).catch(() => null)); ctx.waitUntil(aviationPoll(env, ctx).catch(() => null)); ctx.waitUntil(duoWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRegionWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioSensorsWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRadarWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioHealthTick(env, ctx).catch(() => null)); ctx.waitUntil(parkWarm(env, ctx).catch(() => null)); ctx.waitUntil(zivTick(env, ctx).catch(() => null)); ctx.waitUntil(coxTick(env, ctx).catch(() => null)); ctx.waitUntil(rabinTick(env, ctx).catch(() => null)); ctx.waitUntil(rinneTick(env, ctx).catch(() => null)); ctx.waitUntil(rtWarm(env, ctx, rtDeps("https://" + (env.MAIN_HOST || "orbstudio.org"))).catch(() => null)); ctx.waitUntil(rqTick(env, rqDeps(env)).catch(() => null)); ctx.waitUntil(usdcPoll(env).catch(() => null)); ctx.waitUntil(purgeInbox(env).catch(() => null)); ctx.waitUntil(voiceWarm(env, ctx).catch((e) => sharedPut(env, "voice-last-error", { at: new Date().toISOString(), error: "warm: " + String(e && e.message || e).slice(0, 300) }))); if (!EMO_RETIRED) ctx.waitUntil(emoDiagnostic(env).catch(() => null)); return; }
     if (event.cron === EMO_RADAR_CRON) {

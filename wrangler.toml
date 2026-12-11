@@ -41,6 +41,8 @@ AGENT_TOTAL_CAP_USD = "10"
 AGENT_EXPIRES_AT = "2026-12-10T08:00:00Z"
 AGENT_AUTONOMOUS = "1"   # агент сам решает, что покупать; выключатель: поставить "0" (или AGENT_LIMITS_ENABLED = "0") и задеплоить
 # Продажа треков радио (src/radio-track-sale.js): включена автором 21.11.2026. Выключатель: поставить "0". Цена за трек в USDC.
+# Эстафета открытий (задача #19, src/discovery-relay.js): интервал между прогонами в часах; выключатель DISCOVERY_RELAY = "0".
+DISCOVERY_INTERVAL_HOURS = "3"
 RADIO_TRACK_SALE = "1"
 RADIO_TRACK_PRICE_USD = "0.25"
 # X402_PRICE_USD = "0.01"
