@@ -3070,7 +3070,7 @@ async function icuData() {
   return { ...d, source: ICU_ATTR, source_url: "https://github.com/robert-koch-institut/Intensivkapazitaeten_und_COVID-19-Intensivbettenbelegung_in_Deutschland",
     scope_note: "Adult intensive-care beds per German federal state from the DIVI-Intensivregister (Robert Koch-Institut): occupied and free beds, occupancy %, 7-day emergency reserve, free invasive-ventilation places, share of reporting units in restricted operation and units limited by staff; latest reported day against 7 days earlier, Hamburg highlighted. Hospitals must report daily by 12:00; the RKI file follows a day later. Aggregated bed counts only, no patient data. null means not reported, not zero.",
     agent_rule: "This is a capacity count, not a diagnosis, an outbreak signal or medical advice. Name the data day; high winter occupancy is usual, so compare with the week before rather than reading one number alone. For care, people should call 112 or their doctor, not use this sensor.",
-    page: "https://orbstudio.org/api/v1/icu-capacity" };
+    page: "https://orbstudio.org/tools/icu" };
 }
 // ================= Киберпредупреждения: /api/v1/cyber-advisories, MCP get_cyber_advisories (эстафета открытий #19) =================
 async function cyberData() {
