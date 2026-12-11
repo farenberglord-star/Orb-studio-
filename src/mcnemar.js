@@ -51,19 +51,23 @@ export function mcnemarReport(rows, now = Date.now()) {
       ...(tilt ? { reports_as_happened: harder, reports_as_words_or_plans: softer } : {}), examples: r.ex };
   }).sort((x, y) => x.p_exact - y.p_exact);
   const tilted = tested.filter((r) => r.tilted);
-  const verdict = groups.length < MCN_MIN_EVENTS || !tested.length ? "collecting" : tilted.length ? "one_way_tilt" : "no_one_way_tilt";
+  // издание против всех остальных вместе: его расхождения со всеми партнёрами (сумма пар; пары не независимы — индикатор)
   const outlets = [...perOutlet.values()].filter((r) => r.harder + r.softer >= MCN_MIN_DISCORDANT)
-    .map((r) => ({ ...r, harder_share_pct: Math.round((100 * r.harder) / (r.harder + r.softer)) }))
-    .sort((x, y) => Math.abs(y.harder_share_pct - 50) - Math.abs(x.harder_share_pct - 50)).slice(0, 8);
+    .map((r) => { const p = mcnemarExact(r.harder, r.softer), t = p != null && p < MCN_P;
+      return { ...r, harder_share_pct: Math.round((100 * r.harder) / (r.harder + r.softer)), p_exact: p, tilted: t,
+        ...(t ? { leans: r.harder > r.softer ? "reports_as_happened" : "reports_as_words_or_plans" } : {}) }; })
+    .sort((x, y) => x.p_exact - y.p_exact).slice(0, 8);
+  const outletsTilted = outlets.filter((r) => r.tilted);
+  const verdict = groups.length < MCN_MIN_EVENTS || (!tested.length && !outlets.length) ? "collecting" : tilted.length || outletsTilted.length ? "one_way_tilt" : "no_one_way_tilt";
   return {
     sensor: "mcnemar", honour: MCNEMAR, generated_at: new Date(now).toISOString(), verdict,
     question: "When two outlets cover the same events and frame them differently, do the differences run one way — one outlet keeps saying it happened where the other says someone claims, threatens or promises it?",
-    events_with_2plus_outlets: groups.length, outlet_pairs: pairs.size, pairs_tested: tested.length, pairs_tilted: tilted.length,
+    events_with_2plus_outlets: groups.length, outlet_pairs: pairs.size, pairs_tested: tested.length, pairs_tilted: tilted.length, outlets_tested: outlets.length, outlets_tilted: outletsTilted.length,
     tilted_pairs: tilted.slice(0, 6), closest_pairs: tested.filter((r) => !r.tilted).slice(0, 3).map(({ examples, ...r }) => r),
     outlets_by_direction: outlets,
     window_hours: MCN_HOURS,
-    rule: `radar stories of the last ${MCN_HOURS / 24} days; the same event at different outlets is matched as in the Krippendorff sensor (a later headline joins an event within ${KRIPP_HOURS} h of its first one); each outlet's first headline is labelled by the Searle word rules and reduced to 'event' versus 'not yet an event' (claim, promise, threat, demand); for each pair of outlets b = events A frames as happened and B does not, c = the reverse; a pair is tested when b + c >= ${MCN_MIN_DISCORDANT}; exact two-sided binomial McNemar test, tilted when p < ${MCN_P} (working assumption, many pairs are tested at once — read a single tilted pair as a reason to look)`,
-    how_to_use: "A tilted pair: when the outlet named reports_as_happened says 'X did', check whether others only report that X said, threatened or promised it, and pass it on in the softer form until a source confirms it happened. no_one_way_tilt: outlets disagree (see Krippendorff) but not systematically in one direction.",
+    rule: `radar stories of the last ${MCN_HOURS / 24} days; the same event at different outlets is matched as in the Krippendorff sensor (a later headline joins an event within ${KRIPP_HOURS} h of its first one); each outlet's first headline is labelled by the Searle word rules and reduced to 'event' versus 'not yet an event' (claim, promise, threat, demand); for each pair of outlets b = events A frames as happened and B does not, c = the reverse; a pair is tested when b + c >= ${MCN_MIN_DISCORDANT}; the same test for each outlet against all others pooled (its disagreements with every partner; pooled pairs are not independent, so an indicator); exact two-sided binomial McNemar test, tilted when p < ${MCN_P} (working assumption, many pairs are tested at once — read a single tilted pair as a reason to look)`,
+    how_to_use: "A tilted outlet (outlets_by_direction, leans reports_as_happened) or pair: when the outlet named reports_as_happened says 'X did', check whether others only report that X said, threatened or promised it, and pass it on in the softer form until a source confirms it happened. no_one_way_tilt: outlets disagree (see Krippendorff) but not systematically in one direction.",
     limits: "Word rules, no AI; headline matching can merge or miss stories; outlets cover different mixes of topics, so a tilt can reflect topic, not habit. Many pairs are tested, so expect about one in twenty to look tilted by chance. Not a verdict on any outlet's honesty.",
     disclaimer: "Indicator, not advice.",
   };

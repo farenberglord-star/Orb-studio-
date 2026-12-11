@@ -34,3 +34,16 @@ test("mcnemar: wired into worker, llms.txt and agent.json", () => {
   assert.match(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8"), /get_mcnemar/);
   assert.match(readFileSync(new URL("../public/.well-known/agent.json", import.meta.url), "utf8"), /api\/v1\/mcnemar/);
 });
+
+test("mcnemar: an outlet tilted against all others is reported even when no single pair has 6 disagreements", () => {
+  const t = Date.UTC(2026, 11, 10, 8), rows = [];
+  const topics = ["Hafen Hamburg Streik Container", "Bahn Tarif Verhandlung Lokführer", "Strompreis Börse Rekord Winter", "Bundestag Haushalt Abstimmung Schulden",
+    "Gaspeicher Füllstand Frost Speicher", "Elbe Sturmflut Pegel Warnung", "Flughafen Frankfurt Ausfall Systeme", "Autobahn Brücke Sperrung Sanierung",
+    "Inflation Eurozone Dezember Daten", "Kanzler Paris Gipfel Treffen", "Tesla Werk Grünheide Ausbau", "Lufthansa Piloten Warnstreik Flüge",
+    "Rhein Niedrigwasser Schiffe Ladung", "Bitcoin Kurs Rekord Anleger", "Klinik Reform Länder Bund", "Polizei Razzia Clan Berlin"];
+  topics.forEach((h, i) => { rows.push({ radar: "de", source: "x.de", headline: h, first_ts: t + i * 60e3 });
+    rows.push({ radar: "de", source: ["p.de", "q.de", "r.de", "s.de"][i % 4], headline: h + " droht", first_ts: t + i * 60e3 + 30e3 }); });
+  const r = mcnemarReport(rows, t + 3600e3);
+  assert.equal(r.pairs_tested, 0); assert.equal(r.verdict, "one_way_tilt");
+  assert.equal(r.outlets_by_direction[0].outlet, "x.de"); assert.equal(r.outlets_by_direction[0].leans, "reports_as_happened");
+});
