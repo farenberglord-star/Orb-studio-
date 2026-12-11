@@ -43,6 +43,8 @@ export const CATALOG = [
     name: { ru: "Вспышки болезней (ВОЗ)", de: "Krankheitsausbrüche (WHO)", en: "Disease outbreaks (WHO)" }, get: (d) => d && d.latest_published },
   { id: "displacement", src: "displacement", endpoint: "/api/v1/displacement", expect_h: 365 * 24, kind: "measure", source: "UNHCR Refugee Data Finder",
     name: { ru: "Вынужденно перемещённые (УВКБ)", de: "Vertriebene (UNHCR)", en: "Forcibly displaced (UNHCR)" }, get: (d) => d && d.ok !== false && d.as_of },
+  { id: "cyber_advisories", src: "cyber", endpoint: "/api/v1/cyber-advisories", expect_h: 3 * 24, kind: "event", source: "CERT-EU, BSI CERT-Bund, NIST NVD",
+    name: { ru: "Киберпредупреждения (CERT-EU, BSI, NVD)", de: "Cyber-Warnungen (CERT-EU, BSI, NVD)", en: "Cyber advisories (CERT-EU, BSI, NVD)" }, get: (d) => d && d.ok !== false && d.newest_advisory },
   { id: "us_federal_register", src: "fedreg", endpoint: "/api/v1/us-federal-register", expect_h: 4 * 24, kind: "event", source: "US Federal Register",
     name: { ru: "Федеральный реестр США (указы)", de: "US Federal Register (Erlasse)", en: "US Federal Register (orders)" }, get: (d) => d && d.ok !== false && d.latest && d.latest[0] && d.latest[0].published },
   { id: "internet_routing", src: "routing", endpoint: "/api/v1/internet-routing", expect_h: 48, kind: "measure", source: "RIPEstat (RIPE NCC RIS)",
