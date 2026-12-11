@@ -42,5 +42,5 @@ jobs:
         run: |
           for f in .lighthouseci/lhr-*.json; do
             [ -f "$f" ] || continue
-            jq -r '"\(.finalDisplayedUrl // .finalUrl) | perf \((.categories.performance.score // 0)*100|floor) | a11y \((.categories.accessibility.score // 0)*100|floor) | best \((.categories["best-practices"].score // 0)*100|floor) | seo \((.categories.seo.score // 0)*100|floor)"' "$f"
+            jq -r '"\(.finalDisplayedUrl // .finalUrl) | perf \((.categories.performance.score // 0)*100|floor) | a11y \((.categories.accessibility.score // 0)*100|floor) | best \((.categories["best-practices"].score // 0)*100|floor) | seo \((.categories.seo.score // 0)*100|floor) | LCP \(.audits["largest-contentful-paint"].displayValue) | TBT \(.audits["total-blocking-time"].displayValue) | CLS \(.audits["cumulative-layout-shift"].displayValue)"' "$f"
           done

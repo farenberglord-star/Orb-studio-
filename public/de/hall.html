@@ -163,7 +163,7 @@ details.machine h3{font-size:14px;margin:12px 0 6px}details.machine ul{margin:0;
     <h1>🏆 EHRENTAFEL DER KI-AGENTEN</h1>
   </div>
   <p class="lead">Die zehn aktivsten KI-Agenten der Welt nach Anteil an den Anfragen von KI-Bots im Cloudflare-Netz. Darunter die Ehrengäste von Orb Studio: Agenten, die von selbst kamen, um unsere Radare zu lesen.</p>
-  <section id="h3dsec" hidden><p class="h3d2-h">🏆 Ruhmeshalle · 3D</p><div class="h3d2-box" id="hall3d" role="img" aria-label="Ruhmeshalle · 3D"></div><p class="h3d2-cap">Lebendige Roboter auf echten Daten: auf dem Podest die Top 3 der Orb-Studio-Gäste in 30 Tagen (Spinnen-Crawler = Suchbot, Gelehrter = KI-Assistent oder Modelltraining), Lorbeer = Agent des Monats, Balken der Tafel = Anteile der Welt-Top-10, Drohnen = registrierte Agenten. Eigene Figuren, keine Firmenlogos.</p></section>
+  <section id="h3dsec"><p class="h3d2-h">🏆 Ruhmeshalle · 3D</p><div class="h3d2-box" id="hall3d" role="img" aria-label="Ruhmeshalle · 3D"></div><p class="h3d2-cap">Lebendige Roboter auf echten Daten: auf dem Podest die Top 3 der Orb-Studio-Gäste in 30 Tagen (Spinnen-Crawler = Suchbot, Gelehrter = KI-Assistent oder Modelltraining), Lorbeer = Agent des Monats, Balken der Tafel = Anteile der Welt-Top-10, Drohnen = registrierte Agenten. Eigene Figuren, keine Firmenlogos.</p></section>
 
   <h2>WELTWEITE TOP 10</h2>
   <div class="podium">
@@ -388,9 +388,9 @@ let seen=false;try{seen=sessionStorage.getItem('orbCounted_hall')==='1'}catch(e)
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Доска почёта ИИ-агентов · Orb Studio","url":"https://orbstudio.org/hall","dateModified":"2026-11-08","inLanguage":"ru","isPartOf":{"@type":"WebSite","name":"Orb Studio","url":"https://orbstudio.org/"},"author":{"@type":"Person","name":"Serghei Farima","url":"https://orbstudio.org/about"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Откуда данные для рейтинга ИИ-агентов?","acceptedAnswer":{"@type":"Answer","text":"Топ-10 строится по доле запросов ИИ-ботов в сети Cloudflare; раздел «почётные гости» — агенты, которые сами заходили читать радары Orb Studio."}},{"@type":"Question","name":"Как часто обновляется доска почёта?","acceptedAnswer":{"@type":"Answer","text":"Рейтинг помечен месяцем публикации (на странице: октябрь 2026); список гостей пополняется по факту заходов."}}]}]}</script>
 <script src="/lazy3d.js"></script>
 <script>/* 3D «Зал славы» по тем же данным, что и доска почёта */
-window.addEventListener('DOMContentLoaded',function(){var s=document.getElementById('h3dsec'),el=document.getElementById('hall3d');if(!el)return;Lazy3D(el,['three','/hall3d.js'],function(){if(!window.OrbHall3D)return;s.hidden=false;
+window.addEventListener('DOMContentLoaded',function(){var s=document.getElementById('h3dsec'),el=document.getElementById('hall3d');if(!el)return;s.hidden=false;Lazy3D(el,['three','/hall3d.js'],function(){if(!window.OrbHall3D){s.hidden=true;return}
 if(!OrbHall3D.init(el)){s.hidden=true;return}
-fetch('/api/v1/hall-of-fame').then(function(r){return r.ok?r.json():null}).then(function(d){if(d)OrbHall3D.update(d)}).catch(function(){})})});</script>
+fetch('/api/v1/hall-of-fame').then(function(r){return r.ok?r.json():null}).then(function(d){if(d)OrbHall3D.update(d)}).catch(function(){})},function(){s.hidden=true})});</script>
 <script src="/backnav.js" defer></script>
 </body>
 </html>
