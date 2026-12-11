@@ -4,6 +4,7 @@
 // Состояние и история — D1 (discovery_runs, discovery_seen). Один шаг за тик крона (каждые 6 минут), новый прогон раз в DISCOVERY_INTERVAL_HOURS (по умолчанию 3).
 // Ничего не публикует сам: отчёт разбирает Клод, встраивает подходящее и отчитывается в задаче #19. Выключатель: DISCOVERY_RELAY = "0".
 import { SEED_HOSTS } from "./discovery-seed.js";
+import { isPaused } from "./relay-control.js";
 import { rolesFor, searchersFor, SEARCHERS, pick, callJSON, callText, NAMES } from "./relay-models.js"; // карусель: планировщик, два поисковика и проверяющий меняются после каждого прогона
 
 const STALE_LOCK_MS = 5 * 60e3;
@@ -136,12 +137,13 @@ function view(run) {
 }
 export async function discoveryStatus(env) {
   if (!env.DB) return { status: "off" };
-  await ensure(env); return view(await latest(env));
+  await ensure(env); return { ...view(await latest(env)), paused: await isPaused(env, "discovery") };
 }
 
 // Один шаг. ctx.radars — список «id: название» радаров (передаёт воркер).
 export async function discoveryRun(env, radars = [], now = Date.now(), force = false) {
   if (env.DISCOVERY_RELAY === "0") return { status: "off" };
+  if (env.DB && await isPaused(env, "discovery")) return { status: "paused" };
   if (!env.DB || !(env.DEEPSEEK_API_KEY || env.GEMINI_API_KEY || env.XAI_API_KEY)) return { status: "off", reason: "needs DB and at least one model key" };
   await ensure(env);
   let run = await latest(env);

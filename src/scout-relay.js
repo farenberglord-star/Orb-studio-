@@ -5,6 +5,7 @@
 // Новый прогон — не чаще раза в 3 часа на весь сайт (расход ключей). Выключатель: SCOUT_RELAY = "0".
 import { CRYSTAL_BRIDGES, BRIDGE_GROUPS } from "./crystal_bridges.js";
 import { KNOWN_NAMES } from "./scout-known-names.js";
+import { isPaused } from "./relay-control.js";
 import { rolesFor, SEARCHERS, pick, callJSON, callText, NAMES } from "./relay-models.js"; // карусель ролей: после каждого прогона модели меняются местами
 
 export const RELAY_COOLDOWN_MS = 3 * 3600e3;
@@ -124,18 +125,19 @@ function view(run) {
 export async function relayStatus(env) {
   if (!env.DB) return { status: "off", reason: "no D1" };
   await ensure(env);
-  return view(await latest(env));
+  return { ...view(await latest(env)), paused: await isPaused(env, "scout") };
 }
 
-export async function relayRun(env, now = Date.now()) {
+export async function relayRun(env, now = Date.now(), force = false) {
   if (env.SCOUT_RELAY === "0") return { status: "off" };
+  if (env.DB && await isPaused(env, "scout")) return { status: "paused" };
   if (!env.DB || !(env.DEEPSEEK_API_KEY || env.GEMINI_API_KEY || env.XAI_API_KEY)) return { status: "off", reason: "needs DB and at least one model key" };
   await ensure(env);
   let run = await latest(env);
   if (run && run.busy && now - run.updated < STALE_LOCK_MS) return { ...view(run), busy: true, hint: "a step is running, try again in a minute" };
   const finished = !run || run.status === "done" || run.status === "error";
   if (finished) {
-    if (run && now - run.started < RELAY_COOLDOWN_MS) return { ...view(run), cooldown_until: new Date(run.started + RELAY_COOLDOWN_MS).toISOString() };
+    if (run && !force && now - run.started < RELAY_COOLDOWN_MS) return { ...view(run), cooldown_until: new Date(run.started + RELAY_COOLDOWN_MS).toISOString() };
     const zones = weakZones(4);
     const ins = await env.DB.prepare("INSERT INTO scout_relay (started, updated, step, busy, status, data) VALUES (?,?,?,?,?,?)").bind(now, now, 0, 1, "running", JSON.stringify({ zones })).run();
     run = { id: ins.meta.last_row_id, started: now, updated: now, step: 0, busy: 1, status: "running", data: { zones, roles: rolesFor(ins.meta.last_row_id) } };

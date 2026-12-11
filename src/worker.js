@@ -178,6 +178,7 @@ import { zipfReport } from "./zipf.js";
 import { reissReport } from "./reiss.js";
 import { bridgesReport, CRYSTAL_BRIDGES } from "./crystal_bridges.js";
 import { relayRun, relayStatus } from "./scout-relay.js";
+import { getSwitches, setSwitches, controlPage } from "./relay-control.js";
 import { discoveryRun, discoveryStatus } from "./discovery-relay.js";
 import { efficiencyReport } from "./relay-efficiency.js"; // журнал эффективности моделей в эстафетах // эстафета открытий (задача #19): DeepSeek → Gemini + Grok → проверка адресов → DeepSeek // эстафета разведчиков DeepSeek → Gemini → DeepSeek (только отчёт, ничего не публикует)
 import { rabinReport, rabinPick, rabinMatch, pageTitles, RABIN_PER_HOUR, RABIN_KEEP } from "./rabin.js"; // «Халперн»: какие заголовки сдвинули индекс // «Кокс»: сколько живёт новость на радарах // «Импульс»: чьи датчики реально используют внешние агенты
@@ -4955,13 +4956,37 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/ask") return json(askReport(url.searchParams.get("q"), await allRadars(env, ctx, "https://orbstudio.org").catch(() => []), MCP_TOOLS), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/relay-efficiency") return json(await efficiencyReport(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
   if (p === "/api/v1/discovery-relay") return json(await discoveryStatus(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
-  if (p === "/api/v1/discovery-relay/run") { // ручной запуск — только владелец (вход /me)
+  const relayGuard = async () => { // только владелец: сессия /me или X-Admin-Key; 429 с Retry-After при переборе
     const au = await adminAuth(adminDeps(env), request);
-    if (!au.ok) return json({ error: "owner only" }, { "Cache-Control": "no-store" }, 403);
+    if (au.ok) return null;
+    return json({ error: au.status === 429 ? "Too many attempts" : "owner only" }, { "Cache-Control": "no-store", ...(au.status === 429 ? { "Retry-After": String(au.retry_after) } : {}) }, au.status || 403);
+  };
+  if (p === "/api/v1/discovery-relay/run") { // ручной запуск — только владелец (вход /me)
+    const deny = await relayGuard(); if (deny) return deny;
     return json(await discoveryRun(env, RADARS.map((r) => r.id + ": " + r.title), Date.now(), url.searchParams.get("force") === "1"), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
   }
   if (p === "/api/v1/scout-relay") return json(await relayStatus(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
-  if (p === "/api/v1/scout-relay/run") return json(await relayRun(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+  if (p === "/api/v1/scout-relay/run") { // с 11.12.2026 только владелец; force=1 пропускает 3-часовую паузу между прогонами
+    const deny = await relayGuard(); if (deny) return deny;
+    return json(await relayRun(env, Date.now(), url.searchParams.get("force") === "1"), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+  }
+  if (p === "/api/v1/relays/control") { // GET — статус обеих эстафет; POST {target: all|scout|discovery, action: pause|resume|run}; Origin проверяет adminAuth
+    const deny = await relayGuard(); if (deny) return deny;
+    const H = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+    if (request.method === "POST") {
+      const b = await request.json().catch(() => ({}));
+      if (b.action === "run") {
+        if (b.target === "scout") return json({ ok: true, run: await relayRun(env, Date.now(), true) }, H);
+        if (b.target === "discovery") return json({ ok: true, run: await discoveryRun(env, RADARS.map((r) => r.id + ": " + r.title), Date.now(), true) }, H);
+        return json({ ok: false, error: "target must be scout or discovery" }, H, 400);
+      }
+      const r = await setSwitches(env, b.target, b.action);
+      return json(r, H, r.ok ? 200 : 400);
+    }
+    if (request.method !== "GET") return json({ error: "GET or POST" }, H, 405);
+    return json({ switches: await getSwitches(env), env_off: { scout: env.SCOUT_RELAY === "0", discovery: env.DISCOVERY_RELAY === "0" }, scout: await relayStatus(env), discovery: await discoveryStatus(env) }, H);
+  }
+  if (p === "/me/relays") { const deny = await relayGuard(); const T = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }; return deny ? new Response(loginPage("/me/relays"), { status: 403, headers: T }) : new Response(controlPage(), { headers: T }); }
   if (p === "/api/v1/crystal-bridges" || p === "/api/v1/bridges") return json(bridgesReport(), { "Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/zipf") return json(await zipfNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/bradford") return json(await bradfordNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
@@ -11103,7 +11128,7 @@ export default {
     { const u = new URL(request.url);
       if (u.pathname === "/api/v1/admin/login" || u.pathname === "/api/v1/admin/logout") return withSecurityHeaders(noCors(await handleAdminLogin(request, env, u))); }
     let res = withSecurityHeaders(await handleRequest(request, env, ctx));
-    { const u = new URL(request.url); if (u.pathname.startsWith("/api/v1/admin/") || u.pathname === "/me") res = noCors(res); } // админ-адреса и /me: чужим сайтам CORS не даём
+    { const u = new URL(request.url); if (u.pathname.startsWith("/api/v1/admin/") || u.pathname === "/me" || u.pathname === "/me/relays" || u.pathname.startsWith("/api/v1/relays/") || u.pathname === "/api/v1/scout-relay/run" || u.pathname === "/api/v1/discovery-relay/run") res = noCors(res); } // админ-адреса и /me: чужим сайтам CORS не даём
     res = await withEtag(request, res).catch(() => res);
     // ИИ-ассистенту (не поисковому краулеру) EMO представляется прямо в странице
     const ai = request.method === "GET" && EMO_AI_GUESTS.test(request.headers.get("user-agent") || "");
