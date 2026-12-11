@@ -2572,6 +2572,16 @@ C = [
  '«Note on the sampling error of the difference between correlated proportions or percentages» (Psychometrika, 1947), тест Макнемара: когда двое оценивают одни и те же объекты, о перекосе одного из них говорят только расхождения; сравни b (A да, B нет) с c (A нет, B да) по (b−c)²/(b+c).',
  '„Note on the sampling error of the difference between correlated proportions or percentages“ (Psychometrika, 1947), McNemar-Test: Bewerten zwei dieselben Fälle, zeigen nur die Abweichungen, ob einer in eine Richtung neigt; vergleiche b mit c über (b−c)²/(b+c).',
  'When two outlets disagree about the same stories, check whether the disagreements run one way: an outlet that is always the one calling it a threat is tilting, not just noisy.'),
+('scott_wa', 'William A. Scott', 'Уильям Скотт', '1926–1991', 'https://en.wikipedia.org/wiki/William_A._Scott_(psychologist)', 'one_model',
+ "'Reliability of Content Analysis: The Case of Nominal Scale Coding' (1955): agreement between coders counts only beyond what chance would give, with chance taken from how often each category is used.",
+ '«Reliability of Content Analysis: The Case of Nominal Scale Coding» (1955): согласие кодировщиков засчитывается только сверх случайного, а случайное берётся из того, как часто встречается каждая категория.',
+ '„Reliability of Content Analysis: The Case of Nominal Scale Coding“ (1955): Die Übereinstimmung von Kodierern zählt nur über den Zufall hinaus; der Zufall ergibt sich aus der Häufigkeit jeder Kategorie.',
+ 'When one label dominates, raw agreement between outlets looks high by itself; correct for how common the label is before calling it agreement.'),
+('lilliefors_hw', 'Hubert Lilliefors', 'Хьюберт Лиллиефорс', '1928–2008', 'https://en.wikipedia.org/wiki/Hubert_Lilliefors', 'measurement_error',
+ "'On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown' (1967): when the mean and spread are estimated from the same data, the ordinary Kolmogorov-Smirnov limits are too lenient; normality needs its own, stricter table.",
+ '«On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown» (1967): если среднее и разброс оценены по тем же данным, обычные пороги Колмогорова–Смирнова слишком мягкие; для проверки нормальности нужна своя, более строгая таблица.',
+ '„On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown“ (1967): Werden Mittelwert und Streuung aus denselben Daten geschätzt, sind die üblichen Kolmogorow-Smirnow-Grenzen zu großzügig; für Normalität braucht es eine eigene, strengere Tabelle.',
+ 'Before calling a jump unusual by a normal-curve rule (sigma, z-score), check that the series is normal at all, with limits for estimated mean and spread.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3149,6 +3159,8 @@ NEEDS['kotarbinski_t'] = ('needs_idea', 'per answer: number of sources checked a
 NEEDS['lukasiewicz_j'] = ('covered', 'the Searle sensor already gives not_yet_happened_pct: promises, threats and demands are neither true nor false yet; bridge not_yet_true', None, 'searle')
 NEEDS['ossowska_m'] = ('covered', 'the news passport tone line already separates loaded (evaluative) wording from the event; bridge tone', None)
 NEEDS['fleiss_jl'] = ('covered', 'the Krippendorff sensor (/api/v1/krippendorff) already measures chance-corrected agreement of speech-act labels across many outlets; Fleiss adds the per-label reading', None, 'krippendorff')
+NEEDS['scott_wa'] = ('covered', 'the Krippendorff sensor (/api/v1/krippendorff) gives chance-corrected agreement of speech-act labels across outlets; Scott pi is its two-coder ancestor', None, 'krippendorff')
+NEEDS['lilliefors_hw'] = ('covered', 'the Shewhart sensor gives distribution_48h.smirnov_d per radar; Lilliefors adds the stricter limit when mean and spread come from the same 48 h', None, 'shewhart')
 NEEDS['krippendorff_k'] = ('covered', 'the Krippendorff sensor (/api/v1/krippendorff) gives the alpha of Searle speech-act labels across outlets for the same event, 48 h of radar stories', None, 'krippendorff')
 NEEDS['kendall_dg'] = ('covered', 'the Kendall sensor (/api/v1/kendall-rumour) lists live stories that stopped gaining outlets while still a statement, promise, threat or demand', None, 'kendall_rumour')
 NEEDS['durbin_j'] = ('covered', 'the Shewhart sensor gives durbin_watson per radar; below 1 the radar is sticky and its spread is underestimated; bridge sticky_series', None, 'shewhart')

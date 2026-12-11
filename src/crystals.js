@@ -18307,6 +18307,44 @@ export const CRYSTALS = [
 "note": "the McNemar sensor (/api/v1/mcnemar) tests, for each pair of outlets on the same radar events, whether their event-versus-claim framing differences run one way (exact McNemar test, 48 h)",
 "covered_by": "mcnemar"
 }
+},
+{
+"id": "scott_wa",
+"name": "William A. Scott",
+"name_ru": "Уильям Скотт",
+"years": "1926–1991",
+"wiki": "https://en.wikipedia.org/wiki/William_A._Scott_(psychologist)",
+"zone": "one_model",
+"idea": {
+"en": "'Reliability of Content Analysis: The Case of Nominal Scale Coding' (1955): agreement between coders counts only beyond what chance would give, with chance taken from how often each category is used.",
+"ru": "«Reliability of Content Analysis: The Case of Nominal Scale Coding» (1955): согласие кодировщиков засчитывается только сверх случайного, а случайное берётся из того, как часто встречается каждая категория.",
+"de": "„Reliability of Content Analysis: The Case of Nominal Scale Coding“ (1955): Die Übereinstimmung von Kodierern zählt nur über den Zufall hinaus; der Zufall ergibt sich aus der Häufigkeit jeder Kategorie."
+},
+"rule": "When one label dominates, raw agreement between outlets looks high by itself; correct for how common the label is before calling it agreement.",
+"needs": {
+"code": "covered",
+"note": "the Krippendorff sensor (/api/v1/krippendorff) gives chance-corrected agreement of speech-act labels across outlets; Scott pi is its two-coder ancestor",
+"covered_by": "krippendorff"
+}
+},
+{
+"id": "lilliefors_hw",
+"name": "Hubert Lilliefors",
+"name_ru": "Хьюберт Лиллиефорс",
+"years": "1928–2008",
+"wiki": "https://en.wikipedia.org/wiki/Hubert_Lilliefors",
+"zone": "measurement_error",
+"idea": {
+"en": "'On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown' (1967): when the mean and spread are estimated from the same data, the ordinary Kolmogorov-Smirnov limits are too lenient; normality needs its own, stricter table.",
+"ru": "«On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown» (1967): если среднее и разброс оценены по тем же данным, обычные пороги Колмогорова–Смирнова слишком мягкие; для проверки нормальности нужна своя, более строгая таблица.",
+"de": "„On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown“ (1967): Werden Mittelwert und Streuung aus denselben Daten geschätzt, sind die üblichen Kolmogorow-Smirnow-Grenzen zu großzügig; für Normalität braucht es eine eigene, strengere Tabelle."
+},
+"rule": "Before calling a jump unusual by a normal-curve rule (sigma, z-score), check that the series is normal at all, with limits for estimated mean and spread.",
+"needs": {
+"code": "covered",
+"note": "the Shewhart sensor gives distribution_48h.smirnov_d per radar; Lilliefors adds the stricter limit when mean and spread come from the same 48 h",
+"covered_by": "shewhart"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
