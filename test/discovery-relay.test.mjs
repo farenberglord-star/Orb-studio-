@@ -37,7 +37,8 @@ test("carousel: roles rotate every run and skip models without a key", () => {
   const a = rolesFor(1), b = rolesFor(2), c = rolesFor(3);
   assert.notEqual(a.planner, b.planner); assert.notEqual(b.planner, c.planner);
   assert.equal(new Set([a.planner, a.searcher, a.reviewer]).size, 3);
-  assert.equal(searchersFor(1).length, 2); assert.ok(!searchersFor(1).includes(rolesFor(1).planner));
+  for (let i = 0; i < 12; i++) assert.notEqual(rolesFor(i).searcher, "deepseek");
+  assert.deepEqual(searchersFor(1), ["gemini", "grok"]);
   assert.equal(pick({ GEMINI_API_KEY: "x" }, "grok"), "deepseek" === "x" ? null : "gemini");
   assert.equal(pick({}, "grok"), null);
 });

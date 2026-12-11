@@ -5,7 +5,7 @@
 // Новый прогон — не чаще раза в 3 часа на весь сайт (расход ключей). Выключатель: SCOUT_RELAY = "0".
 import { CRYSTAL_BRIDGES, BRIDGE_GROUPS } from "./crystal_bridges.js";
 import { KNOWN_NAMES } from "./scout-known-names.js";
-import { rolesFor, pick, callJSON, callText, NAMES } from "./relay-models.js"; // карусель ролей: после каждого прогона модели меняются местами
+import { rolesFor, SEARCHERS, pick, callJSON, callText, NAMES } from "./relay-models.js"; // карусель ролей: после каждого прогона модели меняются местами
 
 export const RELAY_COOLDOWN_MS = 3 * 3600e3;
 const STALE_LOCK_MS = 4 * 60e3;
@@ -152,7 +152,7 @@ export async function relayRun(env, now = Date.now()) {
       run.data.keywords = { by: r.who || who, model: r.model, queries: qs };
       run.step = 1;
     } else if (run.step === 1) {
-      const who = pick(env, roles.searcher); const p = step2Prompt(run.data.keywords.queries, who);
+      const who = pick(env, roles.searcher, SEARCHERS); const p = step2Prompt(run.data.keywords.queries, who);
       const g = await callText(env, who, p.system, p.user, 3000);
       run.data.gemini = { by: g.who || who, fallback_from: g.fallback_from || null, model: g.model, text: g.text.slice(0, 12000), sources: g.sources || [], search_queries: g.search_queries || [], web_search: !!g.web_search, searches: g.searches ?? null, search_error: g.search_error || null };
       run.step = 2;

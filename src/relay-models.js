@@ -6,19 +6,24 @@ export const ORDER = ["deepseek", "gemini", "grok"];
 export const NAMES = { deepseek: "DeepSeek", gemini: "Gemini", grok: "Grok (xAI)" };
 
 // Три роли по кругу: планировщик → поисковик → проверяющий; номер прогона сдвигает круг.
+// Правило владельца от 11.12.2026: DeepSeek не ищет (его веб-поиск падает) — только планирует запросы и проверяет/оценивает.
+// Ищут Gemini и Grok по очереди; цикл из 4 прогонов: планировщик и проверяющий меняются, поисковик чередуется gemini ↔ grok.
+export const SEARCHERS = ["gemini", "grok"];
+const CYCLE = [["deepseek", "gemini", "grok"], ["gemini", "grok", "deepseek"], ["grok", "gemini", "deepseek"], ["deepseek", "grok", "gemini"]];
 export function rolesFor(runId) {
-  const k = ((Number(runId) || 0) % 3 + 3) % 3;
-  return { planner: ORDER[k], searcher: ORDER[(k + 1) % 3], reviewer: ORDER[(k + 2) % 3] };
+  const k = ((Number(runId) || 0) % 4 + 4) % 4; const [planner, searcher, reviewer] = CYCLE[k];
+  return { planner, searcher, reviewer };
 }
-// Две роли поиска (эстафета открытий): ищут все, кроме планировщика.
-export function searchersFor(runId) { const r = rolesFor(runId); return ORDER.filter((m) => m !== r.planner); }
+// Поисковики эстафеты открытий: всегда Gemini и Grok.
+export function searchersFor() { return [...SEARCHERS]; }
 
 export function available(env, who) {
   return who === "deepseek" ? !!env.DEEPSEEK_API_KEY : who === "gemini" ? !!env.GEMINI_API_KEY : who === "grok" ? !!env.XAI_API_KEY : false;
 }
 // Нет ключа у назначенной модели — берём следующую по кругу, у которой ключ есть.
-export function pick(env, who) {
-  if (available(env, who)) return who;
+export function pick(env, who, pool = ORDER) {
+  if (available(env, who) && pool.includes(who)) return who;
+  if (pool !== ORDER) return pool.find((m) => available(env, m)) || null;
   const i = ORDER.indexOf(who);
   for (let j = 1; j < 3; j++) { const m = ORDER[(i + j) % 3]; if (available(env, m)) return m; }
   return null;
@@ -125,13 +130,13 @@ async function callJSONOne(env, who, system, user, maxTokens = 3000) {
 
 // Отказ модели (11.12.2026: Gemini из крона — «User location is not supported») не должен останавливать прогон:
 // роль подхватывает следующая по кругу модель с ключом; в ответе who — кто реально ответил, fallback_from — кого заменили.
-async function withFallback(env, who, fn) {
-  const order = [who, ...ORDER.filter((m) => m !== who)].filter((m) => available(env, m)), fails = [];
+async function withFallback(env, who, fn, pool = ORDER) {
+  const order = [who, ...pool.filter((m) => m !== who)].filter((m) => pool.includes(m)).filter((m) => available(env, m)), fails = [];
   for (const m of order) {
     try { const r = await fn(m); return m === who ? r : { ...r, who: m, fallback_from: who, fallback_reason: fails.join(" | ").slice(0, 300) }; }
     catch (e) { fails.push(m + ": " + String(e?.message || e).slice(0, 140)); }
   }
   throw new Error(fails.join(" | "));
 }
-export const callText = (env, who, system, user, maxTokens) => withFallback(env, who, (m) => callTextOne(env, m, system, user, maxTokens));
+export const callText = (env, who, system, user, maxTokens) => withFallback(env, who, (m) => callTextOne(env, m, system, user, maxTokens), SEARCHERS);
 export const callJSON = (env, who, system, user, maxTokens) => withFallback(env, who, (m) => callJSONOne(env, m, system, user, maxTokens));

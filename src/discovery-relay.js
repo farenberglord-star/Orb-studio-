@@ -4,7 +4,7 @@
 // Состояние и история — D1 (discovery_runs, discovery_seen). Один шаг за тик крона (каждые 6 минут), новый прогон раз в DISCOVERY_INTERVAL_HOURS (по умолчанию 3).
 // Ничего не публикует сам: отчёт разбирает Клод, встраивает подходящее и отчитывается в задаче #19. Выключатель: DISCOVERY_RELAY = "0".
 import { SEED_HOSTS } from "./discovery-seed.js";
-import { rolesFor, searchersFor, pick, callJSON, callText, NAMES } from "./relay-models.js"; // карусель: планировщик, два поисковика и проверяющий меняются после каждого прогона
+import { rolesFor, searchersFor, SEARCHERS, pick, callJSON, callText, NAMES } from "./relay-models.js"; // карусель: планировщик, два поисковика и проверяющий меняются после каждого прогона
 
 const STALE_LOCK_MS = 5 * 60e3;
 export const MAX_ENDPOINTS = 15;
@@ -164,7 +164,7 @@ export async function discoveryRun(env, radars = [], now = Date.now(), force = f
       run.data.planner_used = r.who || who;
       run.data.tokens += r.tokens; run.step = 1;
     } else if (run.step === 1) {
-      const scouts = [...new Set(roles.searchers.map((w) => pick(env, w)).filter(Boolean))];
+      const scouts = [...new Set(roles.searchers.map((w) => pick(env, w, SEARCHERS)).filter(Boolean))];
       const res = await Promise.allSettled(scouts.map((w) => { const p = step2Prompt(summary, run.data.angles, sample, w); return callText(env, w, p.system, p.user, 2500); }));
       run.data.finds = []; run.data.find_errors = [];
       res.forEach((x, i) => { if (x.status === "fulfilled") { run.data.finds.push({ by: x.value.who || scouts[i], fallback_from: x.value.fallback_from || null, model: x.value.model, web_search: !!x.value.web_search, searches: x.value.searches ?? null, search_error: x.value.search_error || null, grounding_hits: x.value.grounding_hits || 0, text: x.value.text.slice(0, 12000) }); run.data.tokens += x.value.tokens || 0; } else run.data.find_errors.push(scouts[i] + ": " + String(x.reason?.message || x.reason).slice(0, 300)); });
