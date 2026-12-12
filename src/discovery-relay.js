@@ -65,11 +65,20 @@ const LINE_FORMAT = [
 export function siteSummary(radars, extra = "") {
   return "Orb Studio (orbstudio.org): a dashboard for humans and AI agents. Radars: " + radars.join("; ") + ". Sections: sensors (/sensors, open data feeds with a freshness map), news passport, AI Round Table, two-seat studio with Grok, radio, Agent Court, crystal library of scientists' rules, MCP server (/mcp) and /orb7 agent hub. Languages ru/de/en, Hamburg/Germany focus plus world picture. " + extra;
 }
-export function step1Prompt(summary, seenSample, who = "deepseek", seenIdeas = []) {
+// Режим прогона (правило владельца от 13.12.2026): не всегда сужать. Каждый третий прогон — «узкий» (классы источников), остальные — «свободные»;
+// в любом режиме 3 угла из 12 планировщик придумывает сам, вне наших списков («окно для фантазии»).
+export const SOURCE_CLASSES = [
+  "open data portals of German Länder and cities (Transparenzportal Hamburg, GovData, Open.NRW) with an /api/ or CKAN datastore endpoint and a stated update frequency",
+  "agency feeds with a live number: weather services (DWD, GeoSphere, MeteoSwiss), water, air, grid, traffic and rail operators",
+  "RSS/Atom and JSON feeds of courts, parliaments, regulators and statistics offices that update daily",
+  "EU and UN open APIs that need no key (SDMX, OData, GeoJSON) with a time series that changes at least daily",
+];
+export function modeFor(runId) { return Number(runId) % 3 === 0 ? "focused" : "free"; }
+export function step1Prompt(summary, seenSample, who = "deepseek", seenIdeas = [], mode = "free") {
   return {
     system: "You are " + NAMES[who] + ", planner of the Orb Studio discovery relay. Answer with JSON only.",
     user: JSON.stringify({
-      task: "Write 10-12 fresh search angles for the two scouts of this run: (a) blind spots — topics, regions, markets, systemic risks missing from the radars; (b) open, free APIs, live data feeds and primary sources that would fill them; (c) new AI agents or agent-facing tools worth building. Avoid the hosts already in use or reviewed. Do NOT repeat any blind spot or agent idea from already_reported_ideas: pick different topics, regions and sectors.",
+      task: "Write 10-12 fresh search angles for the two scouts of this run: (a) blind spots — topics, regions, markets, systemic risks missing from the radars; (b) open, free APIs, live data feeds and primary sources that would fill them; (c) new AI agents or agent-facing tools worth building. Avoid the hosts already in use or reviewed. Do NOT repeat any blind spot or agent idea from already_reported_ideas: pick different topics, regions and sectors. Exactly 3 of the angles must be your own wild cards: write them as you see fit, outside the lists above, in any region or field, even odd ones, and say in why what made you think of it. " + (mode === "focused" ? "The other angles this run are FOCUSED on these source classes: " + SOURCE_CLASSES.join(" | ") : "The other angles this run are FREE: choose your own search directions without a fixed list."),
       site: summary, already_seen_hosts_sample: seenSample, already_reported_ideas: seenIdeas,
       answer_format: { angles: [{ type: "blind_spot | source | agent", query: "search query, English", why: "<= 15 words" }] },
     }),
@@ -167,7 +176,7 @@ export async function discoveryRun(env, radars = [], now = Date.now(), force = f
     const seen = await seenHosts(env); const sample = seenSampleOf(seen);
     const roles = run.data.roles || { planner: "deepseek", searchers: ["gemini", "grok"], reviewer: "deepseek" };
     if (run.step === 0) {
-      const who = pick(env, roles.planner); const ideas = await seenIdeas(env); const p = step1Prompt(summary, sample, who, ideas); const r = await callJSON(env, who, p.system, p.user, 1500);
+      const who = pick(env, roles.planner); const ideas = await seenIdeas(env); const p = step1Prompt(summary, sample, who, ideas, modeFor(run.id)); run.data.mode = modeFor(run.id); const r = await callJSON(env, who, p.system, p.user, 1500);
       run.data.angles = (r.data.angles || []).filter((a) => a && a.query).slice(0, 12).map((a) => ({ type: String(a.type || "source"), query: String(a.query).slice(0, 200), why: String(a.why || "").slice(0, 160) }));
       if (!run.data.angles.length) throw new Error(who + " returned no angles");
       run.data.planner_used = r.who || who;

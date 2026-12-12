@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseLines, classify, hostOf, intervalMs, step1Prompt, step2Prompt, siteSummary, discoveryRun } from "../src/discovery-relay.js";
+import { parseLines, classify, hostOf, intervalMs, step1Prompt, modeFor, step2Prompt, siteSummary, discoveryRun } from "../src/discovery-relay.js";
 import { SEED_HOSTS } from "../src/discovery-seed.js";
 
 test("discovery: parses model lines", () => {
@@ -66,4 +66,12 @@ test("discovery: уже сообщённые идеи уходят в промп
   const s = siteSummary(["geo: Гео"]);
   assert.match(step1Prompt(s, ["a.org"], "deepseek", ["municipal budget crisis"]).user, /municipal budget crisis/);
   assert.match(step2Prompt(s, [{ type: "source", query: "q", why: "w" }], ["a.org"], "gemini", ["baltic cable sabotage"]).user, /baltic cable sabotage/);
+});
+
+test("discovery: режим узкий каждый третий прогон, окно для фантазии всегда (13.12.2026)", () => {
+  assert.equal(modeFor(18), "focused"); assert.equal(modeFor(16), "free");
+  const s = siteSummary(["geo: Гео"]);
+  const f = step1Prompt(s, [], "deepseek", [], "focused").user, fr = step1Prompt(s, [], "deepseek", [], "free").user;
+  assert.match(f, /CKAN/); assert.doesNotMatch(fr, /CKAN/);
+  assert.match(f, /wild cards/); assert.match(fr, /wild cards/);
 });
