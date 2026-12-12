@@ -33,7 +33,6 @@ def page(sid, lg, c, wiki, render_js, cfg, person):
   <div>
     <div class="eyebrow">{H.escape(c["eye"])}</div>
     <h1>{H.escape(c["h1"])}</h1>
-    <p class="lead">{H.escape(c["lead"])}</p>
   </div>
   <section class="panel" id="answer">
     <h2>{H.escape(question)}</h2>
