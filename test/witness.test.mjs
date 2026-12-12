@@ -132,3 +132,15 @@ test("investigator also picks fake or propaganda headlines and says why", () => 
   assert.equal(r.length, 1);
   assert.equal(r[0].reason, "fake_or_propaganda");
 });
+
+test("crimeReport: German justice-radar headlines are picked up (12.12.2026 empty-desk fix)", () => {
+  const now = Date.parse("2026-12-12T03:00:00Z");
+  const items = [
+    { headline: "Kriminalität - Schüsse in Gießen: Ermittler decken Kokain-Netzwerk auf", source: "SZ.de", published_at: "2026-12-11T17:53:00Z", confirm: 2 },
+    { headline: "Magdeburg: Lebenslange Haft für Mann nach Mord an Ex-Frau auf offener Straße", source: "spiegel.de", published_at: "2026-12-11T15:08:00Z", confirm: 1 },
+    { headline: "Merz trifft Macron in Paris", source: "dw.com", published_at: "2026-12-11T16:00:00Z", confirm: 3 },
+  ];
+  const r = crimeReport(items, now);
+  assert.equal(r.filter((x) => x.reason === "crime").length, 2);
+  assert.ok(!r.some((x) => /Macron/.test(x.headline) && x.reason === "crime"));
+});

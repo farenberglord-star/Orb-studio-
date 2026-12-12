@@ -26,8 +26,9 @@ export async function sha256hex(text) {
 // Новостной бриф: главные заголовки радаров, для каждого — паспорт по словам (статус, проверяемость, уверенность, сработавшие правила)
 
 // «Следователь»: короткий отчёт по новостям радара через паспорт. Берёт криминальные новости и подозрительные по признакам (фейк, пропаганда, один источник с громким тоном). Отбор по словам и правилам паспорта, без ИИ; не приговор и не оценка вины.
-export const CRIME_RE = /\b(police|arrest(ed|s)?|murder(ed|s)?|court|trial|fraud|jailed|sentenced|prosecut\w*|charged|convict\w*|suspect(s|ed)?|theft|robbery|smuggl\w*|indict\w*)\b/i;
-export const FAKE_RE = /\b(fake|hoax|disinformation|misinformation|propaganda|deepfake|scam|forged|fabricated|rumou?rs?|unverified|debunk\w*|false claim\w*)\b/i;
+// 12.12.2026: радар «Правосудие» пишет по-немецки — английский список не находил ни одного дела, сводка была пустой. Добавлены немецкий и русский (кириллица — без \b).
+export const CRIME_RE = /\b(police|arrest(ed|s)?|murder(ed|s)?|court|trial|fraud|jailed|sentenced|prosecut\w*|charged|convict\w*|suspect(s|ed)?|theft|robbery|smuggl\w*|indict\w*|polizei\w*|festnahme\w*|festgenommen|verhaftet|mord|morde?s?|mordes|mordprozess|totschlag|mörder\w*|ermittler\w*|ermittlungen|staatsanwalt\w*|angeklagt\w*|anklage|verurteilt\w*|haftstrafe|haftbefehl|u-haft|lebenslange|gericht(s|e|en)?|landgericht\w*|amtsgericht\w*|prozessauftakt|betrug\w*|betrüger\w*|diebstahl\w*|raub|raubüberfall\w*|schmuggel\w*|razzia\w*|kriminalität|kriminelle\w*|vergewaltigung\w*|geldwäsche\w*|schüsse|messerangriff\w*|tatverdächtig\w*)\b|полици|арестова|задержан|убийств|мошенни|приговор|обвиня|суд (приговорил|признал|арестовал)|уголовн/i;
+export const FAKE_RE = /\b(fake|hoax|disinformation|misinformation|propaganda|deepfake|scam|forged|fabricated|rumou?rs?|unverified|debunk\w*|false claim\w*|falschmeldung\w*|desinformation|gefälscht\w*|fälschung\w*|gerücht\w*|fake-news|betrugsmasche\w*)\b|фейк|дезинформац|пропаганд|слух/i;
 export function crimeReport(items, now = Date.now(), max = 3) {
   const seen = new Set(), out = [];
   const list = (items || []).filter((it) => it && it.headline)
@@ -46,7 +47,7 @@ export function crimeReport(items, now = Date.now(), max = 3) {
   return out;
 }
 
-export function newsBrief(items, radars, now = Date.now()) {
+export function newsBrief(items, radars, now = Date.now(), crimeItems = null) {
   const top = (items || []).slice(0, 5).map((it) => {
     const p = newsPassport({ headline: it.headline, published_at: it.published_at, confirm: it.confirm, state_media: it.state_media || null }, now);
     return { headline: String(it.headline || "").slice(0, 200), source: it.source || null, radar: it.radar || null, published_at: it.published_at || null,
@@ -59,7 +60,7 @@ export function newsBrief(items, radars, now = Date.now()) {
   const confidence = { high: 0, medium: 0, low: 0 }, rules_fired = {};
   for (const t of top) { confidence[t.confidence] = (confidence[t.confidence] || 0) + 1; for (const f of t.fired || []) rules_fired[f] = (rules_fired[f] || 0) + 1; }
   const sample = top.length ? newsPassport({ headline: top[0].headline }, now) : null;
-  return { radars: rs, radar_mean_level: mean, items: top, crime_report: crimeReport(items, now), summary: { stories: top.length, confidence, rules_fired },
+  return { radars: rs, radar_mean_level: mean, items: top, crime_report: crimeReport(crimeItems || items, now), summary: { stories: top.length, confidence, rules_fired },
     checks_applied: sample ? sample.steps : [] };
 }
 

@@ -1079,8 +1079,8 @@ function verifySummary(list) {
   for (const x of list) if (x && c[x] != null) c[x]++;
   return { ...c, method: VERIFY_METHOD };
 }
-function broadcastItems(radars) {
-  return radars.flatMap((r) => r.feed.slice(0, 2).map((f, fi) => ({ confirm: r.verify ? r.verify[fi] : null,
+function broadcastItems(radars, perRadar = null) {
+  return radars.flatMap((r) => r.feed.slice(0, perRadar ? perRadar(r) : 2).map((f, fi) => ({ confirm: r.verify ? r.verify[fi] : null,
     radar: r.id, radarTitle: r.title, anchor: r.anchor,
     headline: f[1], source: f[2], ...stateTag(f[2], f[4]), time: f[0], published_at: Number.isFinite(f[5]) && f[5] > 0 ? new Date(f[5]).toISOString() : null, link: f[4], weight: f[3], // время с датой: «23:45» без даты не говорит, вчера это или сегодня
     severity: severity(f[3]), risk_index: r.lvl, delta_24h: r.lvl - r.prev,
@@ -2080,7 +2080,7 @@ async function briefData(env, ctx, origin, topic) { // подписанный б
   if (c && c.slot === new Date(briefSlotStart(now)).toISOString()) return c;
   let data;
   if (t === "crypto") { const [cp, sn] = await Promise.all([cryptoPassportNow(env, ctx).catch(() => null), sharedGet(env, "sensors-v8", 6 * 3600e3).catch(() => null)]); if (!cp) return null; data = cryptoBrief(cp, sn); }
-  else { const radars = await allRadars(env, ctx, origin).catch(() => null); if (!radars || !radars.length) return null; data = newsBrief(broadcastItems(radars), radars, now); }
+  else { const radars = await allRadars(env, ctx, origin).catch(() => null); if (!radars || !radars.length) return null; data = newsBrief(broadcastItems(radars), radars, now, broadcastItems(radars, (r) => (r.id === "justice" ? 12 : 2))); } // криминальная сводка: весь свежий радар «Правосудие», а не 2 верхних заголовка
   const body = await assembleBrief(t, data, now), signed = await signedBody(env, body);
   await Promise.all([sharedPut(env, key, signed), sharedPut(env, "witness-" + body.passport_id, signed)]);
   if (env.DB && ctx) ctx.waitUntil(env.DB.prepare("DELETE FROM shared WHERE k LIKE 'witness-orb-wit-%' AND ts < ?1").bind(now - 7 * 864e5).run().catch(() => {})); // записи хранятся 7 дней
