@@ -1,10 +1,10 @@
-// Мини-строка датчиков на главной (11.12.2026, просьба владельца: «как можно меньше»): реанимации и картирование ЕС — по одной строке-ссылке.
+// Мини-строка датчиков на главной (11.12.2026, просьба владельца: «как можно меньше»): реанимации, картирование ЕС и решения судов (12.12.2026) — по одной строке-ссылке.
 (() => {
   const box = document.getElementById("icuBox"); if (!box) return;
   const L = (document.documentElement.lang || "ru").slice(0, 2), q = L === "ru" ? "" : "?lang=" + L;
-  const T = { ru: { icu: "Реанимации", de: "DE", hh: "HH", cems: "Картирование ЕС", open: "открыто", wk: "за неделю" },
-    de: { icu: "Intensivbetten", de: "DE", hh: "HH", cems: "EU-Notfallkarten", open: "offen", wk: "in 7 Tagen" },
-    en: { icu: "ICU load", de: "DE", hh: "HH", cems: "EU disaster maps", open: "open", wk: "in 7 days" } }[L] || null;
+  const T = { ru: { icu: "Реанимации", de: "DE", hh: "HH", cems: "Картирование ЕС", open: "открыто", wk: "за неделю", ru: "Решения судов", d14: "за 14 дн." },
+    de: { icu: "Intensivbetten", de: "DE", hh: "HH", cems: "EU-Notfallkarten", open: "offen", wk: "in 7 Tagen", ru: "Gerichtsurteile", d14: "in 14 T." },
+    en: { icu: "ICU load", de: "DE", hh: "HH", cems: "EU disaster maps", open: "open", wk: "in 7 days", ru: "Court rulings", d14: "in 14 d" } }[L] || null;
   if (!T) return;
   const pc = (p) => (p == null ? "—" : String(p).replace(".", L === "en" ? "." : ",") + "%");
   const chip = (href, html) => `<a href="${href}" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(111,230,255,.25);border-radius:999px;font-size:12px;text-decoration:none;color:inherit;white-space:nowrap">${html} <span style="opacity:.6">→</span></a>`;
@@ -17,6 +17,11 @@
   }).catch(paint);
   fetch("/api/v1/emergency-mapping").then((r) => r.json()).then((d) => {
     if (d && d.ok !== false && d.open_now != null) out[1] = chip("/tools/cems" + q, `${T.cems} · <b>${d.open_now}</b> ${T.open} · +${d.new_7d ?? 0} ${T.wk}`);
+    paint();
+  }).catch(paint);
+  fetch("/api/v1/rulings").then((r) => r.json()).then((d) => {
+    const de = d && d.ok !== false && d.germany_federal_courts, eu = d && d.eu_court_of_justice;
+    if (de || eu) out[2] = chip("/tools/rulings" + q, `${T.ru} · <b>${(de ? de.published_14d : 0) + (eu ? eu.press_releases_14d : 0)}</b> ${T.d14}`);
     paint();
   }).catch(paint);
 })();

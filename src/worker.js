@@ -3116,7 +3116,7 @@ async function courtsData() {
   return { ...d, source: COURT_ATTR, source_url: "https://testphase.rechtsinformationen.bund.de",
     scope_note: "Newest published decisions of the German federal courts (BGH, BVerfG, BVerwG, BFH, BAG, BSG, BPatG) from the federal legal information portal (test phase, keyless): court, senate, type, decision date, file number, title line where given, ECLI and link; how many were published with a decision date in the last 14 days, by court (courts publish with a delay of one to two weeks). Plus the newest press releases of the Court of Justice of the European Union (RSS): case, area of law, one-line summary, date and link. Counts are published decisions, not decisions made: courts publish with a delay and not everything. Metadata and links only.",
     agent_rule: "The official ruling before the news retells it: quote the court, date and file number and link the text. A press-release summary or title line is not the full judgment, and this is not legal advice. Criminal-case details belong to the court, not to speculation.",
-    page: "https://orbstudio.org/api/v1/rulings" };
+    page: "https://orbstudio.org/tools/rulings", json: "https://orbstudio.org/api/v1/rulings" };
 }
 // ================= Киберпредупреждения: /api/v1/cyber-advisories, MCP get_cyber_advisories (эстафета открытий #19) =================
 async function cyberData() {
@@ -5372,7 +5372,7 @@ function classifyAgent(ua) {
   return null; // обычный браузер
 }
 const AGENT_PATHS = /^\/(api\/|llms(-full)?\.txt$|\.well-known\/|robots\.txt$|mcp\/server-card)/;
-const PAGES = new Set(["radio", "studio-listen", "icu", "cems", "fires", "studio-done", "roundtable", "roundtable-listen", "roundtable-done", "world", "ground", "air", "deck", "for-agents", "home", "radar", "anchors", "agents", "orb7", "orbi", "hall", "indices", "music", "prices", "archive", "impulse", "bridge", "quality", "followups", "places", "live", "tariffs", "wallet", "sensors", "violin", "canvas", "tools", "fuel", "court", "dance", "clips", "interview", "studio", "hamilton", "mikrin", "polyak", "park", "scientists", "impulse", "kahneman", "ziv", "cox", "halpern", "howard", "leamer", "baird", "lyberg", "hagenauer", "crystals", "frankfurt", "duckworth", "trevisan", "bertsekas", "rabin", "searle", "simpson", "trackrecord", "kasperson", "method", "timemachine", "newcomb", "pareto", "pearson", "cohen", "harman", "frege"]);
+const PAGES = new Set(["radio", "studio-listen", "icu", "rulings", "cems", "fires", "studio-done", "roundtable", "roundtable-listen", "roundtable-done", "world", "ground", "air", "deck", "for-agents", "home", "radar", "anchors", "agents", "orb7", "orbi", "hall", "indices", "music", "prices", "archive", "impulse", "bridge", "quality", "followups", "places", "live", "tariffs", "wallet", "sensors", "violin", "canvas", "tools", "fuel", "court", "dance", "clips", "interview", "studio", "hamilton", "mikrin", "polyak", "park", "scientists", "impulse", "kahneman", "ziv", "cox", "halpern", "howard", "leamer", "baird", "lyberg", "hagenauer", "crystals", "frankfurt", "duckworth", "trevisan", "bertsekas", "rabin", "searle", "simpson", "trackrecord", "kasperson", "method", "timemachine", "newcomb", "pareto", "pearson", "cohen", "harman", "frege"]);
 let tableReady = false;
 async function ensureTable(env) {
   if (tableReady) return;

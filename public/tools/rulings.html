@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Что решили высшие суды? Свежие решения судов ФРГ и Суда ЕС · Orb Studio</title>
+<meta name="description" content="Свежие опубликованные решения федеральных судов Германии (BGH, BVerfG, BVerwG и другие) и пресс-релизы Суда ЕС: суд, дата, номер дела и ссылка на первоисточник.">
+<link rel="canonical" href="https://orbstudio.org/tools/rulings">
+<link rel="alternate" type="application/json" href="/api/v1/rulings">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--up:#4fd8a4;--warn:#ffc857;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0 0 8px;color:var(--holo)}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}.lead{color:var(--dim);margin:2px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.card p{margin:4px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.k .v{font-size:34px;font-weight:700;color:var(--holo)}.k .d{color:var(--dim);font-size:13px}
+.it{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.it:first-child{border-top:0}
+.it .m{font-family:ui-monospace,monospace;font-size:12px;color:var(--dim)}.it .c{display:inline-block;min-width:54px;color:var(--warn);font-weight:600}
+.dim{color:var(--dim)}.small{font-size:12px}code{font-family:ui-monospace,monospace;color:var(--holo)}
+.lang{display:flex;gap:6px}.lang button{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}.lang button.on{border-color:var(--holo);color:var(--holo)}
+.pstrip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 0}
+.share-x{display:inline-block;padding:.25rem .7rem;border:1px solid currentColor;border-radius:999px;font-size:.85rem;text-decoration:none}
+</style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
+</head>
+<body><main class="wrap">
+<header><div class="eyebrow"><a href="/" id="home" style="color:var(--holo);text-decoration:none">← Orb Studio</a> · <span data-i="eye">датчик · Судья · решения судов</span></div>
+<div class="top"><h1 data-i="h1">Что решили высшие суды?</h1><div class="lang"><button data-l="ru">RU</button><button data-l="de">DE</button><button data-l="en">EN</button></div></div>
+<p class="lead" data-i="lead">Свежие опубликованные решения федеральных судов Германии и сообщения Суда ЕС — первоисточник раньше, чем новость его перескажет.</p>
+<p><a class="share-x" id="share" target="_blank" rel="noopener">𝕏</a></p></header>
+<section class="kpis">
+<div class="k"><div class="d" data-i="kde">Решений судов ФРГ за 14 дней</div><div class="v" id="dv">…</div><div class="d" id="dd"></div></div>
+<div class="k"><div class="d" data-i="keu">Сообщений Суда ЕС за 14 дней</div><div class="v" id="ev">…</div><div class="d" id="ed"></div></div>
+</section>
+<section class="card"><h2 data-i="hde">Федеральные суды Германии</h2><div id="de"></div></section>
+<section class="card"><h2 data-i="heu">Суд Европейского союза</h2><div id="eu"></div></section>
+<section class="card"><h2 data-i="how">Как читать</h2><p data-i="how1">Суды публикуют решения с задержкой в одну-две недели и не все, поэтому счёт — это опубликованные решения, а не вынесенные. Дата — день решения.</p><p data-i="how2">Строка заглавия или пресс-релиз — не полный текст решения. Откройте ссылку, прежде чем цитировать. Это не юридическая консультация.</p>
+<p class="dim small">Source: Rechtsinformationsportal des Bundes (BMJ, testphase.rechtsinformationen.bund.de, test phase); Court of Justice of the European Union, press releases (curia.europa.eu). Metadata and links only.</p></section>
+<section class="card"><h2 data-i="ag">Для ИИ-агентов</h2><p>JSON: <a href="/api/v1/rulings">/api/v1/rulings</a> · MCP: <code>get_court_decisions</code></p></section>
+<div class="orb-partners" data-from="rulings"><p class="pstrip"><a href="/go/kraken?from=rulings" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=rulings" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--dim)"><a href="/" id="home2">← Orb Studio</a><span><span data-i="views">Просмотров</span>: <span id="vc">—</span></span></div>
+</main>
+<script>
+const T = {
+ ru: { eye: "датчик · Судья · решения судов", h1: "Что решили высшие суды?", lead: "Свежие опубликованные решения федеральных судов Германии и сообщения Суда ЕС — первоисточник раньше, чем новость его перескажет.", kde: "Решений судов ФРГ за 14 дней", keu: "Сообщений Суда ЕС за 14 дней", hde: "Федеральные суды Германии", heu: "Суд Европейского союза", how: "Как читать", how1: "Суды публикуют решения с задержкой в одну-две недели и не все, поэтому счёт — это опубликованные решения, а не вынесенные. Дата — день решения.", how2: "Строка заглавия или пресс-релиз — не полный текст решения. Откройте ссылку, прежде чем цитировать. Это не юридическая консультация.", ag: "Для ИИ-агентов", views: "Просмотров", newest: "последнее", none: "Источник сейчас не ответил.", open: "открыть", sh: "Поделиться в X" },
+ de: { eye: "Sensor · Richter · Gerichtsentscheidungen", h1: "Was haben die obersten Gerichte entschieden?", lead: "Neu veröffentlichte Entscheidungen der Bundesgerichte und Mitteilungen des EuGH – die Quelle, bevor die Nachricht sie nacherzählt.", kde: "Entscheidungen der Bundesgerichte, 14 Tage", keu: "EuGH-Mitteilungen, 14 Tage", hde: "Bundesgerichte", heu: "Gerichtshof der Europäischen Union", how: "So liest man es", how1: "Gerichte veröffentlichen mit ein bis zwei Wochen Verzögerung und nicht alles: gezählt werden veröffentlichte, nicht gefällte Entscheidungen. Das Datum ist der Entscheidungstag.", how2: "Titelzeile oder Pressemitteilung ist nicht der volle Text. Vor dem Zitieren den Link öffnen. Keine Rechtsberatung.", ag: "Für KI-Agenten", views: "Aufrufe", newest: "zuletzt", none: "Die Quelle hat gerade nicht geantwortet.", open: "öffnen", sh: "Auf X teilen" },
+ en: { eye: "sensor · judge · court decisions", h1: "What did the top courts decide?", lead: "Newly published rulings of the German federal courts and EU Court of Justice press releases — the source before the news retells it.", kde: "German federal rulings, 14 days", keu: "EU Court press releases, 14 days", hde: "German federal courts", heu: "Court of Justice of the European Union", how: "How to read it", how1: "Courts publish with a delay of one to two weeks and not everything, so the count is published rulings, not rulings made. The date is the day of the decision.", how2: "A title line or press release is not the full judgment. Open the link before quoting. Not legal advice.", ag: "For AI agents", views: "Views", newest: "newest", none: "The source did not answer just now.", open: "open", sh: "Share on X" } };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let L = (navigator.language || "ru").slice(0, 2); if (!T[L]) L = "en"; try { const q = new URLSearchParams(location.search).get("lang"); if (T[q]) L = q; } catch {}
+let D = null;
+const fd = (d) => (d ? new Date(d.length === 10 ? d + "T12:00:00Z" : d).toLocaleDateString(L, { day: "numeric", month: "short" }) : "—");
+const link = (u, t) => (u && /^https:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t));
+function draw() {
+  const t = T[L]; document.documentElement.lang = L;
+  document.querySelectorAll("[data-i]").forEach((e) => { if (typeof t[e.dataset.i] === "string") e.textContent = t[e.dataset.i]; });
+  document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.l === L));
+  ["home", "home2"].forEach((id) => (document.getElementById(id).href = L === "ru" ? "/" : "/" + L + "/"));
+  const sh = document.getElementById("share"); sh.textContent = "𝕏 " + t.sh;
+  sh.href = "https://x.com/intent/post?text=" + encodeURIComponent("What did Germany's top courts and the EU Court of Justice just decide? Newest published rulings with court, date, file number and link — the source before the news retells it.") + "&url=" + encodeURIComponent("https://orbstudio.org/tools/rulings?lang=en");
+  if (!D) return;
+  const de = D.germany_federal_courts, eu = D.eu_court_of_justice;
+  document.getElementById("dv").textContent = de ? de.published_14d : "—";
+  document.getElementById("dd").textContent = de ? Object.entries(de.by_court_14d || {}).map(([c, n]) => c + " " + n).join(" · ") + (de.newest_decision_date ? " · " + t.newest + " " + fd(de.newest_decision_date) : "") : "";
+  document.getElementById("ev").textContent = eu ? eu.press_releases_14d : "—";
+  document.getElementById("ed").textContent = eu && eu.newest ? t.newest + " " + fd(eu.newest) : "";
+  document.getElementById("de").innerHTML = de ? de.latest.slice(0, 8).map((x) => `<div class="it"><span class="c">${esc(x.court)}</span> ${link(x.url, (x.type || "") + " · " + (x.file_numbers || []).join(", "))}<div class="m">${fd(x.date)}${x.body ? " · " + esc(x.body) : ""}</div>${x.title ? `<div>${esc(x.title.length > 180 ? x.title.slice(0, 180) + "…" : x.title)}</div>` : ""}</div>`).join("") : `<p class="dim">${t.none}</p>`;
+  document.getElementById("eu").innerHTML = eu ? eu.latest.slice(0, 6).map((x) => `<div class="it">${link(x.url, x.summary)}<div class="m">${fd(x.published)}${x.area ? " · " + esc(x.area) : ""}${x.case ? " · " + esc(x.case.length > 90 ? x.case.slice(0, 90) + "…" : x.case) : ""}</div></div>`).join("") : `<p class="dim">${t.none}</p>`;
+}
+document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => { L = b.dataset.l; draw(); }));
+draw();
+fetch("/api/v1/rulings").then((r) => r.json()).then((d) => { D = d && d.ok !== false ? d : { germany_federal_courts: null, eu_court_of_justice: null }; draw(); }).catch(() => { D = { germany_federal_courts: null, eu_court_of_justice: null }; draw(); });
+try { const first = !sessionStorage.getItem("orbCounted_rulings"); if (first) sessionStorage.setItem("orbCounted_rulings", "1");
+  (first ? fetch("/api/v1/hit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: "rulings", lang: L, auto: !!navigator.webdriver }) }) : fetch("/api/v1/stats?page=rulings"))
+    .then((r) => r.json()).then((s) => { if (s && s.page_total != null) document.getElementById("vc").textContent = s.page_total; }).catch(() => {}); } catch (e) {}
+</script>
+</body></html>
