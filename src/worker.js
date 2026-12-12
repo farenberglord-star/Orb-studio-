@@ -325,13 +325,14 @@ const RADARS = [
   {
     id: "energy", title: "Энерго-радар", anchor: "david",
     lead: "Brent, газ, танкеры и решения ОПЕК+.",
-    filter: /(oil|brent|crude|wti|opec|gas|lng|ttf|energy|power|electric|fuel|diesel|petrol|refin|pipeline|tanker|hormuz|red sea|öl|ölpreis|energie|strom|gaspreis|sprit|benzin|нефт|газ)/i,
+    // «Brent» — только как нефть (цена, движение, слово рынка сразу за ним), не фамилия: «Brent Vigen», «replacing Brent Fry» — шум (правило владельца от 12.12.2026)
+    filter: /(oil|crude|wti|opec|gas|lng|ttf|energy|power|electric|fuel|diesel|petrol|refin|pipeline|tanker|hormuz|red sea|öl|ölpreis|energie|strom|gaspreis|sprit|benzin|нефт|газ)|\bbrent(?:\s+(?:crude|oil|futures|prices?|benchmark))?\s+(?:(?:at|to|near|above|below|under|over|by)\s+)?(?:\$|€|\d|crude|oil|futures|prices?|benchmark|forecast|falls?|fell|rises?|rose|slips?|slid|dips?|drops?|gains?|jumps?|steady|steadies|surges?|tumbles?|climbs?|hits?|nears?|tops?|sinks?|sank|edges?|extends?|holds?|declines?|eases?|rebounds?|plunges?|soars?|spikes?|slumps?|retreats?|advances?|settles?|trades?|is|was|up|down|higher|lower)\b|\bbrent\s*\$/i,
     feeds: [
       "https://oilprice.com/rss/main",
       "https://www.rigzone.com/news/rss/rigzone_latest.aspx",
       "https://feeds.bbci.co.uk/news/business/rss.xml",
       "https://www.handelsblatt.com/contentexport/feed/wirtschaft",
-      gnews("Brent OR OPEC OR LNG when:1d"),
+      gnews('"Brent crude" OR "Brent oil" OR OPEC OR LNG when:1d'),
     ],
     factors: {
       "Нефть":    { w: 55, k: ["brent","crude","oil","wti","нефт"] },
