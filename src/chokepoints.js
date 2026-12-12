@@ -57,3 +57,29 @@ export function summarize(by, newest) {
   out.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   return { ok: true, data_through: newest, window: "last 7 days of data vs the same 7 days one year earlier", focus: out.filter((x) => x.key), others: out.filter((x) => !x.key) };
 }
+
+// Ежедневный путь (эстафета открытий #19, прогон 8; «да» владельца 12.12.2026): тот же набор PortWatch напрямую из ArcGIS FeatureServer, без ключа.
+// Обновляется каждый день (HDX — раз в неделю). Берём только два окна: последние ~16 дней и то же время год назад, поля date/portname/n_total/n_tanker.
+export const ARCGIS_LAYER = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query";
+export const ARCGIS_ATTRIBUTION = "Source: IMF PortWatch (UN Global Platform), daily chokepoint transit calls, ArcGIS feature service of PortWatch (https://portwatch.imf.org). AIS-based estimates.";
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
+export function arcgisWhere(now = Date.now()) {
+  return `(date >= DATE '${iso(now - 16 * DAY)}') OR (date >= DATE '${iso(now - 385 * DAY)}' AND date <= DATE '${iso(now - 355 * DAY)}')`;
+}
+export function arcgisUrl(now = Date.now(), offset = 0, page = 2000) {
+  const q = new URLSearchParams({ where: arcgisWhere(now), outFields: "date,portname,n_total,n_tanker", orderByFields: "date DESC", resultOffset: String(offset), resultRecordCount: String(page), returnGeometry: "false", f: "json" });
+  return ARCGIS_LAYER + "?" + q;
+}
+// pages — массив ответов ArcGIS ({features:[{attributes}]}). Возвращает { by, newest } в том же виде, что collect(): ряды от новых дат к старым.
+export function fromArcgis(pages) {
+  const by = {}; let newest = null;
+  for (const p of pages || []) for (const f of (p && p.features) || []) {
+    const a = f && f.attributes; if (!a) continue;
+    const d = typeof a.date === "number" ? iso(a.date) : day(a.date), name = String(a.portname || "").trim(), total = Number.isInteger(a.n_total) ? a.n_total : null;
+    if (!d || !name || total == null) continue;
+    (by[name] = by[name] || []).push({ date: d, total, tanker: Number.isInteger(a.n_tanker) ? a.n_tanker : null });
+    if (!newest || d > newest) newest = d;
+  }
+  for (const s of Object.values(by)) s.sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
+  return { by, newest };
+}

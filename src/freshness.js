@@ -47,14 +47,16 @@ export const CATALOG = [
     name: { ru: "Экстренное картирование ЕС (Copernicus)", de: "EU-Notfallkartierung (Copernicus)", en: "EU emergency mapping (Copernicus)" }, get: (d) => d && d.ok !== false && d.newest_activation },
   { id: "icu_capacity", src: "icu", endpoint: "/api/v1/icu-capacity", expect_h: 2 * 24, kind: "measure", source: "Robert Koch-Institut, DIVI-Intensivregister",
     name: { ru: "Загрузка реанимаций по землям", de: "Intensivbetten-Auslastung nach Ländern", en: "Intensive-care load by German state" }, get: (d) => d && d.ok !== false && d.data_day },
+  { id: "court_decisions", src: "courts", endpoint: "/api/v1/court-decisions", expect_h: 7 * 24, kind: "event", source: "Rechtsinformationsportal des Bundes, Court of Justice of the EU",
+    name: { ru: "Решения судов ФРГ и Суда ЕС", de: "Gerichtsentscheidungen (Bund, EuGH)", en: "Court decisions (German federal courts, EU Court)" }, get: (d) => d && d.ok !== false && d.germany_federal_courts && d.germany_federal_courts.newest_decision_date },
   { id: "cyber_advisories", src: "cyber", endpoint: "/api/v1/cyber-advisories", expect_h: 3 * 24, kind: "event", source: "CERT-EU, BSI CERT-Bund, NIST NVD",
     name: { ru: "Киберпредупреждения (CERT-EU, BSI, NVD)", de: "Cyber-Warnungen (CERT-EU, BSI, NVD)", en: "Cyber advisories (CERT-EU, BSI, NVD)" }, get: (d) => d && d.ok !== false && d.newest_advisory },
   { id: "us_federal_register", src: "fedreg", endpoint: "/api/v1/us-federal-register", expect_h: 4 * 24, kind: "event", source: "US Federal Register",
     name: { ru: "Федеральный реестр США (указы)", de: "US Federal Register (Erlasse)", en: "US Federal Register (orders)" }, get: (d) => d && d.ok !== false && d.latest && d.latest[0] && d.latest[0].published },
   { id: "internet_routing", src: "routing", endpoint: "/api/v1/internet-routing", expect_h: 48, kind: "measure", source: "RIPEstat (RIPE NCC RIS)",
     name: { ru: "Маршруты интернета по странам", de: "Internet-Routen nach Ländern", en: "Internet routes by country" }, get: (d) => d && d.ok !== false && d.countries && (d.countries.find((c) => c.as_of_utc) || {}).as_of_utc },
-  { id: "chokepoints", src: "chokepoints", endpoint: "/api/v1/chokepoints", expect_h: 17 * 24, // файл HDX раз в неделю + опоздание данных ~9 дней: нормальный возраст 9–16 дней
-    kind: "measure", source: "IMF PortWatch (via HDX)",
+  { id: "chokepoints", src: "chokepoints", endpoint: "/api/v1/chokepoints", expect_h: 10 * 24, // с 12.12.2026 ArcGIS PortWatch каждый день, опоздание данных ~5–7 дней; запасной путь HDX раз в неделю
+    kind: "measure", source: "IMF PortWatch",
     name: { ru: "Морские узкие места (Ормуз и др.)", de: "Meerengen (Hormus u. a.)", en: "Maritime chokepoints (Hormuz etc.)" }, get: (d) => d && d.ok !== false && d.data_through },
   { id: "space_weather", src: "space", endpoint: "/api/v1/space", expect_h: 1, kind: "measure", source: "NOAA SWPC",
     name: { ru: "Космическая погода", de: "Weltraumwetter", en: "Space weather" }, get: (d) => d && d.solar_wind && d.solar_wind.time },
