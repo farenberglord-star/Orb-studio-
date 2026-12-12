@@ -3105,7 +3105,7 @@ async function icuData() {
     agent_rule: "This is a capacity count, not a diagnosis, an outbreak signal or medical advice. Name the data day; high winter occupancy is usual, so compare with the week before rather than reading one number alone. For care, people should call 112 or their doctor, not use this sensor.",
     page: "https://orbstudio.org/tools/icu" };
 }
-// ================= Решения судов ФРГ и Суда ЕС: /api/v1/court-decisions, MCP get_court_decisions (эстафета открытий #19, «да» владельца 12.12.2026) =================
+// ================= Решения судов ФРГ и Суда ЕС: /api/v1/rulings, MCP get_court_decisions (эстафета открытий #19, «да» владельца 12.12.2026) =================
 async function courtsData() {
   const d = await cachedSensor("court-decisions-v1", 3 * 3600, 7 * 86400, async () => {
     const [ris, curia] = await Promise.all([
@@ -3116,7 +3116,7 @@ async function courtsData() {
   return { ...d, source: COURT_ATTR, source_url: "https://testphase.rechtsinformationen.bund.de",
     scope_note: "Newest published decisions of the German federal courts (BGH, BVerfG, BVerwG, BFH, BAG, BSG, BPatG) from the federal legal information portal (test phase, keyless): court, senate, type, decision date, file number, title line where given, ECLI and link; how many were published with a decision date in the last 14 days, by court (courts publish with a delay of one to two weeks). Plus the newest press releases of the Court of Justice of the European Union (RSS): case, area of law, one-line summary, date and link. Counts are published decisions, not decisions made: courts publish with a delay and not everything. Metadata and links only.",
     agent_rule: "The official ruling before the news retells it: quote the court, date and file number and link the text. A press-release summary or title line is not the full judgment, and this is not legal advice. Criminal-case details belong to the court, not to speculation.",
-    page: "https://orbstudio.org/api/v1/court-decisions" };
+    page: "https://orbstudio.org/api/v1/rulings" };
 }
 // ================= Киберпредупреждения: /api/v1/cyber-advisories, MCP get_cyber_advisories (эстафета открытий #19) =================
 async function cyberData() {
@@ -4525,7 +4525,7 @@ const OA_GET = [
   ["/api/v1/displacement", "getDisplacement", "UNHCR population statistics: refugees under UNHCR mandate, asylum-seekers, IDPs, stateless; latest year (preliminary mid-year if current) and the year before; top countries of origin.", []],
   ["/api/v1/us-federal-register", "getUsFederalRegister", "US Federal Register (official, keyless API): presidential documents of the last 14 days (executive orders, proclamations, memoranda) with title, kind, dates, link; number of final and proposed agency rules in the last 7 days.", []],
   ["/api/v1/cyber-advisories", "getCyberAdvisories", "Official cyber-security bulletins (keyless): newest CERT-EU and BSI CERT-Bund advisories with title, date, link and 7-day counts; new CVEs in NIST NVD in the last 7 days and how many are critical.", []],
-  ["/api/v1/court-decisions", "getCourtDecisions", "Newest published decisions of the German federal courts (BGH, BVerfG, BVerwG and others; federal legal information portal, keyless) with court, senate, type, date, file number and link, 14-day count by court, plus the newest EU Court of Justice press releases (RSS). Metadata and links only, not legal advice.", []],
+  ["/api/v1/rulings", "getCourtDecisions", "Newest published decisions of the German federal courts (BGH, BVerfG, BVerwG and others; federal legal information portal, keyless) with court, senate, type, date, file number and link, 14-day count by court, plus the newest EU Court of Justice press releases (RSS). Metadata and links only, not legal advice.", []],
   ["/api/v1/icu-capacity", "getIcuCapacity", "Adult intensive-care beds per German federal state (RKI/DIVI-Intensivregister, keyless): occupied, free, occupancy %, emergency reserve, units restricted or limited by staff; latest day vs a week earlier, Hamburg highlighted.", []],
   ["/api/v1/emergency-mapping", "getEmergencyMapping", "Copernicus EMS Rapid Mapping activations (keyless): where authorities asked the EU for satellite disaster maps — open now, new in 7/30 days, by category, Europe share, latest with countries, dates, GDACS id and link.", []],
   ["/api/v1/internet-routing", "getInternetRouting", "Is a country visible in internet routing: IPv4 prefixes and ASNs seen in BGP (RIPEstat RIS) for DE, UA, RU, IR, IL, TR, latest day against the 7-day median; usual / fewer_routes / learning / no_signal.", []],
@@ -7649,7 +7649,7 @@ const BRIDGE_RULE = "Orb Studio does not solve crises and makes no forecasts. It
 // «Что нового за сутки»: короткая сводка из наших же записей (суд, робот, новые агенты, новые предложения), чтобы агент сразу видел, что изменилось.
 // Новые инструменты — анонс для агентов: в get_bridge (whats_new), get_changes_since и подсказке MCP-сервера
 const NEW_TOOLS = [
-  { since: "2026-12-12", tool: "get_court_decisions", url: "https://orbstudio.org/api/v1/court-decisions", what: "Court decisions at the source: newest published rulings of the German federal courts (BGH, BVerfG, BVerwG and others) with court, date, file number and link, 14-day count by court, plus the newest EU Court of Justice press releases — the official ruling before the news retells it." },
+  { since: "2026-12-12", tool: "get_court_decisions", url: "https://orbstudio.org/api/v1/rulings", what: "Court decisions at the source: newest published rulings of the German federal courts (BGH, BVerfG, BVerwG and others) with court, date, file number and link, 14-day count by court, plus the newest EU Court of Justice press releases — the official ruling before the news retells it." },
   { since: "2026-12-12", tool: "get_chokepoints", url: "https://orbstudio.org/api/v1/chokepoints", what: "Maritime chokepoints now daily: ships and tankers per day through Hormuz, Suez, Bab el-Mandeb, Panama, Malacca and others read every day from the IMF PortWatch feature service (was a weekly file), against the same week a year earlier." },
   { since: "2026-12-11", tool: "get_mcnemar", url: "https://orbstudio.org/api/v1/mcnemar", what: "Which outlet tilts the story: for pairs of outlets covering the same radar events (7 days), do their framing differences run one way — one says it happened where the other says someone claims, threatens or promises it? Exact McNemar test per pair, examples, outlets by direction. In honour of Quinn McNemar (1900-1986)." },
   { since: "2026-12-10", tool: "get_us_federal_register", url: "https://orbstudio.org/api/v1/us-federal-register", what: "US Federal Register: presidential documents of the last 14 days (executive orders, proclamations, memoranda) with title, dates and link, and the number of final and proposed agency rules in the last 7 days — the official text before the news retells it." },
@@ -11382,7 +11382,7 @@ async function handleRequest(request, env, ctx) {
       return json(await chokepointsData(env, ctx), { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" });
     }
     if (url.pathname === "/api/v1/emergency-mapping") { const d = await cemsData(); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
-    if (url.pathname === "/api/v1/court-decisions") { const d = await courtsData(); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
+    if (url.pathname === "/api/v1/rulings") { const d = await courtsData(); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/icu-capacity") { const d = await icuData(); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/cyber-advisories") { const d = await cyberData(); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/us-federal-register" || url.pathname === "/api/v1/internet-routing") {
