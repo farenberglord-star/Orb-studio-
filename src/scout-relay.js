@@ -67,14 +67,17 @@ export function ourMeasures(zones) {
   const ids = new Set(zones.map((z) => z.zone));
   return CRYSTAL_BRIDGES.filter((b) => ids.has(b.zone) && BRIDGE_GROUPS.working.includes(b.status)).map((b) => b.en).slice(0, 40);
 }
-export function step1Prompt(zones, who = "deepseek") {
+// Режим (правило владельца от 13.12.2026): каждый третий прогон «focused» (подсказка про виды мер), остальные «free»; три запроса планировщик придумывает сам всегда.
+export function modeFor(runId) { return Number(runId) % 3 === 0 ? "focused" : "free"; }
+export function step1Prompt(zones, who = "deepseek", mode = "free") {
   const system = "You are " + NAMES[who] + ", scout planner for Orb Studio, a site that builds tools closing AI agents' blind spots, each named after a deceased scientist whose own published rule or measure can be computed on our data. Your job now: write web-search queries (keywords) that another model with live Google search will run. Answer with JSON only.";
   const user = JSON.stringify({
     task: "For each zone write 4 search queries (English; add one Russian or German query where it helps). Search from the number, not from the person: which named law / index / coefficient / test / effect / paradox / scale fits our data, and who (died 1900-2026) published it. Avoid famous names, military and medical topics, forecasts and trading signals.",
     our_data: OUR_DATA,
     already_have_families_do_not_repeat: TWIN_FAMILIES,
     already_working_bridges_in_these_zones: ourMeasures(zones),
-    hint: "Our library already holds the families above, so a new name from the same family is a twin and will be rejected. Aim at a different KIND of measure: e.g. timing and lags between outlets, burstiness and decay of attention, concentration (Gini, Herfindahl style), readability and wording of headlines, ranking and voting rules, queueing and delay, sampling and survey error, record linkage, citation and diffusion laws. Name the measure in the query, not only the field.",
+    hint: mode === "focused" ? "Our library already holds the families above, so a new name from the same family is a twin and will be rejected. Aim at a different KIND of measure: e.g. timing and lags between outlets, burstiness and decay of attention, concentration (Gini, Herfindahl style), readability and wording of headlines, ranking and voting rules, queueing and delay, sampling and survey error, record linkage, citation and diffusion laws. Name the measure in the query, not only the field." : "Our library already holds the families above, so a new name from the same family is a twin and will be rejected. Beyond that, choose your own directions freely.",
+    wild_cards: "Exactly 3 of the queries must be your own wild cards: any zone, any field (sociology, linguistics, engineering, ecology, law, music, anything), outside the lists above; say in why what made you think of it.",
     zones: zones.map((z) => ({ zone: z.zone, blind_spot: ZONE_TEXT[z.zone], working_bridges: z.working })),
     answer_format: { queries: [{ zone: "zone id", query: "search query", why: "what measure we hope to find, <= 15 words" }] },
   });
@@ -88,6 +91,7 @@ export function step2Prompt(queries, who = "gemini") {
     "Наши данные: " + OUR_DATA + ".",
     "Запросы:\n" + queries.map((q, i) => (i + 1) + ". [" + q.zone + "] " + q.query + (q.why ? " — " + q.why : "")).join("\n"),
     "Не предлагать имена из этого списка (фамилия и год рождения; тёзку с другим годом можно):\n" + KNOWN_NAMES,
+    "Свободное окно: кроме этих запросов, можешь по собственной идее и своим поискам предложить ещё 2–3 имени из любой области (формат строки тот же, зону укажи по смыслу). Правила отбора ниже действуют и для них.",
     "Не предлагать близнецов — меры из семей, которые у нас уже есть: " + TWIN_FAMILIES.join("; ") + ".",
     "Не предлагать: военные и медицинские темы и работы, выросшие из военных задач; прогнозы и торговые сигналы; слова «первый» и «уникальный»; правило из поздней критики, а не из собственной работы; живых людей.",
     "Сделай по каждому запросу отдельный поиск. Цель — 8–15 новых имён; если честно нашлось меньше, верни сколько есть.\nВерни до 15 строк строго в формате, без вступления:\nИмя Фамилия | годы жизни | зона | правило для агента ≤ 20 слов | подлинное название работы, год | число: что мерить из наших данных и как часто | ссылка на источник даты смерти",
@@ -163,7 +167,7 @@ export async function relayRun(env, now = Date.now(), force = false) {
   try {
     const roles = run.data.roles || { planner: "deepseek", searcher: "gemini", reviewer: "deepseek" };
     if (run.step === 0) {
-      const who = pick(env, roles.planner); const p = step1Prompt(run.data.zones, who);
+      const who = pick(env, roles.planner); const p = step1Prompt(run.data.zones, who, modeFor(run.id)); run.data.mode = modeFor(run.id);
       const r = await callJSON(env, who, p.system, p.user, 1500);
       const qs = (r.data.queries || []).filter((q) => q && q.query).slice(0, 14).map((q) => ({ zone: String(q.zone || ""), query: String(q.query).slice(0, 200), why: String(q.why || "").slice(0, 160) }));
       if (!qs.length) throw new Error(who + " returned no queries");

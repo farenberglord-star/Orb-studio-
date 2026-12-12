@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TWIN_FAMILIES, weakZones, isKnown, step1Prompt, step2Prompt, step3Prompt, ZONE_TEXT, relayRun } from "../src/scout-relay.js";
+import { modeFor, TWIN_FAMILIES, weakZones, isKnown, step1Prompt, step2Prompt, step3Prompt, ZONE_TEXT, relayRun } from "../src/scout-relay.js";
 
 test("scout relay: weak zones are real zones, known names are recognised", () => {
   const z = weakZones(4);
@@ -36,4 +36,12 @@ test("scout: планировщику и поисковику даны семь�
   assert.match(step1Prompt(weakZones(2)).user, /Jaccard/);
   assert.match(step2Prompt([{ zone: "stale_data", query: "q", why: "x" }]).user, /Bhattacharyya/);
   assert.ok(TWIN_FAMILIES.length >= 4);
+});
+
+test("scout: режим узкий каждый третий прогон, окно для фантазии всегда (13.12.2026)", () => {
+  assert.equal(modeFor(21), "focused"); assert.equal(modeFor(20), "free");
+  const f = step1Prompt(weakZones(2), "deepseek", "focused").user, fr = step1Prompt(weakZones(2), "deepseek", "free").user;
+  assert.match(f, /burstiness/); assert.doesNotMatch(fr, /burstiness/);
+  assert.match(f, /wild cards/); assert.match(fr, /wild cards/);
+  assert.match(step2Prompt([{ zone: "stale_data", query: "q" }]).user, /Свободное окно/);
 });
