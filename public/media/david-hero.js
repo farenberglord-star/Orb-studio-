@@ -1,15 +1,8 @@
-// Orb Studio · Давид в главном эфире: видео-петля вместо робота + голос браузера (de-DE)
+// Orb Studio · кнопка «David, erzähl» над шаром ORB-7: голос браузера (de-DE); видео Давида убрано 12.12.2026
 (function(){
-  var st=document.getElementById('studio'), cv=document.getElementById('robotCv');
-  if(!st||!cv) return;
-  var v=document.createElement('video');
-  v.className='davidvid'; v.src='/media/david-loop.mp4'; v.poster='/media/david-poster.jpg';
-  v.muted=true; v.loop=true; v.autoplay=true; v.playsInline=true; v.preload='auto';
-  v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('aria-hidden','true');
-  v.addEventListener('error',function(){ v.remove(); cv.style.visibility=''; });
-  v.addEventListener('loadeddata',function(){ cv.style.visibility='hidden'; });
-  cv.parentNode.insertBefore(v,cv.nextSibling);
-  var p=v.play(); if(p&&p.catch) p.catch(function(){});
+  var st=document.getElementById('studio');
+  if(!st) return;
+  // 12.12.2026: видео-аватар Давида убран по просьбе владельца — на главной всегда крутится шар ORB-7.
 
   var S=window.speechSynthesis;
   if(!S||typeof SpeechSynthesisUtterance==='undefined') return;
