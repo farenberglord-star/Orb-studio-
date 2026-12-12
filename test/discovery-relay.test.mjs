@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseLines, classify, hostOf, intervalMs, step2Prompt, siteSummary, discoveryRun } from "../src/discovery-relay.js";
+import { parseLines, classify, hostOf, intervalMs, step1Prompt, step2Prompt, siteSummary, discoveryRun } from "../src/discovery-relay.js";
 import { SEED_HOSTS } from "../src/discovery-seed.js";
 
 test("discovery: parses model lines", () => {
@@ -60,4 +60,10 @@ test("carousel: a failing model hands its role to the next one", async () => {
     const r = await callJSON({ GEMINI_API_KEY: "g", XAI_API_KEY: "x", DEEPSEEK_API_KEY: "d" }, "gemini", "s", "u", 100);
     assert.equal(r.data.ok, 1); assert.equal(r.fallback_from, "gemini"); assert.notEqual(r.who, "gemini");
   } finally { globalThis.fetch = real; }
+});
+
+test("discovery: уже сообщённые идеи уходят в промпты планировщика и поисковика (13.12.2026)", () => {
+  const s = siteSummary(["geo: Гео"]);
+  assert.match(step1Prompt(s, ["a.org"], "deepseek", ["municipal budget crisis"]).user, /municipal budget crisis/);
+  assert.match(step2Prompt(s, [{ type: "source", query: "q", why: "w" }], ["a.org"], "gemini", ["baltic cable sabotage"]).user, /baltic cable sabotage/);
 });

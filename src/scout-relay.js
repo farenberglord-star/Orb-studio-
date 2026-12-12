@@ -55,11 +55,26 @@ export function isKnown(name, years) {
 }
 
 // ---------- шаги ----------
+// Семьи мер, которые у нас уже есть (13.12.2026): новое имя из такой семьи — близнец, его отклоняем.
+export const TWIN_FAMILIES = [
+  "set overlap / similarity coefficients (Jaccard, Tanimoto, Dice, Sorensen, Czekanowski, Sokal-Michener, Sneath, Simpson, Bray-Curtis, Kulczynski)",
+  "distances between distributions (Kullback-Leibler, Bhattacharyya, Hellinger, Jensen-Shannon, Shannon entropy)",
+  "agreement between raters (Cohen, Fleiss, Scott pi, McNemar, Spearman-Brown, Kemeny)",
+  "paired comparison and choice models (Bradley-Terry, Luce, Thurstone)",
+  "unintended consequences and self-fulfilling claims (Merton), measure-becomes-target (Campbell), epidemic of ideas (Goffman)",
+];
+export function ourMeasures(zones) {
+  const ids = new Set(zones.map((z) => z.zone));
+  return CRYSTAL_BRIDGES.filter((b) => ids.has(b.zone) && BRIDGE_GROUPS.working.includes(b.status)).map((b) => b.en).slice(0, 40);
+}
 export function step1Prompt(zones, who = "deepseek") {
   const system = "You are " + NAMES[who] + ", scout planner for Orb Studio, a site that builds tools closing AI agents' blind spots, each named after a deceased scientist whose own published rule or measure can be computed on our data. Your job now: write web-search queries (keywords) that another model with live Google search will run. Answer with JSON only.";
   const user = JSON.stringify({
     task: "For each zone write 4 search queries (English; add one Russian or German query where it helps). Search from the number, not from the person: which named law / index / coefficient / test / effect / paradox / scale fits our data, and who (died 1900-2026) published it. Avoid famous names, military and medical topics, forecasts and trading signals.",
     our_data: OUR_DATA,
+    already_have_families_do_not_repeat: TWIN_FAMILIES,
+    already_working_bridges_in_these_zones: ourMeasures(zones),
+    hint: "Our library already holds the families above, so a new name from the same family is a twin and will be rejected. Aim at a different KIND of measure: e.g. timing and lags between outlets, burstiness and decay of attention, concentration (Gini, Herfindahl style), readability and wording of headlines, ranking and voting rules, queueing and delay, sampling and survey error, record linkage, citation and diffusion laws. Name the measure in the query, not only the field.",
     zones: zones.map((z) => ({ zone: z.zone, blind_spot: ZONE_TEXT[z.zone], working_bridges: z.working })),
     answer_format: { queries: [{ zone: "zone id", query: "search query", why: "what measure we hope to find, <= 15 words" }] },
   });
@@ -73,6 +88,7 @@ export function step2Prompt(queries, who = "gemini") {
     "Наши данные: " + OUR_DATA + ".",
     "Запросы:\n" + queries.map((q, i) => (i + 1) + ". [" + q.zone + "] " + q.query + (q.why ? " — " + q.why : "")).join("\n"),
     "Не предлагать имена из этого списка (фамилия и год рождения; тёзку с другим годом можно):\n" + KNOWN_NAMES,
+    "Не предлагать близнецов — меры из семей, которые у нас уже есть: " + TWIN_FAMILIES.join("; ") + ".",
     "Не предлагать: военные и медицинские темы и работы, выросшие из военных задач; прогнозы и торговые сигналы; слова «первый» и «уникальный»; правило из поздней критики, а не из собственной работы; живых людей.",
     "Сделай по каждому запросу отдельный поиск. Цель — 8–15 новых имён; если честно нашлось меньше, верни сколько есть.\nВерни до 15 строк строго в формате, без вступления:\nИмя Фамилия | годы жизни | зона | правило для агента ≤ 20 слов | подлинное название работы, год | число: что мерить из наших данных и как часто | ссылка на источник даты смерти",
     "После списка одна строка: в каких датах ты не уверена.",

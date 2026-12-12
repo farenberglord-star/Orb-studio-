@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { weakZones, isKnown, step1Prompt, step2Prompt, step3Prompt, ZONE_TEXT, relayRun } from "../src/scout-relay.js";
+import { TWIN_FAMILIES, weakZones, isKnown, step1Prompt, step2Prompt, step3Prompt, ZONE_TEXT, relayRun } from "../src/scout-relay.js";
 
 test("scout relay: weak zones are real zones, known names are recognised", () => {
   const z = weakZones(4);
@@ -30,4 +30,10 @@ test("scout relay: Cyrillic names still match the Latin known list", () => {
   assert.equal(isKnown("Уолтер Липпман", "1889–1974"), true);
   assert.equal(isKnown("Курт Левин", "1890–1947"), true);
   assert.equal(isKnown("Иван Неизвестный", "1901–1976"), false);
+});
+
+test("scout: планировщику и поисковику даны семьи-близнецы (13.12.2026)", () => {
+  assert.match(step1Prompt(weakZones(2)).user, /Jaccard/);
+  assert.match(step2Prompt([{ zone: "stale_data", query: "q", why: "x" }]).user, /Bhattacharyya/);
+  assert.ok(TWIN_FAMILIES.length >= 4);
 });

@@ -46,8 +46,10 @@ export function classify(status, ctype, head) {
 async function checkEndpoint(u) {
   try {
     const r = await fetch(u, { redirect: "follow", signal: AbortSignal.timeout(8000), headers: { "user-agent": "OrbStudioDiscovery/1.0 (+https://orbstudio.org)", accept: "application/json, application/xml, text/csv, */*" } });
-    let head = ""; try { const reader = r.body && r.body.getReader(); if (reader) { const { value } = await reader.read(); head = new TextDecoder().decode((value || new Uint8Array()).slice(0, 400)); reader.cancel().catch(() => {}); } } catch {}
-    return { url: u, status: r.status, content_type: r.headers.get("content-type") || "", verdict: classify(r.status, r.headers.get("content-type"), head) };
+    let head = ""; try { const reader = r.body && r.body.getReader(); if (reader) { const { value } = await reader.read(); head = new TextDecoder().decode((value || new Uint8Array()).slice(0, 1500)); reader.cancel().catch(() => {}); } } catch {}
+    const verdict = classify(r.status, r.headers.get("content-type"), head);
+    // образец ответа (с 13.12.2026): Клод строит датчик по нему, потому что из его песочницы многие хосты закрыты прокси
+    return { url: u, status: r.status, content_type: r.headers.get("content-type") || "", verdict, ...(verdict === "data" ? { sample: head.slice(0, 1200) } : {}) };
   } catch (e) { return { url: u, status: 0, content_type: "", verdict: "unreachable", error: String(e?.message || e).slice(0, 80) }; }
 }
 
@@ -63,26 +65,27 @@ const LINE_FORMAT = [
 export function siteSummary(radars, extra = "") {
   return "Orb Studio (orbstudio.org): a dashboard for humans and AI agents. Radars: " + radars.join("; ") + ". Sections: sensors (/sensors, open data feeds with a freshness map), news passport, AI Round Table, two-seat studio with Grok, radio, Agent Court, crystal library of scientists' rules, MCP server (/mcp) and /orb7 agent hub. Languages ru/de/en, Hamburg/Germany focus plus world picture. " + extra;
 }
-export function step1Prompt(summary, seenSample, who = "deepseek") {
+export function step1Prompt(summary, seenSample, who = "deepseek", seenIdeas = []) {
   return {
     system: "You are " + NAMES[who] + ", planner of the Orb Studio discovery relay. Answer with JSON only.",
     user: JSON.stringify({
-      task: "Write 10-12 fresh search angles for the two scouts of this run: (a) blind spots — topics, regions, markets, systemic risks missing from the radars; (b) open, free APIs, live data feeds and primary sources that would fill them; (c) new AI agents or agent-facing tools worth building. Avoid the hosts already in use or reviewed.",
-      site: summary, already_seen_hosts_sample: seenSample,
+      task: "Write 10-12 fresh search angles for the two scouts of this run: (a) blind spots — topics, regions, markets, systemic risks missing from the radars; (b) open, free APIs, live data feeds and primary sources that would fill them; (c) new AI agents or agent-facing tools worth building. Avoid the hosts already in use or reviewed. Do NOT repeat any blind spot or agent idea from already_reported_ideas: pick different topics, regions and sectors.",
+      site: summary, already_seen_hosts_sample: seenSample, already_reported_ideas: seenIdeas,
       answer_format: { angles: [{ type: "blind_spot | source | agent", query: "search query, English", why: "<= 15 words" }] },
     }),
   };
 }
-export function step2Prompt(summary, angles, seenSample, who) {
+export function step2Prompt(summary, angles, seenSample, who, doneIdeas = []) {
   const tool = who === "gemini" ? "Google search" : "your web search tool";
   const system = "You are " + NAMES[who] + ", scout of the Orb Studio discovery relay. SEARCH FIRST: use " + tool + " for every angle before answering (about 8-12 searches in total, no more), and only report what the search results show. Prefer official primary sources (statistics offices, agencies, open-data portals, exchanges, scientific services). Give only endpoint URLs you actually found; they will be tested.";
   const user = [
     "Site: " + summary,
     "Angles from the planner:\n" + angles.map((a, i) => (i + 1) + ". [" + a.type + "] " + a.query + (a.why ? " — " + a.why : "")).join("\n"),
     "Already in use or reviewed (do not propose these hosts): " + seenSample.join(", "),
+    doneIdeas.length ? "Blind spots and agent ideas already reported in earlier runs (do not repeat them, find different ones): " + doneIdeas.join("; ") : "",
     "Exclude: paid-only APIs, aggregators that only repackage others, military and medical targeting topics, trading signals.",
     LINE_FORMAT,
-  ].join("\n\n");
+  ].filter(Boolean).join("\n\n");
   return { system, user };
 }
 export function step4Prompt(summary, finds, checks, who = "deepseek") {
@@ -126,6 +129,10 @@ async function seenHosts(env) {
   const rows = await env.DB.prepare("SELECT key FROM discovery_seen WHERE kind='host'").all().catch(() => ({ results: [] }));
   return new Set([...SEED_HOSTS, ...(rows.results || []).map((r) => r.key)]);
 }
+export async function seenIdeas(env, n = 60) {
+  const rows = await env.DB.prepare("SELECT key FROM discovery_seen WHERE kind='idea' ORDER BY ts DESC LIMIT ?").bind(n).all().catch(() => ({ results: [] }));
+  return (rows.results || []).map((r) => r.key);
+}
 export function seenSampleOf(set, n = 120) { return [...set].sort().slice(0, n); }
 
 function view(run) {
@@ -160,14 +167,15 @@ export async function discoveryRun(env, radars = [], now = Date.now(), force = f
     const seen = await seenHosts(env); const sample = seenSampleOf(seen);
     const roles = run.data.roles || { planner: "deepseek", searchers: ["gemini", "grok"], reviewer: "deepseek" };
     if (run.step === 0) {
-      const who = pick(env, roles.planner); const p = step1Prompt(summary, sample, who); const r = await callJSON(env, who, p.system, p.user, 1500);
+      const who = pick(env, roles.planner); const ideas = await seenIdeas(env); const p = step1Prompt(summary, sample, who, ideas); const r = await callJSON(env, who, p.system, p.user, 1500);
       run.data.angles = (r.data.angles || []).filter((a) => a && a.query).slice(0, 12).map((a) => ({ type: String(a.type || "source"), query: String(a.query).slice(0, 200), why: String(a.why || "").slice(0, 160) }));
       if (!run.data.angles.length) throw new Error(who + " returned no angles");
       run.data.planner_used = r.who || who;
       run.data.tokens += r.tokens; run.step = 1;
     } else if (run.step === 1) {
       const scouts = [...new Set(roles.searchers.map((w) => pick(env, w, SEARCHERS)).filter(Boolean))];
-      const res = await Promise.allSettled(scouts.map((w) => { const p = step2Prompt(summary, run.data.angles, sample, w); return callText(env, w, p.system, p.user, 2500); }));
+      const ideas2 = await seenIdeas(env);
+      const res = await Promise.allSettled(scouts.map((w) => { const p = step2Prompt(summary, run.data.angles, sample, w, ideas2); return callText(env, w, p.system, p.user, 2500); }));
       run.data.finds = []; run.data.find_errors = [];
       res.forEach((x, i) => { if (x.status === "fulfilled") { run.data.finds.push({ by: x.value.who || scouts[i], fallback_from: x.value.fallback_from || null, model: x.value.model, web_search: !!x.value.web_search, searches: x.value.searches ?? null, search_error: x.value.search_error || null, grounding_hits: x.value.grounding_hits || 0, text: x.value.text.slice(0, 12000) }); run.data.tokens += x.value.tokens || 0; } else run.data.find_errors.push(scouts[i] + ": " + String(x.reason?.message || x.reason).slice(0, 300)); });
       if (!run.data.finds.length) throw new Error(run.data.find_errors.join(" / "));
@@ -196,7 +204,7 @@ export async function discoveryRun(env, radars = [], now = Date.now(), force = f
       // в исключения — все оценённые хосты и идеи
       const stmts = [];
       for (const c of run.data.checks || []) { const h = hostOf(c.url); if (h) stmts.push(env.DB.prepare("INSERT OR IGNORE INTO discovery_seen (key, kind, ts, verdict) VALUES (?, 'host', ?, ?)").bind(h, now, c.verdict)); }
-      for (const x of [...report.blind_spots.map((b) => b.gap), ...report.agents.map((g) => g.role)]) if (x) stmts.push(env.DB.prepare("INSERT OR IGNORE INTO discovery_seen (key, kind, ts, verdict) VALUES (?, 'idea', ?, 'reported')").bind(String(x).slice(0, 200).toLowerCase(), now));
+      for (const x of [...(run.data.parsed?.blind || []).map((b) => b.gap), ...(run.data.parsed?.agents || []).map((g) => g.role), ...report.blind_spots.map((b) => b.gap), ...report.agents.map((g) => g.role)]) if (x) stmts.push(env.DB.prepare("INSERT OR IGNORE INTO discovery_seen (key, kind, ts, verdict) VALUES (?, 'idea', ?, 'reported')").bind(String(x).slice(0, 200).toLowerCase(), now));
       if (stmts.length) await env.DB.batch(stmts);
       run.step = 4; run.status = "done";
     }
