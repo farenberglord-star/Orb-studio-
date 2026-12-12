@@ -47,6 +47,8 @@ export const CATALOG = [
     name: { ru: "Экстренное картирование ЕС (Copernicus)", de: "EU-Notfallkartierung (Copernicus)", en: "EU emergency mapping (Copernicus)" }, get: (d) => d && d.ok !== false && d.newest_activation },
   { id: "icu_capacity", src: "icu", endpoint: "/api/v1/icu-capacity", expect_h: 2 * 24, kind: "measure", source: "Robert Koch-Institut, DIVI-Intensivregister",
     name: { ru: "Загрузка реанимаций по землям", de: "Intensivbetten-Auslastung nach Ländern", en: "Intensive-care load by German state" }, get: (d) => d && d.ok !== false && d.data_day },
+  { id: "grid_flows", src: "gridflows", endpoint: "/api/v1/grid-flows", expect_h: 6, kind: "measure", source: "ENTSO-E Transparency Platform",
+    name: { ru: "Перетоки электричества через границы ФРГ", de: "Stromflüsse über Deutschlands Grenzen", en: "Electricity flows across Germany's borders" }, get: (d) => d && d.ok !== false && d.borders && d.borders.find((b) => b.latest_at) && d.borders.find((b) => b.latest_at).latest_at },
   { id: "court_decisions", src: "courts", endpoint: "/api/v1/rulings", expect_h: 7 * 24, kind: "event", source: "Rechtsinformationsportal des Bundes, Court of Justice of the EU",
     name: { ru: "Решения судов ФРГ и Суда ЕС", de: "Gerichtsentscheidungen (Bund, EuGH)", en: "Court decisions (German federal courts, EU Court)" }, get: (d) => d && d.ok !== false && d.germany_federal_courts && d.germany_federal_courts.newest_decision_date },
   { id: "cyber_advisories", src: "cyber", endpoint: "/api/v1/cyber-advisories", expect_h: 3 * 24, kind: "event", source: "CERT-EU, BSI CERT-Bund, NIST NVD",
