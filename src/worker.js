@@ -3153,7 +3153,8 @@ async function chokepointsRefresh(env, force = false) {
   const old = await sharedGet(env, CP_KEY, 1e13);
   // обычно раз в 7 дней; если данные в сводке старше 10 дней (файл HDX выходит с опозданием), пробуем раз в сутки, пока не придёт свежий
   const dataAge = old && old.data_through ? Date.now() - Date.parse(old.data_through + "T23:59:59Z") : Infinity, every = dataAge > CP_RETRY_AFTER_MS ? 864e5 : CP_EVERY_MS;
-  if (!force && old && Date.now() - old.fetched_ms < (old.feed === "arcgis" ? 864e5 : every)) return old;
+  // с 12.12.2026 раз в сутки: сводка без пометки feed (старая, из HDX) тоже обновляется, чтобы перейти на ежедневный ArcGIS
+  if (!force && old && old.feed && Date.now() - old.fetched_ms < (old.feed === "arcgis" ? 864e5 : Math.min(every, 864e5))) return old;
   // ежедневный путь: PortWatch ArcGIS FeatureServer (с 12.12.2026); если не ответил — недельный файл HDX, как раньше
   try {
     const pages = [];
@@ -11149,7 +11150,7 @@ export default {
     ctx.waitUntil(saveSensorsDigest(env, ctx));
     ctx.waitUntil(indexNowDaily(env).catch(() => null)); // IndexNow: раз в день вместе с ежедневными задачами
     ctx.waitUntil(safeworldNoiseRefresh(env).catch(() => null)); // раз в неделю: внутри проверка возраста копии
-    ctx.waitUntil(chokepointsRefresh(env).catch((e) => sharedPut(env, CP_KEY + ":err", { at: new Date().toISOString(), why: String(e && e.message || e).slice(0, 120) }).catch(() => null))); // узкие места: раз в 7 дней, при старых данных — раз в сутки; ошибка видна в last_refresh_error
+    ctx.waitUntil(chokepointsRefresh(env).catch((e) => sharedPut(env, CP_KEY + ":err", { at: new Date().toISOString(), why: String(e && e.message || e).slice(0, 120) }).catch(() => null))); // узкие места: раз в сутки из ArcGIS PortWatch (запасной путь HDX); ошибка видна в last_refresh_error
     ctx.waitUntil(violinDaily(env, ctx).catch(() => null));
     ctx.waitUntil(interviewDaily(env).catch(() => null)); // проверка интервью: у прогнозов наступил срок → события
     ctx.waitUntil(waysOutCompute(env, ctx).catch(() => null));
