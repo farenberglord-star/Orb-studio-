@@ -50,3 +50,16 @@ test("second floor: duo segments get an observation, the lines stay unchanged", 
   assert.equal(s.second_floor.guest.verdict, "endorse");
   assert.ok(Array.isArray(s.second_floor.temptations));
 });
+
+test("second floor: round table topics get an observation per guest, the helper field is not kept", async () => {
+  const { rtAssemble, sfPass } = await import("../src/roundtable.js");
+  const topic = { i: 0, headline: promise.what, recap: "r", question: "q", sf: sfPass(promise) };
+  const ans = { gemini: { list: [{ i: 0, text: "Breaking: tariffs will definitely crush Europe in a brutal price war!!" }], model: "g" }, grok: { status: "off" }, deepseek: { list: [{ i: 0, text: "Trump says tariffs could hurt exporters; it is not yet clear how Beijing answers." }], model: "d" } };
+  const d = rtAssemble([topic], "intro", ans, null, { claude: "c" });
+  const t = d.topics[0];
+  assert.equal(t.sf, undefined);
+  assert.equal(t.second_floor.gemini.verdict, "rewrite");
+  assert.equal(t.second_floor.deepseek.verdict, "endorse");
+  assert.equal(t.second_floor.grok, undefined);
+  assert.ok(t.answers.gemini.text.startsWith("Breaking"), "answers stay as they were");
+});

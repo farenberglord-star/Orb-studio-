@@ -5,6 +5,7 @@
 // Ключи — только секреты воркера: ANTHROPIC_API_KEY, GEMINI_API_KEY, XAI_API_KEY, DEEPSEEK_API_KEY (в код не пишутся).
 
 import { newsPassport } from "./passport.js";
+import { secondFloor } from "./second-floor.js"; // «второй этаж» (Франкфурт): наблюдение, ответы гостей не меняет
 import { stateTag } from "./statemedia.js";
 export const RT_LANGS = ["en", "de", "ru"]; // три языка сайта; румынский и турецкий сняты 21.11.2026
 export const RT_TR = ["de", "ru"]; // перевод и голос круглого стола: немецкий и русский, английский — оригинал (русский возвращён 23.11.2026)
@@ -47,6 +48,8 @@ export function cleanSpeech(t, max = 700) {
   return s;
 }
 
+// Для «второго этажа» — нужные ему поля паспорта; гостям и модератору не отправляются
+export const sfPass = (p) => ({ what: p.what, speech_act: p.speech_act, voices: p.voices, age_hours: p.age_hours, confidence: p.confidence, rumour_risk: p.rumour_risk, fired: p.fired });
 // Кандидаты: верхние заголовки всех радаров, по весу; тренды помечены
 export function rtCandidates(radars, terms, trendMatch, recentHeads = []) {
   const seen = new Set(), out = [];
@@ -56,7 +59,7 @@ export function rtCandidates(radars, terms, trendMatch, recentHeads = []) {
     const h = f && f[1]; if (!h || seen.has(norm(h)) || recent.has(norm(h))) continue; seen.add(norm(h));
     const c = { radar: r.id, radarTitle: r.title, headline: String(h).slice(0, 220), source: f[2] || "", time: f[0] || "", link: f[4] || "", weight: +f[3] || 0 };
     { const j = r.feed.indexOf(f), p = newsPassport({ headline: h, confirm: r.verify && Number.isFinite(r.verify[j]) ? r.verify[j] : null, published_at: Number.isFinite(f[5]) && f[5] > 0 ? new Date(f[5]).toISOString() : null, ...stateTag(f[2], f[4]) });
-      c.passport = { status: p.status, outlets: p.voices, age_hours: p.age_hours, confidence: p.confidence, say: p.say }; } // паспорт новости — тот же, что у студии
+      c.passport = { status: p.status, outlets: p.voices, age_hours: p.age_hours, confidence: p.confidence, say: p.say }; c.sf = sfPass(p); } // паспорт новости — тот же, что у студии
     const m = terms && terms.length && trendMatch ? trendMatch(h, terms) : []; if (m.length) c.trending = m.slice(0, 3);
     out.push(c);
   }
@@ -218,7 +221,7 @@ export function rtTopics(cands, plan) {
   for (const p of (plan.topics || [])) {
     if (topics.length >= RT_TOPICS) break;
     const c = cands.find((x) => x.i === +p.i); if (!c || topics.some((t) => t.headline === c.headline)) continue;
-    topics.push({ i: topics.length, headline: c.headline, source: c.source, link: c.link, radar: c.radar, trending: c.trending || undefined, ...(c.passport ? { passport: c.passport } : {}), recap: cleanSpeech(p.recap, 500), question: cleanSpeech(p.question, 300) });
+    topics.push({ i: topics.length, headline: c.headline, source: c.source, link: c.link, radar: c.radar, trending: c.trending || undefined, ...(c.passport ? { passport: c.passport } : {}), ...(c.sf ? { sf: c.sf } : {}), recap: cleanSpeech(p.recap, 500), question: cleanSpeech(p.question, 300) });
   }
   return topics;
 }
@@ -239,6 +242,9 @@ export function rtAssemble(topics0, intro, answers, close, models) {
     for (const x of close.thanks || []) { const t = topics.find((y) => y.i === +x.i); if (t) t.thanks = cleanSpeech(x.text, 300); }
     for (const w of close.withhold || []) { const t = topics.find((y) => y.i === +w.i); if (t && t.answers[w.guest] && t.answers[w.guest].status === "ok") t.answers[w.guest] = { status: "withheld", reason: cleanSpeech(w.reason, 160) }; }
   }
+  // «второй этаж»: где у гостя первый порыв взял верх над волями Orb Studio — только наблюдение
+  for (const t of topics) { if (t.sf) { const o = {}; for (const g of RT_GUESTS) { const a = t.answers[g]; if (a && a.status === "ok") { const r = secondFloor(a.text, t.sf); if (!r.error) o[g] = { verdict: r.verdict, impulses: r.impulses.map((m) => m.id) }; } }
+    if (Object.keys(o).length) t.second_floor = o; } delete t.sf; }
   return { status: "ok", show: "AI Round Table", generated_at: new Date().toISOString(),
     cast: Object.entries(RT_CAST).map(([id, c]) => ({ id, name: c.name, maker: c.maker, role: c.role, model: id === "claude" ? models.claude : (answers[id] && answers[id].model) || null, connected: !(answers[id] && answers[id].status === "off") })),
     intro: cleanSpeech(intro, 500), topics, closing: close ? cleanSpeech(close.closing, 600) : "" };

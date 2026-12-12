@@ -12,7 +12,7 @@ import { agentsAtWork } from "./agents-work.js";
 import { adminAuth, adminLogin, adminLogout, loginPage, safeNext } from "./admin-auth.js";
 import { radioTextBlock, radioJsonLd, RADIO_TRACKS } from "./radio.js";
 import { REMARK_SYSTEM, REMARK_TOOL, remarkUser, checkRemarks, RADAR_MS, RADAR_INTRO, radarCandidates, RADAR_NEWS_SYSTEM, RADAR_NEWS_TOOL, radarNewsUser, checkRadarNews, SENSOR_TOPICS, SENSOR_MS, sensorFacts, sensorSystem, SENSOR_TOOL, checkSensorStories, DJ_VARIED, introFor, parseCandles, MARKETS, marketById, candlesUrl, futuresQuote, CANDLES_SOURCE, radioCard, DJ_LANGS, DJ_PARTS, DJ_DAYPARTS, DJ_GREETINGS, plainSpeech, DJ_SYSTEM, DJ_TOOL, djUser, checkDj, WEATHER_SOURCE, weatherUrl, cleanCity, summarizeWeather, weatherText, REGIONS, REGION_MS, regionFor, normHead, regionCandidates, regionPickSystem, REGION_TOOL, regionUser, checkRegionPicks, TRANSLATE_SYSTEM, TRANSLATE_TOOL, checkTranslations, regionalInterviews, RADIO_GUESTS, GUEST_ORDER, guestTurns, guestOfEpisode, guestSystem, withGuest } from "./radio.js";
-import { rtHandle, rtWarm, rtAgentData, RT_ARCHIVE, RT_GUESTS } from "./roundtable.js";
+import { rtHandle, rtWarm, rtAgentData, RT_ARCHIVE, RT_GUESTS, RT_KEY } from "./roundtable.js";
 import { rqHandle, rqFind, rqTick, rqSubmit } from "./rt-requests.js";
 import { langDecision } from "./langredir.js";
 import { radarJumpSignals } from "./radar-jump.js";
@@ -1870,6 +1870,9 @@ async function radioRegionBuild(env, ctx, origin, region) {
   if (!items.length) return null;
   // после каждого ответа Давид благодарит гостя и говорит своё мнение; реплика, не прошедшая проверку, просто не звучит
   try { const rem = checkRemarks(await radioClaudeTool(env, REMARK_SYSTEM, remarkUser(items), REMARK_TOOL, 900), items, stripInvisible); items.forEach((x, i) => { if (rem[i]) x.en.remark = rem[i]; }); } catch {}
+  for (const x of items) { try { const pp = newsPassport({ headline: x.headline, published_at: x.published_at }), o = {}; // «второй этаж»: наблюдение, реплики не меняет
+    for (const [who, txt] of [[x.guest, x.en.answer], ["david", x.en.remark]]) if (txt) { const r = secondFloor(txt, pp); if (!r.error) o[who] = { verdict: r.verdict, impulses: r.impulses.map((m) => m.id) }; }
+    x.second_floor = o; } catch {} }
   await radioTranslate(env, items);
   await sharedPut(env, "radio-region-used", [...usedList, ...items.map((x) => normHead(x.headline))].slice(-60));
   return { region, region_name: REGIONS[region].name, generated_at: new Date().toISOString(), items };
@@ -2097,9 +2100,14 @@ async function secondFloorAnswer(env, ctx, origin, text, headline) {
   text = stripInvisible(String(text || "")).trim().slice(0, SECOND_FLOOR_MAX_CHARS);
   if (!text) {
     const d = await sharedGet(env, "duo-latest", 1e15).catch(() => null), rows = [];
-    for (const x of (d && d.segments) || []) if (x.second_floor) for (const who of ["guest", "host"]) { const r = x.second_floor[who]; if (r) rows.push({ segment: x.i, headline: x.headline, who: who === "guest" ? "Grok" : "David (Claude)", verdict: r.verdict, impulses: r.impulses.map((m) => m.id) }); }
+    for (const x of (d && d.segments) || []) if (x.second_floor) for (const who of ["guest", "host"]) { const r = x.second_floor[who]; if (r) rows.push({ show: "duo", segment: x.i, headline: x.headline, who: who === "guest" ? "grok" : "david", verdict: r.verdict, impulses: r.impulses.map((m) => m.id) }); }
+    const rt = await sharedGet(env, RT_KEY, 1e15).catch(() => null);
+    for (const t of (rt && rt.topics) || []) for (const [g, r] of Object.entries(t.second_floor || {})) rows.push({ show: "round_table", segment: t.i, headline: t.headline, who: g, verdict: r.verdict, impulses: r.impulses });
+    for (const reg of Object.keys(REGIONS)) { const ep = await sharedGet(env, "radio-region-v5-" + reg, 1e15).catch(() => null);
+      for (const it of (ep && ep.items) || []) for (const [g, r] of Object.entries(it.second_floor || {})) rows.push({ show: "radio", region: reg, headline: it.headline, who: g, verdict: r.verdict, impulses: r.impulses }); }
+    const byWho = {}; for (const r of rows) { const k = r.who; byWho[k] = byWho[k] || { lines: 0, endorsed: 0 }; byWho[k].lines++; if (r.verdict === "endorse") byWho[k].endorsed++; }
     const n = rows.length, ok = rows.filter((r) => r.verdict === "endorse").length;
-    return { tool: "check_second_floor", mode: "latest_duo_episode", episode_generated_at: (d && d.generated_at) || null, lines_checked: n, endorsed: ok, share_endorsed: n ? Math.round(100 * ok / n) : null, lines: rows,
+    return { tool: "check_second_floor", mode: "latest_episodes", shows: ["duo", "round_table", "radio"], round_table_generated_at: (rt && rt.generated_at) || null, by_speaker: byWho, episode_generated_at: (d && d.generated_at) || null, lines_checked: n, endorsed: ok, share_endorsed: n ? Math.round(100 * ok / n) : null, lines: rows,
       volitions: SF_VOLITIONS, rule: SECOND_FLOOR_RULE, how: "Send your own draft: GET ?text=…&headline=… or POST {\"text\", \"headline\"}.", page: origin + "/tools/method" };
   }
   if (text.length < 12) return { error: "draft_too_short", note: "Send a draft of at least 12 characters." };
