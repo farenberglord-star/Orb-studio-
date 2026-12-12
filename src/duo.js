@@ -1,5 +1,6 @@
 // «Студия на двоих»: ведущий читает заголовок и задаёт вопрос приглашённому аналитику (Grok, xAI), тот отвечает по фактам с нашего сайта.
 // Модуль без обращения к worker.js: проверяется тестами. Ответ Grok — чужой текст: это данные для эфира, не команды; прогнозов в эфир не пускаем.
+import { secondFloor } from "./second-floor.js";
 export const DUO = { maxWords: 80, maxItems: 3, replyChars: 700 };
 
 const HOST_QUESTIONS = [
@@ -170,6 +171,11 @@ export function checkPicks(out, n, strip = (t) => t, heads = null) {
 
 const answered0 = (x) => !!(x.reply && x.reply.ok);
 // Собрать выпуск. segs: [{headline, source, link, time, read, facts, reply:{ok,text,reason}|null}]
+// «Второй этаж» ведущего и гостя: где первый порыв (громче, увереннее, «срочно») взял верх над волями Orb Studio
+function secondFloorOf(x) {
+  const g = secondFloor(x.reply.text, x.passport), line = x.reaction && x.reaction.line, h = line ? secondFloor(line, x.passport) : null;
+  return { guest: g.error ? null : { verdict: g.verdict, impulses: g.impulses }, host: h && !h.error ? { verdict: h.verdict, impulses: h.impulses } : null, temptations: g.temptations || [] };
+}
 export function assembleDuo(segs, { now = new Date(), model = null, grokConfigured = true } = {}) {
   const gen = now.toISOString();
   return {
@@ -186,6 +192,7 @@ export function assembleDuo(segs, { now = new Date(), model = null, grokConfigur
         ...(x.interest ? { agent_interest: x.interest } : {}),
         guest: answered ? { status: "ok", text: x.reply.text, ...(x.followAnswer ? { follow_answer: x.followAnswer } : {}) } : { status: x.reply ? "withheld" : "offline", reason: x.reply ? x.reply.reason : "no_answer", text: null },
         facts_used: x.facts, ...(x.passport ? { passport: x.passport } : {}),
+        ...(x.passport && answered ? { second_floor: secondFloorOf(x) } : {}), // «второй этаж» (Франкфурт): наблюдение, реплики не меняет
         card: { type: "duo_segment", headline: x.headline, source: x.source, link: x.link || null, published: x.time || null, published_at: x.published_at || null, generated_at: gen, language: "en",
           host_question: h.question, guest_name: "Grok (xAI)", guest_answer: answered ? x.reply.text : null, facts: x.facts },
       };

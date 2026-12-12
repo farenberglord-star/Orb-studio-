@@ -35,6 +35,7 @@
     }
   ],
   "endpoints": {
+    "second_floor": "https://orbstudio.org/api/v1/second-floor?text={draft}&headline={headline}",
     "news_with_passport": "https://orbstudio.org/api/v1/news?topic={topic}",
     "news_url_passport": "https://orbstudio.org/api/v1/passport?url={article_url}",
     "news_url_passport_post": "POST https://orbstudio.org/api/v1/passport with JSON {\"url\": \"https://…\", \"lang\": \"ru|de|en\"}",

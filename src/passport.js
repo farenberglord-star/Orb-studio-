@@ -8,6 +8,7 @@ import { searleHeadline } from "./searle.js";
 import { frankfurtHeadline } from "./frankfurt.js";
 import { regionsOf } from "./lyberg.js";
 import { cyberCheck } from "./cyber-advisories.js";
+import { temptationsOf } from "./second-floor.js"; // «второй этаж» (Франкфурт 1971): что потянет сказать ведущего; уверенность не меняет
 // Снимок «Киберпредупреждений» (CERT-EU, BSI CERT-Bund): воркер обновляет его при каждом чтении датчика; нет снимка — строки нет.
 let CYBER_SNAP = null;
 export function setCyberSnapshot(d) { if (d && d.ok !== false && Array.isArray(d.sources)) CYBER_SNAP = d; }
@@ -96,7 +97,7 @@ export function newsPassport(it, now = Date.now()) {
   // официальный бюллетень по кибертеме: строка для ведущих, уверенность не меняет
   const cy = cyberCheck(headline, it && it.cyber !== undefined ? it.cyber : CYBER_SNAP), offRec = cy ? { topic: cy.topic, status: cy.status, matches: cy.matches } : null;
   if (cy && cy.say && cy.status !== "no_signal" && cy.status !== "out_of_scope") say.push(cy.say);
-  return {
+  const out = {
     what: headline, status, voices, age_hours: age == null ? null : Math.round(age * 10) / 10,
     checkability: chk.class, speech_act: act.act, state_media: (it && it.state_media) || null,
     amplified: amp && amp.outlets_peak >= 3 && amp.outlets_peak >= 2 * Math.max(1, amp.outlets_first) ? { from: amp.outlets_first, to: amp.outlets_peak } : null,
@@ -106,6 +107,8 @@ export function newsPassport(it, now = Date.now()) {
     chain: evidenceChain({ act: act.act, voices, age, check: chk.class, first: (amp && amp.first_source) || null, quoted: QUOTED.test(headline), metaphor: !!meta, tone: !!(tone && tone.loaded) }),
     steps: ["freshness (Mikrin, Cox)", "independent voices (check_headline)", "speech act (Searle)", "checkability (Frankfurt)", "state media (Lyberg)", "retellings vs first source (Kasperson, Zajonc)", "extraordinary claims need stronger evidence (Hume, Laplace)", "quotes out of context (Derrida, Schleiermacher)", "found documents: date, wording, origin (Valla, Dobrovsky, Chasles)", "first source, not the count of retellings (Schleicher)", "metaphor is not the fact (Max Müller)", "loaded words: evaluation, potency, activity (Osgood, Elias)", "grave + few outlets + unclear = rumour risk (Allport, Cantril)", "do not amplify, say where facts stop (Kasperson, Lindley)"],
   };
+  out.second_floor = { temptations: temptationsOf(out), check: "https://orbstudio.org/api/v1/second-floor" }; // наблюдение, уверенность не меняет
+  return out;
 }
 // «Цепочка от увиденного до сказанного» — мостик Библиотеки кристаллов: Уигмор (схемы доказательств, 1913) + Джером Фрэнк
 // («Суды под судом», 1949: факт держится на восприятии, памяти и пересказе) + Бернгейм + Отле. Звенья паспорта в порядке
