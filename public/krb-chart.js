@@ -13,6 +13,20 @@
   });
   C[16].h = 3.6; C[10].h = 3.3; C[13].l = 1.2;
   var LIVE = false, svgs = [];
+  var still = false; try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  // Проекция и движение (13.12.2026, просьба владельца): график наклонён в перспективе и медленно «дышит»,
+  // по свечам проходит световая полоса, последняя свеча мерцает. Только transform/opacity — размер баннера не меняется.
+  if (!still && !document.getElementById('krb-chart-css')) {
+    var st = document.createElement('style'); st.id = 'krb-chart-css';
+    st.textContent = '@keyframes krbTilt{0%{transform:perspective(800px) rotateY(-20deg) rotateX(6deg) translateX(0)}100%{transform:perspective(800px) rotateY(-8deg) rotateX(2deg) translateX(-2%)}}' +
+      '@keyframes krbGrow{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}' +
+      '@keyframes krbPulse{0%,100%{opacity:.35}50%{opacity:1}}' +
+      'svg.krb-chart{transform-origin:85% 50%;animation:krbTilt 14s ease-in-out infinite alternate;will-change:transform}' +
+      'svg.krb-chart .c{transform-box:fill-box;transform-origin:50% 100%;animation:krbGrow .7s ease-out both}' +
+      'svg.krb-chart .last{animation:krbGrow .7s ease-out both,krbPulse 2.4s ease-in-out 1.5s infinite}' +
+      '@media (prefers-reduced-motion:reduce){svg.krb-chart,svg.krb-chart *{animation:none!important}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
   var lang = (document.documentElement.lang || 'ru').slice(0, 2);
   var CAP = { ru: 'XRP/EUR · по месяцам · Kraken', de: 'XRP/EUR · monatlich · Kraken', en: 'XRP/EUR · monthly · Kraken' }[lang] || 'XRP/EUR · monthly · Kraken';
   try {
@@ -39,14 +53,22 @@
     for (var j = 6; j < n; j += 6) svg.appendChild(el('line', { x1: x0 + j * step, x2: x0 + j * step, y1: 0, y2: H, stroke: '#b9aeff', 'stroke-opacity': .06 }));
     C.forEach(function (d, i) {
       var cx = x0 + i * step + step / 2, col = d.c >= d.o ? '#4fd8a4' : '#ff5d7a';
-      svg.appendChild(el('line', { x1: cx, x2: cx, y1: y(d.h), y2: y(d.l), stroke: col, 'stroke-opacity': .38, 'stroke-width': 1.2 }));
+      var g = el('g', { 'class': i === n - 1 ? 'c last' : 'c' });
+      g.style.animationDelay = (i * 0.04) + 's';
+      g.appendChild(el('line', { x1: cx, x2: cx, y1: y(d.h), y2: y(d.l), stroke: col, 'stroke-opacity': .38, 'stroke-width': 1.2 }));
       var a = y(Math.max(d.o, d.c)), b = y(Math.min(d.o, d.c));
-      svg.appendChild(el('rect', { x: cx - bw / 2, y: a, width: bw, height: Math.max(1.5, b - a), fill: col, 'fill-opacity': .38, rx: 1 }));
+      g.appendChild(el('rect', { x: cx - bw / 2, y: a, width: bw, height: Math.max(1.5, b - a), fill: col, 'fill-opacity': .38, rx: 1 }));
+      svg.appendChild(g);
     });
-    if (LIVE) {
-      var cap = el('text', { x: W - 12, y: H - 8, 'text-anchor': 'end', fill: '#b9aeff', 'fill-opacity': .55, 'font-size': 10, 'font-family': 'JetBrains Mono,ui-monospace,monospace' });
-      cap.textContent = CAP; svg.appendChild(cap);
+    if (!still) {
+      var id = 'krbSweep' + Math.random().toString(36).slice(2, 7), defs = el('defs', {});
+      defs.innerHTML = '<linearGradient id="' + id + '"><stop offset="0" stop-color="#b9aeff" stop-opacity="0"/><stop offset=".5" stop-color="#d9d3ff" stop-opacity=".22"/><stop offset="1" stop-color="#b9aeff" stop-opacity="0"/></linearGradient>';
+      svg.appendChild(defs);
+      var sw = el('rect', { x: x0 - 80, y: 0, width: 80, height: H, fill: 'url(#' + id + ')' });
+      var an = el('animate', { attributeName: 'x', from: x0 - 80, to: x1 + 20, dur: '6s', begin: '1.6s', repeatCount: 'indefinite' });
+      sw.appendChild(an); svg.appendChild(sw);
     }
+    if (svg.__cap) svg.__cap.style.display = LIVE ? '' : 'none';
   }
   var ro = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { draw(e.target); }); }) : null;
   function attach(box) {
@@ -56,6 +78,10 @@
     var mask = 'linear-gradient(90deg,transparent 15%,#000 75%)';
     svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:' + mask + ';mask-image:' + mask;
     box.insertBefore(svg, box.firstChild); svgs.push(svg);
+    // Подпись вне наклонного слоя, чтобы не обрезалась; видна только у живых данных.
+    var cap = document.createElement('span'); cap.textContent = CAP; cap.setAttribute('aria-hidden', 'true');
+    cap.style.cssText = 'position:absolute;right:12px;bottom:3px;font:10px/1 "JetBrains Mono",ui-monospace,monospace;color:#b9aeff;opacity:.5;pointer-events:none;display:none';
+    box.appendChild(cap); svg.__cap = cap;
     if (ro) ro.observe(svg); else draw(svg);
   }
   function scan() { var bs = document.querySelectorAll('aside.krb'); for (var i = 0; i < bs.length; i++) attach(bs[i]); }
