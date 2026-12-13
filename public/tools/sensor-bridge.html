@@ -75,5 +75,6 @@ fetch("/api/v1/sensor-bridge").then((r) => r.json()).then((d) => {
 }).catch(() => { document.getElementById("summary").innerHTML = `<p class="dim">Показания сейчас не загрузились. Попробуйте обновить страницу.</p>`; });
 </script>
 <div class="orb-partners" data-from="sensor-bridge"><p class="pstrip"><a href="/go/kraken?from=sensor-bridge" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=sensor-bridge" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
+<script src="/backnav.js" defer></script>
 </body>
 </html>

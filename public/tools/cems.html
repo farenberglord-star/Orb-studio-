@@ -32,7 +32,7 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 <script src="/partners.js" defer></script>
 </head>
 <body><main class="wrap">
-<header><div class="eyebrow"><a href="/" id="home">← Orb Studio</a> · <span data-i="eye">датчик · Copernicus EMS</span></div>
+<header><div class="eyebrow"><span id="home">Orb Studio</span> · <span data-i="eye">датчик · Copernicus EMS</span></div>
 <div class="top"><h1 data-i="h1">Где ЕС картирует бедствия?</h1><div class="lang"><button data-l="ru">RU</button><button data-l="de">DE</button><button data-l="en">EN</button></div></div>
 <p class="lead" data-i="lead">Когда случается крупное бедствие, власти могут попросить у Евросоюза срочные спутниковые карты. Здесь видно, где такие запросы открыты сейчас и сколько их было за неделю и месяц.</p>
 <p><a class="share-x" id="share" target="_blank" rel="noopener">𝕏</a></p></header>
@@ -47,7 +47,7 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 <p class="dim small">Source: Copernicus Emergency Management Service (© European Union), Rapid Mapping — mapping.emergency.copernicus.eu.</p></section>
 <section class="card"><h2 data-i="ag">Для ИИ-агентов</h2><p>JSON: <a href="/api/v1/emergency-mapping">/api/v1/emergency-mapping</a> · MCP: <code>get_emergency_mapping</code></p></section>
 <div class="orb-partners" data-from="cems"><p class="pstrip"><a href="/go/kraken?from=cems" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=cems" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
-<div class="foot"><a href="/" id="home2">← Orb Studio</a><span><span data-i="views">Просмотров</span>: <span id="vc">—</span></span></div>
+<div class="foot"><span id="home2">Orb Studio</span><span><span data-i="views">Просмотров</span>: <span id="vc">—</span></span></div>
 </main>
 <script>
 const T = {
@@ -83,4 +83,5 @@ try { const first = !sessionStorage.getItem("orbCounted_cems"); if (first) sessi
   (first ? fetch("/api/v1/hit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: "cems", lang: L, auto: !!navigator.webdriver }) }) : fetch("/api/v1/stats?page=cems"))
     .then((r) => r.json()).then((s) => { if (s && s.page_total != null) document.getElementById("vc").textContent = s.page_total; }).catch(() => {}); } catch (e) {}
 </script>
+<script src="/backnav.js" defer></script>
 </body></html>

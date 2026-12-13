@@ -155,7 +155,6 @@ def build(code):
 <section class="fx-pass" style="border-color:#1b2145;background:none"><h2 style="color:var(--holo)">{E(t['agents'])}</h2><p class="fx-rules" style="margin:0">{E(t['agents_t'])}</p></section>
 <div class="fx-pb" style="margin-top:16px" aria-label="{E(t['partners'])}"><a class="k" href="/go/kraken?from=fuel" target="_blank" rel="sponsored noopener"><span><b>KRAKEN</b><small>{E(t['kbs'])}</small></span></a><a class="s" href="/go/starlink?from=fuel" target="_blank" rel="sponsored noopener"><span><b>STARLINK</b><small>{E(t['sbs'])}</small></span></a></div>
 <div class="fx-foot"><span>{E(t['src'])} <a href="https://www.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig.de</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <span id="when"></span></span><span>{E(t['vis'])} <b id="vc">—</b></span><a class="fx-share" href="{share}" target="_blank" rel="noopener">{E(t['share'])}</a></div>
-<div class="fx-ban" style="margin-top:14px"><a href="{t['m1u']}">{E(t['m1'])}</a><a href="{t['pre']}/tools">{E(t['m2'])}</a></div>
 </main>
 <script>(function(){{
 var T={js_t},fuel='diesel',D=null;
@@ -194,6 +193,7 @@ fetch('/api/v1/fuel-hamburg',{{headers:{{accept:'application/json'}}}}).then(fun
 try{{var first=!sessionStorage.getItem('orbCounted_fuel');if(first)sessionStorage.setItem('orbCounted_fuel','1');
 (first?fetch('/api/v1/hit',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{page:'fuel',lang:'{t['lang']}',auto:!!navigator.webdriver}})}}):fetch('/api/v1/stats?page=fuel')).then(function(r){{return r.json()}}).then(function(s){{if(s&&s.page_total!=null)$('vc').textContent=s.page_total}}).catch(function(){{}})}}catch(e){{}}
 }})();</script>
+<script src="/backnav.js" defer></script>
 </body>
 </html>
 """

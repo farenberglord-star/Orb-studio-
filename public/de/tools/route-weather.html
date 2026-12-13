@@ -71,5 +71,6 @@ var tx=dk.share===0?T.r_dark_none+' '+dk.sunset+')':dk.share>=1?T.r_dark_all+' '
 var a=c.air,at=el('span',a&&a.status==='ok'&&a.worst_index>=3?'bad':'ok',a&&a.status==='ok'?(a.index_class&&a.index_class[T.l]||('index '+a.worst_index))+' ('+a.worst_index+(a.station?', '+a.station:'')+')':T.r_air_na);res.appendChild(row(T.r_air,at));
 var wr=c.warnings,wt=wr&&wr.status!=='unavailable'?(wr.active_warnings>0?wr.active_warnings+' '+T.r_warn_n+' '+wr.max_level:T.r_warn_none):T.r_air_na;res.appendChild(row(T.r_warn,el('span',wr&&wr.active_warnings>0?'bad':'ok',wt)));
 res.appendChild(el('p','small',T.r_note));res.className='res on'}).catch(function(){busy=false;$('go').disabled=false;msg.textContent=T.err})});})();</script>
+<script src="/backnav.js" defer></script>
 </body>
 </html>

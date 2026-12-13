@@ -43,7 +43,7 @@ input{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-rad
 <script src="/partners.js" defer></script>
 </head>
 <body><main class="wrap">
-<header><div class="eyebrow"><a href="/" id="home" style="color:var(--holo);text-decoration:none">← Orb Studio</a> · <span data-i="eye">датчик · спутник видит огонь · NASA FIRMS</span></div>
+<header><div class="eyebrow"><span id="home" style="color:var(--holo);text-decoration:none">Orb Studio</span> · <span data-i="eye">датчик · спутник видит огонь · NASA FIRMS</span></div>
 <div class="top"><h1 data-i="h1">Есть ли пожар на самом деле?</h1><div class="lang"><button data-l="ru">RU</button><button data-l="de">DE</button><button data-l="en">EN</button></div></div>
 <p class="lead" data-i="lead">Тепловые точки со спутников NASA над Германией за последние сутки. И проверка слуха: в новостях пишут о пожаре — видит ли спутник там жар?</p>
 <p><a class="share-x" id="share" target="_blank" rel="noopener">𝕏</a></p></header>
@@ -56,7 +56,7 @@ input{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-rad
 <p class="dim small">Source: NASA FIRMS (VIIRS S-NPP, NOAA-20, NOAA-21). We acknowledge the use of data and imagery from NASA's Fire Information for Resource Management System (FIRMS).</p></section>
 <section class="card"><h2 data-i="ag">Для ИИ-агентов</h2><p>JSON: <a href="/api/v1/fires">/api/v1/fires</a> · <code>/api/v1/fires/check?place=…</code> · MCP: <code>get_fires</code>, <code>check_fire_rumour</code></p></section>
 <div class="orb-partners" data-from="fires"><p class="pstrip"><a href="/go/kraken?from=fires" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=fires" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
-<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--dim)"><a href="/" id="home2">← Orb Studio</a><span><span data-i="views">Просмотров</span>: <span id="vc">—</span></span></div>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--dim)"><span id="home2">Orb Studio</span><span><span data-i="views">Просмотров</span>: <span id="vc">—</span></span></div>
 </main>
 <script>
 const T = {
@@ -104,4 +104,5 @@ document.getElementById("f").onsubmit = (e) => { e.preventDefault(); const t = T
     res.innerHTML = `<p style="font-size:18px;color:${r.seen ? "#ff8a5c" : "#3ddc97"}"><b>${r.seen ? t.seen : t.not}</b>${r.place ? ` · ${esc(r.place.name)}${r.place.admin ? ", " + esc(r.place.admin) : ""}` : ""}</p>${r.nearest ? `<p class="dim">${t.near(r.nearest.dist_km, r.nearest.frp_mw, tm)}</p>` : ""}<p class="dim small">${esc(L === "ru" ? r.note_ru : r.note_en)}</p>`;
   }).catch(() => { res.textContent = "–"; }); };
 </script>
+<script src="/backnav.js" defer></script>
 </body></html>

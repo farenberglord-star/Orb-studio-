@@ -82,4 +82,5 @@ document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => { L 
 draw();
 fetch("/data/video-checks.json").then((r) => r.json()).then((d) => { D = d; draw(); }).catch(() => { document.getElementById("list").innerHTML = '<p class="dim">—</p>'; });
 </script>
+<script src="/backnav.js" defer></script>
 </body></html>

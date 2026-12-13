@@ -77,6 +77,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{color:var(--dim);fon
 </head>
 <body><main class="wrap">
 ${p.join("\n")}
-</main></body>
+</main><script src="/backnav.js" defer></script></body>
 </html>`;
 }

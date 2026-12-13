@@ -130,6 +130,6 @@ tr.good td{color:var(--up)}tr.good .bar i{background:var(--up);opacity:1}tr.bad 
 <body><main class="wrap">
 <nav class="small"><a href="/de/">Orb Studio</a> › <a href="/de/sensors">Sensoren</a> › Strompreis morgen</nav>
 ${parts.join("\n")}
-</main></body>
+</main><script src="/backnav.js" defer></script></body>
 </html>`;
 }

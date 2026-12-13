@@ -78,6 +78,6 @@ tr.bad td{color:var(--hot)}.dim{color:var(--dim)}.small{font-size:12px}
 </head>
 <body><main class="wrap">
 ${parts.join("\n")}
-</main></body>
+</main><script src="/backnav.js" defer></script></body>
 </html>`;
 }
