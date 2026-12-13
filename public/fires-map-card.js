@@ -1,4 +1,4 @@
-// Тепловая карта NASA FIRMS для главной (превью 13.12.2026): компактная карта Германии с точками жара за сутки + число, статус, пролёт, ссылка на /tools/fires.
+// Тепловая карта NASA FIRMS для главной (13.12.2026, «выкладывай» владельца; заменила маленькую карточку fires-card.js): компактная карта Германии с точками жара за сутки + число, статус, пролёт, ссылка на /tools/fires.
 (() => {
   const box = document.getElementById("firesMapBox"); if (!box) return;
   const L = (document.documentElement.lang || "ru").slice(0, 2);
