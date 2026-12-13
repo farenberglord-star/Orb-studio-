@@ -348,5 +348,10 @@
         "en": "When citing this deal, say 37.5 hours with no extra pay, until end-2031 at the latest, not yet approved. Give the China drop with its quarter (minus 31 % in Q3 2026). The 2–3 % margin is the car division's, not the group's."
       }
     }
-  ]
+  ],
+  "method": {
+    "ru": "Проверяем все утверждения ролика или статьи. Если утверждений много, сначала проверяем несколько выбранных случайно, а не первые (правило «Проверяй случайные, а не первые»: Гольдвассер, Микали, Мотвани).",
+    "de": "Wir prüfen alle Aussagen. Sind es viele, prüfen wir zuerst einige zufällig gewählte, nicht die ersten (Goldwasser, Micali, Motwani).",
+    "en": "We check every claim. When there are many, we first check a few chosen at random, not the first ones (Goldwasser, Micali, Motwani)."
+  }
 }

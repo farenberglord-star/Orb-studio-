@@ -8,6 +8,7 @@ export const VF_FAQ = [
   ["Ist der Elbtunnel gerade frei?", "Die Seite zeigt alle aktuellen Meldungen der Autobahn GmbH, in denen der Elbtunnel genannt wird. Steht dort nichts, liegt gerade keine Meldung vor – das ist kein Versprechen für die nächste Stunde."],
   ["Wie viel Zeitpuffer sollte ich für einen Stau einplanen?", "Mehr als die mittlere Staudauer. Wer zu einem zufälligen Zeitpunkt auf die Straße schaut, trifft häufiger die langen Staus. Darum zeigen wir beide Zahlen aus unseren halbstündlichen Aufnahmen der Hamburger Autobahnen: die mittlere Staudauer und die, die man typischerweise erwischt."],
   ["Gibt es heute Unwetterwarnungen für Hamburg?", "Wir zeigen die amtlichen Warnungen des Deutschen Wetterdienstes für Hamburg und Niedersachsen, so wie sie veröffentlicht sind. Wir bewerten sie nicht und machen keine eigene Vorhersage."],
+  ["Welche Umleitung soll ich nehmen?", "Wir empfehlen keine einzelne Umleitung. Wenn alle Navis dieselbe Ausweichroute vorschlagen, staut sich auch diese – Ökonomen nennen das den „Preis der Anarchie“ (Roughgarden und Tardos; Wardrop). Schauen Sie auf mehrere Wege und planen Sie Puffer ein."],
   ["Wann wird es heute dunkel?", "Sonnenuntergang und Ende der bürgerlichen Dämmerung werden für Hamburg berechnet. Auf dem Land wird es nach der Dämmerung schnell richtig dunkel."],
 ];
 // roads: roadsData(); insp: roadsInspection(); dwd: { HH, NI } aus dwdWarnData; sun: sunInfo(Hamburg, heute)

@@ -171,6 +171,7 @@
     "viterbi": "https://orbstudio.org/api/v1/viterbi",
     "pinsker": "https://orbstudio.org/api/v1/pinsker",
     "dwork": "https://orbstudio.org/api/v1/dwork",
+    "hampel": "https://orbstudio.org/api/v1/hampel",
     "slepian": "https://orbstudio.org/api/v1/slepian",
     "pilzwetter": "https://orbstudio.org/api/v1/pilzwetter",
     "michotte": "https://orbstudio.org/api/v1/michotte",

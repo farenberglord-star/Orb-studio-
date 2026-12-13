@@ -901,3 +901,9 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 
 ## 13.12.2026 — Тинберген: два мостика
 - Тинберген уже был в библиотеке (мостик who_else_pays). Добавлены: `one_lever_many_goals` (rule: tinbergen, frisch, hirschman) — строка паспорта «одна мера — несколько целей» (уверенность не трогает; на 3700 заголовках за 30 дней сработала на 2: Южная Корея/ICO, речь фон дер Ляйен) и 11-я ловушка «Проверки слепых зон»; `gravity_of_flows` (waiting: tinbergen, zipf P1·P2/D) — ждёт ключ ENTSO-E (ENTSOE_TOKEN), пересмотр ~21.12.
+
+## 13.12.2026 — премия Гёделя: датчик «Хампель» и три мостика
+- Из 89 лауреатов в библиотеке были Дворк и Халперн. Новые карточки (только в мостики): fagin_r (1945–), goldwasser_s (1959–), micali_s (1954–), motwani_r (1962–2009, смерть: Stanford, 05.06.2009), roughgarden_t (1975–).
+- Датчик `hampel` (src/hampel.js, /api/v1/hampel, get_hampel): группа ~10 % изданий топ-12 (не меньше 2) убирается целиком, жадно в обе стороны; диапазон индекса; хрупкий при 15+ пунктах. Мостик coordinated_outlets_shift (hampel, tukey, dwork_c), в честь Хампеля (точка срыва) после премии Гёделя 2026 (Диаконикoлас и др.; у Диаконикоса нет подтверждённого года рождения — карточку не заводили).
+- Правила: enough_reading (fagin_r, chow, simon_ha), spot_check_random (goldwasser_s, micali_s, motwani_r; метод «Разборов» в video-checks.json), one_detour_for_all (roughgarden_t, wardrop; FAQ на /de/vor-der-fahrt-hamburg).
+- honour_pages.py дублирует строки partners.css/js на страницах датчиков — после пересборки откатывать страницы, где изменились только эти строки.

@@ -18345,6 +18345,100 @@ export const CRYSTALS = [
 "note": "the Shewhart sensor gives distribution_48h.smirnov_d per radar; Lilliefors adds the stricter limit when mean and spread come from the same 48 h",
 "covered_by": "shewhart"
 }
+},
+{
+"id": "fagin_r",
+"name": "Ronald Fagin",
+"name_ru": "Рональд Фейгин",
+"years": "1945–",
+"wiki": "https://en.wikipedia.org/wiki/Ronald_Fagin",
+"zone": "answer_cost",
+"idea": {
+"en": "'Optimal Aggregation Algorithms for Middleware' (2001, with Amnon Lotem and Moni Naor; Gödel Prize 2014): the threshold algorithm reads several ranked lists side by side and stops as soon as no item it has not yet seen can beat the current top k.",
+"ru": "«Optimal Aggregation Algorithms for Middleware» (2001, с Амноном Лотемом и Мони Наором; премия Гёделя 2014): пороговый алгоритм читает несколько упорядоченных списков параллельно и останавливается, как только ни один ещё не прочитанный элемент уже не может обойти текущую первую k-ку.",
+"de": "„Optimal Aggregation Algorithms for Middleware“ (2001, mit Lotem und Naor; Gödel-Preis 2014): der Schwellenalgorithmus hört auf, sobald kein ungelesenes Element die Top k noch schlagen kann."
+},
+"rule": "Stop collecting sources once the remaining ones can no longer change the answer.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "applied: rule enough_reading (stop when unread sources cannot change the answer)"
+}
+},
+{
+"id": "goldwasser_s",
+"name": "Shafi Goldwasser",
+"name_ru": "Шафи Гольдвассер",
+"years": "1959–",
+"wiki": "https://en.wikipedia.org/wiki/Shafi_Goldwasser",
+"zone": "answer_cost",
+"idea": {
+"en": "'The Knowledge Complexity of Interactive Proof Systems' (1985, with Silvio Micali and Charles Rackoff; Gödel Prize 1993): a verifier who asks randomly chosen questions can be convinced of a claim to any chosen certainty without redoing all the work.",
+"ru": "«The Knowledge Complexity of Interactive Proof Systems» (1985, с Сильвио Микали и Чарльзом Ракоффом; премия Гёделя 1993): проверяющий, задающий случайно выбранные вопросы, может убедиться в утверждении с любой нужной уверенностью, не переделывая всю работу.",
+"de": "„The Knowledge Complexity of Interactive Proof Systems“ (1985, mit Micali und Rackoff; Gödel-Preis 1993): zufällig gewählte Fragen genügen, um eine Behauptung mit gewünschter Sicherheit zu prüfen."
+},
+"rule": "Check a long text by a few randomly chosen claims, not by the first ones.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "applied: rule spot_check_random"
+}
+},
+{
+"id": "micali_s",
+"name": "Silvio Micali",
+"name_ru": "Сильвио Микали",
+"years": "1954–",
+"wiki": "https://en.wikipedia.org/wiki/Silvio_Micali",
+"zone": "answer_cost",
+"idea": {
+"en": "Interactive proofs (1985, with Shafi Goldwasser and Charles Rackoff; Gödel Prize 1993; Turing Award 2012): randomness in the questions is what makes a short check trustworthy — a prover cannot prepare for questions it cannot predict.",
+"ru": "Интерактивные доказательства (1985, с Шафи Гольдвассер и Чарльзом Ракоффом; премия Гёделя 1993; премия Тьюринга 2012): короткой проверке можно верить благодаря случайности вопросов — к непредсказуемому вопросу не подготовишься.",
+"de": "Interaktive Beweise (1985; Gödel-Preis 1993; Turing-Preis 2012): erst der Zufall in den Fragen macht eine kurze Prüfung verlässlich."
+},
+"rule": "Choose what to check at random, so the text cannot be polished only where you look.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "applied: rule spot_check_random"
+}
+},
+{
+"id": "motwani_r",
+"name": "Rajeev Motwani",
+"name_ru": "Раджив Мотвани",
+"years": "1962–2009",
+"wiki": "https://en.wikipedia.org/wiki/Rajeev_Motwani",
+"zone": "answer_cost",
+"idea": {
+"en": "PCP theorem ('Proof verification and the hardness of approximation problems', 1992, with Arora, Lund, Sudan and Szegedy; Gödel Prize 2001): a proof can be written so that reading a few randomly chosen bits catches any error with high probability; co-author of 'Randomized Algorithms' (1995).",
+"ru": "Теорема PCP («Proof verification and the hardness of approximation problems», 1992, с Аророй, Лундом, Суданом и Сегеди; премия Гёделя 2001): доказательство можно записать так, что чтение нескольких случайно выбранных битов ловит любую ошибку с высокой вероятностью; соавтор книги «Randomized Algorithms» (1995).",
+"de": "PCP-Theorem (1992; Gödel-Preis 2001): wenige zufällig gelesene Stellen eines Beweises finden jeden Fehler mit hoher Wahrscheinlichkeit."
+},
+"rule": "A few random spot checks catch an error that is spread through a text; checking the first lines does not.",
+"needs": {
+"code": "covered",
+"note": "applied: rule spot_check_random"
+}
+},
+{
+"id": "roughgarden_t",
+"name": "Tim Roughgarden",
+"name_ru": "Тим Рафгарден",
+"years": "1975–",
+"wiki": "https://en.wikipedia.org/wiki/Tim_Roughgarden",
+"zone": "side_effects",
+"idea": {
+"en": "'How Bad is Selfish Routing?' (2002, with Éva Tardos; Gödel Prize 2012 with Koutsoupias, Papadimitriou and others): when every driver takes the route best for himself, the total delay can exceed the best possible — the price of anarchy, at most 4/3 for linear delays.",
+"ru": "«How Bad is Selfish Routing?» (2002, с Евой Тардош; премия Гёделя 2012 вместе с Куцупиасом, Пападимитриу и др.): когда каждый водитель выбирает лучший для себя путь, общая задержка больше наилучшей возможной — «цена анархии», для линейных задержек не больше 4/3.",
+"de": "„How Bad is Selfish Routing?“ (2002, mit Éva Tardos; Gödel-Preis 2012): wählt jeder die für ihn beste Route, steigt die Gesamtverzögerung über das Optimum — der Preis der Anarchie."
+},
+"rule": "Do not send everyone the same detour: name several, and say that a detour fills up too.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "applied: rule one_detour_for_all (Vor der Fahrt, road tips)"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

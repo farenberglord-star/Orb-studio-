@@ -337,6 +337,8 @@ AGENT_ONLY = [
    {"ru": "Режим крипторынка правда сменился или только мигнул?", "de": "Hat sich das Krypto-Regime wirklich geändert oder nur kurz geflackert?", "en": "Has the crypto market regime really changed, or did it only flicker?"}),
   ("pinsker", "/api/v1/pinsker", "Mark Pinsker (1925–2003)", "https://en.wikipedia.org/wiki/Mark_Pinsker",
    {"ru": "Сменила ли повестка радара тему — насколько словесный состав заголовков за сутки ушёл от обычного?", "de": "Hat die Nachrichtenlage eines Radars das Thema gewechselt, wie weit weicht der Wortmix des Tages vom üblichen ab?", "en": "Has a radar's news changed its subject, and how far is today's word mix from the usual one?"}),
+  ("hampel", "/api/v1/hampel", "Frank Hampel (1941–2018)", "https://de.wikipedia.org/wiki/Frank_Hampel",
+   {"ru": "Насколько небольшая группа изданий может сдвинуть индекс радара, если действует сообща?", "de": "Wie weit kann eine kleine Gruppe von Medien einen Radarindex verschieben, wenn sie gemeinsam handelt?", "en": "How far could a small group of outlets acting together move a radar index?"}),
   ("dwork", "/api/v1/dwork", "Cynthia Dwork (1958–)", "https://en.wikipedia.org/wiki/Cynthia_Dwork",
    {"ru": "Держится ли индекс радара на одном издании — насколько он сдвинется, если это издание убрать?", "de": "Hängt ein Radarindex an einem einzigen Medium, und wie weit verschiebt er sich ohne dieses Medium?", "en": "Does a radar index rest on one outlet, and how far does it move when that outlet is left out?"}),
   ("slepian", "/api/v1/slepian", "David Slepian (1923–2007) · Jack Keil Wolf (1935–2011)", "https://en.wikipedia.org/wiki/Slepian%E2%80%93Wolf_coding",
