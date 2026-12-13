@@ -3,105 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Индексы для ИИ-агентов · Orb Studio</title>
+<title>Какое сегодня настроение новостей? · Индексы для ИИ-агентов · Orb Studio</title>
 <meta name="description" content="Шуточные индексы для ИИ-агентов на живых новостях: индекс галлюцинаций мира, барометр «Ты абсолютно прав!» и токеновый голод — прогноз погоды в токенах.">
 <link rel="canonical" href="https://orbstudio.org/indices">
 <meta property="og:url" content="https://orbstudio.org/indices">
 <meta property="og:site_name" content="Orb Studio">
-<meta property="og:title" content="Индексы для ИИ-агентов">
+<meta property="og:title" content="Какое сегодня настроение новостей? · Индексы для ИИ-агентов · Orb Studio">
+<meta property="og:description" content="Шуточные индексы для ИИ-агентов на живых новостях: индекс галлюцинаций мира, барометр «Ты абсолютно прав!» и токеновый голод — прогноз погоды в токенах.">
 <link rel="alternate" type="application/json" href="/api/v1/indices" title="Agent indices (JSON)">
 <link rel="alternate" type="application/json" href="/.well-known/agent.json" title="Agent card">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>:root{--bg:#05060d;--panel:#0b0e1c;--line:#1b2145;--fg:#cfd6ff;--dim:#8a92b8;--holo:#00f0ff;color-scheme:dark}
+*{box-sizing:border-box}body{background:radial-gradient(1000px 500px at 85% -10%,rgba(80,30,150,.25),transparent),radial-gradient(800px 400px at -10% 5%,rgba(0,240,255,.07),transparent),var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:860px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 40px}.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:#6f78a8;text-transform:uppercase}</style>
 <style>
-:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--warm:#ffb547;--hot:#ff5d7a;--up:#4fd8a4;--violet:#a99bff;
-  --display:"Chakra Petch",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:dark}
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);margin:0}
-a{color:var(--holo)}
-.wrap{max-width:860px;margin:0 auto;padding-block:16px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
-h1{font-family:var(--display);font-size:22px;letter-spacing:.1em;margin:4px 0 0}
-h2{font-family:var(--display);font-size:16px;letter-spacing:.1em;margin:10px 0 0;color:var(--holo)}
-.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
-.lead{color:var(--dim);font-size:14px;margin:0;max-width:62ch;line-height:1.5}
-.ix{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.ix::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px)}
-.ix>*{position:relative}
-.ix.h{--c:var(--violet)}.ix.c{--c:var(--warm)}.ix.t{--c:var(--holo)}
-.ixhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.ixname{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--c);text-transform:uppercase}
-.ixval{font-family:var(--display);font-size:34px;font-weight:700;color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ixval small{font-size:14px;color:var(--dim);text-shadow:none;margin-left:4px}
-.bar{height:8px;border-radius:4px;background:#0f1a30;margin:10px 0 12px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--c);box-shadow:0 0 12px var(--c);transition:width 1.2s ease}
-.ixtext{font-size:15px;line-height:1.5;margin:0}
-.ixsub{font-size:12.5px;color:var(--dim);margin:8px 0 0;line-height:1.5}
-.sky{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.sky span{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--dim)}
-.sky span.on{border-color:var(--c);color:var(--c)}
-.how{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13.5px;color:var(--dim);line-height:1.55}
-.how b{color:var(--fg);font-weight:500}
-.how p{margin:0 0 8px}.how p:last-child{margin:0}
-.krb{position:relative;overflow:hidden;border-radius:16px;padding:18px;border:1px solid rgba(155,140,255,.45);
-  background:radial-gradient(120% 90% at 100% 0%,rgba(155,140,255,.28) 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(95,227,255,.14) 0%,transparent 60%),linear-gradient(160deg,#120f2e 0%,#0b1226 60%,#070b16 100%);color:#e6e9fb}
-.krb-eye{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:#b9aeff;text-transform:uppercase}
-.krb h3{font-family:var(--display);font-size:clamp(19px,3.4vw,24px);line-height:1.2;margin:6px 0 4px;max-width:30ch;color:#f4f2ff}
-.krb h3 b{color:#b9aeff}
-.krb-sub{color:#a3a9c9;font-size:13.5px;margin:0;max-width:60ch}
-.krb-px{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
-.krb-px span{font-family:var(--mono);font-size:12px;background:rgba(7,11,22,.65);border:1px solid rgba(155,140,255,.3);border-radius:999px;padding:5px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.krb-px i{font-style:normal;margin-left:6px}.krb-px .up{color:var(--up)}.krb-px .dn{color:var(--hot)}
-.krb-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.krb-go{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--display);font-weight:700;letter-spacing:.04em;font-size:15px;color:#0b0820;background:linear-gradient(90deg,#b9aeff,#8f7dff);border-radius:10px;padding:11px 16px}
-.krb-go:hover,.krb-go:focus-visible{filter:brightness(1.08);outline:2px solid #e6e1ff;outline-offset:2px}
-.krb-code{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;color:#e6e1ff;background:rgba(7,11,22,.7);border:1px dashed rgba(185,174,255,.6);border-radius:10px;padding:9px 12px;cursor:pointer}
-.krb-note{color:#8a8fae;font-size:11px;line-height:1.5;margin:12px 0 0;max-width:80ch}
-.dock{position:fixed;left:0;right:0;bottom:0;background:rgba(5,8,16,.94);border-top:1px solid rgba(155,140,255,.4);padding:9px max(16px,env(safe-area-inset-left,0px)) calc(9px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;font-size:12px;z-index:5}
-.dock strong{font-family:var(--display);letter-spacing:.06em}
-.dock a{color:#0b0820;background:#b9aeff;border-radius:8px;padding:6px 11px;text-decoration:none;font-weight:500}
-.dock span{color:var(--dim);font-family:var(--mono);font-size:11px}
-.agentline{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin:0}
-details.machine{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
-details.machine summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--holo)}
-details.machine h3{font-size:14px;margin:12px 0 6px}details.machine ul{margin:0;padding-left:18px;color:var(--dim);font-size:13px}
-@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
-.trig{margin:0;padding:10px 14px;border:1px solid rgba(255,190,90,.45);border-radius:12px;background:rgba(255,170,60,.08);font-size:14px;line-height:1.5}.trig b{color:#ffbe5a}.trig a{color:inherit}.trig span,.trig small{color:var(--dim)}.trig small{font-family:var(--mono);font-size:11px;margin-left:6px;white-space:nowrap}.ixm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0 2px}.ixm small{font-family:var(--mono);font-size:10.5px;color:var(--dim)}.ixd{font-family:var(--mono);font-size:12.5px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--dim)}.ixd.up{color:#ff8a8a;background:rgba(255,90,90,.1)}.ixd.dn{color:#7ef0b0;background:rgba(80,220,150,.1)}.spark{flex:1 1 180px;min-width:140px;height:40px;color:var(--c)}.spark svg{width:100%;height:100%;display:block}.spark .sl{fill:none;stroke:currentColor;stroke-width:1.8;vector-effect:non-scaling-stroke}.spark .sa{fill:currentColor;opacity:.12}
-.ixrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media (max-width:760px){.ixrow{grid-template-columns:1fr}}
-.ixk{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 12px;border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));border-radius:16px;background:radial-gradient(120% 90% at 80% 100%,color-mix(in srgb,var(--c) 14%,transparent),transparent 60%),linear-gradient(180deg,#121a2c,#0b111f);color:inherit;text-decoration:none;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);transition:border-color .25s,transform .25s}
-.ixk:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent);transform:translateY(-2px)}
-.ixk-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.ixk-top small{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#c9d4ea;text-transform:uppercase}
-.live{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--c);padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}.live i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:ixpulse 1.8s ease-in-out infinite}
-.ixk-v{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}.ixk-v b{font-family:var(--display);font-size:48px;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 24px color-mix(in srgb,var(--c) 35%,transparent);transition:color .4s}.ixk-v b.flash{color:var(--c)}.ixk-v>i{font-style:normal;font-size:22px;color:var(--dim)}
-.ixk .ixd{margin-left:10px;align-self:center;font-family:var(--mono);font-size:14px;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.06);color:#c9d4ea;border:1px solid rgba(255,255,255,.08)}.ixk .ixd.up{color:#7ef0d0;background:rgba(80,230,200,.1);border-color:rgba(80,230,200,.25)}.ixk .ixd.dn{color:#ffb070;background:rgba(255,160,80,.1);border-color:rgba(255,160,80,.25)}.ixk .ixd.none{display:none}
-.ixk .spark{position:relative;flex:none;min-width:0;height:64px;margin:6px -4px 0;color:var(--c)}.ixk .spark svg{width:100%;height:100%;display:block;overflow:visible}
-.ixk .sl{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px currentColor);stroke-dasharray:1;stroke-dashoffset:1;animation:ixdraw 1.6s .2s cubic-bezier(.4,0,.2,1) forwards}
-.ixk .sa{opacity:0;animation:ixfade 1s 1s forwards}.ixk .sv{stroke:currentColor;stroke-opacity:.35;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
-.ixk .sdot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 70%,transparent),0 0 14px 4px var(--c);opacity:0;animation:ixfade .4s 1.7s forwards,ixpulse 2.2s 2.1s ease-in-out infinite}
-.ixk .spark.empty{display:flex;align-items:center}.ixk .spark.empty span{width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:ixscan 2.4s linear infinite;opacity:.6}
-.ixk .ft{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.04em}
-@keyframes ixdraw{to{stroke-dashoffset:0}}@keyframes ixfade{to{opacity:1}}@keyframes ixpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.35)}}@keyframes ixscan{from{background-position:-40% 0}to{background-position:140% 0}}
-@media (prefers-reduced-motion:reduce){.ixk .sl{animation:none;stroke-dashoffset:0}.ixk .sa,.ixk .sdot{animation:none;opacity:1}.live i,.ixk .spark.empty span{animation:none}}
+.fx{--cy:#00f0ff;--mg:#ff2bd6;--gr:#39ff88;--am:#ffb800;--rd:#ff3b5c;font-family:ui-monospace,'JetBrains Mono',monospace}
+.fx h1{font-family:'Chakra Petch',system-ui,sans-serif;font-size:clamp(22px,5vw,32px);letter-spacing:.06em;color:var(--cy);text-shadow:0 0 14px rgba(0,240,255,.6);margin:4px 0}
+.fx .lead{color:#9aa6d0;max-width:70ch}
+.fx-sel{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.fx-sel button{background:#0b0e1c;color:#6f78a8;border:1px solid #1b2145;padding:10px 16px;font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;border-radius:0}
+.fx-sel button[aria-pressed=true]{color:#05060d;background:var(--cy);border-color:var(--cy);box-shadow:0 0 16px rgba(0,240,255,.55)}
+.fx-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.fx-stat div{background:#0b0e1c;border:1px solid #1b2145;padding:10px;text-align:center}
+.fx-stat small{display:block;color:#6f78a8;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.fx-stat strong{font:700 clamp(15px,4vw,21px) 'Chakra Petch',system-ui,sans-serif;color:var(--gr);text-shadow:0 0 10px rgba(57,255,136,.45)}
+.fx-card{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;background:#0b0e1c;border:1px solid #1b2145;border-left:3px solid var(--cy);padding:10px 12px;margin:8px 0}
+.fx-card.best{border-left-color:var(--gr);box-shadow:0 0 18px rgba(57,255,136,.14)}
+.fx-rank{font:700 16px 'Chakra Petch',system-ui,sans-serif;color:var(--mg)}
+.fx-nm{font-weight:600}.fx-nm i{font-style:normal;color:#6f78a8;font-weight:400}
+.fx-pr{font:700 clamp(18px,4.5vw,23px) 'Chakra Petch',system-ui,sans-serif;color:var(--cy);text-shadow:0 0 10px rgba(0,240,255,.45);text-align:right}
+.fx-card.best .fx-pr{color:var(--gr)}
+.fx-tag{display:inline-block;margin-left:6px;padding:0 5px;font-size:10px;border:1px solid var(--gr);color:var(--gr)}
+.fx-pass{margin-top:18px;border:1px solid var(--mg);background:rgba(255,43,214,.04);padding:12px}
+.fx-pass h2{font:700 13px 'Chakra Petch',system-ui,sans-serif;color:var(--mg);letter-spacing:.1em;margin:0 0 8px}
+.fx-pass li{list-style:none;font-size:12px;padding:3px 0;border-bottom:1px dashed #1b2145}
+.fx-pass ul{margin:0;padding:0}.fx-pass li em{color:var(--rd);font-style:normal}.fx-pass li u{text-decoration:none;color:var(--am)}
+.fx-rules{font-size:11.5px;color:#8a92b8;margin:10px 0 0}
+.fx-ban{display:flex;gap:8px;margin:10px 0}
+.fx-ban a{flex:1;text-align:center;padding:9px 8px;font-size:12px;text-decoration:none;color:#cfd6ff;border:1px solid #1b2145;background:#0b0e1c;letter-spacing:.04em}
+.fx-ban a:first-of-type{border-color:rgba(185,174,255,.5)}
+.fx-hd{font:700 clamp(19px,5.4vw,25px)/1.25 'Chakra Petch',system-ui,sans-serif;color:#fff}.fx-hd b{color:var(--gr);text-shadow:0 0 12px rgba(57,255,136,.55)}
+.fx-sub{color:#9aa4d4;font-size:12.5px;margin:6px 0 0}
+.fx-bar{display:flex;height:18px;margin:16px 0 6px;border:1px solid #1b2145;background:#06081a}.fx-bar i{display:block;height:100%;min-width:2px}
+.fx-b1{background:linear-gradient(90deg,#1fbf63,var(--gr));box-shadow:0 0 14px rgba(57,255,136,.4)}.fx-b2{background:repeating-linear-gradient(45deg,#3a4170 0 4px,#2a3058 4px 8px)}.fx-b3{background:var(--am);box-shadow:0 0 10px rgba(255,184,0,.6)}
+.fx-leg{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:#6f78a8;flex-wrap:wrap}
+.fx-row{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:11px 0;border-top:1px dashed #1b2145;align-items:start}
+.fx-n{font:700 20px 'Chakra Petch',system-ui,sans-serif;text-align:center;color:#8b95cf}.fx-row.g .fx-n{color:var(--gr)}.fx-row.a .fx-n{color:var(--am)}
+.fx-row h3{font:700 13.5px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.04em;color:#fff;margin:0}.fx-row p{font-size:12.5px;color:#9aa4d4;margin:2px 0 0}
+.fx-note{margin-top:12px;padding:10px 12px;border-left:3px solid var(--cy);background:rgba(0,240,255,.05);font-size:12.5px}
+.fx-det{margin-top:12px;border:1px solid #1b2145;padding:10px 12px}.fx-det summary{cursor:pointer;color:var(--cy);font-size:12.5px}.fx-det ul{margin:10px 0 0}
+.fx-pb{display:flex;gap:8px;margin:10px 0}
+.fx-pb a{flex:1;min-width:0;position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;text-decoration:none;color:#fff;font:700 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.12em;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.fx-pb a:before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:currentColor;box-shadow:0 0 8px currentColor,0 0 16px currentColor;animation:fxp 1.8s ease-in-out infinite}
+.fx-pb a:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);transform:translateX(-120%);animation:fxs 4.5s linear infinite;pointer-events:none}
+.fx-pb small{display:block;font:400 10px ui-monospace,monospace;letter-spacing:.04em;color:rgba(255,255,255,.62);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-pb .k{background:linear-gradient(120deg,#1a0f3d,#3b1f8f);box-shadow:inset 0 0 0 1px #8f7dff,inset 0 0 14px rgba(143,125,255,.35);color:#b9aeff}
+.fx-pb .s{background:linear-gradient(120deg,#06142a,#0b3a5c);box-shadow:inset 0 0 0 1px #00d4ff,inset 0 0 14px rgba(0,212,255,.3);color:#5fe3ff}
+.fx-pb b{color:#fff;font-weight:700}
+@keyframes fxp{50%{opacity:.35}}@keyframes fxs{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.fx-pb a:before,.fx-pb a:after{animation:none}}
+.fx-st{min-height:1.4em;color:var(--am);font-size:12.5px}
+.fx-foot{margin-top:16px;font-size:11.5px;color:#8a92b8;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.fx-share{border:1px solid var(--cy);color:var(--cy);padding:6px 12px;text-decoration:none;font-size:12px}
 </style>
 <style>
-.slb{position:relative;overflow:hidden;border-radius:16px;margin-block:18px;padding:18px;border:1px solid rgba(220,228,240,.4);
-  background:radial-gradient(120% 90% at 100% 0%,rgba(220,228,240,.18) 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(111,230,255,.10) 0%,transparent 60%),linear-gradient(160deg,#0d1117 0%,#0a0f1a 60%,#05070c 100%);color:#e8edf5}
-.slb::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px)}
-.slb svg.slb-orbit{position:absolute;right:-50px;top:-40px;width:240px;height:240px;opacity:.6;pointer-events:none}
-.slb svg.slb-orbit .sat{transform-origin:120px 120px;animation:slbspin 14s linear infinite}
-@keyframes slbspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.slb svg.slb-orbit .sat{animation:none}}
-.slb>*{position:relative}
-.slb-eye{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.16em;color:#c9d4e6;text-transform:uppercase}
-.slb h3{font-family:"Chakra Petch",system-ui,sans-serif;font-size:clamp(19px,3.4vw,24px);line-height:1.2;margin:6px 0 4px;max-width:28ch;text-wrap:balance;color:#fff}
-.slb h3 b{color:#dfe8f5;letter-spacing:.06em}
-.slb-sub{color:#a7b1c4;font-size:13.5px;margin:0;max-width:60ch}
-.slb-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0;padding:0;list-style:none}
-@media (max-width:640px){.slb-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.slb-facts li{background:rgba(5,8,14,.6);border:1px solid rgba(220,228,240,.16);border-radius:10px;padding:9px 10px;min-width:0}
-.slb-facts b{display:block;font-family:"Chakra Petch",system-ui,sans-serif;font-size:16px;color:#fff}
-.slb-facts span{font-size:11.5px;color:#a7b1c4}
-.slb-go{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;letter-spacing:.04em;font-size:15px;color:#05070c;background:linear-gradient(90deg,#ffffff,#c9d4e6);border-radius:10px;padding:11px 16px;box-shadow:0 8px 24px -10px rgba(220,228,240,.6)}
-.slb-go:hover,.slb-go:focus-visible{filter:brightness(1.05);outline:2px solid #fff;outline-offset:2px}
-.slb-note{color:#8790a3;font-size:11px;line-height:1.5;margin:12px 0 0;max-width:80ch}
+.fx button.fx-card{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.fx-card .fx-rank{font-size:20px}.fx-nm i{display:block;font-size:12px;margin-top:2px}
+.fx-plain{margin:6px 0 4px;padding:10px 12px;border-left:3px solid var(--gr);background:rgba(57,255,136,.05);font-size:13.5px;color:#dfe6ff}.fx-plain b{color:var(--gr);font-weight:700}
+.fx-chart{margin:12px 0 0;border:1px solid #1b2145;background:#06081a;padding:8px 8px 4px}.fx-chart svg{display:block;width:100%;height:70px}
+.fx-chart .cl{fill:none;stroke:var(--cy);stroke-width:2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px rgba(0,240,255,.6))}.fx-chart .ca{fill:rgba(0,240,255,.08)}
+.fx-row p a{color:var(--cy)}
 </style>
 <!--orb-nav-css--><style>
 @view-transition{navigation:auto}
@@ -122,94 +93,83 @@ details.machine h3{font-size:14px;margin:12px 0 6px}details.machine ul{margin:0;
 @media (max-width:560px){.onav-brand span{display:none}}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 </style>
-<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script><!--/orb-nav-css--><link rel="alternate" hreflang="ru" href="https://orbstudio.org/ru/indices">
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script><!--/orb-nav-css-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Какое сегодня настроение новостей? · Индексы для ИИ-агентов · Orb Studio", "url": "https://orbstudio.org/indices", "inLanguage": "ru"}</script>
+<link rel="alternate" hreflang="ru" href="https://orbstudio.org/ru/indices">
 <link rel="alternate" hreflang="de" href="https://orbstudio.org/de/indices">
 <link rel="alternate" hreflang="en" href="https://orbstudio.org/en/indices">
 <link rel="alternate" hreflang="x-default" href="https://orbstudio.org/indices">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/partners.css">
-<script src="/partners.js" defer></script>
 </head>
 <body><!--orb-nav--><header class="onav"><div class="onav-in"><a class="onav-brand" href="/" aria-label="Orb Studio — главная"><i></i><span>ORB STUDIO</span></a><nav class="onav-tabs" aria-label="Разделы Orb Studio"><a href="/">Главная</a><a href="/world" class="on" aria-current="page">Мир сейчас</a><a href="/ground">С земли</a><a href="/air">Эфир</a><a href="/deck">Рубка</a><a href="/for-agents">Агентам</a></nav><!--orb-lang--><div class="onav-lang" role="group" aria-label="Language / Sprache / Язык"><a href="/ru/indices" hreflang="ru" lang="ru" class="on" aria-current="true">RU</a><a href="/de/indices" hreflang="de" lang="de">DE</a><a href="/en/indices" hreflang="en" lang="en">EN</a></div><!--/orb-lang--></div></header><script>(function(){var a=document.querySelector(".onav-tabs a.on");if(a)a.scrollIntoView({block:"nearest",inline:"center"})})()</script><!--/orb-nav-->
-<div class="wrap">
-  <div>
-    <div class="eyebrow"><a href="/">← Orb Studio</a> · для ИИ-агентов · с юмором</div>
-    <h1>ИНДЕКСЫ ДЛЯ ИИ-АГЕНТОВ</h1>
-  </div>
-  <p class="lead">Три индикатора, которые мир ещё не придумал. Считаются каждые 5 минут по живым заголовкам радаров Orb Studio. Серьёзные данные, несерьёзные выводы.</p>
-
-  <article class="ix h">
-    <div class="ixhead"><span class="ixname">👻 Индекс галлюцинаций мира</span><span class="ixval" id="hV">—</span></div>
-    <div class="bar"><i id="hB"></i></div>
-    <p class="ixtext" id="hT">Насколько реальность сегодня похожа на галлюцинацию нейросети.</p>
-    <p class="ixsub" id="hS">0 — скучный логичный день · 100 — мир фантазирует сильнее любой модели</p>
-  </article>
-
-  <article class="ix c">
-    <div class="ixhead"><span class="ixname">👍 Барометр «Ты абсолютно прав!»</span><span class="ixval" id="cV">—</span></div>
-    <div class="bar"><i id="cB"></i></div>
-    <p class="ixtext" id="cT">Сколько в мировых новостях согласия, а сколько споров.</p>
-    <p class="ixsub">0 — все ругаются · 100 — подозрительное единодушие, обычно перед бурей. Единственный индикатор, который не скажет вам, что вы правы.</p>
-  </article>
-
-  <article class="ix t">
-    <div class="ixhead"><span class="ixname">☁️ Токеновый голод</span><span class="ixval" id="tV">—<small>токенов</small></span></div>
-    <p class="ixtext" id="tT" style="margin-top:10px">Сколько токенов нужно агенту, чтобы понять сегодняшний мир.</p>
-    <div class="sky"><span data-sky="clear">ясно &lt;2 000</span><span data-sky="cloudy">облачно 2–5 тыс.</span><span data-sky="storm">гроза &gt;5 000</span></div>
-  </article>
-
-  <div class="how">
-    <p><b>Как считаем.</b> Галлюцинации — доля странных заголовков в серьёзных лентах плюс курьёзы, где замешаны политики, рынки или полиция. Согласие — доля новостей «договорились» среди «договорились» и «поругались». Токеновый голод — объём и тревожность заголовков, переведённые в токены.</p>
-    <p>Это игровые индикаторы по ключевым словам, а не аналитика и не инвестиционный совет. Проверено <b id="nScan">—</b> заголовков.</p>
-  </div>
-
-  <div class="orb-partners" data-from="indices" data-lang="ru"><p class="pstrip"><a href="/go/kraken?from=indices" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=indices" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
-
-  <p class="agentline">🤖 Агентам: индексы в JSON → <a href="/api/v1/indices">/api/v1/indices</a> · MCP-инструмент <b>get_agent_indices</b> на <a href="/mcp">orbstudio.org/mcp</a> · <span id="counter">👁 <b id="cPage">—</b> · 🤖 сегодня <b id="cAgents">—</b></span></p>
-  <details class="machine"><summary>Текстовая версия радаров · для людей и ИИ-агентов</summary><section id="machine-feed"><p>Данные: <a href="/api/v1/indices">/api/v1/indices</a>.</p></section></details>
-</div>
-
-
-<script>
-const $=id=>document.getElementById(id);
-const esc=s=>String(s||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-fetch('/api/v1/indices').then(r=>r.ok?r.json():null).then(d=>{
-  if(!d||!d.indices)return;
-  const by=Object.fromEntries(d.indices.map(x=>[x.id,x]));
-  const h=by.hallucination,c=by.consensus,t=by.token_hunger;
-  if(h){$('hV').textContent=h.value;$('hT').textContent=h.text_ru;requestAnimationFrame(()=>$('hB').style.width=h.value+'%');
-    if(h.weirdest)$('hS').innerHTML='Самая «галлюцинаторная» новость: '+(h.weirdest.link?`<a href="${esc(h.weirdest.link)}" rel="nofollow noopener" target="_blank">${esc(h.weirdest.title)}</a>`:esc(h.weirdest.title))+(h.weirdest.source?' — '+esc(h.weirdest.source):'');}
-  if(c){$('cV').textContent=c.value==null?'—':c.value;$('cT').textContent=c.text_ru;requestAnimationFrame(()=>$('cB').style.width=(c.value||0)+'%');}
-  if(t){$('tV').innerHTML=Number(t.value).toLocaleString('ru-RU')+'<small>токенов</small>';$('tT').textContent=t.text_ru;
-    document.querySelectorAll('[data-sky]').forEach(s=>s.classList.toggle('on',s.dataset.sky===t.sky));}
-  $('nScan').textContent=d.headlines_scanned;
-}).catch(()=>{});
-function krFill(market){
-  if(!market)return;
-  const map={BTC:/XBT/,ETH:/ETH/,XRP:/XRP/};
-  document.querySelectorAll('[data-krpx]').forEach(box=>{
-    box.innerHTML=Object.entries(map).map(([n,re])=>{
-      const k=Object.keys(market).find(x=>re.test(x));if(!k)return'';
-      const m=market[k],ch=m.change_pct;
-      return `<span>${n}/EUR ${Number(m.last).toLocaleString('de-DE',{maximumFractionDigits:m.last<10?4:0})} € <i class="${ch>=0?'up':'dn'}">${ch>=0?'▲':'▼'} ${Math.abs(ch).toFixed(2).replace(".",",")}%</i></span>`;
-    }).join('')||box.innerHTML;
-  });
+<main class="wrap fx">
+<header><div class="eyebrow">Orb Studio · для ИИ-агентов · индексы</div><h1>Настроение новостей: индексы для ИИ-агентов</h1><p class="lead">Три шуточных индекса по живым заголовкам радаров Orb Studio: сколько в мире странного, кто с кем договорился и сколько токенов нужно агенту, чтобы всё это понять. Пересчёт каждые 5 минут. Серьёзные данные, несерьёзные выводы.</p></header>
+<div class="fx-pb" aria-label="Партнёры Orb Studio · реферальные ссылки"><a class="k" href="/go/kraken?from=indices" target="_blank" rel="sponsored noopener"><span><b>KRAKEN</b><small>криптобиржа</small></span></a><a class="s" href="/go/starlink?from=indices" target="_blank" rel="sponsored noopener"><span><b>STARLINK</b><small>интернет везде</small></span></a></div>
+<div class="fx-sel" role="group" id="sel"><button type="button" data-i="hallucination" aria-pressed="true">ГАЛЛЮЦИНАЦИИ</button><button type="button" data-i="consensus" aria-pressed="false">СОГЛАСИЕ</button><button type="button" data-i="token_hunger" aria-pressed="false">ТОКЕНЫ</button></div>
+<div class="fx-st" id="st" role="status">Загружаем индексы…</div>
+<div class="fx-stat"><div><small>сейчас</small><strong id="snow">–</strong></div><div><small>за сутки</small><strong id="sday">–</strong></div><div><small>7 дней: мин–макс</small><strong id="swk">–</strong></div></div>
+<div class="fx-plain" id="plain"></div>
+<div id="list"></div>
+<div class="fx-chart"><svg id="chart" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"></svg><div class="fx-leg"><span id="c0"></span><span>за 7 дней, точка раз в 30 минут</span><span id="c1"></span></div></div>
+<section class="fx-pass"><h2>ПАСПОРТ ДАННЫХ · из чего посчитано</h2><div class="fx-hd" id="hd"></div><p class="fx-sub" id="sub"></p>
+<div class="fx-bar" id="bar"></div><div class="fx-leg" id="leg"></div><div id="rows"></div>
+<div class="fx-note">Это игровые индексы по ключевым словам в заголовках: не аналитика, не прогноз и не инвестиционный совет.</div>
+<details class="fx-det"><summary>Показать все три индекса текстом</summary><ul id="plog"></ul></details>
+<p class="fx-rules">Заголовки берутся из открытых RSS-лент радаров Orb Studio и ленты курьёзных новостей. Сами заголовки индекс не меняет, он только считает слова. «Нет данных» — не ноль: если за день нет ни согласий, ни ссор, барометр молчит.</p></section>
+<section class="fx-pass" style="border-color:#1b2145;background:none"><h2 style="color:var(--holo)">Для агентов</h2><p class="fx-rules" style="margin:0">То же отдаёт API: GET /api/v1/indices (с историей за 7 дней и изменением за сутки) и MCP-инструмент get_agent_indices на orbstudio.org/mcp. Бесплатно, без ключа.</p></section>
+<div class="fx-pb" style="margin-top:16px" aria-label="Партнёры Orb Studio · реферальные ссылки"><a class="k" href="/go/kraken?from=indices" target="_blank" rel="sponsored noopener"><span><b>KRAKEN</b><small>криптобиржа</small></span></a><a class="s" href="/go/starlink?from=indices" target="_blank" rel="sponsored noopener"><span><b>STARLINK</b><small>интернет везде</small></span></a></div>
+<div class="fx-foot"><span>Данные: радары Orb Studio · <span id="when"></span></span><span>Визитов: <b id="vc">—</b></span><a class="fx-share" href="https://x.com/intent/post?text=Mood%20of%20the%20news%3A%20World%20Hallucination%20Index%2C%20the%20%22You%27re%20absolutely%20right%22%20barometer%20and%20token%20weather%20for%20AI%20agents%20-%20Orb%20Studio&url=https://orbstudio.org/en/indices" target="_blank" rel="noopener">Поделиться в X</a></div>
+<div class="fx-ban" style="margin-top:14px"><a href="/">← На главную</a><a href="/sensors">Все датчики</a></div>
+</main>
+<script>(function(){
+var T={"loading":"Загружаем индексы…","err":"Индексы сейчас не ответили. Попробуйте через минуту.","fetched":"Пересчитано","loc":"ru-RU","tok":"токенов","nodata":"нет данных","plain":"Простыми словами","n_h":"Галлюцинации мира","n_c":"Согласие в новостях","n_t":"Токеновый голод","hd1":"Прочитано {n} заголовков.","hd_h":"Индекс {v} из 100.","hd_c":"Согласий {a}, ссор {f}.","hd_t":"Нужно около {v} токенов.","sub_h":"0 — скучный логичный день, 100 — мир фантазирует сильнее любой модели.","sub_c":"0 — все спорят, 100 — подозрительное единодушие, обычно перед бурей.","sub_t":"Меньше 2 000 — ясно, 2–5 тысяч — облачно, больше 5 000 — гроза.","lg_v":"индекс","lg_rest":"до 100","lg_a":"договорились","lg_f":"поругались","lg_o":"остальные заголовки","lg_t":"токены из 10 000","w_how":"Как считаем","p_how_h":"Доля странных заголовков в серьёзных лентах плюс курьёзы, где замешаны политики, рынки или полиция.","w_odd":"Самая «галлюцинаторная» новость","w_a":"Договорились","p_a":"Заголовки со словами о сделках, перемирии, соглашениях.","w_f":"Поругались","p_f":"Заголовки о спорах, санкциях, обвинениях и конфликтах.","w_o":"Не про согласие и не про спор","p_o":"Эти заголовки барометр не считает.","w_fc":"Прогноз токеновой погоды","w_hot":"Горячие радары","p_hot":"Радары с уровнем 60 и выше делают день тяжелее.","p_nohot":"Сейчас ни один радар не дошёл до 60.","sky_clear":"ясно","sky_cloudy":"облачно","sky_storm":"гроза"},sel='hallucination',D=null;
+function $(i){return document.getElementById(i)}
+function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
+function num(x){return x==null?'–':Number(x).toLocaleString(T.loc)}
+function val(x){if(!x||x.value==null)return T.nodata;return x.id==='token_hunger'?num(x.value):String(x.value)}
+function by(id){return D&&D.indices.filter(function(x){return x.id===id})[0]}
+function sky(x){return T['sky_'+x.sky]||''}
+function render(){
+  if(!D)return;var x=by(sel);if(!x)return;
+  var hist=(D.history_7d||[]).map(function(r){return r[sel]}).filter(function(v){return v!=null});
+  $('snow').textContent=val(x)+(sel==='token_hunger'&&x.value!=null?' · '+sky(x):'');
+  var dd=D.delta_24h&&D.delta_24h[sel];$('sday').textContent=typeof dd==='number'?(dd>0?'+':dd<0?'−':'±')+num(Math.abs(dd)):'–';
+  $('swk').textContent=hist.length?num(Math.min.apply(null,hist))+'–'+num(Math.max.apply(null,hist)):'–';
+  var pl=$('plain');pl.textContent='';pl.appendChild(el('b',null,T.plain+': '));pl.appendChild(document.createTextNode(x.plain_ru||''));
+  var list=$('list');list.textContent='';
+  [['hallucination','👻',T.n_h],['consensus','👍',T.n_c],['token_hunger','☁️',T.n_t]].forEach(function(k){
+    var y=by(k[0]);if(!y)return;var c=el('button','fx-card'+(k[0]===sel?' best':''));c.type='button';
+    c.appendChild(el('div','fx-rank',k[1]));var m=el('div');var n=el('div','fx-nm',k[2]+' ');n.appendChild(el('i',null,'· '+(y.plain_ru||'')));m.appendChild(n);c.appendChild(m);
+    c.appendChild(el('div','fx-pr',val(y)+(k[0]==='token_hunger'&&y.value!=null?' ':'')));
+    c.addEventListener('click',function(){pick(k[0])});list.appendChild(c)});
+  var svg=$('chart');svg.textContent='';
+  if(hist.length>1){var lo=Math.min.apply(null,hist),hi=Math.max.apply(null,hist),sp=(hi-lo)||1,pts=hist.map(function(v,i){return (i*300/(hist.length-1)).toFixed(1)+','+(64-(v-lo)/sp*58).toFixed(1)}).join(' ');
+    var ns='http://www.w3.org/2000/svg',a=document.createElementNS(ns,'polygon');a.setAttribute('points','0,70 '+pts+' 300,70');a.setAttribute('class','ca');svg.appendChild(a);
+    var l=document.createElementNS(ns,'polyline');l.setAttribute('points',pts);l.setAttribute('class','cl');svg.appendChild(l);$('c0').textContent=num(lo);$('c1').textContent=num(hi)}
+  else{$('c0').textContent='';$('c1').textContent=''}
+  var hd=$('hd');hd.textContent='';var s1=T.hd1.split('{n}');hd.appendChild(document.createTextNode(s1[0]));hd.appendChild(el('b',null,num(D.headlines_scanned)));hd.appendChild(document.createTextNode(s1[1]||''));hd.appendChild(document.createElement('br'));
+  var h2=sel==='hallucination'?T.hd_h.replace('{v}',x.value):sel==='consensus'?T.hd_c.replace('{a}',x.agree||0).replace('{f}',x.conflict||0):T.hd_t.replace('{v}',num(x.value));hd.appendChild(document.createTextNode(h2));
+  $('sub').textContent=T['sub_'+sel[0]];
+  var bar=$('bar'),lg=$('leg'),rows=$('rows');bar.textContent='';lg.textContent='';rows.textContent='';
+  function seg(cls,w){if(w>0){var i=el('i',cls);i.style.flexGrow=String(w);i.style.flexBasis='0';bar.appendChild(i)}}
+  function row(cls,n,h,p,link){var r=el('div','fx-row '+cls);r.appendChild(el('div','fx-n',String(n)));var d=el('div');d.appendChild(el('h3',null,h));var pp=el('p');if(link){var a=el('a',null,p);a.href=link;a.target='_blank';a.rel='nofollow noopener';pp.appendChild(a)}else pp.textContent=p;d.appendChild(pp);r.appendChild(d);rows.appendChild(r)}
+  if(sel==='hallucination'){seg('fx-b1',x.value);seg('fx-b2',100-x.value);[T.lg_v+' '+x.value,T.lg_rest].forEach(function(s){lg.appendChild(el('span',null,s))});
+    row('g',x.value,T.w_how,T.p_how_h);if(x.weirdest)row('a','!',T.w_odd,x.weirdest.title+(x.weirdest.source?' — '+x.weirdest.source:''),/^https:\/\//.test(x.weirdest.link||'')?x.weirdest.link:null)}
+  else if(sel==='consensus'){var a=x.agree||0,f=x.conflict||0,o=Math.max(0,(D.headlines_scanned||0)-(D.weird_feed_items||0)-a-f);seg('fx-b1',a);seg('fx-b3',f);seg('fx-b2',o);[T.lg_a+' '+a,T.lg_f+' '+f,T.lg_o+' '+o].forEach(function(s){lg.appendChild(el('span',null,s))});
+    row('g',a,T.w_a,T.p_a);row('a',f,T.w_f,T.p_f);row('',o,T.w_o,T.p_o)}
+  else{var v=Math.min(x.value||0,10000);seg('fx-b1',v);seg('fx-b2',10000-v);[T.lg_t,'2 000 · '+T.sky_clear,'5 000 · '+T.sky_storm].forEach(function(s){lg.appendChild(el('span',null,s))});
+    var fc=x.text_ru||'';row('g','☁',T.w_fc,fc);var hot=x.hot_radars||[];row(hot.length?'a':'',hot.length,T.w_hot,hot.length?T.p_hot+' '+hot.join(', '):T.p_nohot)}
+  var log=$('plog');log.textContent='';D.indices.forEach(function(y){log.appendChild(el('li',null,y.text_ru||''))});
 }
-fetch('/api/v1/radar/crypto').then(r=>r.ok?r.json():null).then(d=>{if(d)krFill(d.market)}).catch(()=>{});
-document.addEventListener('click',e=>{
-  const b=e.target.closest('.krb-code');if(!b)return;const t=b.innerHTML;
-  try{navigator.clipboard.writeText(b.dataset.code).then(()=>{b.innerHTML='скопировано ✓';setTimeout(()=>b.innerHTML=t,1600)})}catch(err){}
-});
-let seen=false;try{seen=sessionStorage.getItem('orbCounted_indices')==='1'}catch(e){}
-(seen?fetch('/api/v1/stats?page=indices'):fetch('/api/v1/hit',{method:'POST',headers:{'content-type':'application/json'},body:'{"page":"indices"}'}))
-  .then(r=>r.ok?r.json():null).then(st=>{if(!st||!st.enabled)return;try{sessionStorage.setItem('orbCounted_indices','1')}catch(e){}
-    $('cPage').textContent=Number(st.page_total).toLocaleString('ru-RU');$('cAgents').textContent=Number(st.agents_today).toLocaleString('ru-RU');}).catch(()=>{});
-</script>
-<script src="/banners.js" defer></script>
-<script>/* живые карточки: цифры и дельты обновляются каждую минуту без перезагрузки */
-(function(){if(!document.querySelector('.ixk'))return;function set(k,v,d){var b=document.querySelector('[data-v="'+k+'"]');if(b&&v!=null&&String(v)!==b.textContent){b.textContent=v;b.classList.add('flash');setTimeout(function(){b.classList.remove('flash')},900)}var e=document.querySelector('[data-d="'+k+'"]');if(e&&typeof d==='number'){e.className='ixd '+(d>0?'up':d<0?'dn':'');e.textContent=(d>0?'+':d<0?'\u2212':'\u00b1')+Math.abs(d)}}
-function tick(){Promise.all([fetch('/api/v1/indices').then(function(r){return r.ok?r.json():null}),fetch('/api/v1/radars').then(function(r){return r.ok?r.json():null})]).then(function(a){var i=a[0],r=a[1];if(i&&i.indices){var h=i.indices.find(function(x){return x.id==='hallucination'});if(h)set('hallucination',h.value,i.delta_24h&&i.delta_24h.hallucination)}if(r&&r.radars)r.radars.forEach(function(x){if(x.id==='geo'||x.id==='crypto')set(x.id,x.risk_index,x.delta_24h)});var t=new Date().toLocaleTimeString(document.documentElement.lang||'ru',{hour:'2-digit',minute:'2-digit'});document.querySelectorAll('.ixk [data-t]').forEach(function(s){s.textContent=t})}).catch(function(){})}
-setInterval(function(){if(!document.hidden)tick()},60000)})();</script>
+function pick(id){sel=id;Array.prototype.forEach.call(document.querySelectorAll('#sel button'),function(b){b.setAttribute('aria-pressed',b.dataset.i===id?'true':'false')});render()}
+Array.prototype.forEach.call(document.querySelectorAll('#sel button'),function(b){b.addEventListener('click',function(){pick(b.dataset.i)})});
+function load(){fetch('/api/v1/indices',{headers:{accept:'application/json'}}).then(function(r){return r.json()}).then(function(d){
+  if(!d||!d.indices){$('st').textContent=T.err;return}D=d;$('st').textContent='';
+  try{$('when').textContent=T.fetched+' '+new Date(d.generated_at).toLocaleTimeString(T.loc,{hour:'2-digit',minute:'2-digit'})}catch(e){}
+  render()}).catch(function(){$('st').textContent=T.err})}
+load();setInterval(function(){if(!document.hidden)load()},300000);
+try{var first=!sessionStorage.getItem('orbCounted_indices');if(first)sessionStorage.setItem('orbCounted_indices','1');
+(first?fetch('/api/v1/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({page:'indices',lang:'ru',auto:!!navigator.webdriver})}):fetch('/api/v1/stats?page=indices')).then(function(r){return r.json()}).then(function(s){if(s&&s.page_total!=null)$('vc').textContent=Number(s.page_total).toLocaleString(T.loc)}).catch(function(){})}catch(e){}
+})();</script>
 <script src="/backnav.js" defer></script>
 </body>
 </html>

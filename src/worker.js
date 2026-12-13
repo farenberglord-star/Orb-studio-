@@ -5755,7 +5755,7 @@ async function leamerNow(env, ctx) { // «Лимер»: вилка индекс�
   if (heads.length) await sharedPut(env, "leamer-v1", r).catch(() => {}); return r;
 }
 async function agentIndices(env, ctx, origin) {
-  const cache = caches.default, key = new Request(origin + "/__cache/indices-v2");
+  const cache = caches.default, key = new Request(origin + "/__cache/indices-v3");
   const hit = await cache.match(key);
   if (hit) return hit.json();
   const [radars, weird] = await Promise.all([allRadars(env, ctx, origin), Promise.all(WEIRD_FEEDS.map((u) => fetchFeed(u))).then((a) => a.flat()).catch(() => [])]);
@@ -5783,6 +5783,7 @@ async function agentIndices(env, ctx, origin) {
   const tokens = Math.round(chars / 4 * (1 + avg / 100) * radars.length / 2 / 100) * 100;
   const hot = radars.slice().sort((a, b) => b.lvl - a.lvl).filter((r) => r.lvl >= 60).map((r) => r.title.replace(/-радар$/, "").toLowerCase());
   const hotEn = radars.slice().sort((a, b) => b.lvl - a.lvl).filter((r) => r.lvl >= 60).map((r) => (RADAR_TITLE_I18N[r.id] || [r.title, r.title])[1].toLowerCase());
+  const hotDe = radars.slice().sort((a, b) => b.lvl - a.lvl).filter((r) => r.lvl >= 60).map((r) => (RADAR_TITLE_I18N[r.id] || [r.title, r.title])[0]);
   const sky = tokens < 2000 ? { id: "clear", ru: "ясно", de: "klar", en: "clear" } : tokens <= 5000 ? { id: "cloudy", ru: "облачно", de: "bewölkt", en: "cloudy" } : { id: "storm", ru: "гроза", de: "Gewitter", en: "stormy" };
   const tk = tokens.toLocaleString("ru-RU");
   const forecastRu = `Прогноз токеновой погоды: сегодня ${sky.ru}, чтобы понять мир, агенту хватит около ${tk} токенов.` + (hot.length ? ` Повышенная облачность над радарами: ${hot.slice(0, 2).join(" и ")}.` : " Без осадков в новостях.");
@@ -5810,10 +5811,10 @@ async function agentIndices(env, ctx, origin) {
     indices: [
       { id: "hallucination", name_ru: "Индекс галлюцинаций мира", name_en: "World Hallucination Index", value: hwi, scale: "0 = boring logical day, 100 = reality sounds like a hallucinating model", text_ru: hwiText, plain_ru: PH[0], plain_de: PH[1], plain_en: PH[2], text_de: HW[hwiK][1], text_en: HW[hwiK][2], name_de: "Welt-Halluzinationsindex", weirdest: top },
       { id: "consensus", name_ru: "Барометр «Ты абсолютно прав!»", name_en: "You're Absolutely Right Barometer", value: cons, no_signal: consNone, scale: "0 = everyone argues, 100 = suspicious unanimity; null = no agree/conflict headlines at all (no data, not 0)", text_ru: consText, plain_ru: PC[0], plain_de: PC[1], plain_en: PC[2], text_de: CT[consK][1], text_en: CT[consK][2], name_de: "Barometer „Du hast völlig recht!“", agree: agree.length, conflict: fight.length },
-      { id: "token_hunger", name_ru: "Токеновый голод", name_en: "Token Hunger Index", value: tokens, unit: "tokens", sky: sky.id, sky_ru: sky.ru, scale: "<2000 clear, 2000-5000 cloudy, >5000 storm", text_ru: forecastRu, plain_ru: PT[0], plain_de: PT[1], plain_en: PT[2], text_de: forecastDe, text_en: forecastEn, name_de: "Token-Hunger-Index", hot_radars: hot },
+      { id: "token_hunger", name_ru: "Токеновый голод", name_en: "Token Hunger Index", value: tokens, unit: "tokens", sky: sky.id, sky_ru: sky.ru, scale: "<2000 clear, 2000-5000 cloudy, >5000 storm", text_ru: forecastRu, plain_ru: PT[0], plain_de: PT[1], plain_en: PT[2], text_de: forecastDe, text_en: forecastEn, name_de: "Token-Hunger-Index", hot_radars: hot, hot_radars_de: hotDe, hot_radars_en: hotEn },
     ],
     forecast: { ru: forecastRu, de: forecastDe, en: forecastEn },
-    page: "https://orbstudio.org/sensors#indices",
+    page: "https://orbstudio.org/indices",
   };
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(data), { headers: { "Cache-Control": "max-age=300" } })));
   return data;

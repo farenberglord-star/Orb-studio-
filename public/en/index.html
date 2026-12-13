@@ -565,7 +565,7 @@ details.machine a{color:var(--holo)}
     });
   })();
   </script>
-  <a class="fuelc ixc" href="/en/sensors#indices"><span class="fp" aria-hidden="true">🤖</span>
+  <a class="fuelc ixc" href="/en/indices"><span class="fp" aria-hidden="true">🤖</span>
     <div><div class="e">Indices · for AI agents</div><h3>Mood of the news</h3><div class="fr"><span>👻 Hallucinations <b id="ixH">—</b></span><span>👍 Consensus <b id="ixC">—</b></span><span>☁️ Tokens <b id="ixT">—</b></span></div></div>
     <span class="go">Open →</span></a>
   <script>fetch('/api/v1/indices').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.indices)return;const b=Object.fromEntries(d.indices.map(x=>[x.id,x])),S={clear:'clear',cloudy:'cloudy',storm:'storm'};document.getElementById('ixH').textContent=b.hallucination.value;document.getElementById('ixC').textContent=(b.consensus.value??'—');document.getElementById('ixT').textContent=Math.round(b.token_hunger.value/100)/10+'k · '+(S[b.token_hunger.sky]||b.token_hunger.sky);}).catch(()=>{});</script>
