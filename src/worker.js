@@ -8570,6 +8570,7 @@ async function promRead(env, url) {
 }
 async function promUpdate(env, ctx, force = false) {
   const st = (await sharedGet(env, "promises-v1", 1e13)) || { banks: {} };
+  if (!st.banks || typeof st.banks !== "object") { st.banks = {}; delete st.updated_at; } // повреждённое состояние → пересобрать
   if (!force && st.updated_at && Date.now() - Date.parse(st.updated_at) < 6 * 3600e3) return st;
   for (const [id, b] of Object.entries(PROM_BANKS)) {
     const bs = st.banks[id] || (st.banks[id] = { statements: [] });
