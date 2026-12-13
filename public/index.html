@@ -566,8 +566,12 @@ details.machine a{color:var(--holo)}
   <p class="agentline">🤖 Агентам: этот эфир в JSON → <a href="/api/v1/broadcast/latest">/api/v1/broadcast/latest</a> · поток <a href="/api/v1/stream">SSE</a> · MCP-сервер <a href="/mcp">/mcp</a></p>
 
   <div class="sec">
-    <div class="sechead"><h2>Радары</h2><span class="eyebrow">нажми — откроется страница радара с его ведущим</span></div>
-    <div class="radars" id="radars"></div>
+    <style>.rdc{width:100%;font:inherit;text-align:left;cursor:pointer;background:none}.rdc .fp{animation:none}.rdc .fr b.hot{color:#ff5d7a}.rdc .fr b.mid{color:#ffb547}#radars.rdhide{display:none}#radars{margin-top:10px}</style>
+    <button type="button" class="fuelc rdc" id="rdCard" aria-expanded="false" aria-controls="radars" data-op="Все радары ↓" data-cl="Свернуть ↑"><span class="fp" aria-hidden="true">📡</span>
+      <div><div class="e">Радары · 8 тем</div><h3>Напряжение новостей</h3><div class="fr" id="rdRow"><span>—</span></div></div>
+      <span class="go" id="rdGo">Все радары ↓</span></button>
+    <div class="radars rdhide" id="radars"></div>
+    <script>(function(){var b=document.getElementById('rdCard'),g=document.getElementById('radars');b.addEventListener('click',function(){var o=g.classList.toggle('rdhide')===false;b.setAttribute('aria-expanded',o?'true':'false');document.getElementById('rdGo').textContent=o?b.dataset.cl:b.dataset.op;if(o&&typeof renderRadars==='function')renderRadars()})})();</script>
   </div>
 </section>
 
@@ -1034,6 +1038,7 @@ function spark(cv,base,col){const ctx=cv.getContext('2d'),d=Math.min(2,devicePix
   ctx.beginPath();ctx.arc(x(pts.length-1),y(base),2.5,0,6.28);ctx.fillStyle=col;ctx.fill()}
 function renderRadars(){
   const g=document.getElementById('radars');g.innerHTML='';
+  {const row=document.getElementById('rdRow');if(row){row.innerHTML=RADARS.slice().sort((x,y)=>y.lvl-x.lvl).map(r=>{const n=({geo:'Гео',budget:'Бюджет',politics:'Политика',economy:'Экономика',crypto:'Крипто',energy:'Энергия',justice:'Правосудие',web:'Веб'})[r.id]||r.title;return `<span>${esc(n)} <b class="${r.lvl>=60?'hot':r.lvl>=40?'mid':''}">${r.lvl}</b></span>`}).join('')}}
   RADARS.forEach(r=>{const a=ANCHORS[r.anchor],d=r.lvl-r.prev,c=sevColor(r.lvl);
     const el=document.createElement('a');el.className='rc';el.href='#radar-'+r.id;
     el.innerHTML=`<div class="row"><h3>${r.title}</h3><span class="lvl" style="color:${c}">${r.lvl}</span></div>
