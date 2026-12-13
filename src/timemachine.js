@@ -1292,6 +1292,25 @@ export const TIME_MACHINE = [
 "en": "Saccheri and Lobachevsky; radar noise (do jumps revert or not).",
 "ru": "Саккери и Лобачевский; шум радара (откатываются ли скачки)."
 }
+},
+{
+"id": "faraday",
+"name": "Michael Faraday",
+"name_ru": "Майкл Фарадей",
+"years": "1791 – 1867",
+"wiki": "https://en.wikipedia.org/wiki/Michael_Faraday",
+"zone": "stale_data",
+"idea": {
+"en": "Electromagnetic induction (1831): a current is induced only while the magnetic field through a circuit is changing; a strong but steady field induces nothing.",
+"ru": "Электромагнитная индукция (1831): ток в контуре возникает только пока магнитное поле через него меняется; сильное, но постоянное поле не даёт ничего.",
+"de": "Elektromagnetische Induktion (1831): nur ein sich änderndes Magnetfeld induziert Strom, ein starkes, aber konstantes nicht."
+},
+"rule": "Watch how fast a reading changes, not only how high it is: a high but steady level is news only once; a quick change is news even at a low level.",
+"era": "1801-1900",
+"bridge": {
+"en": "The 'radar jump' rule (a shift of 10+ points held for 2 hours) and the sensor bridge (rate of change and tremor); Shewhart's quiet shift in the library.",
+"ru": "Правило «скачок радара» (сдвиг на 10+ пунктов держится 2 часа) и шлюз датчиков (скорость изменения и дрожь); «тихий сдвиг» Шухарта в библиотеке."
+}
 }
 ];
 export function timeMachineReport({ era = null, zone = null, q = null } = {}, origin = "https://orbstudio.org") {
