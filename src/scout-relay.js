@@ -69,10 +69,10 @@ export function ourMeasures(zones) {
 }
 // Режим (правило владельца от 13.12.2026): каждый третий прогон «focused» (подсказка про виды мер), остальные «free»; три запроса планировщик придумывает сам всегда.
 export function modeFor(runId) { return Number(runId) % 3 === 0 ? "focused" : "free"; }
-export function step1Prompt(zones, who = "deepseek", mode = "free") {
+export function step1Prompt(zones, who = "deepseek", mode = "free", era = false) {
   const system = "You are " + NAMES[who] + ", scout planner for Orb Studio, a site that builds tools closing AI agents' blind spots, each named after a deceased scientist whose own published rule or measure can be computed on our data. Your job now: write web-search queries (keywords) that another model with live Google search will run. Answer with JSON only.";
   const user = JSON.stringify({
-    task: "For each zone write 4 search queries (English; add one Russian or German query where it helps). Search from the number, not from the person: which named law / index / coefficient / test / effect / paradox / scale fits our data, and who (died 1900-2026) published it. Avoid famous names, military and medical topics, forecasts and trading signals.",
+    task: "For each zone write 4 search queries (English; add one Russian or German query where it helps). Search from the number, not from the person: which named law / index / coefficient / test / effect / paradox / scale fits our data, and who (died " + (era ? "1801-1900, the nineteenth century" : "1900-2026") + ") published it. Avoid famous names, military and medical topics, forecasts and trading signals.",
     our_data: OUR_DATA,
     already_have_families_do_not_repeat: TWIN_FAMILIES,
     already_working_bridges_in_these_zones: ourMeasures(zones),
@@ -84,10 +84,10 @@ export function step1Prompt(zones, who = "deepseek", mode = "free") {
   return { system, user };
 }
 
-export function step2Prompt(queries, who = "gemini") {
+export function step2Prompt(queries, who = "gemini", era = false) {
   const system = "You are " + NAMES[who] + ", scout for Orb Studio. " + "Use " + (who === "gemini" ? "Google search" : "your web search tool") + " actively (about 8-12 searches, no more): Wikipedia in several languages, scholar pages, obituaries. " + "Answer in Russian, but write every name in its original Latin spelling (e.g. Harold Innis, not Гарольд Иннис) so duplicates can be found. Invent nothing: if you are not sure of a death date or a work title, leave the name out.";
   const user = [
-    "Задача: по этим поисковым запросам (их составила другая модель команды) найди учёных, умерших в 1900–2026 годах, у которых есть названная мера или правило, считающееся на наших данных.",
+    "Задача: по этим поисковым запросам (их составила другая модель команды) найди учёных, умерших в " + (era ? "1801–1900 годах (XIX век, «Машина времени»)" : "1900–2026 годах") + ", у которых есть названная мера или правило, считающееся на наших данных.",
     "Наши данные: " + OUR_DATA + ".",
     "Запросы:\n" + queries.map((q, i) => (i + 1) + ". [" + q.zone + "] " + q.query + (q.why ? " — " + q.why : "")).join("\n"),
     "Не предлагать имена из этого списка (фамилия и год рождения; тёзку с другим годом можно):\n" + KNOWN_NAMES,
@@ -100,11 +100,11 @@ export function step2Prompt(queries, who = "gemini") {
   return { system, user };
 }
 
-export function step3Prompt(gem, who = "deepseek", finder = "Gemini") {
+export function step3Prompt(gem, who = "deepseek", finder = "Gemini", era = false) {
   const system = "You are " + NAMES[who] + ", the reviewer in the Orb Studio scout relay. " + finder + " returned candidates. Check each one critically against the rules; you cannot search, so judge by consistency, the sources given and your knowledge, and say honestly when you are unsure. Write all text fields in Russian. Answer with JSON only.";
   const user = JSON.stringify({
     rules: [
-      "deceased 1900-2026, death date with a source",
+      era ? "deceased 1801-1900 (nineteenth century), death date with a source; the work must be traceable to a primary publication, no apocryphal attributions" : "deceased 1900-2026, death date with a source",
       "the rule comes from the scientist's own named work (title + year), not from later critics",
       "no military or medical topics, no forecasts or trading signals, no 'first'/'unique'",
       "the rule must be computable on our data, with a concrete number (what, from which data, how often)",
@@ -114,7 +114,7 @@ export function step3Prompt(gem, who = "deepseek", finder = "Gemini") {
     gemini_answer: gem.text,
     gemini_sources: gem.sources,
     answer_format: {
-      candidates: [{ name: "", years: "", zone: "", rule: "", work: "title, year", number: "", source: "url or empty", verdict: "take | check | drop", reason: "<= 25 words, Russian" }],
+      candidates: [{ name: "", years: "", zone: "", rule: "", work: "title, year", number: "", source: "url or empty", ...(era ? { century_bridge: "which of our cards or sensors this old rule connects to, and the rule for an agent today" } : {}), verdict: "take | check | drop", reason: "<= 25 words, Russian" }],
       gemini_errors: ["concrete mistakes or doubtful claims in the finder's answer, Russian"],
       summary: "3-5 sentences in Russian for the owner: what is worth taking, what to check, what to drop",
     },
@@ -139,7 +139,7 @@ function view(run) {
   const d = run.data || {};
   return { id: run.id, status: run.status, step: run.step, started: new Date(run.started).toISOString(), updated: new Date(run.updated).toISOString(),
     next: run.status === "done" ? "finished" : run.status === "error" ? "error; next /run starts over after cooldown" : "call /api/v1/scout-relay/run again for step " + (run.step + 1),
-    zones: d.zones, roles: d.roles, keywords: d.keywords, gemini: d.gemini, review: d.review, errors: d.errors || [] };
+    zones: d.zones, era: d.era, roles: d.roles, keywords: d.keywords, gemini: d.gemini, review: d.review, errors: d.errors || [] };
 }
 
 export async function relayStatus(env) {
@@ -159,27 +159,27 @@ export async function relayRun(env, now = Date.now(), force = false) {
   if (finished) {
     if (run && !force && now - run.started < RELAY_COOLDOWN_MS) return { ...view(run), cooldown_until: new Date(run.started + RELAY_COOLDOWN_MS).toISOString() };
     const zones = weakZones(4);
-    const ins = await env.DB.prepare("INSERT INTO scout_relay (started, updated, step, busy, status, data) VALUES (?,?,?,?,?,?)").bind(now, now, 0, 1, "running", JSON.stringify({ zones })).run();
-    run = { id: ins.meta.last_row_id, started: now, updated: now, step: 0, busy: 1, status: "running", data: { zones, roles: rolesFor(ins.meta.last_row_id) } };
+    const ins = await env.DB.prepare("INSERT INTO scout_relay (started, updated, step, busy, status, data) VALUES (?,?,?,?,?,?)").bind(now, now, 0, 1, "running", JSON.stringify({ zones, ...(env.SCOUT_ERA === "1801-1900" ? { era: "1801-1900" } : {}) })).run();
+    run = { id: ins.meta.last_row_id, started: now, updated: now, step: 0, busy: 1, status: "running", data: { zones, ...(env.SCOUT_ERA === "1801-1900" ? { era: "1801-1900" } : {}), roles: rolesFor(ins.meta.last_row_id) } };
   } else {
     run.busy = 1; await save(env, run);
   }
   try {
     const roles = run.data.roles || { planner: "deepseek", searcher: "gemini", reviewer: "deepseek" };
     if (run.step === 0) {
-      const who = pick(env, roles.planner); const p = step1Prompt(run.data.zones, who, modeFor(run.id)); run.data.mode = modeFor(run.id);
+      const who = pick(env, roles.planner); const p = step1Prompt(run.data.zones, who, modeFor(run.id), !!run.data.era); run.data.mode = modeFor(run.id);
       const r = await callJSON(env, who, p.system, p.user, 1500);
       const qs = (r.data.queries || []).filter((q) => q && q.query).slice(0, 14).map((q) => ({ zone: String(q.zone || ""), query: String(q.query).slice(0, 200), why: String(q.why || "").slice(0, 160) }));
       if (!qs.length) throw new Error(who + " returned no queries");
       run.data.keywords = { by: r.who || who, model: r.model, queries: qs };
       run.step = 1;
     } else if (run.step === 1) {
-      const who = pick(env, roles.searcher, SEARCHERS); const p = step2Prompt(run.data.keywords.queries, who);
+      const who = pick(env, roles.searcher, SEARCHERS); const p = step2Prompt(run.data.keywords.queries, who, !!run.data.era);
       const g = await callText(env, who, p.system, p.user, 3000);
       run.data.gemini = { by: g.who || who, fallback_from: g.fallback_from || null, model: g.model, text: g.text.slice(0, 12000), sources: g.sources || [], search_queries: g.search_queries || [], web_search: !!g.web_search, searches: g.searches ?? null, search_error: g.search_error || null };
       run.step = 2;
     } else if (run.step === 2) {
-      const who = pick(env, roles.reviewer); const p = step3Prompt(run.data.gemini, who, NAMES[run.data.gemini.by || "gemini"]);
+      const who = pick(env, roles.reviewer); const p = step3Prompt(run.data.gemini, who, NAMES[run.data.gemini.by || "gemini"], !!run.data.era);
       const r = await callJSON(env, who, p.system, p.user, 4000);
       const cands = (r.data.candidates || []).map((c) => ({ ...c, known: isKnown(c.name, c.years) }));
       run.data.review = { by: r.who || who, fallback_from: r.fallback_from || null, model: r.model, candidates: cands, gemini_errors: r.data.gemini_errors || [], summary: r.data.summary || "" };
