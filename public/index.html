@@ -559,7 +559,7 @@ details.machine a{color:var(--holo)}
     });
   })();
   </script>
-  <a class="fuelc ixc" href="/indices"><span class="fp" aria-hidden="true">🤖</span>
+  <a class="fuelc ixc" href="/indices?v=2"><span class="fp" aria-hidden="true">🤖</span>
     <div><div class="e">Индексы · для ИИ-агентов</div><h3>Настроение новостей</h3><div class="fr"><span>👻 Галлюцинации <b id="ixH">—</b></span><span>👍 Согласие <b id="ixC">—</b></span><span>☁️ Токены <b id="ixT">—</b></span></div></div>
     <span class="go">Открыть →</span></a>
   <script>fetch('/api/v1/indices').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.indices)return;const b=Object.fromEntries(d.indices.map(x=>[x.id,x])),S={clear:'ясно',cloudy:'облачно',storm:'гроза'};document.getElementById('ixH').textContent=b.hallucination.value;document.getElementById('ixC').textContent=(b.consensus.value??'—');document.getElementById('ixT').textContent=Math.round(b.token_hunger.value/100)/10+'к · '+(S[b.token_hunger.sky]||b.token_hunger.sky);}).catch(()=>{});</script>
