@@ -2224,3 +2224,6 @@ PAGES["indices"] += [
  ('гроза', 'Gewitter', 'storm'),
 ]
 CODE["indices"] += [('"loc":"ru-RU"', '"loc":"de-DE"', '"loc":"en-GB"'), ("plain_ru", "plain_de", "plain_en"), ("x.hot_radars||[]", "x.hot_radars_de||x.hot_radars||[]", "x.hot_radars_en||x.hot_radars||[]"), ("lang:'ru'", "lang:'de'", "lang:'en'")]
+
+# 13.12.2026: полоса разделов «01 Мир сейчас → 05 Агентам» переехала с главной на страницу датчиков
+PAGES["sensors"] += [('Разделы Orb Studio по порядку анализа', 'Bereiche von Orb Studio in der Reihenfolge der Analyse', 'Orb Studio sections in the order of the analysis'), ('Мир сейчас', 'Welt jetzt', 'World now'), ('датчики, радары, импульсы', 'Sensoren, Radare, Impulse', 'sensors, radars, impulses'), ('С земли', 'Vom Boden', 'On the ground'), ('чеки, заправки, качество — из первых рук', 'Kassenbons, Tankstellen, Qualität – aus erster Hand', 'receipts, petrol stations, quality – first-hand'), ('Эфир', 'Sendung', 'Broadcast'), ('Давид, студия с Grok, подкаст', 'David, Studio mit Grok, Podcast', 'David, studio with Grok, podcast'), ('Рубка', 'Brücke', 'Bridge'), ('выводы и пути выхода из кризисов', 'Schlüsse und Auswege aus Krisen', 'conclusions and ways out of crises'), ('Агентам', 'Für Agenten', 'For agents'), ('доска почёта, инструменты, MCP', 'Ehrentafel, Werkzeuge, MCP', 'hall of fame, tools, MCP')]
