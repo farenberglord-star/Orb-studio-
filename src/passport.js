@@ -72,7 +72,7 @@ export function newsPassport(it, now = Date.now()) {
   const rumourRisk = grave && (voices == null || voices <= 1) && unclear;
   if (rumourRisk) say.push("A grave topic, few outlets and unclear facts: this is how rumours are born (importance × ambiguity). Stick to what is confirmed, say what is not known yet, and point listeners to an independent source.");
   const amp0 = it && it.amplified;
-  if (amp0 && amp0.first_source && (voices == null || voices >= 2)) say.push(`First carried by ${amp0.first_source}: if outlets repeat each other, credit the first source, not the number of retellings.`);
+  if (amp0 && amp0.first_source && (voices == null || voices >= 2)) say.push(`First carried by ${amp0.first_source} (by our clock — outlets' clocks differ, so the earliest timestamp is not proof of the original source): if outlets repeat each other, credit the first source, not the number of retellings.`);
   const extraordinary = EXTRAORDINARY.test(headline);
   // тренировка на прошлом: «первый звуковой фильм» был первым лишь по одному определению — спроси, по какому (уверенность не трогаем)
   if (TRANSLATION.test(headline)) say.push("The story turns on a translation: quote the original wording, say who translated it, and compare language versions before choosing one.");

@@ -35,9 +35,11 @@ export function groupShift(scored, factors, pick = (a) => a.slice(0, 12), mix = 
   const down = side(-1), up = side(+1);
   return { base, outlets_in_top: inTop.length, outlets_total: all.length, k, down, up, range: [down.level, up.level], width: up.level - down.level };
 }
+// Пиз, Шостак, Лэмпорт (1980): согласие возможно, только если сбойных меньше трети — n ≥ 3f + 1
+export const byzantine = (n) => Math.max(0, Math.floor(((n || 0) - 1) / 3));
 export function hampelReport(radars, now = Date.now()) {
   const rows = (radars || []).filter((r) => r && r.hampel && r.hampel.k).map((r) => { const h = r.hampel;
-    return { radar: r.id, level: r.lvl, group_size: h.k, outlets_in_top12: h.outlets_in_top, range_if_group_removed: h.range, width: h.width,
+    return { radar: r.id, level: r.lvl, group_size: h.k, outlets_in_top12: h.outlets_in_top, byzantine_tolerates: byzantine(h.outlets_in_top), range_if_group_removed: h.range, width: h.width,
       fragile: Math.max(Math.abs(h.down.shift), Math.abs(h.up.shift)) >= HP_FRAGILE, pull_down_group: h.down.outlets, pull_up_group: h.up.outlets }; });
   const base = { sensor: "hampel", honour: HAMPEL, generated_at: new Date(now).toISOString() };
   if (!rows.length) return { ...base, verdict: "collecting", note: "Group-removal data appears after the next radar rebuild (every 5 minutes)." };
@@ -45,6 +47,7 @@ export function hampelReport(radars, now = Date.now()) {
   return { ...base, question: "How far could a small group of outlets acting together move a radar index?",
     verdict: fr.length ? "some_radars_fragile" : "all_radars_hold", fragile_radars: fr.map((x) => x.radar), radars: rows.sort((a, b) => b.width - a.width),
     rule: `For each radar, about ${Math.round(HP_SHARE * 100)} % of the outlets in its top-12 (at least ${HP_MIN}) are removed together — the group that pulls the 0–100 index hardest down, then the one that pulls it hardest up (chosen one by one, greedy) — and the index is recomputed with the same formula. If either group moves it by ${HP_FRAGILE}+ points the index is fragile.`,
+    byzantine_rule: "Agreement survives only if fewer than a third of the voices are faulty (Pease, Shostak, Lamport 1980: n >= 3f + 1). byzantine_tolerates = how many outlets in a radar's top-12 could be wrong or coordinated before its picture can no longer be trusted; 0 means one bad outlet is already too many.",
     how_to_use: "Quote a fragile radar's level as a range, not a point: 'between X and Y depending on a few outlets'. A wide range is a reason to look at those outlets' headlines, not proof they coordinate.",
     limits: "Greedy choice of the group (not an exhaustive search), current 72-hour headline pool, outlets matched by a normalised source name. Shows vulnerability, never intent.",
     disclaimer: "Indicator, not advice." };

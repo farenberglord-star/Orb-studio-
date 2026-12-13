@@ -907,3 +907,9 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Датчик `hampel` (src/hampel.js, /api/v1/hampel, get_hampel): группа ~10 % изданий топ-12 (не меньше 2) убирается целиком, жадно в обе стороны; диапазон индекса; хрупкий при 15+ пунктах. Мостик coordinated_outlets_shift (hampel, tukey, dwork_c), в честь Хампеля (точка срыва) после премии Гёделя 2026 (Диаконикoлас и др.; у Диаконикоса нет подтверждённого года рождения — карточку не заводили).
 - Правила: enough_reading (fagin_r, chow, simon_ha), spot_check_random (goldwasser_s, micali_s, motwani_r; метод «Разборов» в video-checks.json), one_detour_for_all (roughgarden_t, wardrop; FAQ на /de/vor-der-fahrt-hamburg).
 - honour_pages.py дублирует строки partners.css/js на страницах датчиков — после пересборки откатывать страницы, где изменились только эти строки.
+
+## 13.12.2026 — премия Дейкстры (PODC/DISC): три линии
+- Карточки: lamport_l (1941–), fischer_mj (1942–), lynch_na (1948–). Пиз и Шостак без проверенных лет — без карточек (упомянуты у Лэмпорта).
+- byzantine_third (line, датчик hampel): byzantine_tolerates = floor((n−1)/3) по изданиям в топ-12.
+- slow_or_dead (line, /api/v1/kleinrock → slow_or_dead): повтор ленты после паузы — ответила (подозрение ошибочно) или снова нет; shared feed-suspect-v1, 14 дней.
+- clock_is_not_source (line, /api/v1/kleinrock → outlet_clocks): доля записей ленты со временем позже нашего чтения (>5 мин) и без времени; shared feed-clock-v1; паспорт: «First carried by … (by our clock …)» — только текст, уверенность не меняется.

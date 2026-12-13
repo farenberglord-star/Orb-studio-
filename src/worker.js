@@ -410,21 +410,24 @@ function withSlot(fn) {
 // Google News — раз в час (он ограничивает автоматические запросы), прямые ленты изданий — раз в 10 минут.
 // Если лента не ответила, берём её прошлую копию (до 48 часов). За один запуск — не больше 30 сетевых запросов к лентам.
 const feedKey = (u) => "feed:" + u.replace(/^https?:\/\//, "").slice(0, 300);
-const FEED_BACKOFF_KEY = "feed-backoff-v1";
+const FEED_BACKOFF_KEY = "feed-backoff-v1", FEED_SUSPECT_KEY = "feed-suspect-v1", FEED_CLOCK_KEY = "feed-clock-v1"; // «Медленный или мёртвый» (FLP, Чандра–Туэг) и «часы изданий» (Лэмпорт)
 // Пауза после неудачи: 1-я — 60 мин, 2-я — 120 мин, дальше — 180 мин. Удача снимает паузу.
 function feedBackoffMs(n) { return Math.min(3, Math.max(1, n)) * 3600e3; }
 async function loadFeedCache(env, urls) {
-  const fc = { map: new Map(), writes: [], budget: 30, st: newFeedStats(), per: new Map(), backoff: {}, backoffChanged: false };
+  const fc = { map: new Map(), writes: [], budget: 30, st: newFeedStats(), per: new Map(), backoff: {}, backoffChanged: false, suspect: {}, clock: {}, journalChanged: false };
   if (!env || !env.DB || !urls.length) return fc;
   try {
-    const keys = [...urls.map(feedKey), FEED_BACKOFF_KEY];
+    const keys = [...urls.map(feedKey), FEED_BACKOFF_KEY, FEED_SUSPECT_KEY, FEED_CLOCK_KEY];
     const rows = (await env.DB.prepare(`SELECT k, v, ts FROM shared WHERE k IN (${keys.map((_, i) => "?" + (i + 1)).join(",")})`).bind(...keys).all()).results || [];
-    for (const r of rows) { if (r.k === FEED_BACKOFF_KEY) { try { fc.backoff = JSON.parse(r.v) || {}; } catch {} } else fc.map.set(r.k, { ts: r.ts, items: JSON.parse(r.v) }); }
+    for (const r of rows) { if (r.k === FEED_BACKOFF_KEY) { try { fc.backoff = JSON.parse(r.v) || {}; } catch {} } else if (r.k === FEED_SUSPECT_KEY) { try { fc.suspect = JSON.parse(r.v) || {}; } catch {} } else if (r.k === FEED_CLOCK_KEY) { try { fc.clock = JSON.parse(r.v) || {}; } catch {} } else fc.map.set(r.k, { ts: r.ts, items: JSON.parse(r.v) }); }
   } catch (e) {}
   return fc;
 }
 async function saveFeedCache(env, fc) {
   if (fc && fc.backoffChanged) fc.writes.push([FEED_BACKOFF_KEY, fc.backoff]);
+  if (fc && fc.journalChanged) { const cut = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
+    for (const j of [fc.suspect, fc.clock]) for (const d of Object.keys(j)) if (d < cut) delete j[d];
+    fc.writes.push([FEED_SUSPECT_KEY, fc.suspect], [FEED_CLOCK_KEY, fc.clock]); }
   if (!env || !env.DB || !fc || !fc.writes.length) return;
   try {
     const st = env.DB.prepare("INSERT INTO shared (k, v, ts) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET v=excluded.v, ts=excluded.ts");
@@ -443,6 +446,11 @@ async function fetchFeed(url, env, fc) {
     const out = {};
     if (st) st.fetched++;
     const items = await withSlot(() => fetchFeedNow(url, out));
+    const day = new Date().toISOString().slice(0, 10), wasSuspect = !!(bo && bo.n);
+    if (wasSuspect) { const d = (fc.suspect[day] ||= { recovered: 0, confirmed: 0, by: {} }), h = (() => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } })();
+      const b = (d.by[h] ||= { recovered: 0, confirmed: 0 }); if (items.length) { d.recovered++; b.recovered++; } else { d.confirmed++; b.confirmed++; } fc.journalChanged = true; }
+    if (out.clock) { const d = (fc.clock[day] ||= {}); for (const [src, c] of Object.entries(out.clock)) { const x = (d[src] ||= { n: 0, future: 0, no_time: 0, max_ahead_min: 0 });
+      x.n += c.n; x.future += c.future; x.no_time += c.no_time; x.max_ahead_min = Math.max(x.max_ahead_min, c.max_ahead_min); } fc.journalChanged = true; }
     const pu = fc.per && (fc.per.get(url) || fc.per.set(url, { ok: 0, timeout: 0, http: 0, empty: 0, error: 0, skipped: 0 }).get(url)); // «Клейнрок»: исход по каждой ленте
     if (items.length) { if (st) st.ok++; if (pu) pu.ok++; fc.writes.push([k, items]); if (fc.backoff && fc.backoff[url]) { delete fc.backoff[url]; fc.backoffChanged = true; } return items; }
     if (st) st[out.reason || "empty"]++; if (pu) pu[out.reason || "empty"] = (pu[out.reason || "empty"] || 0) + 1;
@@ -488,7 +496,9 @@ async function fetchFeedOnce(url, out) {
       if (!source && url.includes("news.google.com") && / - [^-]+$/.test(title)) source = title.split(" - ").pop(); // только Google News: «Заголовок - Издание»
       if (source && title.endsWith(" - " + source)) title = title.slice(0, -(source.length + 3));
       if (!source) source = new URL(url).hostname.replace(/^www\.|^feeds\./, "");
-      const pub = Date.parse(tag(b, "pubDate")) || Date.now();
+      const raw = Date.parse(tag(b, "pubDate")), pub = raw || Date.now();
+      if (out) { const now = Date.now(), k = String(stripInvisible(source) || "?").slice(0, 40), c = ((out.clock ||= {})[k] ||= { n: 0, future: 0, no_time: 0, max_ahead_min: 0 }); c.n++;   // «часы изданий» (Лэмпорт): время в ленте позже нашего чтения
+        if (!raw) c.no_time++; else if (raw > now + 5 * 60e3) { c.future++; c.max_ahead_min = Math.max(c.max_ahead_min, Math.round((raw - now) / 60e3)); } }
       return { title: stripInvisible(title).replace(/\s+/g, " ").trim(), source: stripInvisible(source), url: tag(b, "link"), ts: pub };
     }).filter((x) => x.title);
   } catch (e) { if (out) out.reason = failReason(e); return []; }
@@ -2631,10 +2641,30 @@ async function pinskerNow(env) { // «Пинскер»: насколько сл�
   let rows = []; try { rows = (await env.DB.prepare("SELECT radar, headline, MIN(first_ts) AS first_ts FROM radar_life WHERE first_ts > ?1 GROUP BY radar, headline LIMIT 25000").bind(Date.now() - 38 * 864e5).all()).results || []; } catch {}
   const r = pinskerReport(rows); if (rows.length) await sharedPut(env, "pinsker-v1", r).catch(() => {}); return r;
 }
+function suspicionReport(j) { // «Медленный или мёртвый» (Фишер–Линч–Патерсон 1985; Чандра–Туэг 1996): как часто наше подозрение «лента упала» ошибалось
+  const days = Object.entries(j || {}).sort().slice(-7); let rec = 0, conf = 0; const by = {};
+  for (const [, d] of days) { rec += d.recovered || 0; conf += d.confirmed || 0; for (const [h, b] of Object.entries(d.by || {})) { const x = (by[h] ||= { recovered: 0, confirmed: 0 }); x.recovered += b.recovered; x.confirmed += b.confirmed; } }
+  const n = rec + conf;
+  return { question: "When a feed failed and we paused it, how often did it answer on the next try (it was slow, not dead)?", days: days.length, retries_after_failure: n,
+    answered_next_try: rec, failed_again: conf, wrong_suspicion_share: n ? Math.round((rec / n) * 100) / 100 : null,
+    feeds: Object.entries(by).map(([host, b]) => ({ host, ...b })).sort((a, b) => b.recovered + b.confirmed - (a.recovered + a.confirmed)).slice(0, 12),
+    rule: "From silence alone you cannot tell slow from dead (Fischer, Lynch, Paterson 1985); a failure detector only suspects and can be wrong (Chandra, Toueg 1996). Say 'no answer yet', not 'the source is down'." };
+}
+function clockReport(j) { // «Часы изданий» (Лэмпорт 1978): у каких изданий время публикации в ленте позже момента, когда мы её прочитали
+  const days = Object.entries(j || {}).sort().slice(-7), by = {};
+  for (const [, d] of days) for (const [src, c] of Object.entries(d)) { const x = (by[src] ||= { n: 0, future: 0, no_time: 0, max_ahead_min: 0 }); x.n += c.n; x.future += c.future; x.no_time += c.no_time; x.max_ahead_min = Math.max(x.max_ahead_min, c.max_ahead_min); }
+  const rows = Object.entries(by).filter(([, c]) => c.n >= 5).map(([outlet, c]) => ({ outlet, items: c.n, future_share: Math.round((c.future / c.n) * 100) / 100, no_time_share: Math.round((c.no_time / c.n) * 100) / 100, max_ahead_min: c.max_ahead_min }));
+  const n = rows.reduce((a, r) => a + r.items, 0), fut = Object.values(by).reduce((a, c) => a + c.future, 0);
+  return { question: "Which outlets stamp items with a time later than the moment we read them (their clock runs ahead)?", days: days.length, items: n, future_share: n ? Math.round((fut / n) * 1000) / 1000 : null,
+    ahead: rows.filter((r) => r.future_share > 0).sort((a, b) => b.future_share - a.future_share).slice(0, 12), no_time: rows.filter((r) => r.no_time_share >= 0.5).map((r) => r.outlet).slice(0, 12),
+    rule: "Clocks of different outlets are not synchronised (Lamport 1978): the earliest timestamp is not proof of being the original source. Name the first source by a link or a quote, and call timestamp order 'by our clock'." };
+}
 async function kleinrockNow(env) { // «Клейнрок»: насколько наш сбор лент близок к полной загрузке (журнал feed_log) и какие ленты не отвечают
   let rows = [], per = []; try { rows = (await env.DB.prepare("SELECT * FROM feed_log WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 864e5).all()).results || []; } catch {}
   try { per = (await env.DB.prepare("SELECT url, SUM(ok) ok, SUM(timeout) timeout, SUM(http) http, SUM(empty) empty, SUM(error) error, SUM(skipped) skipped FROM feed_url_log WHERE day >= ?1 GROUP BY url").bind(new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10)).all()).results || []; } catch {}
-  return kleinrockReport(rows, Date.now(), 24, per);
+  const rep = kleinrockReport(rows, Date.now(), 24, per);
+  const [sus, clk] = await Promise.all([sharedGet(env, FEED_SUSPECT_KEY, 1e13).catch(() => null), sharedGet(env, FEED_CLOCK_KEY, 1e13).catch(() => null)]);
+  return { ...rep, slow_or_dead: suspicionReport(sus), outlet_clocks: clockReport(clk) };
 }
 async function viterbiNow(env) { // «Витерби»: мигает ли режим паспорта крипторынка или правда меняется
   let rows = []; try { rows = (await env.DB.prepare("SELECT ts, regime FROM crypto_passport WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 7 * 864e5).all()).results || []; } catch {}

@@ -15,3 +15,5 @@ test("evenly spread index barely moves", () => {
   const g = groupShift(scored, F); assert.ok(Math.abs(g.down.shift) <= 1 && Math.abs(g.up.shift) <= 1);
   assert.equal(hampelReport([]).verdict, "collecting");
 });
+import { byzantine } from "../src/hampel.js";
+test("Byzantine bound n >= 3f+1", () => { assert.equal(byzantine(3), 0); assert.equal(byzantine(4), 1); assert.equal(byzantine(8), 2); assert.equal(byzantine(10), 3); assert.equal(byzantine(0), 0); });

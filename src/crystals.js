@@ -18439,6 +18439,63 @@ export const CRYSTALS = [
 "code": "covered",
 "note": "applied: rule one_detour_for_all (Vor der Fahrt, road tips)"
 }
+},
+{
+"id": "lamport_l",
+"name": "Leslie Lamport",
+"name_ru": "Лесли Лэмпорт",
+"years": "1941–",
+"wiki": "https://en.wikipedia.org/wiki/Leslie_Lamport",
+"zone": "stale_data",
+"idea": {
+"en": "'Time, Clocks, and the Ordering of Events in a Distributed System' (1978; Dijkstra Prize 2000) — the clocks of separate machines are never in step, so the order of events must come from what caused what, not from timestamps; with Pease and Shostak, 'Reaching Agreement in the Presence of Faults' (1980; Dijkstra Prize 2005): agreement survives only if fewer than a third of the participants are faulty.",
+"ru": "«Time, Clocks, and the Ordering of Events in a Distributed System» (1978; премия Дейкстры 2000) — часы разных машин никогда не идут в такт, поэтому порядок событий надо выводить из того, что чем вызвано, а не из отметок времени; с Пизом и Шостаком — «Reaching Agreement in the Presence of Faults» (1980; премия Дейкстры 2005): согласие возможно, только если сбойных участников меньше трети.",
+"de": "„Time, Clocks, and the Ordering of Events“ (1978): Uhren getrennter Rechner laufen nie gleich, die Reihenfolge folgt aus Ursache und Wirkung, nicht aus Zeitstempeln; mit Pease und Shostak (1980): Einigung gelingt nur bei weniger als einem Drittel fehlerhafter Teilnehmer."
+},
+"rule": "The earliest timestamp is not proof of the original source; and a picture held up by three voices cannot survive even one bad one.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "applied: lines byzantine_third (Hampel sensor) and clock_is_not_source (feed clocks, passport first source)"
+}
+},
+{
+"id": "fischer_mj",
+"name": "Michael J. Fischer",
+"name_ru": "Майкл Фишер",
+"years": "1942–",
+"wiki": "https://en.wikipedia.org/wiki/Michael_J._Fischer",
+"zone": "stale_data",
+"idea": {
+"en": "'Impossibility of Distributed Consensus with One Faulty Process' (1985, with Nancy Lynch and Mike Paterson; Dijkstra Prize 2001): when messages can be arbitrarily slow, no procedure can always tell a slow participant from a dead one.",
+"ru": "«Impossibility of Distributed Consensus with One Faulty Process» (1985, с Нэнси Линч и Майком Патерсоном; премия Дейкстры 2001): если сообщения могут идти сколь угодно долго, никакая процедура не отличит наверняка медленного участника от выбывшего.",
+"de": "„Impossibility of Distributed Consensus with One Faulty Process“ (1985, mit Lynch und Paterson): ein langsamer Teilnehmer ist von einem ausgefallenen nicht sicher zu unterscheiden."
+},
+"rule": "Silence alone does not tell slow from dead: say no answer yet, not the source is down.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "applied: line slow_or_dead (feed retries after failure)"
+}
+},
+{
+"id": "lynch_na",
+"name": "Nancy Lynch",
+"name_ru": "Нэнси Линч",
+"years": "1948–",
+"wiki": "https://en.wikipedia.org/wiki/Nancy_Lynch",
+"zone": "stale_data",
+"idea": {
+"en": "FLP impossibility (1985, with Fischer and Paterson; Dijkstra Prize 2001) and 'Consensus in the Presence of Partial Synchrony' (1988, with Dwork and Stockmeyer; Dijkstra Prize 2007): agreement becomes possible once delays are bounded at least eventually — so name the timeout you assume.",
+"ru": "Невозможность FLP (1985, с Фишером и Патерсоном; премия Дейкстры 2001) и «Consensus in the Presence of Partial Synchrony» (1988, с Дворк и Стокмейером; премия Дейкстры 2007): договориться можно, когда задержки хотя бы со временем ограничены, — поэтому называй, какой тайм-аут ты принял.",
+"de": "FLP-Unmöglichkeit (1985) und „Consensus in the Presence of Partial Synchrony“ (1988): Einigung wird möglich, wenn Verzögerungen irgendwann begrenzt sind — nenne die angenommene Wartezeit."
+},
+"rule": "A suspicion of failure is only as good as the timeout behind it; state the timeout.",
+"living": true,
+"needs": {
+"code": "covered",
+"note": "applied: line slow_or_dead"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
