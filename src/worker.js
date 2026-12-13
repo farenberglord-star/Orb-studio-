@@ -191,6 +191,7 @@ import { interviewGate, INTERVIEW_TOOLS, checkInterview, listChecks, interviewDa
 import { FEED_COLS, newFeedStats, failReason, feedReport } from "./feedlog.js"; // журнал исходов лент по слотам (/api/v1/feed-health)
 import { INBOX, receiveInbox, listInbox, ackInbox, purgeInbox, tokenOk } from "./inbox.js"; // Входящие от внешних агентов (/api/v1/inbox)
 import { clipsGate, CLIPS_TOOLS, getClips, predictClip, findCandidates, normalizeSegments } from "./clips.js"; // Эмоциональные тайм-коды (/tools/clips)
+import { krbCandles } from "./krb-candles.js"; // Живые свечи для фона баннера Kraken (13.12.2026)
 import { courtGate, INVESTIGATE_TOOL, investigateThreat, courtOnCase, setRadarProvider, setCourtLangPicker } from "./court.js"; // Суд агентов (/tools/court) — отдельный модуль раздела «Инструменты»
 
 // Orb Studio — радары: сбор заголовков из открытых RSS, оценка риска, кэш.
@@ -5093,6 +5094,7 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/bradford") return json(await bradfordNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/reiss") return json(await reissNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/gps-jam") return json(await gpsJamNow(env), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
+  if (p === "/api/v1/kraken-candles") { const kc = await krbCandles(); return json(kc, { "Cache-Control": kc.status === "ok" ? "public, max-age=3600" : "public, max-age=300", "Access-Control-Allow-Origin": "*" }); }
   if (p === "/api/v1/markets") return json(await marketsNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/crypto-passport") return json(await cryptoPassportNow(env, ctx), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/frege") return json(await fregeNow(env, { name: url.searchParams.get("name") }), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
