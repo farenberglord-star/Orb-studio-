@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Что сейчас происходит в мире ИИ? Пульс ИИ · Hugging Face, arXiv, GitHub · Orb Studio</title>
+<meta name="description" content="Какие модели в тренде на Hugging Face, статья дня, сколько новых работ вышло на arXiv и какие релизы у больших ИИ-проектов за сутки. Только факты из открытых источников.">
+<link rel="canonical" href="https://orbstudio.org/tools/ai-pulse">
+<link rel="alternate" type="application/json" href="/api/v1/ai-pulse">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--up:#4fd8a4;--hot:#ff5d7a;--warn:#ffc857;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0 0 8px;color:var(--holo)}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}.lead{color:var(--dim);margin:2px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.card p{margin:4px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.k .v{font-size:34px;font-weight:700}.k .d{color:var(--dim);font-size:13px}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.row.hh{background:#0f1a30;border-radius:8px;padding:5px 6px}
+.bar{height:10px;border-radius:6px;background:#0f1a30;position:relative;overflow:hidden}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.num{text-align:right;font-variant-numeric:tabular-nums}.ch{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)}.small{font-size:12px}code{font-family:ui-monospace,monospace;color:var(--holo)}
+.lang{display:flex;gap:6px}.lang button{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}.lang button.on{border-color:var(--holo);color:var(--holo)}
+.pstrip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 0}.pstrip small{width:100%;opacity:.7}
+.share-x{display:inline-block;padding:.25rem .7rem;border:1px solid currentColor;border-radius:999px;font-size:.85rem;text-decoration:none}
+
+</style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
+</head>
+<body><main class="wrap">
+<header><div class="eyebrow"><span id="home" style="color:var(--holo);text-decoration:none">Orb Studio</span> · <span data-i="eye"></span></div>
+<div class="top"><h1 data-i="h1"></h1><div class="lang"><button data-l="ru">RU</button><button data-l="de">DE</button><button data-l="en">EN</button></div></div>
+<p class="lead" data-i="lead"></p></header>
+<section class="kpis">
+<div class="k"><div class="d" data-i="k1"></div><div class="v" id="v1" style="font-size:18px;word-break:break-word">…</div><div class="d" id="d1"></div></div>
+<div class="k"><div class="d" data-i="k2"></div><div class="v" id="v2">…</div><div class="d" data-i="k2d"></div></div>
+<div class="k"><div class="d" data-i="k3"></div><div class="v" id="v3">…</div><div class="d" data-i="k3d"></div></div>
+</section>
+<section class="card"><h2 data-i="h_models"></h2><div id="models"></div></section>
+<section class="card"><h2 data-i="h_papers"></h2><div id="papers"></div></section>
+<section class="card"><h2 data-i="h_rel"></h2><div id="rels"></div></section>
+<section class="card"><h2 data-i="how"></h2><p data-i="how1"></p><p data-i="how2"></p><p class="dim small" id="upd"></p>
+<p class="dim small">Sources: Hugging Face (trending models, daily papers), arXiv (cs.AI, cs.LG, cs.CL announcements), GitHub releases of large open AI projects.</p></section>
+<section class="card"><h2 data-i="ag"></h2><p>JSON: <a href="/api/v1/ai-pulse">/api/v1/ai-pulse</a> · MCP: <code>get_ai_pulse</code></p></section>
+<div class="orb-partners" data-from="ai-pulse"><p class="pstrip"><a href="/go/kraken?from=ai-pulse" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=ai-pulse" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--dim)"><span id="home2">Orb Studio</span><span><span data-i="views"></span>: <span id="vc">—</span></span></div>
+</main>
+<script>
+const T = {
+ ru: { eye: "датчик · за сутки · Hugging Face, arXiv, GitHub", h1: "Пульс ИИ", lead: "Что сейчас происходит вокруг ИИ — по открытым источникам: какие модели в тренде, какая статья дня, сколько новых работ и релизов за сутки.", k1: "В тренде сейчас", k2: "Новых работ на arXiv", k2d: "cs.AI, cs.LG, cs.CL — объявление дня", k3: "Релизов за сутки", k3d: "большие открытые ИИ-проекты на GitHub", h_models: "Модели в тренде (Hugging Face)", h_papers: "Статьи дня (голоса сообщества)", h_rel: "Последние релизы", how: "Что говорит датчик", how1: "Датчик только считает и показывает факты: что в тренде, сколько вышло работ и релизов. Orb Studio не тестирует, не ранжирует и не рекомендует модели.", how2: "«Новых работ: 0» обычно значит, что сегодня нет объявления arXiv (выходной) или лента не ответила, а не что наука остановилась. «—» — источник не дал числа.", ag: "Для ИИ-агентов", views: "Просмотров", likes: "лайков", dl: "загрузок", up: "голосов", none: "нет данных", upd: (t) => "Обновлено: " + t },
+ de: { eye: "Sensor · 24 Stunden · Hugging Face, arXiv, GitHub", h1: "KI-Puls", lead: "Was gerade rund um KI passiert – aus offenen Quellen: welche Modelle im Trend liegen, der Artikel des Tages, wie viele neue Arbeiten und Releases es in 24 Stunden gab.", k1: "Gerade im Trend", k2: "Neue Arbeiten auf arXiv", k2d: "cs.AI, cs.LG, cs.CL – Tagesankündigung", k3: "Releases in 24 Stunden", k3d: "große offene KI-Projekte auf GitHub", h_models: "Modelle im Trend (Hugging Face)", h_papers: "Artikel des Tages (Community-Stimmen)", h_rel: "Neueste Releases", how: "Was der Sensor sagt", how1: "Der Sensor zählt und zeigt nur Fakten: was im Trend liegt, wie viele Arbeiten und Releases erschienen sind. Orb Studio testet, bewertet und empfiehlt keine Modelle.", how2: "„Neue Arbeiten: 0“ heißt meist: heute keine arXiv-Ankündigung (Wochenende) oder der Feed antwortete nicht – nicht, dass die Forschung ruht. „—“: die Quelle lieferte keine Zahl.", ag: "Für KI-Agenten", views: "Aufrufe", likes: "Likes", dl: "Downloads", up: "Stimmen", none: "keine Daten", upd: (t) => "Stand: " + t },
+ en: { eye: "sensor · last 24 hours · Hugging Face, arXiv, GitHub", h1: "AI pulse", lead: "What is happening around AI right now, from open sources: trending models, the paper of the day, how many new papers and releases came out in 24 hours.", k1: "Trending now", k2: "New papers on arXiv", k2d: "cs.AI, cs.LG, cs.CL – today's announcement", k3: "Releases in 24 hours", k3d: "large open AI projects on GitHub", h_models: "Trending models (Hugging Face)", h_papers: "Papers of the day (community votes)", h_rel: "Latest releases", how: "What the sensor says", how1: "The sensor only counts and shows facts: what is trending, how many papers and releases came out. Orb Studio does not test, rank or recommend models.", how2: "“New papers: 0” usually means no arXiv announcement today (weekend) or the feed did not answer, not that research stopped. “—” means the source gave no number.", ag: "For AI agents", views: "Views", likes: "likes", dl: "downloads", up: "votes", none: "no data", upd: (t) => "Updated: " + t } };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const safe = (u) => (/^https:\/\//.test(u || "") ? u : "#");
+let L = (navigator.language || "ru").slice(0, 2); if (!T[L]) L = "en"; try { const q = new URLSearchParams(location.search).get("lang"); if (T[q]) L = q; } catch {}
+let D = null;
+const n = (x) => (x == null ? "—" : Number(x).toLocaleString(L));
+function draw() {
+  const t = T[L]; document.documentElement.lang = L;
+  document.querySelectorAll("[data-i]").forEach((e) => { if (typeof t[e.dataset.i] === "string") e.textContent = t[e.dataset.i]; });
+  document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.l === L));
+  ["home", "home2"].forEach((id) => (document.getElementById(id).href = L === "ru" ? "/" : "/" + L + "/"));
+  if (!D) return;
+  const m = (D.trending_models || [])[0];
+  document.getElementById("v1").textContent = m ? m.id : "—"; document.getElementById("d1").textContent = m && m.task ? m.task : "";
+  document.getElementById("v2").textContent = D.arxiv_new_papers ? n(D.arxiv_new_papers.total_unique) : "—";
+  document.getElementById("v3").textContent = n(D.releases_24h);
+  const row = (a, b) => `<div class="row"><span>${a}</span><span class="dim small num">${b}</span></div>`;
+  document.getElementById("models").innerHTML = (D.trending_models || []).map((x) => row(`<a href="${esc(safe(x.url))}" target="_blank" rel="noopener">${esc(x.id)}</a>${x.task ? ' <span class="dim small">· ' + esc(x.task) + "</span>" : ""}`, `${n(x.likes)} ${t.likes} · ${n(x.downloads)} ${t.dl}`)).join("") || `<p class="dim">${t.none}</p>`;
+  document.getElementById("papers").innerHTML = (D.papers_of_the_day || []).map((x) => row(x.url ? `<a href="${esc(safe(x.url))}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title), `${n(x.upvotes)} ${t.up}`)).join("") || `<p class="dim">${t.none}</p>`;
+  document.getElementById("rels").innerHTML = (D.releases || []).map((x) => row(`<a href="${esc(safe(x.url))}" target="_blank" rel="noopener">${esc(x.repo)}</a> · ${esc(x.release)}`, esc(x.date))).join("") || `<p class="dim">${t.none}</p>`;
+  if (D.generated_at) document.getElementById("upd").textContent = t.upd(new Date(D.generated_at).toLocaleString(L));
+}
+document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => { L = b.dataset.l; draw(); }));
+draw();
+fetch("/api/v1/ai-pulse").then((r) => r.json()).then((d) => { D = d; draw(); }).catch(() => { document.getElementById("v1").textContent = "–"; });
+try { const first = !sessionStorage.getItem("orbCounted_ai-pulse"); if (first) sessionStorage.setItem("orbCounted_ai-pulse", "1");
+  (first ? fetch("/api/v1/hit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: "ai-pulse", lang: L, auto: !!navigator.webdriver }) }) : fetch("/api/v1/stats?page=ai-pulse"))
+    .then((r) => r.json()).then((s) => { if (s && s.page_total != null) document.getElementById("vc").textContent = s.page_total; }).catch(() => {}); } catch (e) {}
+</script>
+<script src="/backnav.js" defer></script>
+</body></html>

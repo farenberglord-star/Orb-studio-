@@ -5440,7 +5440,7 @@ function classifyAgent(ua) {
   return null; // обычный браузер
 }
 const AGENT_PATHS = /^\/(api\/|llms(-full)?\.txt$|\.well-known\/|robots\.txt$|mcp\/server-card)/;
-const PAGES = new Set(["radio", "studio-listen", "icu", "apprenticeship", "rulings", "cems", "fires", "studio-done", "roundtable", "roundtable-listen", "roundtable-done", "world", "ground", "air", "deck", "for-agents", "home", "radar", "anchors", "agents", "orb7", "orbi", "hall", "indices", "music", "prices", "archive", "impulse", "bridge", "quality", "followups", "places", "live", "tariffs", "wallet", "sensors", "violin", "canvas", "tools", "fuel", "court", "dance", "clips", "interview", "studio", "hamilton", "mikrin", "polyak", "park", "scientists", "impulse", "kahneman", "ziv", "cox", "halpern", "howard", "leamer", "baird", "lyberg", "hagenauer", "crystals", "frankfurt", "duckworth", "trevisan", "bertsekas", "rabin", "searle", "simpson", "trackrecord", "kasperson", "method", "timemachine", "newcomb", "pareto", "pearson", "cohen", "harman", "frege"]);
+const PAGES = new Set(["radio", "studio-listen", "icu", "ai-pulse", "apprenticeship", "rulings", "cems", "fires", "studio-done", "roundtable", "roundtable-listen", "roundtable-done", "world", "ground", "air", "deck", "for-agents", "home", "radar", "anchors", "agents", "orb7", "orbi", "hall", "indices", "music", "prices", "archive", "impulse", "bridge", "quality", "followups", "places", "live", "tariffs", "wallet", "sensors", "violin", "canvas", "tools", "fuel", "court", "dance", "clips", "interview", "studio", "hamilton", "mikrin", "polyak", "park", "scientists", "impulse", "kahneman", "ziv", "cox", "halpern", "howard", "leamer", "baird", "lyberg", "hagenauer", "crystals", "frankfurt", "duckworth", "trevisan", "bertsekas", "rabin", "searle", "simpson", "trackrecord", "kasperson", "method", "timemachine", "newcomb", "pareto", "pearson", "cohen", "harman", "frege"]);
 let tableReady = false;
 async function ensureTable(env) {
   if (tableReady) return;
@@ -8684,7 +8684,7 @@ function pulseCard(d) {
   const { errors, ...rest } = d;
   return { section: "Orb Studio · AI pulse", ...rest, sources_down: errors && errors.length ? errors.length : 0,
     rule: "Facts only from open sources (Hugging Face trending models and daily papers with community upvotes, arXiv announcements, GitHub releases). Orb Studio does not test, rank or recommend models.",
-    page: "https://orbstudio.org/sensors", mcp_tool: "get_ai_pulse" };
+    page: "https://orbstudio.org/tools/ai-pulse", mcp_tool: "get_ai_pulse" };
 }
 
 // ================= «Инструменты и агенты»: маленькие полезные инструменты для мостика агентов в реальный мир =================
