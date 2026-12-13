@@ -26,3 +26,6 @@
   function all() { var bs = document.querySelectorAll(".orb-partners"); for (var i = 0; i < bs.length; i++) render(bs[i]); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", all); else all();
 })();
+
+// Фон с графиком для баннеров Kraken (13.12.2026)
+(function () { if (document.querySelector('script[src="/krb-chart.js"]')) return; var s = document.createElement('script'); s.src = '/krb-chart.js'; s.defer = true; document.head.appendChild(s); })();

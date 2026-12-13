@@ -105,3 +105,6 @@
   function run() { setup('krb'); setup('slb'); setup('klb'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
+
+// Фон с графиком для баннеров Kraken (13.12.2026)
+(function () { if (document.querySelector('script[src="/krb-chart.js"]')) return; var s = document.createElement('script'); s.src = '/krb-chart.js'; s.defer = true; document.head.appendChild(s); })();
