@@ -1311,6 +1311,82 @@ export const TIME_MACHINE = [
 "en": "The 'radar jump' rule (a shift of 10+ points held for 2 hours) and the sensor bridge (rate of change and tremor); Shewhart's quiet shift in the library.",
 "ru": "Правило «скачок радара» (сдвиг на 10+ пунктов держится 2 часа) и шлюз датчиков (скорость изменения и дрожь); «тихий сдвиг» Шухарта в библиотеке."
 }
+},
+{
+"id": "verhulst",
+"name": "Pierre François Verhulst",
+"name_ru": "Пьер Франсуа Ферхюльст",
+"years": "1804 – 1849",
+"wiki": "https://en.wikipedia.org/wiki/Pierre_Fran%C3%A7ois_Verhulst",
+"zone": "side_effects",
+"idea": {
+"en": "The logistic law (1838): growth is not linear — it slows as it nears a ceiling set by the environment.",
+"ru": "Логистический закон (1838): рост не линеен — он замедляется у потолка, который задаёт среда.",
+"de": "Logistisches Gesetz (1838): Wachstum verlangsamt sich an einer vom Umfeld gesetzten Grenze."
+},
+"rule": "Do not extrapolate a spread in a straight line: ask what ceiling the story can reach and how far it already is.",
+"era": "1801-1900",
+"bridge": {
+"en": "Number of outlets per story every 30 min against its ceiling (the outlets that could carry it); amplification and saturation.",
+"ru": "Число изданий на историю каждые 30 минут против потолка (изданий, которые могли бы её подхватить); усиление и насыщение."
+}
+},
+{
+"id": "boole",
+"name": "George Boole",
+"name_ru": "Джордж Буль",
+"years": "1815 – 1864",
+"wiki": "https://en.wikipedia.org/wiki/George_Boole",
+"zone": "side_effects",
+"idea": {
+"en": "Boole's inequality (union bound; from the probability calculus of 'The Laws of Thought', 1854): the chance that at least one of several events happens is at most the sum of their separate chances.",
+"ru": "Неравенство Буля (из исчисления вероятностей «Законов мышления», 1854): шанс, что случится хотя бы одно из событий, не больше суммы их отдельных шансов.",
+"de": "Boolesche Ungleichung (aus den Gesetzen des Denkens, 1854): die Wahrscheinlichkeit, dass mindestens eines von mehreren Ereignissen eintritt, ist höchstens die Summe der Einzelwahrscheinlichkeiten."
+},
+"rule": "When several risks add up, give the upper bound by summing them, and say that overlaps make the true figure smaller.",
+"era": "1801-1900",
+"bridge": {
+"en": "Share of headlines with a threat per 30 min across outlets: an upper bound for escalation without double counting. Check the attribution of the inequality to Boole against the primary source before building.",
+"ru": "Доля заголовков с угрозой за 30 минут по изданиям: верхняя граница эскалации без двойного счёта. Авторство неравенства сверить по первоисточнику до постройки."
+}
+},
+{
+"id": "clausius",
+"name": "Rudolf Clausius",
+"name_ru": "Рудольф Клаузиус",
+"years": "1822 – 1888",
+"wiki": "https://en.wikipedia.org/wiki/Rudolf_Clausius",
+"zone": "measurement_error",
+"idea": {
+"en": "Entropy (named 1865): a measure of how much of a system's state is unknown to us; it only grows without work.",
+"ru": "Энтропия (назвал в 1865): мера того, сколько в состоянии системы нам неизвестно; без работы она только растёт.",
+"de": "Entropie (1865): Maß dafür, wie viel vom Zustand eines Systems uns unbekannt ist; ohne Arbeit wächst sie nur."
+},
+"rule": "When gaps pile up, say how much of the picture is unknown instead of filling it in.",
+"era": "1801-1900",
+"bridge": {
+"en": "Share of empty values (null) per 30 min across radars as a rising uncertainty; Codd (no data is not zero) and Shannon.",
+"ru": "Доля пустых значений (null) за 30 минут по радарам как растущая неопределённость; Кодд («нет данных — не ноль») и Шеннон."
+}
+},
+{
+"id": "cayley",
+"name": "Arthur Cayley",
+"name_ru": "Артур Кэли",
+"years": "1821 – 1895",
+"wiki": "https://en.wikipedia.org/wiki/Arthur_Cayley",
+"zone": "look_alike",
+"idea": {
+"en": "Theory of matrices (1858): a table of numbers can be added, multiplied and studied as one object.",
+"ru": "Теория матриц (1858): таблицу чисел можно складывать, перемножать и изучать как единый объект.",
+"de": "Matrizentheorie (1858): eine Zahlentafel lässt sich als ein Objekt addieren, multiplizieren und untersuchen."
+},
+"rule": "Compare stories in one table (who repeats whom) instead of pair by pair by eye.",
+"era": "1801-1900",
+"bridge": {
+"en": "Matrix of overlap of outlets over stories; weak tie to the library (plain linear algebra), taken as a tool for the twin families.",
+"ru": "Матрица пересечения изданий по историям; связь с библиотекой слабая (обычная линейная алгебра), берётся как инструмент для семей близнецов."
+}
 }
 ];
 export function timeMachineReport({ era = null, zone = null, q = null } = {}, origin = "https://orbstudio.org") {
