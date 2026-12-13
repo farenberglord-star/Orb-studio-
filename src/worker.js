@@ -5788,14 +5788,29 @@ async function agentIndices(env, ctx, origin) {
   const forecastRu = `Прогноз токеновой погоды: сегодня ${sky.ru}, чтобы понять мир, агенту хватит около ${tk} токенов.` + (hot.length ? ` Повышенная облачность над радарами: ${hot.slice(0, 2).join(" и ")}.` : " Без осадков в новостях.");
   const forecastDe = `Token-Wetter: heute ${sky.de}, ein Agent braucht etwa ${tokens.toLocaleString("de-DE")} Token, um die Welt zu verstehen.`;
   const forecastEn = `Token weather: today ${sky.en}, an agent needs about ${tokens.toLocaleString("en-GB")} tokens to understand the world.` + (hotEn.length ? ` Heavier cloud over the radars: ${hotEn.slice(0, 2).join(" and ")}.` : " No precipitation in the news.");
+  // «Простыми словами» (13.12.2026, просьба владельца): одна строка для людей, которым числа ничего не говорят
+  const PH = [["Новости сегодня почти нормальные, странного мало.", "Die Nachrichten sind heute fast normal, kaum Seltsames.", "The news is almost normal today, little that is odd."],
+    ["Странных новостей больше обычного: громкие заголовки лучше перепроверить.", "Mehr seltsame Nachrichten als sonst: laute Schlagzeilen lieber nachprüfen.", "More odd news than usual: better double-check loud headlines."],
+    ["Много странных новостей: громкие заголовки стоит проверять дважды.", "Viele seltsame Nachrichten: laute Schlagzeilen doppelt prüfen.", "A lot of odd news: check loud headlines twice."],
+    ["Новости звучат как бред: ничему не верьте без проверки.", "Die Nachrichten klingen wie Unsinn: nichts ohne Prüfung glauben.", "The news sounds like nonsense: believe nothing without checking."]][hwiK];
+  const ratio = agree.length ? Math.max(1, Math.round(fight.length / agree.length)) : null;
+  const PC = consNone ? ["Сегодня нет новостей ни о ссорах, ни о договорённостях.", "Heute keine Nachrichten über Streit oder Einigungen.", "No news about quarrels or agreements today."]
+    : consK === 0 ? (ratio ? [`Мир спорит: на одну договорённость ${ratio} ${ratio % 10 === 1 && ratio % 100 !== 11 ? "конфликт" : ratio % 10 >= 2 && ratio % 10 <= 4 && (ratio % 100 < 12 || ratio % 100 > 14) ? "конфликта" : "конфликтов"}.`, `Die Welt streitet: auf eine Einigung kommen ${ratio} Konflikte.`, `The world is arguing: ${ratio} conflicts for every agreement.`]
+      : [`Мир спорит: ${fight.length} конфликтов и ни одной договорённости.`, `Die Welt streitet: ${fight.length} Konflikte und keine Einigung.`, `The world is arguing: ${fight.length} conflicts and no agreement.`])
+    : consK === 1 ? ["Ссор больше, чем договорённостей, но стороны ещё разговаривают.", "Mehr Streit als Einigung, aber man redet noch miteinander.", "More quarrels than agreements, but sides are still talking."]
+    : consK === 2 ? ["Договорённостей больше, чем ссор: спокойный день.", "Mehr Einigungen als Streit: ein ruhiger Tag.", "More agreements than quarrels: a calm day."]
+    : ["Почти все со всеми согласны. Так бывает перед бурей, будьте внимательны.", "Fast alle sind sich einig. Das kommt oft vor einem Sturm, aufmerksam bleiben.", "Almost everyone agrees. That often comes before a storm, stay alert."];
+  const PT = { clear: ["Спокойный новостной день: чтобы быть в курсе, хватит пары минут.", "Ruhiger Nachrichtentag: ein paar Minuten reichen, um auf dem Laufenden zu sein.", "A calm news day: a couple of minutes is enough to stay up to date."],
+    cloudy: ["Обычный новостной день: новостей средне.", "Normaler Nachrichtentag: mittelviel los.", "An ordinary news day: a medium amount going on."],
+    storm: ["Тяжёлый новостной день: новостей много и они тревожные, разбираться придётся долго.", "Schwerer Nachrichtentag: viele und beunruhigende Nachrichten, es dauert, alles zu verstehen.", "A heavy news day: lots of worrying news, it takes a while to make sense of it all."] }[sky.id];
   const data = {
     generated_at: new Date().toISOString(), playful: true,
     note: "Playful indicators for AI agents, computed from Orb Studio radar headlines by keyword rules. Not analytics, not advice.",
     headlines_scanned: heads.length + weird.length, weird_feed_items: weird.length,
     indices: [
-      { id: "hallucination", name_ru: "Индекс галлюцинаций мира", name_en: "World Hallucination Index", value: hwi, scale: "0 = boring logical day, 100 = reality sounds like a hallucinating model", text_ru: hwiText, text_de: HW[hwiK][1], text_en: HW[hwiK][2], name_de: "Welt-Halluzinationsindex", weirdest: top },
-      { id: "consensus", name_ru: "Барометр «Ты абсолютно прав!»", name_en: "You're Absolutely Right Barometer", value: cons, no_signal: consNone, scale: "0 = everyone argues, 100 = suspicious unanimity; null = no agree/conflict headlines at all (no data, not 0)", text_ru: consText, text_de: CT[consK][1], text_en: CT[consK][2], name_de: "Barometer „Du hast völlig recht!“", agree: agree.length, conflict: fight.length },
-      { id: "token_hunger", name_ru: "Токеновый голод", name_en: "Token Hunger Index", value: tokens, unit: "tokens", sky: sky.id, sky_ru: sky.ru, scale: "<2000 clear, 2000-5000 cloudy, >5000 storm", text_ru: forecastRu, text_de: forecastDe, text_en: forecastEn, name_de: "Token-Hunger-Index", hot_radars: hot },
+      { id: "hallucination", name_ru: "Индекс галлюцинаций мира", name_en: "World Hallucination Index", value: hwi, scale: "0 = boring logical day, 100 = reality sounds like a hallucinating model", text_ru: hwiText, plain_ru: PH[0], plain_de: PH[1], plain_en: PH[2], text_de: HW[hwiK][1], text_en: HW[hwiK][2], name_de: "Welt-Halluzinationsindex", weirdest: top },
+      { id: "consensus", name_ru: "Барометр «Ты абсолютно прав!»", name_en: "You're Absolutely Right Barometer", value: cons, no_signal: consNone, scale: "0 = everyone argues, 100 = suspicious unanimity; null = no agree/conflict headlines at all (no data, not 0)", text_ru: consText, plain_ru: PC[0], plain_de: PC[1], plain_en: PC[2], text_de: CT[consK][1], text_en: CT[consK][2], name_de: "Barometer „Du hast völlig recht!“", agree: agree.length, conflict: fight.length },
+      { id: "token_hunger", name_ru: "Токеновый голод", name_en: "Token Hunger Index", value: tokens, unit: "tokens", sky: sky.id, sky_ru: sky.ru, scale: "<2000 clear, 2000-5000 cloudy, >5000 storm", text_ru: forecastRu, plain_ru: PT[0], plain_de: PT[1], plain_en: PT[2], text_de: forecastDe, text_en: forecastEn, name_de: "Token-Hunger-Index", hot_radars: hot },
     ],
     forecast: { ru: forecastRu, de: forecastDe, en: forecastEn },
     page: "https://orbstudio.org/sensors#indices",
