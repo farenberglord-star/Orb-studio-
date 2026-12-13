@@ -18,6 +18,8 @@ export const CRYSTAL_BRIDGES = [
   B("found_document", "Forgeries are caught by words", "Подделку ловят словами", "rumour_vs_fact", "rule", ["valla", "casaubon", "dobrovsky", "chasles"]),
   B("extraordinary", "Extraordinary claims need more", "Необычное требует большего", "rumour_vs_fact", "line", ["hume", "laplace", "borel"], { number: "voices (independent outlets) behind an extraordinary claim; the passport flags it when voices are 2 or fewer (news passport, per story)" }),
   B("metaphor", "Metaphor ≠ fact", "Метафора ≠ факт", "look_alike", "rule", ["max_mueller", "condillac"]),
+  B("one_lever_many_goals", "One lever, many promises", "Одна мера — много обещаний", "one_model", "rule", ["tinbergen", "frisch", "hirschman"]),
+  B("gravity_of_flows", "Gravity of flows", "Гравитация потоков", "look_alike", "waiting", ["tinbergen", "zipf"], { until: "2026-12-21", needs: "ENTSO-E cross-border flows (worker secret ENTSOE_TOKEN not set yet): expected flow from neighbour size and distance (Tinbergen 1962, Zipf P1·P2/D 1946) vs today's; a flow far from its usual share means 'something unusual', not a cause" }),
   B("who_else_pays", "Who else pays", "Кто ещё платит", "side_effects", "rule", ["sidgwick", "bastiat", "powell", "tinbergen", "barnard_ci"]),
   B("rumour_risk", "Rumour = importance × ambiguity", "Слух = важность × неясность", "rumour_vs_fact", "rule", ["allport", "cantril", "tarde"]),
   B("first_source", "First source, not the count of retellings", "Первоисточник, а не число пересказов", "rumour_vs_fact", "line", ["tannery", "stephen_l", "schleicher", "shakhmatov"], { number: "voices (independent outlets) per story next to its first_source (news passport fields voices and first_source), per story" }),

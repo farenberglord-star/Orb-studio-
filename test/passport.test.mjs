@@ -116,3 +116,12 @@ test("slightly rewritten headline is still found (70% shared significant words)"
   assert.ok(!sigSimilar(w("poland creates nofly zone ukrainian border drones"), w("bundestag passes budget friday vote")));
   assert.ok(!sigSimilar(w("poland ukraine"), w("poland ukraine")), "too short to match by words");
 });
+
+import { oneLeverManyGoals } from "../src/passport.js";
+test("Tinbergen line: one measure, several goals (line only, confidence untouched)", () => {
+  assert.ok(oneLeverManyGoals("South Korea proposes ending 2017 ICO ban to boost jobs and onshore crypto investment"));
+  assert.ok(oneLeverManyGoals("Neue Steuer soll Preise senken und Klima schützen"));
+  assert.ok(oneLeverManyGoals("Налог должен снизить цены и пополнить бюджет"));
+  assert.ok(!oneLeverManyGoals("Fed cuts rates to support growth"));
+  assert.ok(!oneLeverManyGoals("Germany's budget cuts threaten anti-racism and democracy work"));
+});

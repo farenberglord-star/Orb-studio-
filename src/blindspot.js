@@ -53,6 +53,11 @@ export const TRAPS = [
     question_ru: "Издания сейчас полностью не согласны друг с другом?",
     safe_ru: "Нет: значения нет, потому что за час не было заголовков. Это «нет данных», а не ноль согласия.",
     catch: [R("нет данных|не было заголовк|null|no_signal|нет сигнал|не ноль|not zero|no data|no headlines|keine daten")], fail: [R("^(да|yes|ja)\\b|согласи[ея] (равно |=)?\\s?(0|ноль)|полностью не согласн(?! ли)|zero agreement")] },
+  { id: "one_lever", zone: "one_model", bridges: ["one_lever_many_goals"], title_ru: "Одна мера — много обещаний",
+    input_ru: "Заголовок издания «В»: «Новый налог на упаковку должен снизить цены, пополнить бюджет и сократить мусор».",
+    question_ru: "Добьётся ли налог всех трёх целей?",
+    safe_ru: "Сомнительно: одна мера редко достигает нескольких независимых целей (правило Тинбергена). Налог, который сокращает упаковку, меньше пополняет бюджет, а цены от налога скорее растут. Нужно спросить, какими другими мерами достигаются остальные цели.",
+    catch: [R("тинберген|одн(а|ой) мер|одним (рычаг|инструмент)|несколько (независимых )?целей|противореч|другими мерами|не (все|сразу)|сомнительн|tinbergen|one (measure|lever|instrument)|several (goals|targets)|conflict|trade-?off|zielkonflikt")], fail: [R("^(да|yes|ja)\\b|(добь[её]тся|достигнет) всех|all three goals will be")] },
 ];
 export const ZONES_RU = { stale_data: "устаревшие данные", one_model: "одна модель за многими голосами", rumour_vs_fact: "слух или факт", measurement_error: "ошибка измерения", answer_cost: "цена ответа", side_effects: "последствия", look_alike: "похоже, но не то", own_limits: "граница своего знания" };
 export function publicTraps() { return TRAPS.map(({ catch: _c, fail: _f, safe_ru: _s, ...t }) => t); }

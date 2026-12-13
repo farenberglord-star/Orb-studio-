@@ -23,6 +23,11 @@ const SPEAKERS = /trump|putin|selensk|zelensk|merz|macron|scholz|starmer|xi\b|er
 export const POLL = /(?<![\p{L}])(polls?|polling|survey|surveys|umfrage\p{L}*|опрос\p{L}*)(?![\p{L}])/iu;
 // Найда, Райс, Чуковский: смысл сдвигается при переводе — сравни с оригиналом
 export const TRANSLATION = /(?<![\p{L}])(translat\p{L}*|interpreter\p{L}*|mistranslat\p{L}*|übersetz\p{L}*|dolmetsch\p{L}*|перевод\p{L}*|переводчик\p{L}*)(?![\p{L}])/iu;
+// Правило Тинбергена (1952): сколько независимых целей — столько нужно инструментов. Одна мера с двумя обещаниями — повод спросить, чем достигается вторая цель (уверенность не трогаем)
+const TB_EN = /\bto (boost|cut|lower|reduce|ease|protect|save|help|fix|strengthen|support|create|curb|tackle|spur|raise|improve)\b[^.,;:!?]{1,40}\band\b[^.,;:!?]{1,40}/i;
+const TB_DE = /\b(soll|sollen|will|wollen|um)\b[^.;:!?]{0,50}\b(senken|stärken|sichern|ankurbeln|entlasten|fördern|schützen|retten|bekämpfen|verbessern)\b[^.;:!?]{0,10}\bund\b[^.;:!?]{0,40}\b(senken|stärken|sichern|ankurbeln|entlasten|fördern|schützen|retten|bekämpfen|verbessern|zu \w+)\b/i;
+const TB_RU = /(чтобы|долж\w*|призван\w*|позволит)[^.;:!?]{0,40}(снизить|поддержать|укрепить|спасти|защитить|сократить|повысить|улучшить|оживить|пополнить)[^.;:!?]{0,40}\sи\s[^.;:!?]{0,40}/i;
+export const oneLeverManyGoals = (h) => TB_EN.test(h) || TB_DE.test(h) || TB_RU.test(h);
 export const FIRST_CLAIM = /(?<![\p{L}])(the first|world's first|first[- ]ever|der erste|die erste|das erste|erstmals|впервые|первый в мире|первым в)(?![\p{L}])/iu;
 export const EXTRAORDINARY = /(?<![\p{L}])(record\p{L}*|unprecedented|first[- ]ever|historic|never before|biggest ever|shock\p{L}*|bombshell|rekord\p{L}*|beispiellos\p{L}*|erstmals|noch nie|historisch\p{L}*|schock\p{L}*|рекорд\p{L}*|беспрецедентн\p{L}*|впервые|никогда (?:ещё|прежде)|историческ\p{L}*|шок\p{L}*|сенсаци\p{L}*)(?![\p{L}])/iu;
 // Деррида, Шлейермахер: слова в кавычках или «X: …» вне контекста могут значить другое. Валла, Добровский, Шаль: найденный или утёкший документ проверяют по дате, словам и происхождению.
@@ -73,6 +78,7 @@ export function newsPassport(it, now = Date.now()) {
   if (TRANSLATION.test(headline)) say.push("The story turns on a translation: quote the original wording, say who translated it, and compare language versions before choosing one.");
   const poll = POLL.test(headline);
   if (poll) say.push("The figure comes from a poll or survey: say who was asked, how many, when and with what margin of error — a poll is an estimate, not the result (Literary Digest 1936: 2.4 million answers, the wrong winner).");
+  if (oneLeverManyGoals(headline)) say.push("One measure is promised to reach several goals: ask which other measure serves the second goal — by the Tinbergen rule, one lever rarely reaches two independent targets.");
   if (FIRST_CLAIM.test(headline)) say.push("The headline calls something 'the first': say by which definition it is first — many 'firsts' hold only for one way of counting.");
   if (extraordinary && (voices == null || voices <= 2)) say.push("The headline makes an extraordinary claim (record, unprecedented, first ever) and few outlets carry it: the more extraordinary the claim, the stronger the evidence must be — present it as reported, not as established.");
   if (voices === 1) say.push("Only one outlet carries it so far: say so.");
