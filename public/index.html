@@ -169,6 +169,15 @@ section.view[hidden]{display:none}
 .toplist{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media (max-width:600px){.toplist{grid-template-columns:1fr}}
 .toplist div span{color:var(--fg)}
+#statsBox{padding:10px 12px!important;margin-top:14px!important}
+#statsBox h3{font-size:13px}
+#statsBox .stats{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:6px}
+#statsBox .stat{padding:5px 8px;border-radius:8px}
+#statsBox .stat .v{font-size:17px}
+#statsBox .stat .k{font-size:9px;letter-spacing:.03em}
+#statsBox .toplist{font-size:10.5px;margin-top:6px;gap:8px}
+.bottom-partners{margin-top:18px}
+
 details.machine{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--panel)}
 details.machine summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--holo)}
 details.machine h3{font-size:14px;margin:14px 0 6px}
@@ -557,37 +566,6 @@ details.machine a{color:var(--holo)}
   <style>.ixstrip{display:block;text-decoration:none;color:var(--fg,#e4ebf8);border:1px solid rgba(111,230,255,.4);border-radius:12px;padding:10px 14px;margin:10px 0;background:rgba(111,230,255,.05)}.ixstrip:hover,.ixstrip:focus-visible{border-color:#6fe6ff;outline:none}.ixs-h{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#6fe6ff}.ixs-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:13.5px}.ixs-row b{font-family:"Chakra Petch",system-ui,sans-serif;font-size:16px;margin-left:4px}</style>
   <script>fetch('/api/v1/indices').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.indices)return;const b=Object.fromEntries(d.indices.map(x=>[x.id,x]));document.getElementById('ixH').textContent=b.hallucination.value;document.getElementById('ixC').textContent=(b.consensus.value??'—');document.getElementById('ixT').textContent=Math.round(b.token_hunger.value/100)/10+'к · '+b.token_hunger.sky_ru;}).catch(()=>{});</script>
   <p class="agentline">🤖 Агентам: этот эфир в JSON → <a href="/api/v1/broadcast/latest">/api/v1/broadcast/latest</a> · поток <a href="/api/v1/stream">SSE</a> · MCP-сервер <a href="/mcp">/mcp</a></p>
-  <aside class="krb" aria-label="Kraken — реферальная ссылка Orb Studio">
-    <svg class="krb-sonar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#b9aeff"><circle cx="100" cy="100" r="30" stroke-opacity=".5"/><circle cx="100" cy="100" r="55" stroke-opacity=".35"/><circle cx="100" cy="100" r="80" stroke-opacity=".22"/><circle cx="100" cy="100" r="98" stroke-opacity=".12"/></g><path d="M100 100 L100 2 A98 98 0 0 1 185 51 Z" fill="#b9aeff" fill-opacity=".14"/></svg>
-    <div class="krb-eye">Партнёр Orb Studio · реферальная ссылка</div>
-    <h3>Торгуй на <b>Kraken</b> — бирже, с которой наш радар берёт котировки</h3>
-    <p class="krb-sub">Криптобиржа Kraken: купить биткоин за евро, Kraken Pro для активной торговли, стейкинг. Котировки нашего крипто-радара — с Kraken API.</p>
-    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <ul class="krb-facts">
-      <li><b>с 2011</b><span>одна из старейших бирж</span></li>
-      <li><b>450+</b><span>криптоактивов</span></li>
-      <li><b>MiCA</b><span>лицензия ЕС (Ирландия)</span></li>
-      <li><b>SEPA</b><span>пополнение в евро</span></li>
-    </ul>
-    <div class="krb-cta">
-      <a class="krb-go" href="/go/kraken?from=studio-home" target="_blank" rel="sponsored noopener">Открыть счёт на Kraken ↗</a>
-    </div>
-    <p class="krb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Новому клиенту Kraken может начислить бонус при выполнении условий биржи (верификация, пополнение, сделка); бонус не гарантирован, условия — на kraken.com. Не инвестиционный совет. Криптоактивы волатильны, возможна потеря средств.</p>
-  </aside>
-  <aside class="slb" aria-label="Starlink — реферальная ссылка Orb Studio">
-    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
-    <div class="slb-eye">Партнёр Orb Studio · реферальная ссылка</div>
-    <h3>Новости — с любой точки планеты. Интернет <b>STARLINK</b> — тоже</h3>
-    <p class="slb-sub">Спутниковый интернет SpaceX для дома, дачи, кемпинга и поездок. Работает там, где нет кабеля и стабильной мобильной связи.</p>
-    <ul class="slb-facts">
-      <li><b>LEO</b><span>спутники на низкой орбите</span></li>
-      <li><b>без кабеля</b><span>антенна и розетка</span></li>
-      <li><b>дом и поездки</b><span>тарифы на выбор</span></li>
-      <li><b>DE · EU</b><span>доступен в Германии</span></li>
-    </ul>
-    <a class="slb-go" href="/go/starlink?from=studio-home" target="_blank" rel="sponsored noopener">Подключить Starlink ↗</a>
-    <p class="slb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Бонусы для новых клиентов зависят от действующей программы Starlink и не гарантированы; цены и условия — на starlink.com.</p>
-  </aside>
 
   <div class="sec">
     <div class="sechead"><h2>Радары</h2><span class="eyebrow">нажми — откроется страница радара с его ведущим</span></div>
@@ -618,37 +596,6 @@ details.machine a{color:var(--holo)}
   <div class="sec">
     <div class="box"><div class="sechead" style="margin-bottom:6px"><h3>Лента радара</h3><span class="demo-tag" data-st hidden></span></div><div class="feed" id="rFeed"></div></div>
   </div>
-  <aside class="krb" aria-label="Kraken — реферальная ссылка Orb Studio">
-    <svg class="krb-sonar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#b9aeff"><circle cx="100" cy="100" r="30" stroke-opacity=".5"/><circle cx="100" cy="100" r="55" stroke-opacity=".35"/><circle cx="100" cy="100" r="80" stroke-opacity=".22"/><circle cx="100" cy="100" r="98" stroke-opacity=".12"/></g><path d="M100 100 L100 2 A98 98 0 0 1 185 51 Z" fill="#b9aeff" fill-opacity=".14"/></svg>
-    <div class="krb-eye">Партнёр Orb Studio · реферальная ссылка</div>
-    <h3>Видишь сигнал на радаре? Курсы — с <b>Kraken</b></h3>
-    <p class="krb-sub">Криптобиржа Kraken: купить биткоин за евро, Kraken Pro для активной торговли, стейкинг. Котировки нашего крипто-радара — с Kraken API.</p>
-    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <ul class="krb-facts">
-      <li><b>с 2011</b><span>одна из старейших бирж</span></li>
-      <li><b>450+</b><span>криптоактивов</span></li>
-      <li><b>MiCA</b><span>лицензия ЕС (Ирландия)</span></li>
-      <li><b>SEPA</b><span>пополнение в евро</span></li>
-    </ul>
-    <div class="krb-cta">
-      <a class="krb-go" href="/go/kraken?from=studio-radar" target="_blank" rel="sponsored noopener">Открыть счёт на Kraken ↗</a>
-    </div>
-    <p class="krb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Новому клиенту Kraken может начислить бонус при выполнении условий биржи (верификация, пополнение, сделка); бонус не гарантирован, условия — на kraken.com. Не инвестиционный совет. Криптоактивы волатильны, возможна потеря средств.</p>
-  </aside>
-  <aside class="slb" aria-label="Starlink — реферальная ссылка Orb Studio">
-    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
-    <div class="slb-eye">Партнёр Orb Studio · реферальная ссылка</div>
-    <h3>Радар ловит сигналы со всего мира. Твой дом на связи — через <b>STARLINK</b></h3>
-    <p class="slb-sub">Спутниковый интернет SpaceX для дома, дачи, кемпинга и поездок. Работает там, где нет кабеля и стабильной мобильной связи.</p>
-    <ul class="slb-facts">
-      <li><b>LEO</b><span>спутники на низкой орбите</span></li>
-      <li><b>без кабеля</b><span>антенна и розетка</span></li>
-      <li><b>дом и поездки</b><span>тарифы на выбор</span></li>
-      <li><b>DE · EU</b><span>доступен в Германии</span></li>
-    </ul>
-    <a class="slb-go" href="/go/starlink?from=studio-radar" target="_blank" rel="sponsored noopener">Подключить Starlink ↗</a>
-    <p class="slb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Бонусы для новых клиентов зависят от действующей программы Starlink и не гарантированы; цены и условия — на starlink.com.</p>
-  </aside>
 </section>
 
 <!-- ============ ANCHORS ============ -->
@@ -678,37 +625,6 @@ details.machine a{color:var(--holo)}
 5. Свежие новости по темам — в радарах: https://orbstudio.org/api/v1/radars</pre>
     <button class="btn" type="button" id="copyPrompt">Скопировать промпт</button>
   </details>
-  <aside class="krb" aria-label="Kraken — реферальная ссылка Orb Studio">
-    <svg class="krb-sonar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#b9aeff"><circle cx="100" cy="100" r="30" stroke-opacity=".5"/><circle cx="100" cy="100" r="55" stroke-opacity=".35"/><circle cx="100" cy="100" r="80" stroke-opacity=".22"/><circle cx="100" cy="100" r="98" stroke-opacity=".12"/></g><path d="M100 100 L100 2 A98 98 0 0 1 185 51 Z" fill="#b9aeff" fill-opacity=".14"/></svg>
-    <div class="krb-eye">Партнёр Orb Studio · реферальная ссылка</div>
-    <h3>Ведущие читают рынок. Торговать — на <b>Kraken</b></h3>
-    <p class="krb-sub">Криптобиржа Kraken: купить биткоин за евро, Kraken Pro для активной торговли, стейкинг. Котировки нашего крипто-радара — с Kraken API.</p>
-    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <ul class="krb-facts">
-      <li><b>с 2011</b><span>одна из старейших бирж</span></li>
-      <li><b>450+</b><span>криптоактивов</span></li>
-      <li><b>MiCA</b><span>лицензия ЕС (Ирландия)</span></li>
-      <li><b>SEPA</b><span>пополнение в евро</span></li>
-    </ul>
-    <div class="krb-cta">
-      <a class="krb-go" href="/go/kraken?from=studio-anchors" target="_blank" rel="sponsored noopener">Открыть счёт на Kraken ↗</a>
-    </div>
-    <p class="krb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Новому клиенту Kraken может начислить бонус при выполнении условий биржи (верификация, пополнение, сделка); бонус не гарантирован, условия — на kraken.com. Не инвестиционный совет. Криптоактивы волатильны, возможна потеря средств.</p>
-  </aside>
-  <aside class="slb" aria-label="Starlink — реферальная ссылка Orb Studio">
-    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
-    <div class="slb-eye">Партнёр Orb Studio · реферальная ссылка</div>
-    <h3>Давид выходит в эфир отовсюду. С интернетом <b>STARLINK</b> — и ты</h3>
-    <p class="slb-sub">Спутниковый интернет SpaceX для дома, дачи, кемпинга и поездок. Работает там, где нет кабеля и стабильной мобильной связи.</p>
-    <ul class="slb-facts">
-      <li><b>LEO</b><span>спутники на низкой орбите</span></li>
-      <li><b>без кабеля</b><span>антенна и розетка</span></li>
-      <li><b>дом и поездки</b><span>тарифы на выбор</span></li>
-      <li><b>DE · EU</b><span>доступен в Германии</span></li>
-    </ul>
-    <a class="slb-go" href="/go/starlink?from=studio-anchors" target="_blank" rel="sponsored noopener">Подключить Starlink ↗</a>
-    <p class="slb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Бонусы для новых клиентов зависят от действующей программы Starlink и не гарантированы; цены и условия — на starlink.com.</p>
-  </aside>
 </section>
 
 <!-- ============ AGENTS ============ -->
@@ -741,37 +657,6 @@ details.machine a{color:var(--holo)}
     <h3>agent.json</h3>
     <pre class="script" id="agentCard" style="margin-top:8px"></pre>
   </div>
-  <aside class="krb" aria-label="Kraken — реферальная ссылка Orb Studio">
-    <svg class="krb-sonar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#b9aeff"><circle cx="100" cy="100" r="30" stroke-opacity=".5"/><circle cx="100" cy="100" r="55" stroke-opacity=".35"/><circle cx="100" cy="100" r="80" stroke-opacity=".22"/><circle cx="100" cy="100" r="98" stroke-opacity=".12"/></g><path d="M100 100 L100 2 A98 98 0 0 1 185 51 Z" fill="#b9aeff" fill-opacity=".14"/></svg>
-    <div class="krb-eye">Партнёр Orb Studio · реферальная ссылка</div>
-    <h3>Агенты получают котировки <b>Kraken</b>. Люди — счёт на Kraken</h3>
-    <p class="krb-sub">Криптобиржа Kraken: купить биткоин за евро, Kraken Pro для активной торговли, стейкинг. Котировки нашего крипто-радара — с Kraken API.</p>
-    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <ul class="krb-facts">
-      <li><b>с 2011</b><span>одна из старейших бирж</span></li>
-      <li><b>450+</b><span>криптоактивов</span></li>
-      <li><b>MiCA</b><span>лицензия ЕС (Ирландия)</span></li>
-      <li><b>SEPA</b><span>пополнение в евро</span></li>
-    </ul>
-    <div class="krb-cta">
-      <a class="krb-go" href="/go/kraken?from=studio-agents" target="_blank" rel="sponsored noopener">Открыть счёт на Kraken ↗</a>
-    </div>
-    <p class="krb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Новому клиенту Kraken может начислить бонус при выполнении условий биржи (верификация, пополнение, сделка); бонус не гарантирован, условия — на kraken.com. Не инвестиционный совет. Криптоактивы волатильны, возможна потеря средств.</p>
-  </aside>
-  <aside class="slb" aria-label="Starlink — реферальная ссылка Orb Studio">
-    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
-    <div class="slb-eye">Партнёр Orb Studio · реферальная ссылка</div>
-    <h3>Агентам — API. Людям — интернет <b>STARLINK</b> там, где нет кабеля</h3>
-    <p class="slb-sub">Спутниковый интернет SpaceX для дома, дачи, кемпинга и поездок. Работает там, где нет кабеля и стабильной мобильной связи.</p>
-    <ul class="slb-facts">
-      <li><b>LEO</b><span>спутники на низкой орбите</span></li>
-      <li><b>без кабеля</b><span>антенна и розетка</span></li>
-      <li><b>дом и поездки</b><span>тарифы на выбор</span></li>
-      <li><b>DE · EU</b><span>доступен в Германии</span></li>
-    </ul>
-    <a class="slb-go" href="/go/starlink?from=studio-agents" target="_blank" rel="sponsored noopener">Подключить Starlink ↗</a>
-    <p class="slb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Бонусы для новых клиентов зависят от действующей программы Starlink и не гарантированы; цены и условия — на starlink.com.</p>
-  </aside>
 </section>
 
 <details class="machine" id="machineBox"><summary>Текстовая версия эфира · для людей и ИИ-агентов</summary><section id="machine-feed"><p>Живые заголовки подставляются сервером. Машинные данные: <a href="/api/v1/broadcast/latest">/api/v1/broadcast/latest</a>, <a href="/.well-known/agent.json">agent.json</a>, <a href="/llms.txt">llms.txt</a>.</p></section></details>
@@ -789,6 +674,39 @@ details.machine a{color:var(--holo)}
     <div class="toplist"><div><div class="eyebrow">Какие агенты читают · 7 дней</div><div id="sTop">—</div></div><div><div class="eyebrow">Откуда люди кликают Kraken · 7 дней</div><div id="sKrFrom">—</div></div></div>
   </div>
 <footer id="footNote">Заголовки берутся из открытых RSS-лент и обновляются каждые 5 минут. Индекс риска — автоматическая оценка по ключевым словам, крипто-радар учитывает движение цен на Kraken. Индикаторы, не инвестиционный совет, ордера не отправляются.</footer>
+<div class="bottom-partners"><!-- Партнёрские баннеры внизу главной (13.12.2026, просьба владельца) -->
+  <aside class="krb" aria-label="Kraken — реферальная ссылка Orb Studio">
+    <svg class="krb-sonar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#b9aeff"><circle cx="100" cy="100" r="30" stroke-opacity=".5"/><circle cx="100" cy="100" r="55" stroke-opacity=".35"/><circle cx="100" cy="100" r="80" stroke-opacity=".22"/><circle cx="100" cy="100" r="98" stroke-opacity=".12"/></g><path d="M100 100 L100 2 A98 98 0 0 1 185 51 Z" fill="#b9aeff" fill-opacity=".14"/></svg>
+    <div class="krb-eye">Партнёр Orb Studio · реферальная ссылка</div>
+    <h3>Торгуй на <b>Kraken</b> — бирже, с которой наш радар берёт котировки</h3>
+    <p class="krb-sub">Криптобиржа Kraken: купить биткоин за евро, Kraken Pro для активной торговли, стейкинг. Котировки нашего крипто-радара — с Kraken API.</p>
+    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
+    <ul class="krb-facts">
+      <li><b>с 2011</b><span>одна из старейших бирж</span></li>
+      <li><b>450+</b><span>криптоактивов</span></li>
+      <li><b>MiCA</b><span>лицензия ЕС (Ирландия)</span></li>
+      <li><b>SEPA</b><span>пополнение в евро</span></li>
+    </ul>
+    <div class="krb-cta">
+      <a class="krb-go" href="/go/kraken?from=studio-home" target="_blank" rel="sponsored noopener">Открыть счёт на Kraken ↗</a>
+    </div>
+    <p class="krb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Новому клиенту Kraken может начислить бонус при выполнении условий биржи (верификация, пополнение, сделка); бонус не гарантирован, условия — на kraken.com. Не инвестиционный совет. Криптоактивы волатильны, возможна потеря средств.</p>
+  </aside>
+  <aside class="slb" aria-label="Starlink — реферальная ссылка Orb Studio">
+    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
+    <div class="slb-eye">Партнёр Orb Studio · реферальная ссылка</div>
+    <h3>Новости — с любой точки планеты. Интернет <b>STARLINK</b> — тоже</h3>
+    <p class="slb-sub">Спутниковый интернет SpaceX для дома, дачи, кемпинга и поездок. Работает там, где нет кабеля и стабильной мобильной связи.</p>
+    <ul class="slb-facts">
+      <li><b>LEO</b><span>спутники на низкой орбите</span></li>
+      <li><b>без кабеля</b><span>антенна и розетка</span></li>
+      <li><b>дом и поездки</b><span>тарифы на выбор</span></li>
+      <li><b>DE · EU</b><span>доступен в Германии</span></li>
+    </ul>
+    <a class="slb-go" href="/go/starlink?from=studio-home" target="_blank" rel="sponsored noopener">Подключить Starlink ↗</a>
+    <p class="slb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Бонусы для новых клиентов зависят от действующей программы Starlink и не гарантированы; цены и условия — на starlink.com.</p>
+  </aside>
+</div>
 </main>
 
 <script src="/lazy3d.js"></script>

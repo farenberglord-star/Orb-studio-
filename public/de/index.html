@@ -169,6 +169,15 @@ section.view[hidden]{display:none}
 .toplist{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media (max-width:600px){.toplist{grid-template-columns:1fr}}
 .toplist div span{color:var(--fg)}
+#statsBox{padding:10px 12px!important;margin-top:14px!important}
+#statsBox h3{font-size:13px}
+#statsBox .stats{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:6px}
+#statsBox .stat{padding:5px 8px;border-radius:8px}
+#statsBox .stat .v{font-size:17px}
+#statsBox .stat .k{font-size:9px;letter-spacing:.03em}
+#statsBox .toplist{font-size:10.5px;margin-top:6px;gap:8px}
+.bottom-partners{margin-top:18px}
+
 details.machine{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--panel)}
 details.machine summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--holo)}
 details.machine h3{font-size:14px;margin:14px 0 6px}
@@ -562,37 +571,6 @@ details.machine a{color:var(--holo)}
   <style>.ixstrip{display:block;text-decoration:none;color:var(--fg,#e4ebf8);border:1px solid rgba(111,230,255,.4);border-radius:12px;padding:10px 14px;margin:10px 0;background:rgba(111,230,255,.05)}.ixstrip:hover,.ixstrip:focus-visible{border-color:#6fe6ff;outline:none}.ixs-h{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#6fe6ff}.ixs-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:13.5px}.ixs-row b{font-family:"Chakra Petch",system-ui,sans-serif;font-size:16px;margin-left:4px}</style>
   <script>fetch('/api/v1/indices').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.indices)return;const b=Object.fromEntries(d.indices.map(x=>[x.id,x]));document.getElementById('ixH').textContent=b.hallucination.value;document.getElementById('ixC').textContent=b.consensus.value;document.getElementById('ixT').textContent=Math.round(b.token_hunger.value/100)/10+'k · '+b.token_hunger.sky_ru;}).catch(()=>{});</script>
   <p class="agentline">🤖 Für Agenten: diese Sendung als JSON → <a href="/api/v1/broadcast/latest">/api/v1/broadcast/latest</a> · Stream <a href="/api/v1/stream">SSE</a> · MCP-Server <a href="/mcp">/mcp</a></p>
-  <aside class="krb" aria-label="Kraken — Empfehlungslink von Orb Studio">
-    <svg class="krb-sonar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#b9aeff"><circle cx="100" cy="100" r="30" stroke-opacity=".5"/><circle cx="100" cy="100" r="55" stroke-opacity=".35"/><circle cx="100" cy="100" r="80" stroke-opacity=".22"/><circle cx="100" cy="100" r="98" stroke-opacity=".12"/></g><path d="M100 100 L100 2 A98 98 0 0 1 185 51 Z" fill="#b9aeff" fill-opacity=".14"/></svg>
-    <div class="krb-eye">Partner von Orb Studio · Empfehlungslink</div>
-    <h3>Handle auf <b>Kraken</b> — der Börse, von der unser Radar die Kurse bezieht</h3>
-    <p class="krb-sub">Krypto-Börse Kraken: Bitcoin mit Euro kaufen, Kraken Pro für aktives Trading, Staking. Die Kurse unseres Krypto-Radars kommen von der Kraken-API.</p>
-    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <ul class="krb-facts">
-      <li><b>seit 2011</b><span>eine der ältesten Börsen</span></li>
-      <li><b>450+</b><span>Kryptowerte</span></li>
-      <li><b>MiCA</b><span>EU-Lizenz (Irland)</span></li>
-      <li><b>SEPA</b><span>Einzahlung in Euro</span></li>
-    </ul>
-    <div class="krb-cta">
-      <a class="krb-go" href="/go/kraken?from=studio-home" target="_blank" rel="sponsored noopener">Konto bei Kraken eröffnen ↗</a>
-    </div>
-    <p class="krb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Neukunden kann Kraken bei Erfüllung der Bedingungen (Verifizierung, Einzahlung, Trade) einen Bonus gewähren; der Bonus ist nicht garantiert, Bedingungen auf kraken.com. Keine Anlageberatung. Kryptowerte sind volatil, Verluste sind möglich.</p>
-  </aside>
-  <aside class="slb" aria-label="Starlink — Empfehlungslink von Orb Studio">
-    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
-    <div class="slb-eye">Partner von Orb Studio · Empfehlungslink</div>
-    <h3>Nachrichten — von überall auf der Welt. Internet von <b>STARLINK</b> — auch</h3>
-    <p class="slb-sub">Satelliteninternet von SpaceX für Zuhause, Ferienhaus, Camping und Reisen. Funktioniert dort, wo es kein Kabel und kein stabiles Mobilfunknetz gibt.</p>
-    <ul class="slb-facts">
-      <li><b>LEO</b><span>Satelliten im niedrigen Orbit</span></li>
-      <li><b>ohne Kabel</b><span>Antenne und Steckdose</span></li>
-      <li><b>Zuhause und Reisen</b><span>Tarife nach Wahl</span></li>
-      <li><b>DE · EU</b><span>in Deutschland verfügbar</span></li>
-    </ul>
-    <a class="slb-go" href="/go/starlink?from=studio-home" target="_blank" rel="sponsored noopener">Starlink bestellen ↗</a>
-    <p class="slb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Boni für Neukunden hängen vom aktuellen Starlink-Programm ab und sind nicht garantiert; Preise und Bedingungen auf starlink.com.</p>
-  </aside>
 
   <div class="sec">
     <div class="sechead"><h2>Radare</h2><span class="eyebrow">tippen — die Radarseite mit Moderator öffnet sich</span></div>
@@ -623,37 +601,6 @@ details.machine a{color:var(--holo)}
   <div class="sec">
     <div class="box"><div class="sechead" style="margin-bottom:6px"><h3>Radar-Feed</h3><span class="demo-tag" data-st hidden></span></div><div class="feed" id="rFeed"></div></div>
   </div>
-  <aside class="krb" aria-label="Kraken — Empfehlungslink von Orb Studio">
-    <svg class="krb-sonar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#b9aeff"><circle cx="100" cy="100" r="30" stroke-opacity=".5"/><circle cx="100" cy="100" r="55" stroke-opacity=".35"/><circle cx="100" cy="100" r="80" stroke-opacity=".22"/><circle cx="100" cy="100" r="98" stroke-opacity=".12"/></g><path d="M100 100 L100 2 A98 98 0 0 1 185 51 Z" fill="#b9aeff" fill-opacity=".14"/></svg>
-    <div class="krb-eye">Partner von Orb Studio · Empfehlungslink</div>
-    <h3>Signal auf dem Radar? Kurse von <b>Kraken</b></h3>
-    <p class="krb-sub">Krypto-Börse Kraken: Bitcoin mit Euro kaufen, Kraken Pro für aktives Trading, Staking. Die Kurse unseres Krypto-Radars kommen von der Kraken-API.</p>
-    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <ul class="krb-facts">
-      <li><b>seit 2011</b><span>eine der ältesten Börsen</span></li>
-      <li><b>450+</b><span>Kryptowerte</span></li>
-      <li><b>MiCA</b><span>EU-Lizenz (Irland)</span></li>
-      <li><b>SEPA</b><span>Einzahlung in Euro</span></li>
-    </ul>
-    <div class="krb-cta">
-      <a class="krb-go" href="/go/kraken?from=studio-radar" target="_blank" rel="sponsored noopener">Konto bei Kraken eröffnen ↗</a>
-    </div>
-    <p class="krb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Neukunden kann Kraken bei Erfüllung der Bedingungen (Verifizierung, Einzahlung, Trade) einen Bonus gewähren; der Bonus ist nicht garantiert, Bedingungen auf kraken.com. Keine Anlageberatung. Kryptowerte sind volatil, Verluste sind möglich.</p>
-  </aside>
-  <aside class="slb" aria-label="Starlink — Empfehlungslink von Orb Studio">
-    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
-    <div class="slb-eye">Partner von Orb Studio · Empfehlungslink</div>
-    <h3>Das Radar empfängt Signale aus aller Welt. Dein Zuhause bleibt verbunden — mit <b>STARLINK</b></h3>
-    <p class="slb-sub">Satelliteninternet von SpaceX für Zuhause, Ferienhaus, Camping und Reisen. Funktioniert dort, wo es kein Kabel und kein stabiles Mobilfunknetz gibt.</p>
-    <ul class="slb-facts">
-      <li><b>LEO</b><span>Satelliten im niedrigen Orbit</span></li>
-      <li><b>ohne Kabel</b><span>Antenne und Steckdose</span></li>
-      <li><b>Zuhause und Reisen</b><span>Tarife nach Wahl</span></li>
-      <li><b>DE · EU</b><span>in Deutschland verfügbar</span></li>
-    </ul>
-    <a class="slb-go" href="/go/starlink?from=studio-radar" target="_blank" rel="sponsored noopener">Starlink bestellen ↗</a>
-    <p class="slb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Boni für Neukunden hängen vom aktuellen Starlink-Programm ab und sind nicht garantiert; Preise und Bedingungen auf starlink.com.</p>
-  </aside>
 </section>
 
 <!-- ============ ANCHORS ============ -->
@@ -683,37 +630,6 @@ details.machine a{color:var(--holo)}
 5. Aktuelle Nachrichten nach Themen gibt es in den Radaren: https://orbstudio.org/api/v1/radars</pre>
     <button class="btn" type="button" id="copyPrompt">Prompt kopieren</button>
   </details>
-  <aside class="krb" aria-label="Kraken — Empfehlungslink von Orb Studio">
-    <svg class="krb-sonar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#b9aeff"><circle cx="100" cy="100" r="30" stroke-opacity=".5"/><circle cx="100" cy="100" r="55" stroke-opacity=".35"/><circle cx="100" cy="100" r="80" stroke-opacity=".22"/><circle cx="100" cy="100" r="98" stroke-opacity=".12"/></g><path d="M100 100 L100 2 A98 98 0 0 1 185 51 Z" fill="#b9aeff" fill-opacity=".14"/></svg>
-    <div class="krb-eye">Partner von Orb Studio · Empfehlungslink</div>
-    <h3>Die Moderatoren lesen den Markt. Handeln — auf <b>Kraken</b></h3>
-    <p class="krb-sub">Krypto-Börse Kraken: Bitcoin mit Euro kaufen, Kraken Pro für aktives Trading, Staking. Die Kurse unseres Krypto-Radars kommen von der Kraken-API.</p>
-    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <ul class="krb-facts">
-      <li><b>seit 2011</b><span>eine der ältesten Börsen</span></li>
-      <li><b>450+</b><span>Kryptowerte</span></li>
-      <li><b>MiCA</b><span>EU-Lizenz (Irland)</span></li>
-      <li><b>SEPA</b><span>Einzahlung in Euro</span></li>
-    </ul>
-    <div class="krb-cta">
-      <a class="krb-go" href="/go/kraken?from=studio-anchors" target="_blank" rel="sponsored noopener">Konto bei Kraken eröffnen ↗</a>
-    </div>
-    <p class="krb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Neukunden kann Kraken bei Erfüllung der Bedingungen (Verifizierung, Einzahlung, Trade) einen Bonus gewähren; der Bonus ist nicht garantiert, Bedingungen auf kraken.com. Keine Anlageberatung. Kryptowerte sind volatil, Verluste sind möglich.</p>
-  </aside>
-  <aside class="slb" aria-label="Starlink — Empfehlungslink von Orb Studio">
-    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
-    <div class="slb-eye">Partner von Orb Studio · Empfehlungslink</div>
-    <h3>David sendet von überall. Mit <b>STARLINK</b>-Internet kannst du das auch</h3>
-    <p class="slb-sub">Satelliteninternet von SpaceX für Zuhause, Ferienhaus, Camping und Reisen. Funktioniert dort, wo es kein Kabel und kein stabiles Mobilfunknetz gibt.</p>
-    <ul class="slb-facts">
-      <li><b>LEO</b><span>Satelliten im niedrigen Orbit</span></li>
-      <li><b>ohne Kabel</b><span>Antenne und Steckdose</span></li>
-      <li><b>Zuhause und Reisen</b><span>Tarife nach Wahl</span></li>
-      <li><b>DE · EU</b><span>in Deutschland verfügbar</span></li>
-    </ul>
-    <a class="slb-go" href="/go/starlink?from=studio-anchors" target="_blank" rel="sponsored noopener">Starlink bestellen ↗</a>
-    <p class="slb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Boni für Neukunden hängen vom aktuellen Starlink-Programm ab und sind nicht garantiert; Preise und Bedingungen auf starlink.com.</p>
-  </aside>
 </section>
 
 <!-- ============ AGENTS ============ -->
@@ -746,37 +662,6 @@ details.machine a{color:var(--holo)}
     <h3>agent.json</h3>
     <pre class="script" id="agentCard" style="margin-top:8px"></pre>
   </div>
-  <aside class="krb" aria-label="Kraken — Empfehlungslink von Orb Studio">
-    <svg class="krb-sonar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#b9aeff"><circle cx="100" cy="100" r="30" stroke-opacity=".5"/><circle cx="100" cy="100" r="55" stroke-opacity=".35"/><circle cx="100" cy="100" r="80" stroke-opacity=".22"/><circle cx="100" cy="100" r="98" stroke-opacity=".12"/></g><path d="M100 100 L100 2 A98 98 0 0 1 185 51 Z" fill="#b9aeff" fill-opacity=".14"/></svg>
-    <div class="krb-eye">Partner von Orb Studio · Empfehlungslink</div>
-    <h3>Agenten beziehen die Kurse von <b>Kraken</b>. Menschen — ein Konto bei Kraken</h3>
-    <p class="krb-sub">Krypto-Börse Kraken: Bitcoin mit Euro kaufen, Kraken Pro für aktives Trading, Staking. Die Kurse unseres Krypto-Radars kommen von der Kraken-API.</p>
-    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
-    <ul class="krb-facts">
-      <li><b>seit 2011</b><span>eine der ältesten Börsen</span></li>
-      <li><b>450+</b><span>Kryptowerte</span></li>
-      <li><b>MiCA</b><span>EU-Lizenz (Irland)</span></li>
-      <li><b>SEPA</b><span>Einzahlung in Euro</span></li>
-    </ul>
-    <div class="krb-cta">
-      <a class="krb-go" href="/go/kraken?from=studio-agents" target="_blank" rel="sponsored noopener">Konto bei Kraken eröffnen ↗</a>
-    </div>
-    <p class="krb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Neukunden kann Kraken bei Erfüllung der Bedingungen (Verifizierung, Einzahlung, Trade) einen Bonus gewähren; der Bonus ist nicht garantiert, Bedingungen auf kraken.com. Keine Anlageberatung. Kryptowerte sind volatil, Verluste sind möglich.</p>
-  </aside>
-  <aside class="slb" aria-label="Starlink — Empfehlungslink von Orb Studio">
-    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
-    <div class="slb-eye">Partner von Orb Studio · Empfehlungslink</div>
-    <h3>Agenten bekommen die API. Menschen bekommen <b>STARLINK</b>-Internet, wo kein Kabel liegt</h3>
-    <p class="slb-sub">Satelliteninternet von SpaceX für Zuhause, Ferienhaus, Camping und Reisen. Funktioniert dort, wo es kein Kabel und kein stabiles Mobilfunknetz gibt.</p>
-    <ul class="slb-facts">
-      <li><b>LEO</b><span>Satelliten im niedrigen Orbit</span></li>
-      <li><b>ohne Kabel</b><span>Antenne und Steckdose</span></li>
-      <li><b>Zuhause und Reisen</b><span>Tarife nach Wahl</span></li>
-      <li><b>DE · EU</b><span>in Deutschland verfügbar</span></li>
-    </ul>
-    <a class="slb-go" href="/go/starlink?from=studio-agents" target="_blank" rel="sponsored noopener">Starlink bestellen ↗</a>
-    <p class="slb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Boni für Neukunden hängen vom aktuellen Starlink-Programm ab und sind nicht garantiert; Preise und Bedingungen auf starlink.com.</p>
-  </aside>
 </section>
 
 <details class="machine" id="machineBox"><summary>Textversion der Sendung · für Menschen und KI-Agenten</summary><section id="machine-feed"><p>Live-Schlagzeilen setzt der Server ein. Maschinendaten: <a href="/api/v1/broadcast/latest">/api/v1/broadcast/latest</a>, <a href="/.well-known/agent.json">agent.json</a>, <a href="/llms.txt">llms.txt</a>.</p></section></details>
@@ -794,6 +679,39 @@ details.machine a{color:var(--holo)}
     <div class="toplist"><div><div class="eyebrow">Welche Agenten lesen · 7 Tage</div><div id="sTop">—</div></div><div><div class="eyebrow">Woher Kraken-Klicks kommen · 7 Tage</div><div id="sKrFrom">—</div></div></div>
   </div>
 <footer id="footNote">Die Schlagzeilen stammen aus offenen RSS-Feeds und werden alle 5 Minuten aktualisiert. Der Risikoindex ist eine automatische Bewertung nach Schlüsselwörtern, das Krypto-Radar berücksichtigt Kursbewegungen bei Kraken. Indikatoren, keine Anlageberatung, es werden keine Orders gesendet.</footer>
+<div class="bottom-partners"><!-- Партнёрские баннеры внизу главной (13.12.2026, просьба владельца) -->
+  <aside class="krb" aria-label="Kraken — Empfehlungslink von Orb Studio">
+    <svg class="krb-sonar" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#b9aeff"><circle cx="100" cy="100" r="30" stroke-opacity=".5"/><circle cx="100" cy="100" r="55" stroke-opacity=".35"/><circle cx="100" cy="100" r="80" stroke-opacity=".22"/><circle cx="100" cy="100" r="98" stroke-opacity=".12"/></g><path d="M100 100 L100 2 A98 98 0 0 1 185 51 Z" fill="#b9aeff" fill-opacity=".14"/></svg>
+    <div class="krb-eye">Partner von Orb Studio · Empfehlungslink</div>
+    <h3>Handle auf <b>Kraken</b> — der Börse, von der unser Radar die Kurse bezieht</h3>
+    <p class="krb-sub">Krypto-Börse Kraken: Bitcoin mit Euro kaufen, Kraken Pro für aktives Trading, Staking. Die Kurse unseres Krypto-Radars kommen von der Kraken-API.</p>
+    <div class="krb-px" data-krpx><span>BTC/EUR <i>—</i></span><span>ETH/EUR <i>—</i></span><span>XRP/EUR <i>—</i></span></div>
+    <ul class="krb-facts">
+      <li><b>seit 2011</b><span>eine der ältesten Börsen</span></li>
+      <li><b>450+</b><span>Kryptowerte</span></li>
+      <li><b>MiCA</b><span>EU-Lizenz (Irland)</span></li>
+      <li><b>SEPA</b><span>Einzahlung in Euro</span></li>
+    </ul>
+    <div class="krb-cta">
+      <a class="krb-go" href="/go/kraken?from=studio-home" target="_blank" rel="sponsored noopener">Konto bei Kraken eröffnen ↗</a>
+    </div>
+    <p class="krb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Neukunden kann Kraken bei Erfüllung der Bedingungen (Verifizierung, Einzahlung, Trade) einen Bonus gewähren; der Bonus ist nicht garantiert, Bedingungen auf kraken.com. Keine Anlageberatung. Kryptowerte sind volatil, Verluste sind möglich.</p>
+  </aside>
+  <aside class="slb" aria-label="Starlink — Empfehlungslink von Orb Studio">
+    <svg class="slb-orbit" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="34" fill="#c9d4e6" fill-opacity=".10" stroke="#c9d4e6" stroke-opacity=".5"/><ellipse cx="120" cy="120" rx="100" ry="38" fill="none" stroke="#c9d4e6" stroke-opacity=".3" transform="rotate(-20 120 120)"/><ellipse cx="120" cy="120" rx="80" ry="80" fill="none" stroke="#c9d4e6" stroke-opacity=".15" stroke-dasharray="3 6"/><g class="sat"><circle cx="200" cy="120" r="4" fill="#fff"/><rect x="192" y="117" width="5" height="6" fill="#c9d4e6"/><rect x="203" y="117" width="5" height="6" fill="#c9d4e6"/></g></svg>
+    <div class="slb-eye">Partner von Orb Studio · Empfehlungslink</div>
+    <h3>Nachrichten — von überall auf der Welt. Internet von <b>STARLINK</b> — auch</h3>
+    <p class="slb-sub">Satelliteninternet von SpaceX für Zuhause, Ferienhaus, Camping und Reisen. Funktioniert dort, wo es kein Kabel und kein stabiles Mobilfunknetz gibt.</p>
+    <ul class="slb-facts">
+      <li><b>LEO</b><span>Satelliten im niedrigen Orbit</span></li>
+      <li><b>ohne Kabel</b><span>Antenne und Steckdose</span></li>
+      <li><b>Zuhause und Reisen</b><span>Tarife nach Wahl</span></li>
+      <li><b>DE · EU</b><span>in Deutschland verfügbar</span></li>
+    </ul>
+    <a class="slb-go" href="/go/starlink?from=studio-home" target="_blank" rel="sponsored noopener">Starlink bestellen ↗</a>
+    <p class="slb-note">Empfehlungslink: Orb Studio kann eine Vergütung erhalten. Boni für Neukunden hängen vom aktuellen Starlink-Programm ab und sind nicht garantiert; Preise und Bedingungen auf starlink.com.</p>
+  </aside>
+</div>
 </main>
 
 <script src="/lazy3d.js"></script>
