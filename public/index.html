@@ -513,7 +513,15 @@ details.machine a{color:var(--holo)}
     <div><div class="e">Датчик · Гамбург и пригороды</div><h3>Цены на топливо</h3><div class="fr" id="fuelR"><span>Дизель · E5 · E10 — сейчас на заправках</span></div></div>
     <span class="go">Открыть →</span></a>
   <script>(function(){fetch("/api/v1/fuel-hamburg").then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||d.status!=="ok")return;var box=document.getElementById("fuelR"),fm=function(x){return x==null?"–":x.toLocaleString("ru-RU",{minimumFractionDigits:3,maximumFractionDigits:3})+" €"};box.textContent="";["diesel","e5","e10"].forEach(function(k){var f=d.fuels[k];if(!f)return;var sp=document.createElement("span"),b=document.createElement("b");sp.textContent=k.toUpperCase()+" ";b.textContent=fm(f.lowest);sp.appendChild(b);box.appendChild(sp)})}).catch(function(){})})();</script>
-  <div class="sec" id="sensorMapSec"><div id="sensorMap"></div></div>
+  <style>.smc{width:100%;font:inherit;text-align:left;cursor:pointer;background:none}#sensorMapSec.smhide{display:none}</style>
+  <button type="button" class="fuelc smc" id="smCard" aria-expanded="false" aria-controls="sensorMapSec" data-op="Открыть карту ↓" data-cl="Свернуть ↑"><span class="fp" aria-hidden="true">🗺</span>
+    <div><div class="e">Живая карта источников · <span id="smN">—</span> датчиков</div><h3>Карта датчиков</h3><div class="fr"><span>📍 На карте <b id="smP">—</b></span><span>🇩🇪 Германия <b id="smD">—</b></span><span>🌍 Мир <b id="smW">—</b></span></div></div>
+    <span class="go" id="smGo">Открыть карту ↓</span></button>
+  <div class="sec smhide" id="sensorMapSec"><div id="sensorMap"></div></div>
+  <script>(function(){var b=document.getElementById('smCard'),sec=document.getElementById('sensorMapSec');
+  function setOpen(o){sec.classList.toggle('smhide',!o);b.setAttribute('aria-expanded',o?'true':'false');document.getElementById('smGo').textContent=o?b.dataset.cl:b.dataset.op;if(o&&window.__loadSensorMap)window.__loadSensorMap()}
+  b.addEventListener('click',function(){setOpen(sec.classList.contains('smhide'))});
+  fetch('/data/sensor-map.json').then(function(r){return r.ok?r.json():null}).then(function(m){var s=(m&&m.sensors)||[];if(!s.length)return;var c=function(k){return s.filter(function(x){return x.scope===k}).length};document.getElementById('smN').textContent=s.length;document.getElementById('smP').textContent=c('place');document.getElementById('smD').textContent=c('de');document.getElementById('smW').textContent=c('world')}).catch(function(){})})();</script>
   <script>
   /* Карта датчиков: грузится, только когда секция почти в зоне видимости, чтобы не тормозить главную */
   (function(){var sec=document.getElementById('sensorMapSec'),done=0;function go(){if(done)return;done=1;var s=document.createElement('script');s.src='/sensor-map.js';s.onload=function(){try{OrbSensorMap.mount(document.getElementById('sensorMap'),{compact:true,noLang:true})}catch(e){}};document.head.appendChild(s)}
