@@ -256,7 +256,7 @@ export async function rqHandle(request, env, ctx, url, deps) {
       const d = await rqFind(env, hit.id); if (!d) return deps.json({ status: "none" }, H);
       const lang = ["en", "de", "ru"].includes(url.searchParams.get("lang")) ? url.searchParams.get("lang") : "en";
       const { translations, ...rest } = d; const tl = translations && translations[lang];
-      if (tl) rest.topics = (rest.topics || []).map((t) => (tl.topics && tl.topics[t.i] && tl.topics[t.i].headline ? { ...t, headline: tl.topics[t.i].headline } : t));
+      if (tl) rest.topics = (rest.topics || []).map((t) => (tl.topics && tl.topics[t.i] && tl.topics[t.i].headline ? { ...t, headline: tl.topics[t.i].headline, headline_en: t.headline } : t));
       return deps.json({ ...rest, status: "ok", queue: rtQueue(d, lang, url.origin) }, H);
     }
     const lg = ["de", "ru"].includes(url.searchParams.get("lang")) ? url.searchParams.get("lang") : "en";

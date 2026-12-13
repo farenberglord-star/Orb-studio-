@@ -494,6 +494,9 @@ export async function rtHandle(request, env, ctx, url, deps) {
     const lang = RT_LANGS.includes(url.searchParams.get("lang")) ? url.searchParams.get("lang") : null;
     const out = { ...base, ...d, cards: rtCards(d), partners: deps.partners ? deps.partners("api-roundtable") : undefined };
     if (lang) out.queue = rtQueue(d, lang, url.origin);
+    // «Сегодня на столе»: заголовки тем на языке зрителя (13.12.2026 русская страница показывала их по-английски)
+    const tl = lang && lang !== "en" && d.translations && d.translations[lang];
+    if (tl && tl.topics) out.topics = (d.topics || []).map((t) => (tl.topics[t.i] && tl.topics[t.i].headline ? { ...t, headline: tl.topics[t.i].headline, headline_en: t.headline } : t));
     return deps.json(out, { ...H, "Cache-Control": "public, max-age=60" });
   }
   return null;
