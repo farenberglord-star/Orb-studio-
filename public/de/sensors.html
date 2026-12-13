@@ -501,6 +501,7 @@ box.addEventListener('toggle',go);if(location.hash==='#cockpit'){box.open=true;g
     <div class="ixhead"><span class="ixname">👻 Welt-Halluzinationsindex</span><span class="ixval" id="hV">—</span></div>
     <div class="bar"><i id="hB"></i></div>
     <p class="ixtext" id="hT">Wie sehr die Wirklichkeit heute einer Halluzination eines neuronalen Netzes ähnelt.</p>
+    <p class="ixplain" id="hP" hidden><b>Einfach gesagt:</b> <span></span></p>
     <p class="ixsub" id="hS">0 – ein langweiliger, logischer Tag · 100 – die Welt fantasiert stärker als jedes Modell</p>
   </article>
 
@@ -508,12 +509,14 @@ box.addEventListener('toggle',go);if(location.hash==='#cockpit'){box.open=true;g
     <div class="ixhead"><span class="ixname">👍 Barometer „Du hast völlig recht!“</span><span class="ixval" id="cV">—</span></div>
     <div class="bar"><i id="cB"></i></div>
     <p class="ixtext" id="cT">Wie viel Einigkeit und wie viel Streit es in den Weltnachrichten gibt.</p>
+    <p class="ixplain" id="cP" hidden><b>Einfach gesagt:</b> <span></span></p>
     <p class="ixsub">0 – alle schimpfen · 100 – verdächtige Einmütigkeit, meist vor dem Sturm. Der einzige Indikator, der Ihnen nicht sagt, dass Sie recht haben.</p>
   </article>
 
   <article class="ix t">
     <div class="ixhead"><span class="ixname">☁️ Token-Hunger</span><span class="ixval" id="tV">—<small>Token</small></span></div>
     <p class="ixtext" id="tT" style="margin-top:10px">Wie viele Token ein Agent braucht, um die heutige Welt zu verstehen.</p>
+    <p class="ixplain" id="tP" hidden><b>Einfach gesagt:</b> <span></span></p>
     <div class="sky"><span data-sky="clear">klar &lt;2.000</span><span data-sky="cloudy">bewölkt 2–5 Tsd.</span><span data-sky="storm">Gewitter &gt;5.000</span></div>
   </article>
 
@@ -527,12 +530,12 @@ box.addEventListener('toggle',go);if(location.hash==='#cockpit'){box.open=true;g
   <script>(function(){var L=(document.documentElement.lang||'ru').slice(0,2),loc=L==='en'?'en-GB':L==='de'?'de-DE':'de-DE';
 function $(i){return document.getElementById(i)}function esc(s){return String(s||'').replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
 fetch('/api/v1/indices').then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.indices)return;var by={};d.indices.forEach(function(x){by[x.id]=x});
-var tx=function(x){return x['text_'+L]||x.text_ru},h=by.hallucination,c=by.consensus,t=by.token_hunger;
+var tx=function(x){return x['text_'+L]||x.text_ru},h=by.hallucination,c=by.consensus,t=by.token_hunger;var pl=function(id,x){var e=$(id),v=x&&(x['plain_'+L]||x.plain_ru);if(e&&v){e.querySelector('span').textContent=v;e.hidden=false}};pl('hP',h);pl('cP',c);pl('tP',t);
 if(h){$('hV').textContent=h.value;$('hT').textContent=tx(h);requestAnimationFrame(function(){$('hB').style.width=h.value+'%'});
  if(h.weirdest)$('hS').innerHTML='Die „halluzinatorischste“ Nachricht: '+(h.weirdest.link?'<a href="'+esc(h.weirdest.link)+'" rel="nofollow noopener" target="_blank">'+esc(h.weirdest.title)+'</a>':esc(h.weirdest.title));}
 if(c){$('cV').textContent=c.value;$('cT').textContent=tx(c);requestAnimationFrame(function(){$('cB').style.width=c.value+'%'});}
 if(t){$('tV').innerHTML=Number(t.value).toLocaleString(loc)+'<small>Token</small>';$('tT').textContent=tx(t);document.querySelectorAll('#indices [data-sky]').forEach(function(s){s.classList.toggle('on',s.dataset.sky===t.sky)});}
-if($('nScan'))$('nScan').textContent=d.headlines_scanned;}).catch(function(){});})();</script><!--/orb-indices-->
+if($('nScan'))$('nScan').textContent=d.headlines_scanned;}).catch(function(){});})();</script><style>.ixplain{margin:10px 0 0;padding:8px 12px;border-left:3px solid #6fe6ff;border-radius:0;background:rgba(111,230,255,.07);font-size:15px;line-height:1.45}.ixplain b{color:#6fe6ff;font-weight:600}</style><!--/orb-indices-->
   <details class="machine" id="machineBox"><summary>Textversion · für Menschen und KI-Agenten</summary><section id="machine-feed"><p>Live-Daten setzt der Server ein. Maschinendaten: <a href="/api/v1/sensors">/api/v1/sensors</a>, <a href="/api/v1/roads">/api/v1/roads</a>, <a href="/api/v1/radars">/api/v1/radars</a>.</p></section></details>
   <p class="agentline">🤖 Für Agenten: dieselben Daten als Text → <a href="/api/v1/radars">/api/v1/radars</a> · <a href="/api/v1/live">/api/v1/live</a> · <a href="/api/v1/world-radio">/api/v1/world-radio</a> · <a href="/api/v1/prices">/api/v1/prices</a> · <a href="/api/v1/predict">/api/v1/predict</a> · MCP auf <a href="/mcp">/mcp</a> · <span id="counter">👁 <b id="cPage">—</b></span></p>
 </div>
