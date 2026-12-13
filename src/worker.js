@@ -5068,7 +5068,7 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/video-checks") { // «Разбор видео»: ролики по паспорту новости (данные — public/data/video-checks.json)
     const id = url.searchParams.get("id"), H = { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" };
     if (id) { const c = VIDEO_CHECKS.checks.find((x) => x.id === id || x.url.includes(id)); return c ? json({ ...c, bridges: labBridges(c.bridges) }, H) : json({ error: "not found", ids: VIDEO_CHECKS.checks.map((x) => x.id) }, H, 404); }
-    return json({ about: VIDEO_CHECKS.about, method: VIDEO_CHECKS.method, page: "https://orbstudio.org/tools/video-checks", checks: VIDEO_CHECKS.checks.map((c) => ({ id: c.id, platform: c.platform, url: c.url, channel: c.channel, published: c.published, checked: c.checked, title: c.title, verdict: c.verdict, claims: c.claims.length, statuses: c.claims.reduce((a, x) => ((a[x.status] = (a[x.status] || 0) + 1), a), {}), agent_rule: c.agent_rule })) }, H);
+    return json({ about: VIDEO_CHECKS.about, method: VIDEO_CHECKS.method, page: "https://orbstudio.org/tools/video-checks", checks: VIDEO_CHECKS.checks.map((c) => ({ id: c.id, platform: c.platform, own: !!c.own, ai_generated: !!c.ai_generated, url: c.url, channel: c.channel, published: c.published, checked: c.checked, title: c.title, verdict: c.verdict, claims: c.claims.length, statuses: c.claims.reduce((a, x) => ((a[x.status] = (a[x.status] || 0) + 1), a), {}), agent_rule: c.agent_rule })) }, H);
   }
   if (p === "/api/v1/blindspot" || p === "/api/v1/blindspot/check") { // «Проверка слепых зон» (тест): 10 учебных ловушек, ответы не сохраняются
     const H = { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" };

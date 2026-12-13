@@ -6,6 +6,224 @@
   },
   "checks": [
     {
+      "id": "tt-7718849764393028903",
+      "platform": "tiktok",
+      "own": true,
+      "ai_generated": true,
+      "url": "https://www.tiktok.com/@intelligenzwerk/video/7718849764393028903",
+      "short_url": "https://vm.tiktok.com/ZGd4pYNmY/",
+      "channel": "IntelligenzWerk (@intelligenzwerk) · ORB STUDIO NEWS · AI David + Grokbot",
+      "published": "2026-12-13",
+      "checked": "2026-12-13",
+      "language": "de",
+      "duration_s": 68,
+      "topic": "geo",
+      "title": {
+        "ru": "Взрыв, перемирие, премьер от AfD: самая тяжёлая неделя Европы",
+        "de": "Explosion, Waffenruhe, AfD-Premiere: Europas härteste Woche!",
+        "en": "Explosion, ceasefire, AfD first: Europe's hardest week"
+      },
+      "verdict": {
+        "ru": "Наш собственный выпуск (ИИ-ведущий Давид и Грокбот), обзор недели 6–13.12.2026. Проверку проходят все главные факты: взрыв в Бариче, перемирия и обмен 3404 пленными, 25 погибших в Запорожье, избрание Зигмунда 44 голосами, перенос бюджета ЕС, повышение ставки ФРС, газовые хранилища 45 %. Две неточности: скачок цены на электричество (994 €/МВт·ч) был 3 декабря, то есть неделей раньше; падение биткоина на 7 % за неделю мы не перепроверили.",
+        "de": "Eigene Folge (KI-Moderator David und Grokbot), Wochenrückblick 6.–13.12.2026. Die Kernfakten halten der Prüfung stand: Explosion in Barič, Waffenruhen und Austausch von 3.404 Gefangenen, 25 Tote in Saporischschja, Wahl Siegmunds mit 44 Stimmen, Vertagung des EU-Haushalts, Fed-Zinsschritt, Gasspeicher 45 %. Zwei Unschärfen: Die Strompreisspitze (994 €/MWh) lag am 3. Dezember, also in der Vorwoche; das Wochenminus von Bitcoin (7 %) haben wir nicht nachgeprüft.",
+        "en": "Our own episode (AI host David and Grokbot), week of 6–13 Dec 2026. The core facts hold: Barič blast, holiday ceasefires and a 3,404-prisoner swap, 25 dead in Zaporizhzhia, Siegmund elected with 44 votes, EU budget postponed, Fed hike, gas storage 45 %. Two soft spots: the power-price spike (994 €/MWh) was on 3 December, the week before; Bitcoin's 7 % weekly fall was not re-checked."
+      },
+      "claims": [
+        {
+          "t_s": 4,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "Взрыв на заводе взрывчатки «Прва Искра» в Бариче: до 13 погибших, больше 1700 раненых, эвакуация.",
+          "de": "Explosion in der Sprengstofffabrik Prva Iskra in Barič: bis zu 13 Tote, über 1.700 Verletzte, Evakuierung.",
+          "en": "Blast at the Prva Iskra explosives plant in Barič: up to 13 dead, over 1,700 injured, evacuation.",
+          "note_ru": "Подтверждено: 12.12.2026, не меньше 13 погибших и 1772 раненых. Цифры росли в течение дня: первые сообщения называли 11 погибших. Точную цифру 6000 эвакуированных в источниках мы не нашли, там сказано «тысячи».",
+          "note_de": "Bestätigt: 12.12.2026, mindestens 13 Tote und 1.772 Verletzte; erste Meldungen nannten 11 Tote. Die genaue Zahl 6.000 Evakuierte fanden wir nicht, Quellen sprechen von Tausenden.",
+          "note_en": "Confirmed: 12 Dec 2026, at least 13 dead and 1,772 injured; first reports said 11. We did not find the exact figure of 6,000 evacuated; sources say thousands.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/2026_Bari%C4%8D_explosion",
+            "https://www.aljazeera.com/news/2026/12/12/serbia-factory-blast-what-we-know-about-the-disaster-and-its-implications"
+          ]
+        },
+        {
+          "t_s": 14,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "Вашингтон: два праздничных перемирия (31.12–02.01 и 06–08.01) и обмен 3400 пленными.",
+          "de": "Washington: zwei Feiertags-Waffenruhen (31.12.–02.01., 06.–08.01.) und Austausch von 3.400 Gefangenen.",
+          "en": "Washington: two holiday ceasefires (31 Dec–2 Jan, 6–8 Jan) and a swap of 3,400 prisoners.",
+          "note_ru": "Подтверждено: объявил Трамп 11.12; обмен — 3404 человека, по 1702 с каждой стороны. Москва подтвердила, Украина поддержала перемирия.",
+          "note_de": "Bestätigt: angekündigt von Trump am 11.12.; 3.404 Gefangene, je 1.702. Moskau bestätigte, die Ukraine unterstützt die Waffenruhen.",
+          "note_en": "Confirmed: announced by Trump on 11 Dec; 3,404 prisoners, 1,702 each side. Moscow confirmed, Ukraine backs the ceasefires.",
+          "sources": [
+            "https://www.devdiscourse.com/article/international/4020295-russias-putin-agrees-to-a-holiday-ceasefire-in-ukraine",
+            "https://united24media.com/world/trump-claims-putin-agreed-to-two-holiday-ceasefires-and-a-3404-prisoner-swap-25160"
+          ]
+        },
+        {
+          "t_s": 22,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "В пятницу дроны попали в автобусы в Запорожье: не меньше 25 погибших.",
+          "de": "Am Freitag treffen Drohnen Busse in Saporischschja – mindestens 25 Tote.",
+          "en": "On Friday drones hit buses in Zaporizhzhia — at least 25 dead.",
+          "note_ru": "Подтверждено: 11.12, два удара по общественному транспорту — 20 и 5 погибших, по данным украинских властей.",
+          "note_de": "Bestätigt: 11.12., zwei Angriffe auf den Nahverkehr – 20 und 5 Tote laut ukrainischen Behörden.",
+          "note_en": "Confirmed: 11 Dec, two strikes on public transport — 20 and 5 dead, per Ukrainian officials.",
+          "sources": [
+            "https://easternherald.com/2026/12/11/zaporizhzhia-bus-strike-kills-20-ukraine/"
+          ]
+        },
+        {
+          "t_s": 28,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "Ульрих Зигмунд (AfD) избран премьером Саксонии-Анхальт: 44 голоса при 39 мандатах AfD.",
+          "de": "Ulrich Siegmund (AfD) wird Ministerpräsident in Sachsen-Anhalt: 44 Stimmen bei 39 Mandaten.",
+          "en": "Ulrich Siegmund (AfD) elected premier of Saxony-Anhalt: 44 votes with 39 AfD seats.",
+          "note_ru": "Подтверждено: вторник 08.12, второй тур, 44 из 83 голосов, тайное голосование.",
+          "note_de": "Bestätigt: Dienstag 08.12., zweiter Wahlgang, 44 von 83 Stimmen, geheime Wahl.",
+          "note_en": "Confirmed: Tuesday 8 Dec, second round, 44 of 83 votes, secret ballot.",
+          "sources": [
+            "https://zdfheute.de/politik/deutschland/sachsen-anhalt-wahl-ministerpraesident-siegmund-afd-100.html"
+          ]
+        },
+        {
+          "t_s": 34,
+          "kind": "fact",
+          "status": "partly",
+          "ru": "Мерц отвергает упрёки в адрес ХДС и грозит исключением из партии.",
+          "de": "Merz weist Vorwürfe zurück und droht mit Parteiausschluss.",
+          "en": "Merz rejects the accusations and threatens expulsion.",
+          "note_ru": "В целом верно, но точнее: Мерц отверг, что депутаты ХДС голосовали за Зигмунда; исключение из партии ХДС начала против Майка Моринга — за то, что он пошёл госсекретарём в правительство Зигмунда, а не против голосовавших.",
+          "note_de": "Im Kern richtig, genauer: Merz bestritt CDU-Stimmen für Siegmund; das Ausschlussverfahren richtet sich gegen Mike Mohring, der Staatssekretär unter Siegmund wurde – nicht gegen Abstimmende.",
+          "note_en": "Broadly right, more precisely: Merz denied CDU votes for Siegmund; the expulsion targets Mike Mohring for joining Siegmund's government as a state secretary, not the voters.",
+          "sources": [
+            "https://www.zdfheute.de/politik/deutschland/mike-mohring-cdu-posten-afg-regierung-sachsen-anhalt-100.html",
+            "https://www.infranken.de/deutschland/wirbel-um-moegliche-cdu-abweichler-merz-richtet-blick-auf-bsw-art-6416990"
+          ]
+        },
+        {
+          "t_s": 40,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "Саммит ЕС переносит бюджет из-за Испании на январь; кредит Украине 45 млрд € повисает.",
+          "de": "Der EU-Gipfel vertagt den Haushalt wegen Spanien auf Januar; der 45-Mrd.-Kredit für die Ukraine hängt in der Luft.",
+          "en": "The EU summit postpones the budget to January over Spain; the €45 bn loan for Ukraine is left hanging.",
+          "note_ru": "Подтверждено: 10.12 Кошта перенёс переговоры на вторую половину января по просьбе Испании; кредит 45 млрд € на 2027 год перенесён вместе с ними.",
+          "note_de": "Bestätigt: Am 10.12. verschob Costa auf Bitten Spaniens auf die zweite Januarhälfte; der 45-Mrd.-Kredit für 2027 ebenso.",
+          "note_en": "Confirmed: on 10 Dec Costa moved the talks to the second half of January at Spain's request; the €45 bn 2027 loan moved too.",
+          "sources": [
+            "https://aljazeera.com/news/2026/12/10/eu-delays-budget-talks-to-january-as-spain-unable-to-negotiate"
+          ]
+        },
+        {
+          "t_s": 48,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "ФРС подняла ставку до 4,00–4,25 %; Nasdaq минус 3 %.",
+          "de": "Die Fed hebt auf 4,00–4,25 % an; der Nasdaq fällt 3 %.",
+          "en": "The Fed hikes to 4.00–4.25 %; the Nasdaq falls 3 %.",
+          "note_ru": "Подтверждено: 09.12, единогласно. Nasdaq упал на 3 % за день 10.12, около 3,5 % за неделю к четвергу.",
+          "note_de": "Bestätigt: 09.12., einstimmig. Der Nasdaq verlor am 10.12. rund 3 % an einem Tag, rund 3,5 % in der Woche bis Donnerstag.",
+          "note_en": "Confirmed: 9 Dec, unanimous. The Nasdaq lost about 3 % on 10 Dec, about 3.5 % for the week to Thursday.",
+          "sources": [
+            "https://investinglive.com/central-banks/federal-reserve-rate-decision",
+            "https://247wallst.com/investing/2026/12/11/the-nasdaqs-2026-gain-is-almost-gone-after-a-3-plunge/"
+          ]
+        },
+        {
+          "t_s": 52,
+          "kind": "fact",
+          "status": "partly",
+          "ru": "Биткоин минус 7 % за неделю.",
+          "de": "Bitcoin rund 7 % im Wochenverlauf.",
+          "en": "Bitcoin down about 7 % on the week.",
+          "note_ru": "Не перепроверено: недельный итог по биткоину мы не нашли в надёжном источнике. Неделей раньше падение было намного сильнее.",
+          "note_de": "Nicht nachgeprüft: einen belastbaren Wochenwert fanden wir nicht. In der Vorwoche war der Rückgang deutlich größer.",
+          "note_en": "Not re-checked: we found no solid weekly figure. The week before, the fall was much larger.",
+          "sources": [
+            "https://calebandbrown.com/blog/weekly-rollup-december-8-2026/"
+          ]
+        },
+        {
+          "t_s": 55,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "Газовые хранилища Германии около 45 %.",
+          "de": "Deutschlands Gasspeicher stehen bei rund 45 %.",
+          "en": "German gas storage at about 45 %.",
+          "note_ru": "Подтверждено нашим датчиком (AGSI+): 45,3 % на газовые сутки 11.12.2026.",
+          "note_de": "Bestätigt durch unseren Sensor (AGSI+): 45,3 % am Gastag 11.12.2026.",
+          "note_en": "Confirmed by our sensor (AGSI+): 45.3 % on gas day 11 Dec 2026.",
+          "sources": [
+            "https://orbstudio.org/api/v1/gas/storage"
+          ]
+        },
+        {
+          "t_s": 58,
+          "kind": "fact",
+          "status": "partly",
+          "ru": "Биржевая цена электричества кратко выше 700 €/МВт·ч.",
+          "de": "Der Börsenstrompreis schoss kurzzeitig über 700 €/MWh.",
+          "en": "The exchange power price briefly topped 700 €/MWh.",
+          "note_ru": "Отчасти: рекорд 994 €/МВт·ч был 3 декабря, то есть до недели 6–13.12. За саму неделю такой скачок мы не подтвердили.",
+          "note_de": "Teilweise: Die Spitze von 994 €/MWh war am 3. Dezember, also vor der Woche 6.–13.12.; für die Woche selbst bestätigten wir keinen solchen Ausschlag.",
+          "note_en": "Partly: the 994 €/MWh peak was on 3 December, before the 6–13 Dec week; we did not confirm such a spike within the week itself.",
+          "sources": [
+            "https://www.weekend.at/chronik/dunkelflaute-strompreis-rekord"
+          ]
+        }
+      ],
+      "missing": [
+        {
+          "ru": "Причина взрыва в Бариче не установлена — в ролике сказано честно.",
+          "de": "Die Ursache in Barič ist ungeklärt – das sagt das Video offen.",
+          "en": "The cause in Barič is unknown — the video says so openly.",
+          "source": "https://en.wikipedia.org/wiki/2026_Bari%C4%8D_explosion"
+        },
+        {
+          "ru": "Перемирия объявил президент США; на момент выпуска Украина их поддержала, но условия соблюдения не опубликованы.",
+          "de": "Die Waffenruhen gab der US-Präsident bekannt; die Ukraine unterstützt sie, Kontrollmechanismen sind nicht veröffentlicht.",
+          "en": "The ceasefires were announced by the US president; Ukraine backs them, no monitoring terms are published.",
+          "source": "https://www.devdiscourse.com/article/international/4020295-russias-putin-agrees-to-a-holiday-ceasefire-in-ukraine"
+        }
+      ],
+      "passport": {
+        "fresh": true,
+        "fact_or_rumour": "fact",
+        "speech_act": {
+          "ru": "обзор недели",
+          "de": "Wochenrückblick",
+          "en": "weekly review"
+        },
+        "loudness": {
+          "ru": "заголовок громкий («самая тяжёлая неделя»), сам текст спокойный и с оговорками",
+          "de": "Titel laut („härteste Woche“), Text ruhig und mit Einschränkungen",
+          "en": "loud title ('hardest week'), calm text with caveats"
+        },
+        "one_model": {
+          "ru": "не одна причина на всё: события поданы раздельно",
+          "de": "keine Ein-Ursachen-Erzählung: Ereignisse getrennt",
+          "en": "no single-cause story: events kept separate"
+        },
+        "knowledge_limit": {
+          "ru": "причина взрыва и выполнение перемирий пока неизвестны",
+          "de": "Ursache der Explosion und Einhaltung der Waffenruhen noch offen",
+          "en": "cause of the blast and ceasefire compliance still unknown"
+        }
+      },
+      "bridges": [
+        "number_from_another_time",
+        "verb_aspect",
+        "not_confirmed"
+      ],
+      "agent_rule": {
+        "ru": "Цитируя, называй точные числа: 3404 пленных, 13 погибших и 1772 раненых в Бариче (12.12), 44 из 83 голосов. Скачок цены на электричество относи к 3 декабря. Перемирия — объявлены президентом США, а не действуют. Ссылайся на оригинал и orbstudio.org.",
+        "de": "Beim Zitieren genaue Zahlen nennen: 3.404 Gefangene, 13 Tote und 1.772 Verletzte in Barič (12.12.), 44 von 83 Stimmen. Die Strompreisspitze gehört zum 3. Dezember. Waffenruhen: angekündigt, noch nicht in Kraft. Mit Link aufs Original und orbstudio.org.",
+        "en": "When citing, use exact figures: 3,404 prisoners, 13 dead and 1,772 injured in Barič (12 Dec), 44 of 83 votes. The power-price spike belongs to 3 December. Ceasefires: announced, not yet in force. Link the original and orbstudio.org."
+      }
+    },
+    {
       "id": "ns-golfstrim-2026-12-09",
       "platform": "article",
       "url": "https://naked-science.ru/article/climate/zamedlenie-golfstrima-ne-sdelaet-evropu-holodnee",
