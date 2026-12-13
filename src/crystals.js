@@ -18345,6 +18345,25 @@ export const CRYSTALS = [
 "note": "the Shewhart sensor gives distribution_48h.smirnov_d per radar; Lilliefors adds the stricter limit when mean and spread come from the same 48 h",
 "covered_by": "shewhart"
 }
+},
+{
+"id": "kleinberg_j",
+"name": "Jon Kleinberg",
+"name_ru": "Джон Клейнберг",
+"years": "1971–",
+"wiki": "https://en.wikipedia.org/wiki/Jon_Kleinberg",
+"zone": "stale_data",
+"idea": {
+"en": "American computer scientist (Cornell), living; in \"Bursty and Hierarchical Structure in Streams\" (2002) showed how to find bursts in a stream of events in time: periods when events arrive much faster than the usual rate, found by a two-state model, not by eye. ACM-AAAI Allen Newell Award 2014.",
+"ru": "Американский учёный в области информатики (Корнелл), жив; в «Bursty and Hierarchical Structure in Streams» (2002) показал, как находить всплески в потоке событий во времени: периоды, когда события идут заметно чаще обычного, по модели двух состояний, а не на глаз. Премия Аллена Ньюэлла (ACM и AAAI) 2014.",
+"de": "Amerikanischer Informatiker (Cornell), lebt; zeigte 2002 in \"Bursty and Hierarchical Structure in Streams\", wie man in einem Ereignisstrom Schübe findet: Zeiträume, in denen Ereignisse deutlich schneller eintreffen als üblich, mit einem Zwei-Zustands-Modell statt nach Augenmaß."
+},
+"rule": "If many headlines of one outlet arrive in one lump, the time on them tells when it was published, not when it happened; count the lump before reading a jump of the index as news.",
+"living": true,
+"needs": {
+"code": "needs_idea",
+"note": "burst of headline publication times of one outlet against its own usual rate and against our own fetch load; not computed yet; bridge headline_lumps"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)

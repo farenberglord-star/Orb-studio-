@@ -2582,6 +2582,8 @@ C = [
  '«On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown» (1967): если среднее и разброс оценены по тем же данным, обычные пороги Колмогорова–Смирнова слишком мягкие; для проверки нормальности нужна своя, более строгая таблица.',
  '„On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown“ (1967): Werden Mittelwert und Streuung aus denselben Daten geschätzt, sind die üblichen Kolmogorow-Smirnow-Grenzen zu großzügig; für Normalität braucht es eine eigene, strengere Tabelle.',
  'Before calling a jump unusual by a normal-curve rule (sigma, z-score), check that the series is normal at all, with limits for estimated mean and spread.'),
+('kleinberg_j', 'Jon Kleinberg', 'Джон Клейнберг', '1971–', 'https://en.wikipedia.org/wiki/Jon_Kleinberg', 'stale_data', 'American computer scientist (Cornell), living; in "Bursty and Hierarchical Structure in Streams" (2002) showed how to find bursts in a stream of events in time: periods when events arrive much faster than the usual rate, found by a two-state model, not by eye. ACM-AAAI Allen Newell Award 2014.', 'Американский учёный в области информатики (Корнелл), жив; в «Bursty and Hierarchical Structure in Streams» (2002) показал, как находить всплески в потоке событий во времени: периоды, когда события идут заметно чаще обычного, по модели двух состояний, а не на глаз. Премия Аллена Ньюэлла (ACM и AAAI) 2014.', 'Amerikanischer Informatiker (Cornell), lebt; zeigte 2002 in "Bursty and Hierarchical Structure in Streams", wie man in einem Ereignisstrom Schübe findet: Zeiträume, in denen Ereignisse deutlich schneller eintreffen als üblich, mit einem Zwei-Zustands-Modell statt nach Augenmaß.',
+ 'If many headlines of one outlet arrive in one lump, the time on them tells when it was published, not when it happened; count the lump before reading a jump of the index as news.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -3367,6 +3369,7 @@ NEEDS['lindenstrauss_j'] = ('needs_idea', 'short fingerprints of headlines keep 
 NEEDS['samuel_cahn_e'] = ('needs_idea', 'stop threshold set in advance; bridge economy_of_checking')
 NEEDS['koriat_a'] = ('covered', 'consistency versus correctness of confidence; bridge own_confidence (Harman sensor)')
 NEEDS['aumann_r'] = ('needs_idea', 'persistent disagreement between models with the same facts; bridge blind_spot_from_outside')
+NEEDS['kleinberg_j'] = ('needs_idea', 'burst of headline publication times of one outlet against its own usual rate and against our own fetch load; not computed yet; bridge headline_lumps')
 NEEDS['yaari_m'] = ('needs_idea', 'plain probability next to described small chances; bridge sure_thing_weight')
 NEEDS['benjamini_y'] = ('covered', "the Benjamini sensor (/api/v1/benjamini) gives raw alarms, the chance count and the FDR survivors")
 NEEDS['eldar_y'] = ('covered', 'polling rate against rate of change; bridge poll_fast_enough (Nyquist sensor)')
