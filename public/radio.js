@@ -483,7 +483,7 @@ function start() {
   let seen = false; try { seen = sessionStorage.getItem("orbCounted_radio") === "1"; } catch {}
   (seen ? fetch("/api/v1/stats?page=radio") : fetch("/api/v1/hit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: "radio", lang, auto: !!navigator.webdriver }) }))
     .then((r) => (r.ok ? r.json() : null)).then((x) => { if (!x || !x.enabled) return; try { sessionStorage.setItem("orbCounted_radio", "1"); } catch {} $("cPage").textContent = Number(x.page_total).toLocaleString(lang); $("cnt").hidden = false; }).catch(() => {});
-  const code = $("krcode"); code.addEventListener("click", async () => { try { await navigator.clipboard.writeText(code.dataset.code); const o = code.textContent; code.textContent = st.copied || "ok"; setTimeout(() => { code.textContent = o; }, 1500); } catch {} });
+  const code = $("krcode"); if (code) code.addEventListener("click", async () => { try { await navigator.clipboard.writeText(code.dataset.code); const o = code.textContent; code.textContent = st.copied || "ok"; setTimeout(() => { code.textContent = o; }, 1500); } catch {} });
 }
 if (typeof document !== "undefined" && document.getElementById("play")) {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

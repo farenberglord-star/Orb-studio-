@@ -414,11 +414,11 @@ function start() {
   let seen = false; try { seen = sessionStorage.getItem("orbCounted_rt") === "1"; } catch {}
   if (!seen) { hit("roundtable"); try { sessionStorage.setItem("orbCounted_rt", "1"); } catch {} }
   // Kraken: котировки из нашего API; копирование кода
-  fetch("/api/v1/radar/crypto").then((r) => r.json()).then((d) => { const m = d && d.market; if (!m) return; const box = $("krpx"); box.textContent = "";
+  fetch("/api/v1/radar/crypto").then((r) => r.json()).then((d) => { const m = d && d.market; if (!m) return; const box = $("krpx"); if (!box) return; box.textContent = "";
     for (const [name, re] of [["BTC/EUR", /XBT/], ["ETH/EUR", /ETH/], ["XRP/EUR", /XRP/]]) { const k = Object.keys(m).find((x) => re.test(x)), v = k && m[k]; if (!v || !Number.isFinite(+v.last)) continue;
       const ch = Number.isFinite(+v.change_pct) ? +v.change_pct : null, s = document.createElement("span"), i = document.createElement("i");
       s.textContent = name + " " + (+v.last).toLocaleString(lang, { maximumFractionDigits: +v.last < 10 ? 4 : 0 }) + " €"; i.textContent = ch == null ? "" : (ch >= 0 ? "▲" : "▼") + Math.abs(ch).toFixed(2) + "%"; i.className = ch == null || ch >= 0 ? "up" : "dn"; s.append(i); box.append(s); } }).catch(() => {});
-  const kc = $("krcode"); kc.addEventListener("click", () => { try { navigator.clipboard.writeText(kc.dataset.code); kc.textContent = kc.dataset.code + " ✓ " + t.copied; } catch {} });
+  const kc = $("krcode"); if (kc) kc.addEventListener("click", () => { try { navigator.clipboard.writeText(kc.dataset.code); kc.textContent = kc.dataset.code + " ✓ " + t.copied; } catch {} });
 
   const xs = $("xshare"); xs.textContent = "𝕏 " + t.share + ({ ru: " (на английском)", de: " (auf Englisch)" }[lang] || "");
   const wa = $("wshare"), fb = $("fshare"); wa.textContent = "💬 " + t.shareWa; fb.textContent = "f  " + t.shareFb;

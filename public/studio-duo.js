@@ -169,13 +169,13 @@ function start() {
     btn.disabled = false;
   });
   loadComments();
-  const code = $("krcode");
-  code.addEventListener("click", async () => {
+  const code = $("krcode"); // блока кода Kraken на странице может не быть
+  if (code) code.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(code.dataset.code); const o = code.textContent; code.textContent = t.copied; setTimeout(() => { code.textContent = o; }, 1500); } catch {}
   });
   fetch("/api/v1/radar/crypto").then((r) => r.json()).then((d) => {
     const cells = krakenCells(d && d.market, lang); if (!cells.length) return;
-    const box = $("krpx"); box.textContent = "";
+    const box = $("krpx"); if (!box) return; box.textContent = "";
     for (const c of cells) { const s = document.createElement("span"), i = document.createElement("i"); s.textContent = c.pair + " " + c.price + " €"; i.textContent = c.change; i.className = c.up ? "up" : "dn"; s.append(i); box.append(s); }
   }).catch(() => {});
   let seen = false; try { seen = sessionStorage.getItem("orbCounted_studio") === "1"; } catch {}
