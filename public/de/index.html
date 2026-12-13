@@ -519,13 +519,11 @@ details.machine a{color:var(--holo)}
     <span class="go">Öffnen →</span></a>
   <script>(function(){fetch("/api/v1/fuel-hamburg").then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||d.status!=="ok")return;var box=document.getElementById("fuelR"),fm=function(x){return x==null?"–":x.toLocaleString("de-DE",{minimumFractionDigits:3,maximumFractionDigits:3})+" €"};box.textContent="";["diesel","e5","e10"].forEach(function(k){var f=d.fuels[k];if(!f)return;var sp=document.createElement("span"),b=document.createElement("b");sp.textContent=k.toUpperCase()+" ";b.textContent=fm(f.lowest);sp.appendChild(b);box.appendChild(sp)})}).catch(function(){})})();</script>
   <style>.smc{width:100%;font:inherit;text-align:left;cursor:pointer;background:none}#sensorMapSec.smhide{display:none}</style>
-  <button type="button" class="fuelc smc" id="smCard" aria-expanded="false" aria-controls="sensorMapSec" data-op="Karte öffnen ↓" data-cl="Einklappen ↑"><span class="fp" aria-hidden="true">🗺</span>
+  <a class="fuelc smc" id="smCard" href="/de/sensors#map"><span class="fp" aria-hidden="true">🗺</span>
     <div><div class="e">Live-Karte der Quellen · Sensoren: <span id="smN">—</span></div><h3>Sensorkarte</h3><div class="fr"><span>📍 Auf der Karte <b id="smP">—</b></span><span>🇩🇪 Deutschland <b id="smD">—</b></span><span>🌍 Welt <b id="smW">—</b></span></div></div>
-    <span class="go" id="smGo">Karte öffnen ↓</span></button>
+    <span class="go">Öffnen →</span></a>
   <div class="sec smhide" id="sensorMapSec"><div id="sensorMap"></div></div>
   <script>(function(){var b=document.getElementById('smCard'),sec=document.getElementById('sensorMapSec');
-  function setOpen(o){sec.classList.toggle('smhide',!o);b.setAttribute('aria-expanded',o?'true':'false');document.getElementById('smGo').textContent=o?b.dataset.cl:b.dataset.op;if(o&&window.__loadSensorMap)window.__loadSensorMap()}
-  b.addEventListener('click',function(){setOpen(sec.classList.contains('smhide'))});
   fetch('/data/sensor-map.json').then(function(r){return r.ok?r.json():null}).then(function(m){var s=(m&&m.sensors)||[];if(!s.length)return;var c=function(k){return s.filter(function(x){return x.scope===k}).length};document.getElementById('smN').textContent=s.length;document.getElementById('smP').textContent=c('place');document.getElementById('smD').textContent=c('de');document.getElementById('smW').textContent=c('world')}).catch(function(){})})();</script>
   <script>
   /* Карта датчиков: грузится, только когда секция почти в зоне видимости, чтобы не тормозить главную */
