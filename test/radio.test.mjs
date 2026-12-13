@@ -422,8 +422,9 @@ test("podcast: four questions to one guest over different radars, David thanks a
 test("home page: three compact programme cards — radio, round table, two-seat studio", () => {
   for (const [f, lg] of [["index.html", "ru"], ["de/index.html", "de"], ["en/index.html", "en"]]) {
     const h = readFileSync(new URL("../public/" + f, import.meta.url), "utf8");
-    const a = h.indexOf('id="rdo"'), b = h.indexOf('id="rtb"'), c = h.indexOf('id="duoc"'), v = h.indexOf('id="voteBox"');
-    assert.ok(a > 0 && a < b && b < c && c < v, f + ": radio, round table, studio, then the vote");
+    const a = h.indexOf('id="rdo"'), b = h.indexOf('id="rtb"'), c = h.indexOf('id="duoc"');
+    assert.ok(a > 0 && a < b && b < c, f + ": radio, round table, studio");
+    assert.ok(!h.includes('id="voteBox"'), f + ": the vote block was taken off the home page on 13.12.2026 (owner's request)");
     assert.match(h, new RegExp('<a class="rtb duo" id="duoc" href="/' + lg + '/studio">')); assert.match(h, /fetch\("\/api\/v1\/broadcast\/duo"\)/);
     assert.match(h, /\.rtb\{grid-template-columns:104px 1fr/); assert.match(h, /max-width:560px\)\{\.rtb\{grid-template-columns:84px 1fr/); assert.ok(!/aspect-ratio:16\/9;object-position:50% 45%/.test(h), "no tall picture on phones any more");
   }
