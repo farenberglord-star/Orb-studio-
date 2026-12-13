@@ -1,8 +1,28 @@
-// Ротация заголовков реферальных баннеров Kraken и Starlink.
+// Ротация заголовков реферальных баннеров Kraken, Starlink и Klarna.
 // Заголовок раздела остаётся в наборе, к нему добавляются общие варианты; при открытии — случайный, дальше смена каждые 15 с.
 (function () {
   var lang = (document.documentElement.lang || 'ru').slice(0, 2);
   var POOL = {
+    klb: {
+      ru: [
+        'Покупай сейчас — плати позже, с <b>Klarna</b>',
+        'Оплата через 30 дней — с <b>Klarna</b>',
+        'Все покупки и сроки оплаты в одном приложении — <b>Klarna</b>',
+        'Купил сейчас, заплатил потом — главное вовремя. <b>Klarna</b>'
+      ],
+      de: [
+        'Jetzt kaufen, später bezahlen – mit <b>Klarna</b>',
+        'In 30 Tagen bezahlen – mit <b>Klarna</b>',
+        'Alle Käufe und Fristen in einer App – <b>Klarna</b>',
+        'Heute kaufen, später zahlen – pünktlich. <b>Klarna</b>'
+      ],
+      en: [
+        'Buy now, pay later — with <b>Klarna</b>',
+        'Pay in 30 days — with <b>Klarna</b>',
+        'All purchases and due dates in one app — <b>Klarna</b>',
+        'Buy today, pay later — on time. <b>Klarna</b>'
+      ]
+    },
     krb: {
       ru: [
         'Видишь сигнал на радаре? Курсы — с <b>Kraken</b>',
@@ -82,6 +102,6 @@
       }, i * 2500); // баннеры на одной странице меняются не одновременно
     });
   }
-  function run() { setup('krb'); setup('slb'); }
+  function run() { setup('krb'); setup('slb'); setup('klb'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();

@@ -887,3 +887,4 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Студия на двоих, Круглый стол, Радио: скрипты падали на `$("krcode")`/`$("krpx")` (блока кода Kraken на страницах больше нет) — кнопка «Слушать» не появлялась. Добавлены проверки `if (el)`. Проверка: Playwright без pageerror на /ru/studio, /ru/roundtable, /ru/radio.
 - /api/v1/promises: 500 из-за состояния без `banks` — теперь пересобирается.
 - Паспорт по ссылке: ~40 с — это модель с веб-поиском (до 6 поисков), ответ кэшируется сутки.
+- 13.12.2026: баннер Klarna (/go/klarna, реферальная ссылка уже была в worker.js) третьим рядом с Kraken и Starlink — на главных ru/de/en и в компактном ряду partners.js (217 страниц); ротация заголовков в banners.js (klb).
