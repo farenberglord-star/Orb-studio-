@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Хватает ли в Германии мест для учеников? Ausbildungsmarkt · Bundesagentur für Arbeit · Orb Studio</title>
+<meta name="description" content="Сколько заявителей на обучение и сколько мест заявлено в Германии, сколько заявителей остались без места и сколько мест не занято — по данным Bundesagentur für Arbeit за последний месяц против того же месяца год назад.">
+<link rel="canonical" href="https://orbstudio.org/tools/apprenticeship">
+<link rel="alternate" type="application/json" href="/api/v1/apprenticeship-market">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--up:#4fd8a4;--hot:#ff5d7a;--warn:#ffc857;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0 0 8px;color:var(--holo)}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}.lead{color:var(--dim);margin:2px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.card p{margin:4px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.k .v{font-size:34px;font-weight:700}.k .d{color:var(--dim);font-size:13px}
+.row{display:grid;grid-template-columns:1fr 90px 90px 70px;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.row.hh{background:#0f1a30;border-radius:8px;padding:5px 6px}
+.bar{height:10px;border-radius:6px;background:#0f1a30;position:relative;overflow:hidden}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.num{text-align:right;font-variant-numeric:tabular-nums}.ch{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)}.small{font-size:12px}code{font-family:ui-monospace,monospace;color:var(--holo)}
+.lang{display:flex;gap:6px}.lang button{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}.lang button.on{border-color:var(--holo);color:var(--holo)}
+.pstrip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 0}.pstrip small{width:100%;opacity:.7}
+.share-x{display:inline-block;padding:.25rem .7rem;border:1px solid currentColor;border-radius:999px;font-size:.85rem;text-decoration:none}
+@media (max-width:520px){.row{grid-template-columns:1fr 70px 70px 54px;font-size:13px}}
+</style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
+</head>
+<body><main class="wrap">
+<header><div class="eyebrow"><span id="home" style="color:var(--holo);text-decoration:none">Orb Studio</span> · <span data-i="eye"></span></div>
+<div class="top"><h1 data-i="h1"></h1><div class="lang"><button data-l="ru">RU</button><button data-l="de">DE</button><button data-l="en">EN</button></div></div>
+<p class="lead" data-i="lead"></p></header>
+<section class="kpis">
+<div class="k"><div class="d" data-i="k1"></div><div class="v" id="v1">…</div><div class="d" id="d1"></div></div>
+<div class="k"><div class="d" data-i="k2"></div><div class="v" id="v2">…</div><div class="d" id="d2"></div></div>
+<div class="k"><div class="d" data-i="k3"></div><div class="v" id="v3">…</div><div class="d" id="d3"></div></div>
+</section>
+<section class="card"><h2 data-i="tbl"></h2><p class="dim small" id="day"></p><div id="list"></div></section>
+<section class="card"><h2 data-i="how"></h2><p data-i="how1"></p><p data-i="how2"></p>
+<p class="dim small">Source: Statistik der Bundesagentur für Arbeit, Ausbildungsmarkt – Eckwertetabelle (statistik.arbeitsagentur.de). Zahlenwerte i. d. R. auf Vielfache von Zehn gerundet.</p></section>
+<section class="card"><h2 data-i="ag"></h2><p>JSON: <a href="/api/v1/apprenticeship-market">/api/v1/apprenticeship-market</a> · MCP: <code>get_apprenticeship_market</code></p></section>
+<div class="orb-partners" data-from="apprenticeship"><p class="pstrip"><a href="/go/kraken?from=apprenticeship" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=apprenticeship" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--dim)"><span id="home2">Orb Studio</span><span><span data-i="views"></span>: <span id="vc">—</span></span></div>
+</main>
+<script>
+const T = {
+ ru: { eye: "датчик · ученичество · Bundesagentur für Arbeit", h1: "Хватает ли в Германии мест для учеников?", lead: "Официальная ежемесячная статистика рынка профессионального обучения (Ausbildung): заявители, заявленные места и сколько осталось без пары. Последний отчётный месяц против того же месяца год назад.", k1: "Заявителей на обучение", k2: "Заявленных мест", k3: "Заявителей без места", tbl: "Заявители и места", how: "Как читать", how1: "Это счёт тех, кто обратился в агентство занятости, а не весь рынок: часть мест и заявителей в статистику не попадает. Заявители без места и свободные места существуют одновременно из-за региона, профессии и пожеланий.", how2: "Данные отстают примерно на два месяца, числа агентство округляет до десятков. «—» значит, что агентство не опубликовало число, а не ноль. Это не прогноз и не оценка кризиса.", ag: "Для ИИ-агентов", views: "Просмотров",
+  rows: { applicants: "Заявители", applicants_unplaced: "из них без места", places_reported: "Заявленные места", places_company: "из них у работодателей", places_unfilled: "из них не занято" }, h: ["", "сейчас", "год назад", "к году"], ratio: (a, b) => `заявителей на одно заявленное место: ${a} (год назад ${b})`, day: (m, d) => `Отчётный месяц: ${m}. Данные на ${d}.` },
+ de: { eye: "Sensor · Ausbildung · Bundesagentur für Arbeit", h1: "Gibt es genug Ausbildungsplätze?", lead: "Offizielle Monatsstatistik des Ausbildungsmarkts: Bewerberinnen und Bewerber, gemeldete Stellen und wie viele ohne Gegenstück bleiben. Letzter Berichtsmonat gegen denselben Monat des Vorjahres.", k1: "Bewerber/-innen", k2: "Gemeldete Stellen", k3: "Unversorgte Bewerber/-innen", tbl: "Bewerber und Stellen", how: "So liest man es", how1: "Gezählt wird, wer sich bei der Arbeitsagentur gemeldet hat, nicht der ganze Markt. Unversorgte Bewerber und unbesetzte Stellen gibt es gleichzeitig – wegen Region, Beruf und Wünschen.", how2: "Die Daten laufen etwa zwei Monate nach, die Agentur rundet auf Zehner. „—“ heißt: nicht veröffentlicht, nicht null. Keine Prognose und keine Krisenbewertung.", ag: "Für KI-Agenten", views: "Aufrufe",
+  rows: { applicants: "Bewerber/-innen", applicants_unplaced: "davon unversorgt", places_reported: "Gemeldete Berufsausbildungsstellen", places_company: "davon betrieblich", places_unfilled: "davon unbesetzt" }, h: ["", "aktuell", "Vorjahr", "zum Vorjahr"], ratio: (a, b) => `Bewerber je gemeldeter Stelle: ${a} (Vorjahr ${b})`, day: (m, d) => `Berichtsmonat: ${m}. Datenstand ${d}.` },
+ en: { eye: "sensor · apprenticeships · Bundesagentur für Arbeit", h1: "Are there enough apprenticeships in Germany?", lead: "Official monthly statistics of the training market (Ausbildung): applicants, reported places and how many are left without a match. The latest report month against the same month a year earlier.", k1: "Applicants", k2: "Reported places", k3: "Unplaced applicants", tbl: "Applicants and places", how: "How to read it", how1: "This counts those who registered with the employment agency, not the whole market. Unplaced applicants and unfilled places exist at the same time because of region, occupation and wishes.", how2: "The data trail by about two months and the agency rounds to tens. “—” means not published, not zero. Not a forecast and not a verdict of crisis.", ag: "For AI agents", views: "Views",
+  rows: { applicants: "Applicants", applicants_unplaced: "of them unplaced", places_reported: "Reported places", places_company: "of them at employers", places_unfilled: "of them unfilled" }, h: ["", "now", "year ago", "vs year"], ratio: (a, b) => `applicants per reported place: ${a} (year ago ${b})`, day: (m, d) => `Report month: ${m}. Data as of ${d}.` } };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let L = (navigator.language || "ru").slice(0, 2); if (!T[L]) L = "en"; try { const q = new URLSearchParams(location.search).get("lang"); if (T[q]) L = q; } catch {}
+let D = null;
+const n = (x) => (x == null ? "—" : Number(x).toLocaleString(L));
+const pct = (x) => (x == null ? "—" : (x > 0 ? "+" : "") + String(x).replace(".", L === "en" ? "." : ",") + " %");
+const r3 = (x) => (x == null ? "—" : String(x).replace(".", L === "en" ? "." : ","));
+function draw() {
+  const t = T[L]; document.documentElement.lang = L;
+  document.querySelectorAll("[data-i]").forEach((e) => { if (typeof t[e.dataset.i] === "string") e.textContent = t[e.dataset.i]; });
+  document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.l === L));
+  ["home", "home2"].forEach((id) => (document.getElementById(id).href = L === "ru" ? "/" : "/" + L + "/"));
+  if (!D || D.ok === false) return;
+  [["applicants", 1], ["places_reported", 2], ["applicants_unplaced", 3]].forEach(([k, i]) => { const o = D[k]; document.getElementById("v" + i).textContent = n(o && o.now); document.getElementById("d" + i).textContent = o && o.change_pct != null ? pct(o.change_pct) + " / " + t.h[2] : ""; });
+  document.getElementById("day").textContent = t.day(D.report_month || "—", D.data_as_of || "—") + " " + t.ratio(r3(D.applicants_per_reported_place.now), r3(D.applicants_per_reported_place.year_ago));
+  document.getElementById("list").innerHTML = `<div class="row dim small"><span>${t.h[0]}</span><span class="num">${t.h[1]}</span><span class="num">${t.h[2]}</span><span class="ch">${t.h[3]}</span></div>` + Object.keys(t.rows).map((k) => { const o = D[k] || {}; return `<div class="row"><span>${esc(t.rows[k])}</span><span class="num">${n(o.now)}</span><span class="num">${n(o.year_ago)}</span><span class="ch">${pct(o.change_pct)}</span></div>`; }).join("");
+}
+document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => { L = b.dataset.l; draw(); }));
+draw();
+fetch("/api/v1/apprenticeship-market").then((r) => r.json()).then((d) => { D = d; draw(); }).catch(() => { document.getElementById("v1").textContent = "–"; });
+try { const first = !sessionStorage.getItem("orbCounted_apprenticeship"); if (first) sessionStorage.setItem("orbCounted_apprenticeship", "1");
+  (first ? fetch("/api/v1/hit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: "apprenticeship", lang: L, auto: !!navigator.webdriver }) }) : fetch("/api/v1/stats?page=apprenticeship"))
+    .then((r) => r.json()).then((s) => { if (s && s.page_total != null) document.getElementById("vc").textContent = s.page_total; }).catch(() => {}); } catch (e) {}
+</script>
+<script src="/backnav.js" defer></script>
+</body></html>

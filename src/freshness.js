@@ -51,6 +51,8 @@ export const CATALOG = [
     name: { ru: "Перетоки электричества через границы ФРГ", de: "Stromflüsse über Deutschlands Grenzen", en: "Electricity flows across Germany's borders" }, get: (d) => d && d.ok !== false && d.borders && d.borders.find((b) => b.latest_at) && d.borders.find((b) => b.latest_at).latest_at },
   { id: "court_decisions", src: "courts", endpoint: "/api/v1/rulings", expect_h: 14 * 24, kind: "event", source: "Rechtsinformationsportal des Bundes, Court of Justice of the EU",
     name: { ru: "Решения судов ФРГ и Суда ЕС", de: "Gerichtsentscheidungen (Bund, EuGH)", en: "Court decisions (German federal courts, EU Court)" }, get: (d) => d && d.ok !== false && d.germany_federal_courts && d.germany_federal_courts.newest_decision_date },
+  { id: "apprenticeship_market", src: "apprenticeship", endpoint: "/api/v1/apprenticeship-market", expect_h: 45 * 24, kind: "measure", source: "Bundesagentur für Arbeit, Ausbildungsmarkt",
+    name: { ru: "Рынок ученичества Германии (БА)", de: "Ausbildungsmarkt Deutschland (BA)", en: "Germany apprenticeship market (BA)" }, get: (d) => d && d.ok !== false && d.report_month && d.report_month + "-28T00:00:00Z" },
   { id: "cyber_advisories", src: "cyber", endpoint: "/api/v1/cyber-advisories", expect_h: 3 * 24, kind: "event", source: "CERT-EU, BSI CERT-Bund, NIST NVD",
     name: { ru: "Киберпредупреждения (CERT-EU, BSI, NVD)", de: "Cyber-Warnungen (CERT-EU, BSI, NVD)", en: "Cyber advisories (CERT-EU, BSI, NVD)" }, get: (d) => d && d.ok !== false && d.newest_advisory },
   { id: "us_federal_register", src: "fedreg", endpoint: "/api/v1/us-federal-register", expect_h: 4 * 24, kind: "event", source: "US Federal Register",
