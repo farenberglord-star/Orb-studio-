@@ -39,7 +39,7 @@ export function digestPrompt(turns) {
     system: "Ты — DeepSeek, сводишь разговор трёх ИИ о слепых зонах агентов для владельца Orb Studio. Пиши по-русски, только JSON.",
     user: JSON.stringify({
       task: "Сведи ответы в отчёт: общие слепые зоны (названные не меньше чем двумя моделями), уникальные для одной модели, и что из этого Orb Studio может закрыть уже сейчас (датчик на открытых данных, строка паспорта новости, правило) — с оговоркой, если число придётся искать. Не повторяй общие слова, держись конкретики.",
-      turns: turns.map((t) => ({ asked: NAMES[t.from], answered: NAMES[t.to], question: t.question, blind_spots: t.blind_spots })),
+      turns: turns.map((t) => ({ model_who_gave_these_blind_spots: NAMES[t.to], was_asked_by: NAMES[t.from], blind_spots: t.blind_spots })), attribution_rule: "в common/unique указывай ту модель, которая сама назвала слепую зону (model_who_gave_these_blind_spots), не ту, что спрашивала; всего три модели: Gemini, Grok, DeepSeek",
       answer_format: { common: [{ gap: "", models: [""] }], unique: [{ gap: "", model: "" }], can_close_now: [{ gap: "", how: "", data_source_hint: "" }], summary: "3-5 предложений" },
     }),
   };
