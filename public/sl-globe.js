@@ -32,6 +32,52 @@
     } catch (e) {}
   }
   var boxes = [];
+
+  // Бегущая строка космоса (14.12.2026): /api/v1/space-ticker — космическая погода NOAA, Starlink на орбите (CelesTrak),
+  // люди в космосе и старты ракет всех стран (Launch Library 2). Идёт слева направо, как у Kraken. Нет данных — строки нет.
+  var TT = {
+    ru: { kp: 'КОСМОПОГОДА', calm: 'спокойно', storm: 'магнитная буря', wind: 'СОЛНЕЧНЫЙ ВЕТЕР', kms: 'км/с', fl: 'ВСПЫШКИ НА СОЛНЦЕ', fl0: 'сильных за сутки нет', flN: 'за сутки', top: 'сильнейшая', sl: 'STARLINK НА ОРБИТЕ', ppl: 'ЛЮДЕЙ В КОСМОСЕ', st: 'СТАРТ', done: 'СОСТОЯЛСЯ', ok: 'успешно', bad: 'авария', in: 'через', h: 'ч', m: 'мин', cn: 'Китай', Roscosmos: 'Роскосмос' },
+    de: { kp: 'WELTRAUMWETTER', calm: 'ruhig', storm: 'geomagnetischer Sturm', wind: 'SONNENWIND', kms: 'km/s', fl: 'SONNENERUPTIONEN', fl0: 'keine starken in 24 h', flN: 'in 24 h', top: 'stärkste', sl: 'STARLINK IM ORBIT', ppl: 'MENSCHEN IM ALL', st: 'START', done: 'GESTARTET', ok: 'erfolgreich', bad: 'Fehlstart', in: 'in', h: 'h', m: 'min', cn: 'China', Roscosmos: 'Roskosmos' },
+    en: { kp: 'SPACE WEATHER', calm: 'quiet', storm: 'geomagnetic storm', wind: 'SOLAR WIND', kms: 'km/s', fl: 'SOLAR FLARES', fl0: 'no strong ones in 24 h', flN: 'in 24 h', top: 'strongest', sl: 'STARLINK IN ORBIT', ppl: 'PEOPLE IN SPACE', st: 'LAUNCH', done: 'LAUNCHED', ok: 'success', bad: 'failure', in: 'in', h: 'h', m: 'min', cn: 'China', Roscosmos: 'Roscosmos' }
+  }[lang] || null;
+  var T2 = TT || { kp: 'SPACE WEATHER', calm: 'quiet', storm: 'geomagnetic storm', wind: 'SOLAR WIND', kms: 'km/s', fl: 'SOLAR FLARES', fl0: 'no strong ones in 24 h', flN: 'in 24 h', top: 'strongest', sl: 'STARLINK IN ORBIT', ppl: 'PEOPLE IN SPACE', st: 'LAUNCH', done: 'LAUNCHED', ok: 'success', bad: 'failure', in: 'in', h: 'h', m: 'min', cn: 'China', Roscosmos: 'Roscosmos' };
+  var LOC = lang === 'en' ? 'en-GB' : 'de-DE', TICK = null;
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function nf(v, d) { return Number(v).toLocaleString(LOC, { maximumFractionDigits: d || 0 }); }
+  function when(net) {
+    var t = Date.parse(net), dt = t - Date.now();
+    if (dt > 0 && dt < 48 * 3600e3) { var h = Math.floor(dt / 3600e3), m = Math.floor(dt % 3600e3 / 60e3); return T2.in + ' ' + (h ? h + ' ' + T2.h + ' ' : '') + m + ' ' + T2.m; }
+    var d = new Date(t); return d.toLocaleDateString(LOC, { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+  }
+  function ag(i) { return esc(T2[i.agency] || i.agency) + (i.china ? ' (' + T2.cn + ')' : ''); }
+  function fmt(i) {
+    var b = function (x) { return '<b>' + x + '</b>'; };
+    if (i.k === 'kp') return b(T2.kp) + ' Kp ' + nf(i.kp, 1) + ' · ' + (i.storm ? '<span class="dn">' + T2.storm + '</span>' : T2.calm);
+    if (i.k === 'wind') return b(T2.wind) + ' ' + nf(i.speed) + ' ' + T2.kms;
+    if (i.k === 'flares') return b(T2.fl) + ' ' + (i.n ? i.n + ' ' + T2.flN + (i.top ? ' · ' + T2.top + ' ' + esc(i.top) : '') : T2.fl0);
+    if (i.k === 'starlink') return b(T2.sl) + ' ' + nf(i.n);
+    if (i.k === 'people') return b(T2.ppl) + ' ' + nf(i.n);
+    if (i.k === 'launch') return b(T2.st) + ' ' + ag(i) + ' · ' + esc(i.rocket || '') + (i.mission ? ' · ' + esc(i.mission) : '') + ' — ' + when(i.net);
+    if (i.k === 'launched') { var ok = /success/i.test(i.status || ''), bad = /fail/i.test(i.status || ''); return b(T2.done) + ' ' + ag(i) + ' · ' + esc(i.rocket || '') + (i.mission ? ' · ' + esc(i.mission) : '') + (ok ? ' · <span class="up">' + T2.ok + '</span>' : bad ? ' · <span class="dn">' + T2.bad + '</span>' : ''); }
+    return '';
+  }
+  function fillTapes() {
+    if (!TICK || !TICK.items || !TICK.items.length) return;
+    var h = TICK.items.map(fmt).filter(Boolean).join(' &nbsp;◆&nbsp; ');
+    boxes.forEach(function (b) { if (b.tape) { b.tape.style.display = 'block'; b.tape.firstChild.innerHTML = h + ' &nbsp;◆&nbsp; ' + h; } });
+  }
+  function pollTicker() {
+    try { fetch('/api/v1/space-ticker').then(function (r) { return r.json(); }).then(function (j) { if (j && j.items) { TICK = j; fillTapes(); } }).catch(function () {}); } catch (e) {}
+  }
+  if (!document.getElementById('sl-tape-css')) {
+    var stc = document.createElement('style'); stc.id = 'sl-tape-css';
+    stc.textContent = '.slb .sl-tape{display:none;position:relative;z-index:2;margin:12px -18px 0;height:22px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}' +
+      '.slb .sl-tape div{display:inline-block;white-space:nowrap;padding-left:100%;font:11px/22px "JetBrains Mono",ui-monospace,monospace;color:#cfe0ff;opacity:.85;animation:slTape 120s linear infinite reverse}' +
+      '.slb .sl-tape b{font-weight:600;color:#fff;letter-spacing:.06em}.slb .sl-tape .up{color:#4fd8a4}.slb .sl-tape .dn{color:#ffb36b}' +
+      '@keyframes slTape{to{transform:translateX(-100%)}}' +
+      '@media (prefers-reduced-motion:reduce){.slb .sl-tape div{animation:none;padding-left:0}}';
+    (document.head || document.documentElement).appendChild(stc);
+  }
   function draw(b, t) {
     var cv = b.cv, W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
     if (!W || !H) return;
@@ -144,13 +190,16 @@
     lab.style.cssText = 'display:none;margin-top:12px;font:11px/1.3 "JetBrains Mono",ui-monospace,monospace;color:#cfe0ff;letter-spacing:.04em';
     lab.innerHTML = '<span style="color:#ffd27a">●</span> ' + TX[0] + ': <b style="color:#fff">—</b> ' + TX[1];
     var facts = box.querySelector('.slb-facts'); box.insertBefore(lab, facts || null);
-    var b = { box: box, cv: cv, lab: lab, n: lab.querySelector('b') }; boxes.push(b);
+    var tp = document.createElement('div'); tp.className = 'sl-tape'; tp.setAttribute('aria-hidden', 'true'); tp.appendChild(document.createElement('div'));
+    box.insertBefore(tp, facts || null);
+    var b = { box: box, cv: cv, lab: lab, n: lab.querySelector('b'), tape: tp }; boxes.push(b);
+    fillTapes();
     if (io) io.observe(cv);
     if (still) draw(b, 0);
   }
   function scan() { var bs = document.querySelectorAll('aside.slb'); for (var i = 0; i < bs.length; i++) attach(bs[i]); }
   function start() {
-    scan(); poll(); setInterval(poll, window.__slPollMs || 60000);
+    scan(); poll(); setInterval(poll, window.__slPollMs || 60000); pollTicker(); setInterval(pollTicker, 300000);
     if (window.MutationObserver && document.body) new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
     if (!still) requestAnimationFrame(loop);
   }

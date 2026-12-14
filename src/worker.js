@@ -2,6 +2,7 @@
 // Деплой: npx wrangler deploy (Workers Builds делает это сам при каждом push в main).
 // Переменные окружения: ANTHROPIC_API_KEY (секрет), ANTHROPIC_MODEL, KRAKEN_URL, KRAKEN_CODE; KV: ORB_KV (необязательно).
 
+import { slimLaunch, countTle, buildTicker } from "./space-ticker.js";
 import { echoGroups, agencyOf, ECHO_EXPLAIN, ECHO_RULE, fourValued } from "./echo.js";
 import { asLines } from "./voicelines.js";
 import { segOk, langOk, DUO_FIELDS } from "./langcheck.js";
@@ -3367,6 +3368,56 @@ async function swpcGet(path) {
   const r = await fetch(SWPC + path, { signal: AbortSignal.timeout(9000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/api/v1/space)", Accept: "application/json" } });
   if (!r.ok) throw new Error("swpc http " + r.status);
   return r.json();
+}
+// Бегущая строка баннера Starlink (14.12.2026): старты всех стран (Launch Library 2, кэш D1 60 мин), люди в космосе (6 ч),
+// объекты Starlink на орбите по CelesTrak (12 ч, не чаще — правила CelesTrak), космическая погода NOAA (spaceData).
+async function worldLaunches(env) {
+  const c = await sharedGet(env, "ll2-world", 60 * 60e3);
+  if (c) return c;
+  const get = async (kind) => {
+    const q = `?limit=${kind === "upcoming" ? 14 : 6}&mode=normal`;
+    for (const u of [`https://ll.thespacedevs.com/2.2.0/launch/${kind}/${q}`, `https://lldev.thespacedevs.com/2.2.0/launch/${kind}/${q}`]) {
+      try {
+        const r = await fetch(u, { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org)" } });
+        if (r.ok) { const j = await r.json(); if (Array.isArray(j.results)) return j.results.map(slimLaunch).filter(Boolean); }
+      } catch (e) {}
+    }
+    return null;
+  };
+  const [up, past] = await Promise.all([get("upcoming"), get("previous")]);
+  if (!up && !past) return (await sharedGet(env, "ll2-world", 3 * 86400e3)) || { up: [], past: [] };
+  const out = { up: up || [], past: past || [] };
+  await sharedPut(env, "ll2-world", out);
+  return out;
+}
+async function peopleInSpace(env) {
+  const c = await sharedGet(env, "ll2-people", 6 * 3600e3);
+  if (c) return c;
+  for (const u of ["https://ll.thespacedevs.com/2.2.0/astronaut/?in_space=true&limit=1", "https://lldev.thespacedevs.com/2.2.0/astronaut/?in_space=true&limit=1"]) {
+    try {
+      const r = await fetch(u, { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org)" } });
+      if (r.ok) { const j = await r.json(); if (Number.isFinite(j.count)) { const out = { count: j.count }; await sharedPut(env, "ll2-people", out); return out; } }
+    } catch (e) {}
+  }
+  return await sharedGet(env, "ll2-people", 7 * 86400e3);
+}
+async function starlinkInOrbit(env) {
+  const c = await sharedGet(env, "celestrak-starlink-n", 12 * 3600e3);
+  if (c) return c;
+  try {
+    const r = await fetch("https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle", { signal: AbortSignal.timeout(15000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org)" } });
+    if (r.ok) { const n = countTle(await r.text()); if (n) { const out = { count: n, at: new Date().toISOString() }; await sharedPut(env, "celestrak-starlink-n", out); return out; } }
+  } catch (e) {}
+  return await sharedGet(env, "celestrak-starlink-n", 7 * 86400e3);
+}
+async function spaceTicker(env) {
+  const key = new Request("https://orbstudio.org/__cache/space-ticker-v1"), hit = await caches.default.match(key);
+  if (hit) return hit.json();
+  const [space, launches, people, starlink] = await Promise.all([
+    spaceData().catch(() => null), worldLaunches(env).catch(() => ({ up: [], past: [] })), peopleInSpace(env).catch(() => null), starlinkInOrbit(env).catch(() => null)]);
+  const out = buildTicker({ space, up: launches.up, past: launches.past, starlink, people });
+  await caches.default.put(key, new Response(JSON.stringify(out), { headers: { "Cache-Control": "max-age=300" } }));
+  return out;
 }
 async function spaceData() {
   const fresh = new Request("https://orbstudio.org/__cache/space-v1"), stale = new Request("https://orbstudio.org/__cache/space-v1-stale"), c = caches.default;
@@ -11486,6 +11537,9 @@ async function handleRequest(request, env, ctx) {
       const d = await routeData(env, Object.fromEntries(url.searchParams));
       const { http, ...rest } = d;
       return json(rest, { "Cache-Control": "public, max-age=60", "Access-Control-Allow-Origin": "*" }, http || 200);
+    }
+    if (url.pathname === "/api/v1/space-ticker") {
+      return json(await spaceTicker(env), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
     }
     if (url.pathname === "/api/v1/space") {
       const d = await spaceData();
