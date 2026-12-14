@@ -1,9 +1,10 @@
-/* Фон баннера Kraken: бледные свечи справа, растворяются к тексту (вариант B, «да» владельца 13.12.2026).
-   С 13.12.2026 свечи живые: месячные XRP/EUR с Kraken через /api/v1/kraken-candles. Пока ответа нет или он пустой —
-   рисуется прежний декоративный силуэт без подписи (подпись «XRP/EUR · Kraken» только у настоящих данных).
-   Подключается из banners.js и partners.js; находит каждый aside.krb, убирает сонар и рисует свечи под текстом. */
+/* Фон баннера Kraken, версия 2 (14.12.2026, просьба владельца): график на весь баннер,
+   свечи медленно проплывают справа налево, справа шкала цены и метка последнего курса,
+   по свечам вспыхивают огоньки, внизу графика бегущая строка курсов.
+   Плашки «с 2011 · 450+ · MiCA · SEPA» переносятся в самый низ баннера и становятся компактнее.
+   Живые свечи — месячные XRP/EUR с Kraken через /api/v1/kraken-candles; без ответа — декоративный силуэт без шкалы в евро. */
 (function () {
-  if (window.__krbChart) return; window.__krbChart = 1;
+  if (window.__krbChart) return; window.__krbChart = 2;
   var NS = 'http://www.w3.org/2000/svg';
   var RAW = [.5, .52, .48, .5, .55, .5, .52, .5, 2.1, 2.3, 3.0, 2.05, 2.1, 2.15, 2.2, 2.25, 3.0, 2.8, 2.7, 2.4, 2.0, 1.6, 1.4, 1.2, 1.25, 1.2, 1.3, 1.05, 1.07, 1.38];
   var C = [], o = .48;
@@ -12,77 +13,156 @@
     o = c;
   });
   C[16].h = 3.6; C[10].h = 3.3; C[13].l = 1.2;
-  var LIVE = false, svgs = [];
+  var LIVE = false, boxes = [];
   var still = false; try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  // Проекция и движение (13.12.2026, просьба владельца): график наклонён в перспективе и медленно «дышит»,
-  // по свечам проходит световая полоса, последняя свеча мерцает. Только transform/opacity — размер баннера не меняется.
-  if (!still && !document.getElementById('krb-chart-css')) {
-    var st = document.createElement('style'); st.id = 'krb-chart-css';
-    st.textContent = '@keyframes krbTilt{0%{transform:perspective(800px) rotateY(-20deg) rotateX(6deg) translateX(0)}100%{transform:perspective(800px) rotateY(-8deg) rotateX(2deg) translateX(-2%)}}' +
-      '@keyframes krbGrow{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}' +
-      '@keyframes krbPulse{0%,100%{opacity:.35}50%{opacity:1}}' +
-      'svg.krb-chart{transform-origin:85% 50%;animation:krbTilt 14s ease-in-out infinite alternate;will-change:transform}' +
-      'svg.krb-chart .c{transform-box:fill-box;transform-origin:50% 100%;animation:krbGrow .7s ease-out both}' +
-      'svg.krb-chart .last{animation:krbGrow .7s ease-out both,krbPulse 2.4s ease-in-out 1.5s infinite}' +
-      '@media (prefers-reduced-motion:reduce){svg.krb-chart,svg.krb-chart *{animation:none!important}}';
-    (document.head || document.documentElement).appendChild(st);
-  }
   var lang = (document.documentElement.lang || 'ru').slice(0, 2);
   var CAP = { ru: 'XRP/EUR · по месяцам · Kraken', de: 'XRP/EUR · monatlich · Kraken', en: 'XRP/EUR · monthly · Kraken' }[lang] || 'XRP/EUR · monthly · Kraken';
+
+  if (!document.getElementById('krb-chart-css')) {
+    var st = document.createElement('style'); st.id = 'krb-chart-css';
+    st.textContent =
+      '.krb svg.krb-chart{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}' +
+      '.krb .kc-move{animation:kcMove var(--kcdur,90s) linear infinite}' +
+      '@keyframes kcMove{from{transform:translateX(0)}to{transform:translateX(var(--kcw))}}' +
+      '.krb .kc-fl{transform-box:fill-box;transform-origin:center;animation:kcFlash 1.3s ease-out forwards}' +
+      '@keyframes kcFlash{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:scale(2.6)}}' +
+      '.krb .kc-last{animation:kcPulse 2.4s ease-in-out infinite}' +
+      '@keyframes kcPulse{0%,100%{opacity:.55}50%{opacity:1}}' +
+      '.krb .kc-tape{position:relative;margin:12px -18px 0;height:22px;overflow:hidden;pointer-events:none;' +
+        '-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);z-index:1}' +
+      '.krb .kc-tape div{display:inline-flex;gap:28px;white-space:nowrap;padding-left:100%;font:11px/22px "JetBrains Mono",ui-monospace,monospace;color:#cfc8ff;opacity:.55;animation:kcTape 38s linear infinite}' +
+      '.krb .kc-tape b{font-weight:600;color:#e6e1ff}.krb .kc-tape .up{color:#4fd8a4}.krb .kc-tape .dn{color:#ff5d7a}' +
+      '@keyframes kcTape{to{transform:translateX(-100%)}}' +
+      '.krb>*:not(svg){z-index:2}' +
+      '.krb h3,.krb-sub{text-shadow:0 1px 10px rgba(7,8,22,.95)}' +
+      '.krb-facts.kc-bottom{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:12px 0 0!important}' +
+      '.krb-facts.kc-bottom li{padding:5px 7px!important;border-radius:8px!important;background:rgba(7,11,22,.7)!important}' +
+      '.krb-facts.kc-bottom b{font-size:12.5px!important;line-height:1.2}' +
+      '.krb-facts.kc-bottom span{font-size:9.5px!important;line-height:1.25;display:block;color:#9298bd}' +
+      '@media (prefers-reduced-motion:reduce){.krb .kc-move,.krb .kc-last,.krb .kc-tape div{animation:none!important}.krb .kc-tape div{padding-left:0}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
   try {
     fetch('/api/v1/kraken-candles').then(function (r) { return r.json(); }).then(function (j) {
       if (!j || j.status !== 'ok' || !j.candles || j.candles.length < 6) return;
       C = j.candles.map(function (d) { return { o: +d.o, c: +d.c, h: +d.h, l: +d.l }; });
       LIVE = true;
-      svgs.forEach(function (s) { s.__w = ''; draw(s); });
+      boxes.forEach(function (b) { b.svg.__w = ''; draw(b); });
     }).catch(function () {});
   } catch (e) {}
+
   function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
-  function draw(svg) {
-    var W = svg.clientWidth, H = svg.clientHeight;
+  function fmt(v) { var d = v >= 100 ? 0 : v >= 10 ? 1 : v >= 1 ? 2 : 3; return v.toLocaleString(lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+
+  function candles(g, x0, step, bw, y, n, cls) {
+    C.forEach(function (d, i) {
+      var cx = x0 + i * step + step / 2, col = d.c >= d.o ? '#4fd8a4' : '#ff5d7a';
+      var c = el('g', { 'class': 'kc-c' + (cls && i === n - 1 ? ' kc-last' : '') });
+      c.appendChild(el('line', { x1: cx, x2: cx, y1: y(d.h), y2: y(d.l), stroke: col, 'stroke-opacity': .5, 'stroke-width': 1.3 }));
+      var a = y(Math.max(d.o, d.c)), b = y(Math.min(d.o, d.c));
+      c.appendChild(el('rect', { x: cx - bw / 2, y: a, width: bw, height: Math.max(1.5, b - a), fill: col, 'fill-opacity': .5, rx: 1 }));
+      c.__pt = [cx, y(d.c), col];
+      g.appendChild(c);
+    });
+  }
+
+  function draw(b) {
+    var svg = b.svg, W = svg.clientWidth, H = svg.clientHeight;
     if (!W || !H || svg.__w === W + 'x' + H) return;
     svg.__w = W + 'x' + H;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    var x0 = W * .35, x1 = W * .97, top = H * .12, bot = H * .92, n = C.length, step = (x1 - x0) / n, bw = Math.max(3, step * .62);
+    var axis = LIVE ? 54 : 8, top = H * .1, bot = H * .78, n = C.length, span = W - axis;
+    var step = span / n, bw = Math.max(3, step * .6);
     var lo = Infinity, hi = -Infinity;
     C.forEach(function (d) { if (d.l < lo) lo = d.l; if (d.h > hi) hi = d.h; });
-    if (!(hi > lo)) { hi = lo + 1; }
+    if (!(hi > lo)) hi = lo + 1;
     function y(v) { return bot - (v - lo) / (hi - lo) * (bot - top); }
-    for (var g = 1; g < 6; g++) { var gy = top + (bot - top) * g / 6; svg.appendChild(el('line', { x1: 0, x2: W, y1: gy, y2: gy, stroke: '#b9aeff', 'stroke-opacity': .07 })); }
-    for (var j = 6; j < n; j += 6) svg.appendChild(el('line', { x1: x0 + j * step, x2: x0 + j * step, y1: 0, y2: H, stroke: '#b9aeff', 'stroke-opacity': .06 }));
-    C.forEach(function (d, i) {
-      var cx = x0 + i * step + step / 2, col = d.c >= d.o ? '#4fd8a4' : '#ff5d7a';
-      var g = el('g', { 'class': i === n - 1 ? 'c last' : 'c' });
-      g.style.animationDelay = (i * 0.04) + 's';
-      g.appendChild(el('line', { x1: cx, x2: cx, y1: y(d.h), y2: y(d.l), stroke: col, 'stroke-opacity': .38, 'stroke-width': 1.2 }));
-      var a = y(Math.max(d.o, d.c)), b = y(Math.min(d.o, d.c));
-      g.appendChild(el('rect', { x: cx - bw / 2, y: a, width: bw, height: Math.max(1.5, b - a), fill: col, 'fill-opacity': .38, rx: 1 }));
-      svg.appendChild(g);
-    });
-    if (!still) {
-      var id = 'krbSweep' + Math.random().toString(36).slice(2, 7), defs = el('defs', {});
-      defs.innerHTML = '<linearGradient id="' + id + '"><stop offset="0" stop-color="#b9aeff" stop-opacity="0"/><stop offset=".5" stop-color="#d9d3ff" stop-opacity=".22"/><stop offset="1" stop-color="#b9aeff" stop-opacity="0"/></linearGradient>';
-      svg.appendChild(defs);
-      var sw = el('rect', { x: x0 - 80, y: 0, width: 80, height: H, fill: 'url(#' + id + ')' });
-      var an = el('animate', { attributeName: 'x', from: x0 - 80, to: x1 + 20, dur: '6s', begin: '1.6s', repeatCount: 'indefinite' });
-      sw.appendChild(an); svg.appendChild(sw);
+    // сетка и шкала цены справа
+    for (var g = 0; g <= 5; g++) {
+      var gy = top + (bot - top) * g / 5;
+      svg.appendChild(el('line', { x1: 0, x2: W, y1: gy, y2: gy, stroke: '#b9aeff', 'stroke-opacity': .08 }));
+      if (LIVE) { var t = el('text', { x: W - 6, y: gy + 3.5, 'text-anchor': 'end', fill: '#b9aeff', 'fill-opacity': .6, 'font-size': 10, 'font-family': 'JetBrains Mono,ui-monospace,monospace' }); t.textContent = fmt(hi - (hi - lo) * g / 5) + ' €'; svg.appendChild(t); }
     }
-    if (svg.__cap) svg.__cap.style.display = LIVE ? '' : 'none';
+    // проплывающие свечи: две копии подряд, сдвиг на ширину одной копии
+    var clip = 'kcClip' + Math.random().toString(36).slice(2, 7);
+    var defs = el('defs', {}); defs.innerHTML = '<clipPath id="' + clip + '"><rect x="0" y="0" width="' + span + '" height="' + H + '"/></clipPath>' +
+      '<radialGradient id="' + clip + 'f"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#d9d3ff" stop-opacity=".55"/><stop offset="1" stop-color="#b9aeff" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + clip + 's"><stop offset="0" stop-color="#b9aeff" stop-opacity="0"/><stop offset=".5" stop-color="#e6e1ff" stop-opacity=".2"/><stop offset="1" stop-color="#b9aeff" stop-opacity="0"/></linearGradient>';
+    svg.appendChild(defs);
+    var view = el('g', { 'clip-path': 'url(#' + clip + ')' });
+    var mv = el('g', { 'class': still ? '' : 'kc-move' });
+    mv.style.setProperty('--kcw', (-span) + 'px');
+    candles(mv, 0, step, bw, y, n, false);
+    candles(mv, span, step, bw, y, n, false);
+    view.appendChild(mv); svg.appendChild(view);
+    b.mv = mv; b.fl = 'url(#' + clip + 'f)';
+    // световая полоса
+    if (!still) {
+      var sw = el('rect', { x: -90, y: 0, width: 90, height: H, fill: 'url(#' + clip + 's)' });
+      sw.appendChild(el('animate', { attributeName: 'x', from: -90, to: W, dur: '7s', begin: '1s', repeatCount: 'indefinite' }));
+      svg.appendChild(sw);
+    }
+    // метка последнего курса у шкалы
+    if (LIVE) {
+      var last = C[n - 1], ly = y(last.c), lc = last.c >= last.o ? '#4fd8a4' : '#ff5d7a';
+      svg.appendChild(el('line', { x1: 0, x2: span, y1: ly, y2: ly, stroke: lc, 'stroke-opacity': .45, 'stroke-dasharray': '3 4' }));
+      var tag = el('g', { 'class': 'kc-last' });
+      tag.appendChild(el('rect', { x: span + 2, y: ly - 8, width: axis - 4, height: 16, rx: 4, fill: lc, 'fill-opacity': .9 }));
+      var tt = el('text', { x: span + axis / 2, y: ly + 3.5, 'text-anchor': 'middle', fill: '#0b0820', 'font-size': 10, 'font-weight': 700, 'font-family': 'JetBrains Mono,ui-monospace,monospace' }); tt.textContent = fmt(last.c);
+      tag.appendChild(tt); svg.appendChild(tag);
+    }
+    if (b.cap) b.cap.style.display = LIVE ? 'block' : 'none';
   }
-  var ro = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { draw(e.target); }); }) : null;
+
+  // вспышки: огонёк на закрытии случайной видимой свечи
+  function flash(b) {
+    if (!b.mv || document.hidden) return;
+    var cs = b.mv.childNodes, W = b.svg.clientWidth; if (!cs.length || !W) return;
+    var m = new DOMMatrix(getComputedStyle(b.mv).transform), dx = m.m41 || 0, tries = 8;
+    while (tries--) {
+      var c = cs[(Math.random() * cs.length) | 0], p = c.__pt; if (!p) continue;
+      var x = p[0] + dx; if (x < W * .25 || x > W - 60) continue;
+      var f = el('circle', { cx: p[0], cy: p[1], r: 9, fill: b.fl, 'class': 'kc-fl' });
+      b.mv.appendChild(f); setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1400);
+      return;
+    }
+  }
+
+  // бегущая строка курсов: берёт числа из плашек BTC/ETH/XRP баннера
+  function tape(b) {
+    var src = b.box.querySelector('.krb-px'); if (!src) return;
+    var wrap = document.createElement('div'); wrap.className = 'kc-tape'; wrap.setAttribute('aria-hidden', 'true');
+    var line = document.createElement('div'); wrap.appendChild(line);
+    var fx = b.box.querySelector('.krb-facts'); b.box.insertBefore(wrap, fx || null);
+    function fill() {
+      var parts = [];
+      src.querySelectorAll('span').forEach(function (s) { parts.push(s.innerHTML.replace(/^([A-Z]+\/[A-Z]+)/, '<b>$1</b>')); });
+      var h = parts.join(' &nbsp;◆&nbsp; ');
+      line.innerHTML = h + ' &nbsp;◆&nbsp; ' + h;
+    }
+    fill();
+    if (window.MutationObserver) new MutationObserver(fill).observe(src, { childList: true, subtree: true, characterData: true });
+  }
+
+  var ro = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { boxes.forEach(function (b) { if (b.svg === e.target) draw(b); }); }); }) : null;
   function attach(box) {
     if (box.__krbChart) return; box.__krbChart = 1;
     var sonar = box.querySelector('svg.krb-sonar'); if (sonar) sonar.style.display = 'none';
+    var facts = box.querySelector('.krb-facts');
+    if (facts) { facts.classList.add('kc-bottom'); box.appendChild(facts); }
     var svg = el('svg', { 'class': 'krb-chart', 'aria-hidden': 'true', focusable: 'false' });
-    var mask = 'linear-gradient(90deg,transparent 15%,#000 75%)';
-    svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:' + mask + ';mask-image:' + mask;
-    box.insertBefore(svg, box.firstChild); svgs.push(svg);
-    // Подпись вне наклонного слоя, чтобы не обрезалась; видна только у живых данных.
+    var mask = 'linear-gradient(90deg,rgba(0,0,0,.4) 0%,rgba(0,0,0,.75) 45%,#000 80%)';
+    svg.style.webkitMaskImage = mask; svg.style.maskImage = mask;
+    box.insertBefore(svg, box.firstChild);
     var cap = document.createElement('span'); cap.textContent = CAP; cap.setAttribute('aria-hidden', 'true');
-    cap.style.cssText = 'position:absolute;right:12px;bottom:3px;font:10px/1 "JetBrains Mono",ui-monospace,monospace;color:#b9aeff;opacity:.5;pointer-events:none;display:none';
-    box.appendChild(cap); svg.__cap = cap;
-    if (ro) ro.observe(svg); else draw(svg);
+    cap.style.cssText = 'display:none;text-align:right;margin-top:6px;font:10px/1 "JetBrains Mono",ui-monospace,monospace;color:#b9aeff;opacity:.55;pointer-events:none';
+    box.appendChild(cap);
+    var b = { box: box, svg: svg, cap: cap }; boxes.push(b);
+    tape(b);
+    if (ro) ro.observe(svg); else draw(b);
+    if (!still) setInterval(function () { flash(b); }, 900 + Math.random() * 500);
   }
   function scan() { var bs = document.querySelectorAll('aside.krb'); for (var i = 0; i < bs.length; i++) attach(bs[i]); }
   function start() {
