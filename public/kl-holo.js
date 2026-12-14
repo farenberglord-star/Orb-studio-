@@ -21,7 +21,7 @@
   if (!document.getElementById('kl-holo-css')) {
     var st = document.createElement('style'); st.id = 'kl-holo-css';
     st.textContent = '.klb>*:not(canvas){z-index:2}' +
-      '.klb{background:radial-gradient(110% 90% at 100% 0%,rgba(255,150,190,.26) 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(150,110,255,.14) 0%,transparent 60%),linear-gradient(160deg,#1c0c22 0%,#120b24 60%,#08060f 100%)!important;border-color:rgba(255,179,199,.45)!important;color:#f6eef8}' +
+      '.klb{background:radial-gradient(120% 90% at 100% 0%,rgba(155,140,255,.22) 0%,transparent 55%),radial-gradient(60% 60% at 70% 40%,rgba(255,170,200,.07) 0%,transparent 70%),radial-gradient(90% 80% at 0% 100%,rgba(95,227,255,.1) 0%,transparent 60%),linear-gradient(160deg,#0f1028 0%,#0a1022 60%,#060914 100%)!important;border-color:rgba(190,180,255,.42)!important;color:#eef0fb}' +
       '.klb h3{color:#fff4f7;text-shadow:0 1px 10px rgba(10,4,10,.9)}' +
       '.klb h3 b{color:#ffb3c7;font-weight:700;text-shadow:0 0 14px rgba(255,140,175,.55),0 1px 10px rgba(10,4,10,.9)}' +
       '.klb-go{border-radius:10px!important;padding:11px 16px!important;background:linear-gradient(90deg,#ffd6e2,#ff9fbd)!important;color:#1a0710!important;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 8px 24px -10px rgba(255,140,175,.8)}' +
@@ -119,7 +119,74 @@
     if (!el) return; var go = function () { var d = el.offsetWidth * frac; if (d > 0) el.style.animationDuration = (d / 30).toFixed(1) + 's'; };
     go(); if (window.ResizeObserver && !el.__ts) { el.__ts = 1; new ResizeObserver(go).observe(el); }
   }
-    var boxes = [];
+    // фон: большая полупрозрачная лазерная голограмма купюры «100» разных валют, медленно поворачивается и меняет валюту
+  // (14.12.2026, просьба владельца). Рисунок условный — рамка, гильош, знак и номинал; это не копия настоящих банкнот.
+  var CUR = [['$', 'USD', 'DOLLARS'], ['€', 'EUR', 'EURO'], ['₽', 'RUB', 'РУБЛЕЙ'], ['¥', 'JPY', 'YEN'], ['C$', 'CAD', 'DOLLARS'], ['CHF', 'CHF', 'FRANKEN'], ['£', 'GBP', 'POUNDS'], ['元', 'CNY', 'YUAN']];
+  var SYMS = '$€₽¥£₣元₩₹';
+  function note(g, W, H, s, narrow) {
+    var cyc = 7, k = Math.floor(s / cyc), t = s % cyc, c = CUR[k % CUR.length];
+    var turn = t < 5.6 ? 0 : (t - 5.6) / 1.4, ang = turn * Math.PI, sx = Math.cos(ang);
+    if (sx < 0) { c = CUR[(k + 1) % CUR.length]; sx = -sx; }
+    sx = Math.max(.04, sx) * (1 + .03 * Math.sin(s * .8));
+    var bw = narrow ? W * .62 : Math.min(W * .44, H * 1.25), bh = bw * .48, cx = narrow ? W * .62 : W * .64, cy = narrow ? H * .52 : H * .44;
+    var tilt = Math.sin(s * .35) * .05;
+    g.save(); g.translate(cx, cy); g.rotate(tilt); g.scale(sx, 1);
+    var a = narrow ? .15 : .24;
+    g.lineJoin = 'round'; g.shadowColor = 'rgba(' + PINK + ',.8)'; g.shadowBlur = 10;
+    g.strokeStyle = 'rgba(' + PINK + ',' + a + ')'; g.lineWidth = 1.4;
+    g.beginPath(); rr(g, -bw / 2, -bh / 2, bw, bh, 10); g.stroke();
+    g.strokeStyle = 'rgba(' + CYAN + ',' + (a * .7) + ')'; g.lineWidth = .8;
+    g.beginPath(); rr(g, -bw / 2 + 8, -bh / 2 + 8, bw - 16, bh - 16, 6); g.stroke();
+    // гильош: переплетённые волны
+    g.shadowBlur = 0; g.lineWidth = .6;
+    for (var w = 0; w < 5; w++) {
+      g.strokeStyle = 'rgba(' + (w % 2 ? CYAN : PINK) + ',' + (a * .55) + ')'; g.beginPath();
+      for (var x = -bw / 2 + 12; x <= bw / 2 - 12; x += 4) { var y = Math.sin(x / bw * 14 + w * 1.3 + s * .6) * bh * .1 + (w - 2) * bh * .09; if (x === -bw / 2 + 12) g.moveTo(x, y); else g.lineTo(x, y); }
+      g.stroke();
+    }
+    // розетка со знаком валюты слева
+    var rx = -bw * .3, rR = bh * .27;
+    g.strokeStyle = 'rgba(' + PINK + ',' + (a * .8) + ')';
+    for (var i = 0; i < 12; i++) { g.beginPath(); g.ellipse(rx, bh * .02, rR, rR * .42, i / 12 * Math.PI + s * .15, 0, 7); g.stroke(); }
+    g.shadowBlur = 12; g.fillStyle = 'rgba(255,235,242,' + (a * 1.8) + ')';
+    g.font = '700 ' + Math.round(bh * (c[0].length > 2 ? .17 : .28)) + 'px "Chakra Petch",system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(c[0], rx, bh * .02);
+    // окно водяного знака справа (пустой овал с лучами — без портретов) и защитная нить
+    var wx = bw * .3;
+    g.strokeStyle = 'rgba(' + CYAN + ',' + (a * .9) + ')'; g.lineWidth = .9;
+    g.beginPath(); g.ellipse(wx, 0, bh * .2, bh * .27, 0, 0, 7); g.stroke();
+    for (i = 0; i < 16; i++) { var aa = i / 16 * 6.283 + s * .3; g.beginPath(); g.moveTo(wx + Math.cos(aa) * bh * .05, Math.sin(aa) * bh * .07); g.lineTo(wx + Math.cos(aa) * bh * .17, Math.sin(aa) * bh * .23); g.stroke(); }
+    g.setLineDash([5, 4]); g.lineWidth = 2; g.strokeStyle = 'rgba(' + PINK + ',' + (a * 1.1) + ')';
+    g.beginPath(); g.moveTo(bw * .12, -bh / 2 + 8); g.lineTo(bw * .12, bh / 2 - 8); g.stroke(); g.setLineDash([]);
+    // голографическая наклейка
+    var hg = g.createLinearGradient(bw * .16, -bh * .3, bw * .16 + bh * .16, -bh * .1); hg.addColorStop(0, 'rgba(140,235,255,' + a * 1.6 + ')'); hg.addColorStop(.5, 'rgba(255,179,199,' + a * 1.6 + ')'); hg.addColorStop(1, 'rgba(190,160,255,' + a * 1.6 + ')');
+    g.fillStyle = hg; g.beginPath(); rr(g, bw * .16, -bh * .32, bh * .16, bh * .2, 3); g.fill();
+    // номинал в центре и надпись валюты
+    g.shadowBlur = 10; g.textAlign = 'center';
+    g.font = '700 ' + Math.round(bh * .38) + 'px "Chakra Petch",system-ui,sans-serif';
+    g.strokeStyle = 'rgba(255,214,226,' + (a * 2.2) + ')'; g.lineWidth = 1.1; g.strokeText('100', -bw * .04, -bh * .02);
+    g.fillStyle = 'rgba(255,224,234,' + (a * 1.8) + ')';
+    g.font = '600 ' + Math.round(bh * .085) + 'px "JetBrains Mono",ui-monospace,monospace'; g.fillText(c[2], -bw * .04, bh * .25);
+    // номиналы в углах, код валюты, серийный номер
+    g.font = '700 ' + Math.round(bh * .12) + 'px "Chakra Petch",system-ui,sans-serif';
+    g.textAlign = 'left'; g.fillText('100', -bw / 2 + 14, -bh / 2 + bh * .14);
+    g.textAlign = 'right'; g.fillText('100', bw / 2 - 14, bh / 2 - bh * .12);
+    g.fillText(c[1], bw / 2 - 14, -bh / 2 + bh * .14);
+    g.textAlign = 'left'; g.font = '600 ' + Math.round(bh * .075) + 'px "JetBrains Mono",ui-monospace,monospace';
+    var ser = 'OS ' + String(1000000 + ((k * 7919) % 8999999)).slice(0, 7);
+    g.fillText(ser, -bw / 2 + 14, bh / 2 - bh * .12);
+    // микротекст по нижнему краю: явная пометка, что это образец
+    g.shadowBlur = 0; g.font = '600 ' + Math.max(7, Math.round(bh * .05)) + 'px "JetBrains Mono",ui-monospace,monospace'; g.textAlign = 'center';
+    g.fillStyle = 'rgba(255,214,226,' + (a * 1.3) + ')'; g.fillText('ORB STUDIO · SPECIMEN · HOLOGRAM · NOT LEGAL TENDER', 0, bh / 2 - 3.5);
+    g.restore();
+    // плывущие знаки валют
+    g.font = '600 13px "Chakra Petch",system-ui,sans-serif'; g.textAlign = 'center';
+    for (var j = 0; j < 16; j++) {
+      var ph = (s * .04 + j * .0625) % 1, px = ((j * 137.5) % 100) / 100 * W, py = H * (1.05 - ph * 1.1);
+      g.fillStyle = 'rgba(' + (j % 2 ? PINK : CYAN) + ',' + (Math.sin(ph * Math.PI) * .22) + ')'; g.fillText(SYMS[j % SYMS.length], px, py);
+    }
+  }
+  var boxes = [];
   function frame(b, now) {
     var cv = b.cv, W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
     if (!W || !H) return;
@@ -130,6 +197,7 @@
     var idx = Math.floor(s / SCENE) % SHAPES.length, t = s % SCENE, cyc = Math.floor(s / SCENE / SHAPES.length);
     if (still) { idx = 0; t = 2; }
     var base = narrow ? .55 : 1;
+    if (!still) note(g, W, H, s, narrow); else note(g, W, H, 2, narrow);
     // проектор: эмиттер внизу и конус света вверх
     var py = cy + S * 1.55;
     var cone = g.createLinearGradient(0, py, 0, cy - S);
