@@ -185,6 +185,7 @@ import { zipfReport } from "./zipf.js";
 import { reissReport } from "./reiss.js";
 import { bridgesReport, CRYSTAL_BRIDGES } from "./crystal_bridges.js";
 import { relayRun, relayStatus } from "./scout-relay.js";
+import { blindspotRun, blindspotStatus } from "./blindspot-dialogue.js";
 import { getSwitches, setSwitches, controlPage } from "./relay-control.js";
 import { discoveryRun, discoveryStatus } from "./discovery-relay.js";
 import { probeAll } from "./source-probe.js"; // пробник ждущих источников эстафеты открытий (14.12.2026)
@@ -5172,6 +5173,8 @@ async function handleApi(url, request, env, ctx) {
     const deny = await relayGuard(); if (deny) return deny;
     return json(await discoveryRun(env, RADARS.map((r) => r.id + ": " + r.title), Date.now(), url.searchParams.get("force") === "1"), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
   }
+  if (p === "/api/v1/blindspot-dialogue") return json(await blindspotStatus(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+  if (p === "/api/v1/blindspot-dialogue/run") { const deny = await relayGuard(); if (deny) return deny; return json(await blindspotRun(env, Date.now(), url.searchParams.get("force") === "1"), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }); }
   if (p === "/api/v1/scout-relay") return json(await relayStatus(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
   if (p === "/api/v1/scout-relay/run") { // с 11.12.2026 только владелец; force=1 пропускает 3-часовую паузу между прогонами
     const deny = await relayGuard(); if (deny) return deny;
@@ -11361,6 +11364,7 @@ export default {
     if (event.cron === AVI_CRON) {
       ctx.waitUntil(relayRun(env).catch(() => null)); // эстафета разведчиков: один шаг за тик, новый прогон раз в 3 часа (src/scout-relay.js)
       ctx.waitUntil(discoveryRun(env, RADARS.map((r) => r.id + ": " + r.title)).catch(() => null)); // эстафета открытий #19: шаг за тик
+      ctx.waitUntil(blindspotRun(env).catch(() => null)); // разговор о слепых зонах ИИ-агентов (Grok↔Gemini↔DeepSeek), раз в сутки
       ctx.waitUntil(cyberData().catch(() => null)); // снимок киберпредупреждений для паспорта (копия 3 ч, наружу редко)
       ctx.waitUntil(gpsJamNow(env).catch(() => null)); // помехи GPS: кэш 10 минут, история раз в час
       ctx.waitUntil(freshnessData(env, ctx, "https://orbstudio.org").catch(() => null)); // карта задержек: перепроверка по очереди и без заходов на страницу
@@ -11393,7 +11397,7 @@ export default {
     { const u = new URL(request.url);
       if (u.pathname === "/api/v1/admin/login" || u.pathname === "/api/v1/admin/logout") return withSecurityHeaders(noCors(await handleAdminLogin(request, env, u))); }
     let res = withSecurityHeaders(await handleRequest(request, env, ctx));
-    { const u = new URL(request.url); if (u.pathname.startsWith("/api/v1/admin/") || u.pathname === "/me" || u.pathname === "/me/relays" || u.pathname.startsWith("/api/v1/relays/") || u.pathname === "/api/v1/scout-relay/run" || u.pathname === "/api/v1/discovery-relay/run") res = noCors(res); } // админ-адреса и /me: чужим сайтам CORS не даём
+    { const u = new URL(request.url); if (u.pathname.startsWith("/api/v1/admin/") || u.pathname === "/me" || u.pathname === "/me/relays" || u.pathname.startsWith("/api/v1/relays/") || u.pathname === "/api/v1/scout-relay/run" || u.pathname === "/api/v1/discovery-relay/run" || u.pathname === "/api/v1/blindspot-dialogue/run") res = noCors(res); } // админ-адреса и /me: чужим сайтам CORS не даём
     res = await withEtag(request, res).catch(() => res);
     // ИИ-ассистенту (не поисковому краулеру) EMO представляется прямо в странице
     const ai = request.method === "GET" && EMO_AI_GUESTS.test(request.headers.get("user-agent") || "");
