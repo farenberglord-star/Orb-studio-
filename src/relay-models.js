@@ -98,7 +98,7 @@ async function grokSearch(env, system, user, maxTokens) {
     body: JSON.stringify({ model, max_output_tokens: maxTokens, tools: [{ type: "web_search" }], input: [{ role: "system", content: system }, { role: "user", content: user }] }) });
   if (!r.ok) throw new Error("grok search " + r.status + " " + (await r.text()).slice(0, 160));
   const j = await r.json(); const text = responsesText(j);
-  if (!text.trim()) throw new Error("grok search: empty answer");
+  if (text.trim().length < 200) throw new Error("grok search: no final answer (" + text.trim().length + " chars)"); // обрывок вместо списка (прогон 33, 14.12.2026) — сбой поиска
   const searches = (j.output || []).filter((o) => o.type === "web_search_call").length;
   return { text, model: j.model || model, tokens: j.usage?.total_tokens || ((j.usage?.input_tokens || 0) + (j.usage?.output_tokens || 0)), web_search: true, searches };
 }
