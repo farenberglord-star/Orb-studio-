@@ -108,3 +108,4 @@
 
 // Фон с графиком для баннеров Kraken (13.12.2026)
 (function () { if (document.querySelector('script[src="/krb-chart.js"]')) return; var s = document.createElement('script'); s.src = '/krb-chart.js'; s.defer = true; document.head.appendChild(s); })();
+(function () { if (document.querySelector('script[src="/sl-globe.js"]')) return; var s = document.createElement('script'); s.src = '/sl-globe.js'; s.defer = true; document.head.appendChild(s); })();
