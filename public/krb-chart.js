@@ -143,6 +143,12 @@
     var a = Math.abs(x), dg = a >= 1000 ? 0 : a >= 10 ? 2 : 4;
     return x.toLocaleString(document.documentElement.lang || 'ru', { minimumFractionDigits: dg, maximumFractionDigits: dg });
   }
+  // процент — по правилам языка страницы, как и цена: ru/de «0,13 %», en «0.13%»
+  function pct(x) {
+    var lg = (document.documentElement.lang || 'ru').slice(0, 2);
+    var n = Math.abs(x).toLocaleString(lg, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return lg === 'en' ? n + '%' : n + '\u00a0%';
+  }
   function tape(b) {
     var wrap = document.createElement('div'); wrap.className = 'kc-tape'; wrap.setAttribute('aria-hidden', 'true'); wrap.style.display = 'none';
     var line = document.createElement('div'); wrap.appendChild(line);
@@ -151,7 +157,7 @@
       if (!tapeData) { wrap.style.display = 'none'; return; }
       var parts = tapeData.map(function (it) {
         var cur = it.cur === 'EUR' ? ' €' : it.cur === 'USD' ? ' $' : '';
-        var ch = it.change_pct == null ? '' : ' <span class="' + (it.change_pct >= 0 ? 'up' : 'dn') + '">' + (it.change_pct >= 0 ? '▲' : '▼') + ' ' + Math.abs(it.change_pct).toFixed(2) + '%</span>';
+        var ch = it.change_pct == null ? '' : ' <span class="' + (it.change_pct >= 0 ? 'up' : 'dn') + '">' + (it.change_pct >= 0 ? '▲' : '▼') + ' ' + pct(it.change_pct) + '</span>';
         return '<span><b>' + String(it.label).replace(/[<>&]/g, '') + '</b> ' + fmt(+it.last) + cur + ch + '</span>';
       });
       var h = parts.join('<span>◆</span>');
