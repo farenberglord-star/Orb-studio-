@@ -49,6 +49,12 @@ CSS = """<style>
 .slb-facts li{background:rgba(5,8,14,.6);border:1px solid rgba(220,228,240,.16);border-radius:10px;padding:9px 10px;min-width:0}
 .slb-facts b{display:block;font-family:"Chakra Petch",system-ui,sans-serif;font-size:16px;color:#fff}
 .slb-facts span{font-size:11.5px;color:#a7b1c4}
+/* Плашки Starlink внизу и компактнее, как у Kraken (14.12.2026, просьба владельца) */
+.slb-facts.sl-bottom{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px;margin:12px 0 0}
+.slb-facts.sl-bottom li{padding:5px 7px;border-radius:8px}
+.slb-facts.sl-bottom b{font-size:12.5px;line-height:1.2}
+.slb-facts.sl-bottom span{font-size:9.5px;line-height:1.25;display:block}
+
 .slb-go{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;letter-spacing:.04em;font-size:15px;color:#05070c;background:linear-gradient(90deg,#ffffff,#c9d4e6);border-radius:10px;padding:11px 16px;box-shadow:0 8px 24px -10px rgba(220,228,240,.6)}
 .slb-go:hover,.slb-go:focus-visible{filter:brightness(1.05);outline:2px solid #fff;outline-offset:2px}
 .slb-note{color:#8790a3;font-size:11px;line-height:1.5;margin:12px 0 0;max-width:80ch}
@@ -70,14 +76,14 @@ ASIDE = """<aside class="krb" aria-label="Kraken — реферальная сс
     <div class="slb-eye">Партнёр Orb Studio · реферальная ссылка</div>
     <h3>Слушай «Радар не спит» хоть в лесу — с интернетом <b>STARLINK</b></h3>
     <p class="slb-sub">Спутниковый интернет SpaceX для дома, дачи, кемпинга и поездок. Работает там, где нет кабеля и стабильной мобильной связи.</p>
-    <ul class="slb-facts">
+    <a class="slb-go" href="/go/starlink?from=court" target="_blank" rel="sponsored noopener">Подключить Starlink ↗</a>
+    <p class="slb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Бонусы для новых клиентов зависят от действующей программы Starlink и не гарантированы; цены и условия — на starlink.com.</p>
+    <ul class="slb-facts sl-bottom">
       <li><b>LEO</b><span>спутники на низкой орбите</span></li>
       <li><b>без кабеля</b><span>антенна и розетка</span></li>
       <li><b>дом и поездки</b><span>тарифы на выбор</span></li>
       <li><b>DE · EU</b><span>доступен в Германии</span></li>
     </ul>
-    <a class="slb-go" href="/go/starlink?from=court" target="_blank" rel="sponsored noopener">Подключить Starlink ↗</a>
-    <p class="slb-note">Реферальная ссылка: Orb Studio может получить вознаграждение. Бонусы для новых клиентов зависят от действующей программы Starlink и не гарантированы; цены и условия — на starlink.com.</p>
   </aside>"""
 JS = """<script>
 (function(){
