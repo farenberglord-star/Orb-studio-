@@ -168,8 +168,8 @@ export async function discoveryRun(env, radars = [], now = Date.now(), force = f
   if (finished) {
     if (run && !force && now - run.started < intervalMs(env)) return { id: run.id, status: run.status, next_after: new Date(run.started + intervalMs(env)).toISOString() };
     const ins = await env.DB.prepare("INSERT INTO discovery_runs (started, updated, step, busy, status, data) VALUES (?,?,?,?,?,?)").bind(now, now, 0, 1, "running", JSON.stringify({ tokens: 0 })).run();
-    const roles = rolesFor(ins.meta.last_row_id);
-    run = { id: ins.meta.last_row_id, started: now, updated: now, step: 0, busy: 1, status: "running", data: { tokens: 0, roles: { planner: roles.planner, searchers: searchersFor(ins.meta.last_row_id), reviewer: roles.reviewer } } };
+    const roles = { planner: "grok" }; // правило владельца от 14.12.2026: в эстафете открытий Grok пишет поисковые запросы, всегда ищет Gemini, DeepSeek проверяет (карусель здесь отключена)
+    run = { id: ins.meta.last_row_id, started: now, updated: now, step: 0, busy: 1, status: "running", data: { tokens: 0, roles: { planner: roles.planner, searchers: ["gemini"], reviewer: "deepseek" } } };
   } else { run.busy = 1; await save(env, run); }
   const summary = siteSummary(radars);
   try {

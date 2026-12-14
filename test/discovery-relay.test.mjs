@@ -38,7 +38,7 @@ test("carousel: roles rotate every run and skip models without a key", () => {
   assert.notEqual(a.planner, b.planner); assert.notEqual(b.planner, c.planner);
   assert.equal(new Set([a.planner, a.searcher, a.reviewer]).size, 3);
   for (let i = 0; i < 12; i++) assert.notEqual(rolesFor(i).searcher, "deepseek");
-  assert.deepEqual(searchersFor(1), ["gemini", "grok"]);
+  assert.deepEqual(searchersFor(1), ["gemini", "grok"]); // общая функция; эстафета открытий с 14.12.2026 использует фиксированные роли
   assert.equal(pick({ GEMINI_API_KEY: "x" }, "grok"), "deepseek" === "x" ? null : "gemini");
   assert.equal(pick({}, "grok"), null);
 });
