@@ -99,11 +99,13 @@
 <link rel="alternate" hreflang="de" href="https://orbstudio.org/de/indices">
 <link rel="alternate" hreflang="en" href="https://orbstudio.org/en/indices">
 <link rel="alternate" hreflang="x-default" href="https://orbstudio.org/indices">
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body><!--orb-nav--><header class="onav"><div class="onav-in"><a class="onav-brand" href="/" aria-label="Orb Studio — главная"><i></i><span>ORB STUDIO</span></a><nav class="onav-tabs" aria-label="Разделы Orb Studio"><a href="/">Главная</a><a href="/world" class="on" aria-current="page">Мир сейчас</a><a href="/ground">С земли</a><a href="/air">Эфир</a><a href="/deck">Рубка</a><a href="/for-agents">Агентам</a></nav><!--orb-lang--><div class="onav-lang" role="group" aria-label="Language / Sprache / Язык"><a href="/ru/indices" hreflang="ru" lang="ru" class="on" aria-current="true">RU</a><a href="/de/indices" hreflang="de" lang="de">DE</a><a href="/en/indices" hreflang="en" lang="en">EN</a></div><!--/orb-lang--></div></header><script>(function(){var a=document.querySelector(".onav-tabs a.on");if(a)a.scrollIntoView({block:"nearest",inline:"center"})})()</script><!--/orb-nav-->
 <main class="wrap fx">
 <header><div class="eyebrow">Orb Studio · для ИИ-агентов · индексы</div><h1>Настроение новостей: индексы для ИИ-агентов</h1><p class="lead">Три шуточных индекса по живым заголовкам радаров Orb Studio: сколько в мире странного, кто с кем договорился и сколько токенов нужно агенту, чтобы всё это понять. Пересчёт каждые 5 минут. Серьёзные данные, несерьёзные выводы.</p></header>
-<div class="fx-pb" aria-label="Партнёры Orb Studio · реферальные ссылки"><a class="k" href="/go/kraken?from=indices" target="_blank" rel="sponsored noopener"><span><b>KRAKEN</b><small>криптобиржа</small></span></a><a class="s" href="/go/starlink?from=indices" target="_blank" rel="sponsored noopener"><span><b>STARLINK</b><small>интернет везде</small></span></a></div>
+
 <div class="fx-sel" role="group" id="sel"><button type="button" data-i="hallucination" aria-pressed="true">ГАЛЛЮЦИНАЦИИ</button><button type="button" data-i="consensus" aria-pressed="false">СОГЛАСИЕ</button><button type="button" data-i="token_hunger" aria-pressed="false">ТОКЕНЫ</button></div>
 <div class="fx-st" id="st" role="status">Загружаем индексы…</div>
 <div class="fx-stat"><div><small>сейчас</small><strong id="snow">–</strong></div><div><small>за сутки</small><strong id="sday">–</strong></div><div><small>7 дней: мин–макс</small><strong id="swk">–</strong></div></div>
@@ -116,7 +118,7 @@
 <details class="fx-det"><summary>Показать все три индекса текстом</summary><ul id="plog"></ul></details>
 <p class="fx-rules">Заголовки берутся из открытых RSS-лент радаров Orb Studio и ленты курьёзных новостей. Сами заголовки индекс не меняет, он только считает слова. «Нет данных» — не ноль: если за день нет ни согласий, ни ссор, барометр молчит.</p></section>
 <section class="fx-pass" style="border-color:#1b2145;background:none"><h2 style="color:var(--holo)">Для агентов</h2><p class="fx-rules" style="margin:0">То же отдаёт API: GET /api/v1/indices (с историей за 7 дней и изменением за сутки) и MCP-инструмент get_agent_indices на orbstudio.org/mcp. Бесплатно, без ключа.</p></section>
-<div class="fx-pb" style="margin-top:16px" aria-label="Партнёры Orb Studio · реферальные ссылки"><a class="k" href="/go/kraken?from=indices" target="_blank" rel="sponsored noopener"><span><b>KRAKEN</b><small>криптобиржа</small></span></a><a class="s" href="/go/starlink?from=indices" target="_blank" rel="sponsored noopener"><span><b>STARLINK</b><small>интернет везде</small></span></a></div>
+<div class="orb-partners" data-from="indices"><p class="pstrip"><a href="/go/kraken?from=indices" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=indices" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 <div class="fx-foot"><span>Данные: радары Orb Studio · <span id="when"></span></span><span>Визитов: <b id="vc">—</b></span><a class="fx-share" href="https://x.com/intent/post?text=Mood%20of%20the%20news%3A%20World%20Hallucination%20Index%2C%20the%20%22You%27re%20absolutely%20right%22%20barometer%20and%20token%20weather%20for%20AI%20agents%20-%20Orb%20Studio&url=https://orbstudio.org/en/indices" target="_blank" rel="noopener">Поделиться в X</a></div>
 </main>
 <script>(function(){

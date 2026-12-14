@@ -62,6 +62,8 @@ def build(code):
 <script type="importmap">{{"imports":{{"three":"/dance/vendor/three/three.module.min.js","three/addons/":"/dance/vendor/three/addons/"}}}}</script>
 <link rel="modulepreload" href="/dance/vendor/three/three.module.min.js">
 <script type="application/ld+json">{ld}</script>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body>{nav}
 <div class="dnc">
@@ -83,10 +85,7 @@ def build(code):
 </section>
 <section class="how"><h2 data-i="howH"></h2><div id="howBody"></div><table class="map"><thead><tr><th data-i="thField"></th><th data-i="thParam"></th><th data-i="thRule"></th></tr></thead><tbody id="mapBody"></tbody></table></section>
 <section class="related"><h2 data-i="relH"></h2><ul id="relBody"></ul></section>
-<section class="ads">
-  <a class="krb" href="/go/kraken?from=dance" target="_blank" rel="sponsored noopener"><small data-i="adK"></small><span id="krbT"></span></a>
-  <a class="slb" href="/go/starlink?from=dance" target="_blank" rel="sponsored noopener"><small data-i="adS"></small><span id="slbT"></span></a>
-</section>
+<div class="orb-partners" data-from="dance"><p class="pstrip"><a href="/go/kraken?from=dance" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=dance" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 </div>
 <div class="dfoot"><a id="xshare" class="btn" target="_blank" rel="noopener">Share on X ↗</a><a class="btn" href="{t['pre']}/tools">{E(t['alltools'])}</a><span class="visits"><span data-i="visits"></span> <b id="visits">…</b></span><p class="muted" data-i="foot"></p></div>
 </div>

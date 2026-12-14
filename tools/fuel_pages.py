@@ -138,11 +138,13 @@ def build(code):
 {CSS}
 {nav_css}
 <script type="application/ld+json">{ld}</script>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
 </head>
 <body>{nav}
 <main class="wrap fx">
 <header><div class="eyebrow">{E(t['eyebrow'])}</div><h1>{E(t['h1'])}</h1><p class="lead">{E(t['lead'])}</p></header>
-<div class="fx-pb" aria-label="{E(t['partners'])}"><a class="k" href="/go/kraken?from=fuel" target="_blank" rel="sponsored noopener"><span><b>KRAKEN</b><small>{E(t['kbs'])}</small></span></a><a class="s" href="/go/starlink?from=fuel" target="_blank" rel="sponsored noopener"><span><b>STARLINK</b><small>{E(t['sbs'])}</small></span></a></div>
+
 <div class="fx-sel" role="group" id="sel"><button type="button" data-f="diesel" aria-pressed="true">DIESEL</button><button type="button" data-f="e5" aria-pressed="false">E5</button><button type="button" data-f="e10" aria-pressed="false">E10</button></div>
 <div class="fx-st" id="st" role="status">{E(t['loading'])}</div>
 <div class="fx-stat"><div><small>{E(t['lowest'])}</small><strong id="smin">–</strong></div><div><small>{E(t['median'])}</small><strong id="smed">–</strong></div><div><small>{E(t['passed'])}</small><strong id="sok">–</strong></div></div>
@@ -153,7 +155,7 @@ def build(code):
 <details class="fx-det"><summary>{E(t['sum'])}</summary><ul id="plog"></ul></details>
 <p class="fx-rules">{E(t['rules'])}</p></section>
 <section class="fx-pass" style="border-color:#1b2145;background:none"><h2 style="color:var(--holo)">{E(t['agents'])}</h2><p class="fx-rules" style="margin:0">{E(t['agents_t'])}</p></section>
-<div class="fx-pb" style="margin-top:16px" aria-label="{E(t['partners'])}"><a class="k" href="/go/kraken?from=fuel" target="_blank" rel="sponsored noopener"><span><b>KRAKEN</b><small>{E(t['kbs'])}</small></span></a><a class="s" href="/go/starlink?from=fuel" target="_blank" rel="sponsored noopener"><span><b>STARLINK</b><small>{E(t['sbs'])}</small></span></a></div>
+<div class="orb-partners" data-from="fuel"><p class="pstrip"><a href="/go/kraken?from=fuel" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=fuel" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
 <div class="fx-foot"><span>{E(t['src'])} <a href="https://www.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig.de</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <span id="when"></span></span><span>{E(t['vis'])} <b id="vc">—</b></span><a class="fx-share" href="{share}" target="_blank" rel="noopener">{E(t['share'])}</a></div>
 </main>
 <script>(function(){{

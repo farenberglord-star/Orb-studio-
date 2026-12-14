@@ -52,7 +52,7 @@ const RELATED = [
 const $ = (id) => document.getElementById(id), el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
 const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : null);
 document.querySelectorAll("[data-i]").forEach((e) => { const v = T[e.dataset.i]; if (typeof v === "string") e.textContent = v; });
-$("krbT").innerHTML = T.kr; $("slbT").innerHTML = T.sl; // fixed strings from our own dictionary, copied from orbstudio.org banners
+if ($("krbT")) $("krbT").innerHTML = T.kr; if ($("slbT")) $("slbT").innerHTML = T.sl; // fixed strings from our own dictionary, copied from orbstudio.org banners
 $("howBody").replaceChildren(...T.how.map((s) => el("p", null, s)));
 $("relBody").replaceChildren(...RELATED.map((r) => { const li = el("li"); const a = el("a", null, r.n); a.href = r.u; a.target = "_blank"; a.rel = "noopener"; li.append(a, el("span", "muted", " — " + r.d[L])); return li; }));
 const QS = new URLSearchParams(location.search);
