@@ -37,8 +37,8 @@
     if (!W || !H) return;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    var s = t / 1000, narrow = W < 560;
-    var R = narrow ? W * .4 : Math.min(W * .2, H * .33), cx = narrow ? W * .8 : W * .75, cy = narrow ? H * .6 : H * .42;
+    var s = t / 1000, narrow = W < 460;
+    var R = narrow ? W * .4 : Math.min(W * (W < 800 ? .26 : .2), H * .34), cx = narrow ? W * .78 : W * .74, cy = narrow ? H * .58 : H * .42;
     g.globalAlpha = narrow ? .6 : 1;
     var yaw = s * .045 + 1.2, pitch = .32 + .22 * Math.sin(s * .06), spin = s * .02, zoom = 1 + .04 * Math.sin(s * .05);
     R *= zoom;
