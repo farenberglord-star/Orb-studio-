@@ -5096,7 +5096,7 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/news-passport-table") return json(newsTable(), { "Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/ask") return json(askReport(url.searchParams.get("q"), await allRadars(env, ctx, "https://orbstudio.org").catch(() => []), MCP_TOOLS), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/relay-efficiency") return json(await efficiencyReport(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
-  if (p === "/api/v1/discovery-relay/probe") return json(await cachedSensor("source-probe-v1", 900, 3600, () => probeAll()), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }); // фиксированный список адресов, образцы для датчиков
+  if (p === "/api/v1/discovery-relay/probe") return json(await cachedSensor("source-probe-v2", 900, 3600, () => probeAll()), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }); // фиксированный список адресов, образцы для датчиков
   if (p === "/api/v1/discovery-relay") return json(await discoveryStatus(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
   const relayGuard = async () => { // только владелец: сессия /me или X-Admin-Key; 429 с Retry-After при переборе
     const au = await adminAuth(adminDeps(env), request);
