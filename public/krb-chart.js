@@ -1,5 +1,5 @@
 /* Фон баннера Kraken, версия 2 (14.12.2026, просьба владельца): график на весь баннер,
-   свечи медленно проплывают справа налево, справа шкала цены и метка последнего курса,
+   свечи и бегущая строка проплывают слева направо (с 14.12.2026, просьба владельца), справа шкала цены и метка последнего курса,
    по свечам вспыхивают огоньки, внизу графика бегущая строка курсов.
    Плашки «с 2011 · 450+ · MiCA · SEPA» переносятся в самый низ баннера и становятся компактнее.
    Живые свечи — месячные XRP/EUR с Kraken через /api/v1/kraken-candles; без ответа — декоративный силуэт без шкалы в евро. */
@@ -22,7 +22,7 @@
     var st = document.createElement('style'); st.id = 'krb-chart-css';
     st.textContent =
       '.krb svg.krb-chart{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}' +
-      '.krb .kc-move{animation:kcMove var(--kcdur,90s) linear infinite}' +
+      '.krb .kc-move{animation:kcMove var(--kcdur,90s) linear infinite reverse}' +
       '@keyframes kcMove{from{transform:translateX(0)}to{transform:translateX(var(--kcw))}}' +
       '.krb .kc-fl{transform-box:fill-box;transform-origin:center;animation:kcFlash 1.3s ease-out forwards}' +
       '@keyframes kcFlash{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:scale(2.6)}}' +
@@ -30,7 +30,7 @@
       '@keyframes kcPulse{0%,100%{opacity:.55}50%{opacity:1}}' +
       '.krb .kc-tape{position:relative;margin:12px -18px 0;height:22px;overflow:hidden;pointer-events:none;' +
         '-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);z-index:1}' +
-      '.krb .kc-tape div{display:inline-flex;gap:28px;white-space:nowrap;padding-left:100%;font:11px/22px "JetBrains Mono",ui-monospace,monospace;color:#cfc8ff;opacity:.55;animation:kcTape 38s linear infinite}' +
+      '.krb .kc-tape div{display:inline-flex;gap:28px;white-space:nowrap;padding-left:100%;font:11px/22px "JetBrains Mono",ui-monospace,monospace;color:#cfc8ff;opacity:.55;animation:kcTape 38s linear infinite reverse}' +
       '.krb .kc-tape b{font-weight:600;color:#e6e1ff}.krb .kc-tape .up{color:#4fd8a4}.krb .kc-tape .dn{color:#ff5d7a}' +
       '@keyframes kcTape{to{transform:translateX(-100%)}}' +
       '.krb>*:not(svg){z-index:2}' +
