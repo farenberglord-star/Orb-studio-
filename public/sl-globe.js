@@ -72,7 +72,7 @@
   if (!document.getElementById('sl-tape-css')) {
     var stc = document.createElement('style'); stc.id = 'sl-tape-css';
     stc.textContent = '.slb .sl-tape{display:none;position:relative;z-index:2;margin:12px -18px 0;height:22px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}' +
-      '.slb .sl-tape div{display:inline-block;white-space:nowrap;padding-left:100%;font:11px/22px "JetBrains Mono",ui-monospace,monospace;color:#cfe0ff;opacity:.85;animation:slTape 120s linear infinite reverse}' +
+      '.slb .sl-tape div{display:inline-block;white-space:nowrap;padding-left:100%;font:11px/22px "JetBrains Mono",ui-monospace,monospace;color:#cfe0ff;opacity:.85;animation:slTape 200s linear infinite reverse}' +
       '.slb .sl-tape b{font-weight:600;color:#fff;letter-spacing:.06em}.slb .sl-tape .up{color:#4fd8a4}.slb .sl-tape .dn{color:#ffb36b}' +
       '@keyframes slTape{to{transform:translateX(-100%)}}' +
       '@media (prefers-reduced-motion:reduce){.slb .sl-tape div{animation:none;padding-left:0}}';
