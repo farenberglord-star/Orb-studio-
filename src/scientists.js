@@ -27,6 +27,7 @@ import { PEARSON } from "./pearson.js";
 import { COHEN } from "./cohen.js";
 import { HARMAN } from "./harman.js";
 import { FREGE } from "./frege.js";
+import { CODD } from "./codd.js";
 export const SCIENTISTS = [
   { id: "hamilton", honour: HAMILTON, field: "software engineering", tool: "get_hamilton", api: "/api/v1/hamilton",
     principle: "Under overload keep the main work running, set the rest aside and say what was set aside.",
@@ -136,6 +137,10 @@ export const SCIENTISTS = [
     principle: "Sense and reference: one name can point to different people, and different names to the same one.",
     sensor: "Person names in radar headlines looked up in Wikidata: how many share their exact name with other people.",
     analog_check: { date: "2026-11-23", similar: "entity-linking tools (OpenTapioca, spaCy entity linker, Google Knowledge Graph, DBpedia Spotlight)", difference: "reports live, for news headlines on the radars, how often a name is shared by several people, for agents" } },
+  { id: "codd", honour: CODD, field: "databases", tool: "get_codd", api: "/api/v1/codd",
+    principle: "A missing value is not zero: 'unknown' must not become 'nothing there'; and the structure of data can change.",
+    sensor: "For every data source behind the sensors: status of its last answer (ok, empty, error, timeout, stale) and whether the format of its answer changed.",
+    analog_check: { date: "2026-12-14", similar: "data-quality checks and schema monitoring (Great Expectations, dbt tests, Monte Carlo)", difference: "runs on the site's own live sources and tells agents when 'nothing found' may not be said" } },
 ];
 // live: { hamilton: report, mikrin: report, polyak: report } — краткая строка состояния для каждого датчика
 export function scientistLine(id, r) {
@@ -147,6 +152,7 @@ export function scientistLine(id, r) {
   if (id === "trevisan") { const c = (r.indices || []).find((x) => x.id === "consensus"); return c ? { enough: c.enough_headlines, of: c.of } : { enough: null }; }
   if (id === "bertsekas") return { tools: (r.tools || []).length, recipes: (r.recipes || []).length };
   if (id === "simpson") { const c = (r.indices || []).find((x) => x.id === "consensus"); return { verdict: r.verdict, change: c ? c.change : null, within: c ? c.within_radars : null }; }
+  if (id === "codd") return { verdict: r.summary && r.summary.format_changed ? "format_changed" : "ok", sources: r.summary ? r.summary.sources : null, problems: r.summary ? r.summary.error + r.summary.timeout + r.summary.stale : null, format_changed: r.summary ? r.summary.format_changed : null };
   if (id === "frege") return { verdict: r.verdict, names: r.people_names, ambiguous: r.ambiguous };
   if (id === "harman") return { verdict: r.verdict, resolved: r.stories_resolved, waiting: r.stories_waiting };
   if (id === "cohen") return { verdict: r.verdict, blind: (r.checks || []).filter((c) => c.grade === "blind").length, checks: (r.checks || []).length };

@@ -1,6 +1,6 @@
 // СГЕНЕРИРОВАНО tools/crystals.py из tools/crystals_data.py — правьте данные там.
 export const CRYSTAL_ZONES = ["stale_data", "one_model", "rumour_vs_fact", "measurement_error", "answer_cost", "side_effects", "look_alike", "own_limits"];
-export const CRYSTAL_BUILT_ZONE = {"simpson": "one_model", "searle": "rumour_vs_fact", "duckworth": "stale_data", "trevisan": "answer_cost", "bertsekas": "answer_cost", "rabin": "measurement_error", "frankfurt": "rumour_vs_fact", "hamilton": "answer_cost", "mikrin": "stale_data", "polyak": "measurement_error", "park": "rumour_vs_fact", "kahneman": "measurement_error", "ziv": "stale_data", "cox": "stale_data", "halpern": "one_model", "howard": "answer_cost", "leamer": "one_model", "baird": "measurement_error", "lyberg": "measurement_error", "hagenauer": "measurement_error", "kasperson": "side_effects", "schmidt": "rumour_vs_fact", "cohen_s": "side_effects", "newcomb": "measurement_error", "pareto": "measurement_error", "pearson": "measurement_error", "cohen": "measurement_error", "harman": "own_limits", "frege": "look_alike"};
+export const CRYSTAL_BUILT_ZONE = {"codd": "measurement_error", "simpson": "one_model", "searle": "rumour_vs_fact", "duckworth": "stale_data", "trevisan": "answer_cost", "bertsekas": "answer_cost", "rabin": "measurement_error", "frankfurt": "rumour_vs_fact", "hamilton": "answer_cost", "mikrin": "stale_data", "polyak": "measurement_error", "park": "rumour_vs_fact", "kahneman": "measurement_error", "ziv": "stale_data", "cox": "stale_data", "halpern": "one_model", "howard": "answer_cost", "leamer": "one_model", "baird": "measurement_error", "lyberg": "measurement_error", "hagenauer": "measurement_error", "kasperson": "side_effects", "schmidt": "rumour_vs_fact", "cohen_s": "side_effects", "newcomb": "measurement_error", "pareto": "measurement_error", "pearson": "measurement_error", "cohen": "measurement_error", "harman": "own_limits", "frege": "look_alike"};
 export const CRYSTALS = [
 {
 "id": "belnap",
@@ -11420,25 +11420,6 @@ export const CRYSTALS = [
 "needs": {
 "code": "covered",
 "note": "applied: level_vs_30d gives min and max of the 30-day range, so a reading outside it is visible"
-}
-},
-{
-"id": "codd",
-"name": "Edgar F. Codd",
-"name_ru": "Эдгар Кодд",
-"years": "1923–2003",
-"wiki": "https://en.wikipedia.org/wiki/Edgar_F._Codd",
-"zone": "measurement_error",
-"idea": {
-"en": "'A Relational Model of Data for Large Shared Data Banks' (1970) and his later rules: a missing value (NULL) is not zero and not an empty string — any comparison with it is 'unknown', a third truth value.",
-"ru": "«Реляционная модель данных для больших общих банков данных» (1970) и поздние правила Кодда: отсутствующее значение (NULL) — не ноль и не пустая строка; любое сравнение с ним даёт «неизвестно», третье значение истинности.",
-"de": "„A Relational Model of Data…“ (1970): ein fehlender Wert (NULL) ist weder Null noch leer — jeder Vergleich damit ergibt „unbekannt“."
-},
-"rule": "Never turn 'no data' into 0: say the value is unknown, and do not let it pull an average or trip a threshold.",
-"needs": {
-"code": "covered",
-"note": "applied 24.11.2026: consensus index returns null (no_signal), not 0, when there are no agree/conflict headlines; Leamer ignores empty specifications. Sensor 14.12.2026: the Codd sensor (/api/v1/codd) gives every data source a status ok / empty / error / timeout / stale, so an unanswered source is never read as 'nothing found', and watches the answer format for changes",
-"covered_by": "codd"
 }
 },
 {

@@ -2,6 +2,12 @@
 // 1) Статус ответа источника: ok / empty / error / timeout (+ stale из карты свежести). «Источник пуст» и «источник сломан» — разные вещи (Кодд: NULL — не ноль).
 // 2) Смена формата: отпечаток структуры ответа (имена полей и типы, без значений); смена засчитывается, только если новый отпечаток виден два раза подряд.
 // Чистые функции; данные собирает worker.js в том же обходе источников, что и карта свежести. Оценивает структуру и статус, не правильность значений.
+export const CODD = {
+  name: "Edgar F. Codd", years: "1923–2003",
+  idea: "Relational model of data (1970): a missing value (NULL) is not zero and not an empty string but 'unknown'; programs must not break when the structure of stored data changes.",
+  wiki: { en: "https://en.wikipedia.org/wiki/Edgar_F._Codd", ru: "https://en.wikipedia.org/wiki/Edgar_F._Codd" },
+  note: "Named in his honour. Orb Studio is not connected with Codd, his family or IBM.",
+};
 export const TIMEOUT = Symbol("timeout");
 const MAX_PATHS = 160, MAX_STORE = 3200, WIDE = 25, CHANGE_VISIBLE_MS = 7 * 864e5;
 
