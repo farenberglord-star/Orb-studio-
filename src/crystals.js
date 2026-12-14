@@ -11636,8 +11636,9 @@ export const CRYSTALS = [
 },
 "rule": "On a logarithmic scale a step is a multiplication: give the ratio, not the difference in points.",
 "needs": {
-"code": "ready",
-"note": "add the energy/amplitude ratio between magnitudes to the Stanley Cohen sensor output (10 times amplitude per step); cheap, data already there"
+"code": "covered",
+"note": "the Stanley Cohen sensor gives amplitude_vs_m5 and energy_vs_m5 for every matched USGS quake (10 times amplitude, about 32 times energy per magnitude step) and the log_step rule; bridge log_step",
+"covered_by": "cohen_s"
 }
 },
 {

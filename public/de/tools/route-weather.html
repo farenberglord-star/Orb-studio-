@@ -72,5 +72,6 @@ var a=c.air,at=el('span',a&&a.status==='ok'&&a.worst_index>=3?'bad':'ok',a&&a.st
 var wr=c.warnings,wt=wr&&wr.status!=='unavailable'?(wr.active_warnings>0?wr.active_warnings+' '+T.r_warn_n+' '+wr.max_level:T.r_warn_none):T.r_air_na;res.appendChild(row(T.r_warn,el('span',wr&&wr.active_warnings>0?'bad':'ok',wt)));
 res.appendChild(el('p','small',T.r_note));res.className='res on'}).catch(function(){busy=false;$('go').disabled=false;msg.textContent=T.err})});})();</script>
 <script src="/backnav.js" defer></script>
+<script type="module" src="/share-x.js"></script>
 </body>
 </html>

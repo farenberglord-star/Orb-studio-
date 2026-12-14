@@ -79,4 +79,5 @@ try { const first = !sessionStorage.getItem("orbCounted_apprenticeship"); if (fi
     .then((r) => r.json()).then((s) => { if (s && s.page_total != null) document.getElementById("vc").textContent = s.page_total; }).catch(() => {}); } catch (e) {}
 </script>
 <script src="/backnav.js" defer></script>
+<script type="module" src="/share-x.js"></script>
 </body></html>
