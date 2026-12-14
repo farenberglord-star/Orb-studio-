@@ -5,22 +5,19 @@
   var POOL = {
     klb: {
       ru: [
-        'Покупай сейчас — плати позже, с <b>Klarna</b>',
-        'Оплата через 30 дней — с <b>Klarna</b>',
-        'Все покупки и сроки оплаты в одном приложении — <b>Klarna</b>',
-        'Купил сейчас, заплатил потом — главное вовремя. <b>Klarna</b>'
+        'Купи сейчас — плати позже. <b>Klarna</b>',
+        'Оплата через 30 дней. <b>Klarna</b>',
+        'Частями — и вовремя. <b>Klarna</b>'
       ],
       de: [
-        'Jetzt kaufen, später bezahlen – mit <b>Klarna</b>',
-        'In 30 Tagen bezahlen – mit <b>Klarna</b>',
-        'Alle Käufe und Fristen in einer App – <b>Klarna</b>',
-        'Heute kaufen, später zahlen – pünktlich. <b>Klarna</b>'
+        'Jetzt kaufen, später zahlen. <b>Klarna</b>',
+        'In 30 Tagen bezahlen. <b>Klarna</b>',
+        'In Raten — und pünktlich. <b>Klarna</b>'
       ],
       en: [
-        'Buy now, pay later — with <b>Klarna</b>',
-        'Pay in 30 days — with <b>Klarna</b>',
-        'All purchases and due dates in one app — <b>Klarna</b>',
-        'Buy today, pay later — on time. <b>Klarna</b>'
+        'Buy now, pay later. <b>Klarna</b>',
+        'Pay in 30 days. <b>Klarna</b>',
+        'In parts — and on time. <b>Klarna</b>'
       ]
     },
     krb: {
@@ -108,4 +105,5 @@
 
 // Фон с графиком для баннеров Kraken (13.12.2026)
 (function () { if (document.querySelector('script[src="/krb-chart.js"]')) return; var s = document.createElement('script'); s.src = '/krb-chart.js'; s.defer = true; document.head.appendChild(s); })();
+(function () { if (document.querySelector('script[src="/kl-holo.js"]')) return; var s = document.createElement('script'); s.src = '/kl-holo.js'; s.defer = true; document.head.appendChild(s); })();
 (function () { if (document.querySelector('script[src="/sl-globe.js"]')) return; var s = document.createElement('script'); s.src = '/sl-globe.js'; s.defer = true; document.head.appendChild(s); })();
