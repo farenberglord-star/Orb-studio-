@@ -130,21 +130,37 @@
     }
   }
 
-  // бегущая строка курсов: берёт числа из плашек BTC/ETH/XRP баннера
+  // бегущая строка (14.12.2026, просьба владельца): другие инструменты Kraken — фьючерсы, акции xStocks, золото, EUR/USD,
+  // другие криптовалюты; BTC/ETH/XRP остаются только в плашках наверху. Нет данных — строки нет (плашки не повторяем).
+  var tapeData = null, tapeWaiters = [];
+  function loadTape() {
+    fetch('/api/v1/krb-tape').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      tapeData = d && d.status === 'ok' && d.items && d.items.length ? d.items : null;
+      tapeWaiters.forEach(function (f) { f(); });
+    }).catch(function () {});
+  }
+  function fmt(x) {
+    var a = Math.abs(x), dg = a >= 1000 ? 0 : a >= 10 ? 2 : 4;
+    return x.toLocaleString(document.documentElement.lang || 'ru', { minimumFractionDigits: dg, maximumFractionDigits: dg });
+  }
   function tape(b) {
-    var src = b.box.querySelector('.krb-px'); if (!src) return;
-    var wrap = document.createElement('div'); wrap.className = 'kc-tape'; wrap.setAttribute('aria-hidden', 'true');
+    var wrap = document.createElement('div'); wrap.className = 'kc-tape'; wrap.setAttribute('aria-hidden', 'true'); wrap.style.display = 'none';
     var line = document.createElement('div'); wrap.appendChild(line);
     var fx = b.box.querySelector('.krb-facts'); b.box.insertBefore(wrap, fx || null);
     function fill() {
-      var parts = [];
-      src.querySelectorAll('span').forEach(function (s) { parts.push(s.innerHTML.replace(/^([A-Z]+\/[A-Z]+)/, '<b>$1</b>')); });
-      var h = parts.join(' &nbsp;◆&nbsp; ');
-      line.innerHTML = h + ' &nbsp;◆&nbsp; ' + h;
+      if (!tapeData) { wrap.style.display = 'none'; return; }
+      var parts = tapeData.map(function (it) {
+        var cur = it.cur === 'EUR' ? ' €' : it.cur === 'USD' ? ' $' : '';
+        var ch = it.change_pct == null ? '' : ' <span class="' + (it.change_pct >= 0 ? 'up' : 'dn') + '">' + (it.change_pct >= 0 ? '▲' : '▼') + ' ' + Math.abs(it.change_pct).toFixed(2) + '%</span>';
+        return '<span><b>' + String(it.label).replace(/[<>&]/g, '') + '</b> ' + fmt(+it.last) + cur + ch + '</span>';
+      });
+      var h = parts.join('<span>◆</span>');
+      line.innerHTML = h + '<span>◆</span>' + h;
+      wrap.style.display = '';
     }
-    fill();
-    if (window.MutationObserver) new MutationObserver(fill).observe(src, { childList: true, subtree: true, characterData: true });
+    tapeWaiters.push(fill); fill();
   }
+  loadTape(); setInterval(function () { if (!document.hidden) loadTape(); }, 60000);
 
   var ro = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { boxes.forEach(function (b) { if (b.svg === e.target) draw(b); }); }); }) : null;
   function attach(box) {
