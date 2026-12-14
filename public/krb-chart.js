@@ -163,6 +163,8 @@
       var h = parts.join('<span>◆</span>');
       line.innerHTML = h + '<span>◆</span>' + h;
       wrap.style.display = '';
+      // скорость постоянная (~30 пикселей в секунду), сколько бы инструментов ни было — плавно и медленно (просьба владельца 14.12.2026)
+      var w = line.scrollWidth || 0; if (w > 0) line.style.animationDuration = Math.max(38, Math.round(w / 30)) + 's';
     }
     tapeWaiters.push(fill); fill();
   }
