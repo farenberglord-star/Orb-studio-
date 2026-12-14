@@ -21,13 +21,10 @@
   if (!document.getElementById('kl-holo-css')) {
     var st = document.createElement('style'); st.id = 'kl-holo-css';
     st.textContent = '.klb>*:not(canvas){z-index:2}' +
-      '.klb h3{color:transparent!important;-webkit-text-stroke:1px rgba(255,220,230,.95);text-shadow:0 0 6px rgba(255,179,199,.75),0 0 18px rgba(255,120,160,.45)!important;letter-spacing:.02em;animation:klLaser 3.2s ease-in-out infinite}' +
-      '.klb h3 b{color:rgba(255,190,210,.35)!important;-webkit-text-stroke:1px #ffd6e2;text-shadow:0 0 8px #ffb3c7,0 0 22px rgba(255,120,160,.8)!important}' +
-      '.klb-eye{text-shadow:0 0 6px rgba(255,179,199,.8)}' +
-      '.klb-note{color:rgba(255,214,226,.55)!important;text-shadow:0 0 6px rgba(255,140,175,.35)}' +
-      '.klb-go{background:rgba(255,179,199,.12)!important;color:#ffe3eb!important;border:1px solid rgba(255,190,210,.8);box-shadow:0 0 12px rgba(255,140,175,.45),inset 0 0 10px rgba(255,140,175,.25);text-shadow:0 0 6px rgba(255,179,199,.9)}' +
-      '@keyframes klLaser{0%,46%,54%,100%{filter:none}50%{filter:brightness(.75)}}' +
-      '@media (prefers-reduced-motion:reduce){.klb h3{animation:none}}' +
+      '.klb{background:radial-gradient(110% 90% at 100% 0%,rgba(255,150,190,.26) 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(150,110,255,.14) 0%,transparent 60%),linear-gradient(160deg,#1c0c22 0%,#120b24 60%,#08060f 100%)!important;border-color:rgba(255,179,199,.45)!important;color:#f6eef8}' +
+      '.klb h3{color:#fff4f7;text-shadow:0 1px 10px rgba(10,4,10,.9)}' +
+      '.klb h3 b{color:#ffb3c7;font-weight:700;text-shadow:0 0 14px rgba(255,140,175,.55),0 1px 10px rgba(10,4,10,.9)}' +
+      '.klb-go{border-radius:10px!important;padding:11px 16px!important;background:linear-gradient(90deg,#ffd6e2,#ff9fbd)!important;color:#1a0710!important;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 8px 24px -10px rgba(255,140,175,.8)}' +
       '.klb h3,.klb-sub{text-shadow:0 1px 10px rgba(10,4,10,.95)}' +
       '.klb-facts.kl-bottom{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:12px 0 0!important}' +
       '.klb-facts.kl-bottom li{padding:5px 7px!important;border-radius:8px!important;background:rgba(10,6,12,.72)!important;font-size:9.5px;line-height:1.25;color:#c4aeb8}' +
