@@ -30,7 +30,7 @@
       '@keyframes kcPulse{0%,100%{opacity:.55}50%{opacity:1}}' +
       '.krb .kc-tape{position:relative;margin:12px -18px 0;height:22px;overflow:hidden;pointer-events:none;' +
         '-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);z-index:1}' +
-      '.krb .kc-tape div{display:inline-flex;gap:28px;white-space:nowrap;padding-left:100%;font:11px/22px "JetBrains Mono",ui-monospace,monospace;color:#cfc8ff;opacity:.55;animation:kcTape 38s linear infinite reverse}' +
+      '.krb .kc-tape div{display:inline-flex;gap:28px;white-space:nowrap;padding-left:100%;font:11px/22px "JetBrains Mono",ui-monospace,monospace;color:#e2ddff;opacity:.85;animation:kcTape 38s linear infinite reverse}' +
       '.krb .kc-tape b{font-weight:600;color:#e6e1ff}.krb .kc-tape .up{color:#4fd8a4}.krb .kc-tape .dn{color:#ff5d7a}' +
       '@keyframes kcTape{to{transform:translateX(-100%)}}' +
       '.krb>*:not(svg){z-index:2}' +
