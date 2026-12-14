@@ -299,6 +299,8 @@ PORTAL_RENDER = """if(!d||!Array.isArray(d.sensors))return;for(const s of d.sens
   el.textContent=P.now+": "+t;}"""
 # Датчики в честь учёных без собственной страницы (работают для агентов через API и MCP) — строки на портале, чтобы ни один не потерялся.
 AGENT_ONLY = [
+  ("codd", "/api/v1/codd", "Edgar F. Codd (1923–2003)", "https://en.wikipedia.org/wiki/Edgar_F._Codd",
+   {"ru": "Источник молчит, пуст или сменил формат? Можно ли говорить «ничего не найдено» и стоит ли верить числам после смены формата?", "de": "Schweigt die Quelle, ist sie leer oder hat sie ihr Format geändert? Darf man „nichts gefunden“ sagen?", "en": "Is the source silent, empty or did it change its format? May you say 'nothing found'?"}),
   ("bartlett", "/api/v1/reading-lifetime", "Maurice S. Bartlett (1910–2002)", "https://en.wikipedia.org/wiki/M._S._Bartlett",
    {"ru": "Через сколько часов почасовой ряд воздуха теряет память: насколько старое показание ещё говорит о том, что сейчас?", "de": "Nach wie vielen Stunden hat eine stündliche Luftreihe ihr Gedächtnis verloren: wie alt darf ein Messwert sein, damit er noch etwas über jetzt sagt?", "en": "After how many hours has an hourly air series lost its memory: how old may a reading be and still say something about now?"}),
   ("craik", "/api/v1/craik", "Kenneth Craik (1914–1945)", "https://en.wikipedia.org/wiki/Kenneth_Craik",

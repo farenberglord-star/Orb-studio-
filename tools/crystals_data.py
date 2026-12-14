@@ -3020,7 +3020,7 @@ NEEDS["gumbel"] = ('covered', 'the Pareto sensor reports the largest jump agains
 NEEDS["borch"] = ('needs_idea', 'concentration of exposure across coins in the crypto passport')
 NEEDS["steffensen"] = ('covered', 'applied: level_vs_30d gives min and max of the 30-day range, so a reading outside it is visible')
 
-NEEDS["codd"] = ('covered', "applied 24.11.2026: consensus index returns null (no_signal), not 0, when there are no agree/conflict headlines; Leamer ignores empty specifications")
+NEEDS["codd"] = ('covered', "applied 24.11.2026: consensus index returns null (no_signal), not 0, when there are no agree/conflict headlines; Leamer ignores empty specifications. Sensor 14.12.2026: the Codd sensor (/api/v1/codd) gives every data source a status ok / empty / error / timeout / stale, so an unanswered source is never read as 'nothing found', and watches the answer format for changes", None, 'codd')
 NEEDS["gray_j"] = ('covered', "radar_life writes each story in one INSERT … ON CONFLICT statement; passport needs source and time")
 NEEDS["newcombe_h"] = ('covered', "Frege (namesakes) and Reiss/duo sameStory weigh several attributes, not a name alone")
 NEEDS["mendelzon"] = ('covered', "say-what-is-missing rule; Lyberg nonresponse")

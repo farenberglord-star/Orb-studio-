@@ -11437,7 +11437,8 @@ export const CRYSTALS = [
 "rule": "Never turn 'no data' into 0: say the value is unknown, and do not let it pull an average or trip a threshold.",
 "needs": {
 "code": "covered",
-"note": "applied 24.11.2026: consensus index returns null (no_signal), not 0, when there are no agree/conflict headlines; Leamer ignores empty specifications"
+"note": "applied 24.11.2026: consensus index returns null (no_signal), not 0, when there are no agree/conflict headlines; Leamer ignores empty specifications. Sensor 14.12.2026: the Codd sensor (/api/v1/codd) gives every data source a status ok / empty / error / timeout / stale, so an unanswered source is never read as 'nothing found', and watches the answer format for changes",
+"covered_by": "codd"
 }
 },
 {
