@@ -52,7 +52,11 @@
     }).catch(function () {});
   } catch (e) {}
 
-  function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+function tapeSync(el, frac) { // все бегущие строки баннеров идут с одной скоростью, 30 пикселей в секунду (просьба владельца 14.12.2026)
+    if (!el) return; var go = function () { var d = el.offsetWidth * frac; if (d > 0) el.style.animationDuration = (d / 30).toFixed(1) + 's'; };
+    go(); if (window.ResizeObserver && !el.__ts) { el.__ts = 1; new ResizeObserver(go).observe(el); }
+  }
+    function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
   function fmt(v) { var d = v >= 100 ? 0 : v >= 10 ? 1 : v >= 1 ? 2 : 3; return v.toLocaleString(lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
   function candles(g, x0, step, bw, y, n, cls) {
@@ -162,6 +166,7 @@
       });
       var h = parts.join('<span>◆</span>');
       line.innerHTML = h + '<span>◆</span>' + h;
+      tapeSync(line, 1);
       wrap.style.display = '';
       // скорость постоянная (~30 пикселей в секунду), сколько бы инструментов ни было — плавно и медленно (просьба владельца 14.12.2026)
       var w = line.scrollWidth || 0; if (w > 0) line.style.animationDuration = Math.max(38, Math.round(w / 30)) + 's';

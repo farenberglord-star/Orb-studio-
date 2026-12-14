@@ -31,7 +31,11 @@
       }).catch(function () {});
     } catch (e) {}
   }
-  var boxes = [];
+  function tapeSync(el, frac) { // все бегущие строки баннеров идут с одной скоростью, 30 пикселей в секунду (просьба владельца 14.12.2026)
+    if (!el) return; var go = function () { var d = el.offsetWidth * frac; if (d > 0) el.style.animationDuration = (d / 30).toFixed(1) + 's'; };
+    go(); if (window.ResizeObserver && !el.__ts) { el.__ts = 1; new ResizeObserver(go).observe(el); }
+  }
+    var boxes = [];
 
   // Бегущая строка космоса (14.12.2026): /api/v1/space-ticker — космическая погода NOAA, Starlink на орбите (CelesTrak),
   // люди в космосе и старты ракет всех стран (Launch Library 2). Идёт слева направо, как у Kraken. Нет данных — строки нет.
@@ -64,7 +68,7 @@
   function fillTapes() {
     if (!TICK || !TICK.items || !TICK.items.length) return;
     var h = TICK.items.map(fmt).filter(Boolean).join(' &nbsp;◆&nbsp; ');
-    boxes.forEach(function (b) { if (b.tape) { b.tape.style.display = 'block'; b.tape.firstChild.innerHTML = h + ' &nbsp;◆&nbsp; ' + h; } });
+    boxes.forEach(function (b) { if (b.tape) { b.tape.style.display = 'block'; b.tape.firstChild.innerHTML = h + ' &nbsp;◆&nbsp; ' + h; tapeSync(b.tape.firstChild, 1); } });
   }
   function pollTicker() {
     try { fetch('/api/v1/space-ticker').then(function (r) { return r.json(); }).then(function (j) { if (j && j.items) { TICK = j; fillTapes(); } }).catch(function () {}); } catch (e) {}

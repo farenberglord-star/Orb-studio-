@@ -115,7 +115,11 @@
     }
   ];
 
-  var boxes = [];
+  function tapeSync(el, frac) { // все бегущие строки баннеров идут с одной скоростью, 30 пикселей в секунду (просьба владельца 14.12.2026)
+    if (!el) return; var go = function () { var d = el.offsetWidth * frac; if (d > 0) el.style.animationDuration = (d / 30).toFixed(1) + 's'; };
+    go(); if (window.ResizeObserver && !el.__ts) { el.__ts = 1; new ResizeObserver(go).observe(el); }
+  }
+    var boxes = [];
   function frame(b, now) {
     var cv = b.cv, W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
     if (!W || !H) return;
@@ -180,6 +184,7 @@
     strip.innerHTML = '<div>' + one + one + '</div>';
     var ex = document.createElement('div'); ex.className = 'kl-ex'; ex.textContent = CHIPS[2];
     box.insertBefore(strip, facts || null); box.insertBefore(ex, facts || null);
+    tapeSync(strip.firstChild, .5);
     var cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
     var mask = 'linear-gradient(90deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.8) 45%,#000 65%)';
     cv.style.cssText = 'position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:' + mask + ';mask-image:' + mask;
