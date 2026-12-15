@@ -24,9 +24,4 @@
     if (de || eu) out[2] = chip("/tools/rulings" + q, `${T.ru} · <b>${(de ? de.published_14d : 0) + (eu ? eu.press_releases_14d : 0)}</b> ${T.d14}`);
     paint();
   }).catch(paint);
-  fetch("/api/v1/power-radar").then((r) => r.json()).then((d) => {   // энергетический радар ENTSO-E (15.12.2026)
-    const p = d && d.ok !== false && d.price, g = d && d.generation;
-    if (p && p.now_eur_mwh != null) out[3] = chip("/tools/power-radar", `${T.pw} · <b>${(p.now_eur_mwh / 10).toFixed(1).replace(".", L === "en" ? "." : ",")}</b> ct/kWh${g && g.renewable_share_pct_24h != null ? ` · ${T.ren} <b>${g.renewable_share_pct_24h}%</b>` : ""}`);
-    paint();
-  }).catch(paint);
 })();
