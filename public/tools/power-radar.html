@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сколько стоит электричество в Германии и откуда оно сегодня · Энергетический радар ENTSO-E · Orb Studio</title>
+<meta name="description" content="Энергетический радар Orb Studio по данным ENTSO-E: биржевая цена электричества в Германии на сегодня и завтра, нагрузка сети, из чего сделано электричество за сутки и доля ВИЭ. Плюс сверка цены у двух независимых источников — ENTSO-E и Energy-Charts.">
+<link rel="canonical" href="https://orbstudio.org/tools/power-radar">
+<link rel="alternate" type="application/json" href="/api/v1/power-radar">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--up:#4fd8a4;--hot:#ff5d7a;--warn:#ffc857;--mag:#c78bff;color-scheme:dark}
+*{box-sizing:border-box}body{background:radial-gradient(1200px 500px at 50% -200px,#0d2140 0,transparent 70%),var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:900px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:26px;margin:4px 0 0;text-shadow:0 0 18px rgba(111,230,255,.35)}h2{font-size:15px;letter-spacing:.06em;margin:0 0 10px;color:var(--holo);text-transform:uppercase}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}.lead{color:var(--dim);margin:2px 0 0}
+.card{background:linear-gradient(180deg,rgba(111,230,255,.04),transparent 40%),var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.card p{margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.01em}.u{font-size:14px;color:var(--dim);font-weight:400}
+.row{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0;font-size:14px}.row:first-of-type{border-top:0}
+.dim{color:var(--dim)}.small{font-size:12px}code{font-family:ui-monospace,monospace;color:var(--holo)}
+.verdict{font-size:18px;font-weight:600}.agree{color:var(--up)}.differ{color:var(--warn)}.nosig{color:var(--dim)}
+.mix{display:flex;height:22px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin:8px 0}
+.mix i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:8px}.bars b{flex:1;background:var(--holo);opacity:.8;border-radius:2px 2px 0 0;min-height:2px}.bars b.neg{background:var(--up)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
+</head>
+<body><main class="wrap">
+<header><div class="eyebrow" data-i="eyebrow"></div><h1 data-i="h1">Энергетический радар</h1><p class="lead" data-i="lead"></p></header>
+<section class="card" id="check"><p class="dim" data-i="loading"></p></section>
+<div class="grid">
+<section class="card" id="price"></section>
+<section class="card" id="load"></section>
+</div>
+<section class="card" id="gen"></section>
+<section class="card"><h2 data-i="howH"></h2><p data-i="how1"></p><p data-i="how2"></p><p class="dim small" data-i="how3"></p></section>
+<section class="card"><h2 data-i="agentsH"></h2><p>MCP: <code>get_power_radar</code> · JSON: <a href="/api/v1/power-radar">/api/v1/power-radar</a> · <span data-i="flows"></span> <a href="/api/v1/grid-flows">/api/v1/grid-flows</a></p></section>
+<div class="foot"><span class="dim small"><span data-i="visits"></span> <b id="visits">…</b></span></div>
+<footer class="dim small" data-i="src"></footer>
+</main>
+<script>
+const T = {
+  ru: { eyebrow: "Датчик · энергетический радар · ENTSO-E · обновляется раз в час", h1: "Энергетический радар", lead: "Сколько стоит электричество на бирже в Германии, сколько его сейчас потребляют и из чего его сделали за сутки. И главное: совпадает ли цена у двух независимых источников.",
+    loading: "Загружаю данные ENTSO-E…", checkH: "Сверка цены у двух источников", agree: "Совпадает", differ: "Расходится", nosig: "Сравнить пока не с чем", agreeTxt: (n, d) => `ENTSO-E и Energy-Charts (Fraunhofer) показывают одну и ту же цену: сравнили ${n} ч, разница не больше ${d} €/МВт·ч. Этой цифре можно доверять.`,
+    differTxt: (n, d, h) => `За ${n} ч сравнения цены разошлись до ${d} €/МВт·ч (час ${h}). Называйте оба источника и не стройте вывод на одной цифре.`, nosigTxt: "Один из источников ещё не опубликовал цены на эти часы — ничего не придумываем.",
+    priceH: "Цена на бирже", now: "сейчас", today: "Сегодня", tomorrow: "Завтра", avg: "средняя", min: "мин", max: "макс", notYet: "ещё не опубликована (обычно после 13:00)", ct: "ct/кВт·ч", priceNote: "Оптовая цена без сетевых сборов и налогов — не тариф для дома.",
+    loadH: "Нагрузка сети", loadNow: "потребляют сейчас", loadAvg: "в среднем за сутки", vs: (p) => p > 0 ? `на ${p} % выше среднего за сутки` : p < 0 ? `на ${-p} % ниже среднего за сутки` : "как в среднем за сутки",
+    genH: "Из чего электричество за 24 часа", ren: "ВИЭ", fos: "ископаемое", total: "всего", noData: "нет данных",
+    types: { wind_onshore: "ветер на суше", wind_offshore: "ветер в море", solar: "солнце", biomass: "биомасса", hydro_run_of_river: "реки", hydro_reservoir: "водохранилища", hydro_pumped: "гидроаккумуляция", lignite: "бурый уголь", hard_coal: "каменный уголь", gas: "газ", oil: "нефть", nuclear: "атом", waste: "отходы", other: "другое", other_renewable: "другие ВИЭ", geothermal: "геотермия", storage: "накопители", coal_gas: "угольный газ" },
+    howH: "Как это работает", how1: "Раз в час сайт берёт у ENTSO-E (объединение операторов сетей Европы) три публикации по Германии и Люксембургу: цену на сутки вперёд, фактическую нагрузку и фактическую выработку по видам.",
+    how2: "Цену той же аукционной сессии отдельно публикует Energy-Charts (Fraunhofer ISE). Мы сравниваем их час за часом: если совпадают — цифра надёжна, если расходятся — честно говорим об этом.", how3: "Только арифметика по опубликованным данным, не прогноз и не совет. Нагрузка и выработка приходят с задержкой около часа.",
+    agentsH: "Для ИИ-агентов", flows: "Перетоки через границы:", visits: "Просмотров:", src: "Источники: ENTSO-E Transparency Platform (Регламент ЕС 543/2013); для сверки цены — Energy-Charts (Fraunhofer ISE), данные Bundesnetzagentur | SMARD.de, CC BY 4.0.", upd: "данные на", err: "Данные ENTSO-E сейчас не загрузились. Попробуйте обновить страницу.", hours: "по часам сегодня и завтра" },
+  de: { eyebrow: "Sensor · Energie-Radar · ENTSO-E · stündlich aktualisiert", h1: "Energie-Radar", lead: "Was Strom an der Börse in Deutschland kostet, wie viel gerade verbraucht wird und woraus er in den letzten 24 Stunden kam. Und vor allem: ob zwei unabhängige Quellen denselben Preis melden.",
+    loading: "Lade ENTSO-E-Daten …", checkH: "Preisabgleich zweier Quellen", agree: "Stimmt überein", differ: "Weicht ab", nosig: "Noch nichts zu vergleichen", agreeTxt: (n, d) => `ENTSO-E und Energy-Charts (Fraunhofer) melden denselben Preis: ${n} Stunden verglichen, Abweichung höchstens ${d} €/MWh. Dieser Zahl kann man trauen.`,
+    differTxt: (n, d, h) => `In ${n} verglichenen Stunden weichen die Preise um bis zu ${d} €/MWh ab (Stunde ${h}). Beide Quellen nennen, keinen Schluss auf eine Zahl bauen.`, nosigTxt: "Eine Quelle hat die Preise für diese Stunden noch nicht veröffentlicht — nichts wird geschätzt.",
+    priceH: "Börsenpreis", now: "jetzt", today: "Heute", tomorrow: "Morgen", avg: "Mittel", min: "Min", max: "Max", notYet: "noch nicht veröffentlicht (meist nach 13 Uhr)", ct: "ct/kWh", priceNote: "Großhandelspreis ohne Netzentgelte und Steuern — nicht der Haushaltstarif.",
+    loadH: "Netzlast", loadNow: "Verbrauch jetzt", loadAvg: "Mittel der letzten 24 h", vs: (p) => p > 0 ? `${p} % über dem Tagesmittel` : p < 0 ? `${-p} % unter dem Tagesmittel` : "wie im Tagesmittel",
+    genH: "Woraus der Strom der letzten 24 Stunden kam", ren: "Erneuerbare", fos: "fossil", total: "gesamt", noData: "keine Daten",
+    types: { wind_onshore: "Wind an Land", wind_offshore: "Wind auf See", solar: "Solar", biomass: "Biomasse", hydro_run_of_river: "Laufwasser", hydro_reservoir: "Speicherwasser", hydro_pumped: "Pumpspeicher", lignite: "Braunkohle", hard_coal: "Steinkohle", gas: "Erdgas", oil: "Öl", nuclear: "Kernkraft", waste: "Abfall", other: "Sonstige", other_renewable: "sonstige Erneuerbare", geothermal: "Geothermie", storage: "Speicher", coal_gas: "Kohlegas" },
+    howH: "So funktioniert es", how1: "Einmal pro Stunde holt die Seite von ENTSO-E (Verband der europäischen Übertragungsnetzbetreiber) drei Veröffentlichungen für Deutschland-Luxemburg: Day-Ahead-Preis, tatsächliche Last und tatsächliche Erzeugung nach Art.",
+    how2: "Den Preis derselben Auktion veröffentlicht unabhängig davon Energy-Charts (Fraunhofer ISE). Wir vergleichen Stunde für Stunde: Stimmen sie, ist die Zahl belastbar; weichen sie ab, sagen wir es offen.", how3: "Nur Rechnen mit veröffentlichten Daten, keine Prognose und keine Beratung. Last und Erzeugung kommen mit etwa einer Stunde Verzögerung.",
+    agentsH: "Für KI-Agenten", flows: "Grenzflüsse:", visits: "Aufrufe:", src: "Quellen: ENTSO-E Transparency Platform (Verordnung (EU) 543/2013); für den Preisabgleich Energy-Charts (Fraunhofer ISE), Daten Bundesnetzagentur | SMARD.de, CC BY 4.0.", upd: "Stand", err: "Die ENTSO-E-Daten konnten gerade nicht geladen werden. Bitte Seite neu laden.", hours: "stündlich heute und morgen" },
+  en: { eyebrow: "Sensor · power radar · ENTSO-E · updated hourly", h1: "Power radar", lead: "What electricity costs on the exchange in Germany, how much is being used right now and what it was made from over the last 24 hours. And above all: whether two independent sources publish the same price.",
+    loading: "Loading ENTSO-E data…", checkH: "Two-source price check", agree: "Agree", differ: "Differ", nosig: "Nothing to compare yet", agreeTxt: (n, d) => `ENTSO-E and Energy-Charts (Fraunhofer) publish the same price: ${n} hours compared, difference at most ${d} €/MWh. This number can be trusted.`,
+    differTxt: (n, d, h) => `Over ${n} compared hours the prices differ by up to ${d} €/MWh (hour ${h}). Quote both sources and do not build a conclusion on one number.`, nosigTxt: "One source has not published prices for these hours yet — nothing is estimated.",
+    priceH: "Exchange price", now: "now", today: "Today", tomorrow: "Tomorrow", avg: "avg", min: "min", max: "max", notYet: "not published yet (usually after 13:00)", ct: "ct/kWh", priceNote: "Wholesale price without grid fees and taxes — not the household tariff.",
+    loadH: "Grid load", loadNow: "used right now", loadAvg: "24-hour mean", vs: (p) => p > 0 ? `${p} % above the 24-hour mean` : p < 0 ? `${-p} % below the 24-hour mean` : "at the 24-hour mean",
+    genH: "What the last 24 hours of electricity were made from", ren: "renewables", fos: "fossil", total: "total", noData: "no data",
+    types: { wind_onshore: "onshore wind", wind_offshore: "offshore wind", solar: "solar", biomass: "biomass", hydro_run_of_river: "run-of-river", hydro_reservoir: "reservoir hydro", hydro_pumped: "pumped storage", lignite: "lignite", hard_coal: "hard coal", gas: "gas", oil: "oil", nuclear: "nuclear", waste: "waste", other: "other", other_renewable: "other renewables", geothermal: "geothermal", storage: "storage", coal_gas: "coal gas" },
+    howH: "How it works", how1: "Once an hour the site takes three publications for Germany-Luxembourg from ENTSO-E (the European grid operators' association): the day-ahead price, actual load and actual generation per type.",
+    how2: "The price of the same auction is published separately by Energy-Charts (Fraunhofer ISE). We compare them hour by hour: if they agree, the number is solid; if they differ, we say so.", how3: "Only arithmetic on published data — not a forecast and not advice. Load and generation arrive with a delay of about an hour.",
+    agentsH: "For AI agents", flows: "Cross-border flows:", visits: "Views:", src: "Sources: ENTSO-E Transparency Platform (Regulation (EU) 543/2013); for the price check Energy-Charts (Fraunhofer ISE), data Bundesnetzagentur | SMARD.de, CC BY 4.0.", upd: "data as of", err: "ENTSO-E data could not be loaded right now. Please reload the page.", hours: "hourly today and tomorrow" },
+};
+const L = (() => { const p = new URLSearchParams(location.search).get("lang"); if (T[p]) return p; const n = (navigator.languages || [navigator.language || "en"]).map((x) => String(x).slice(0, 2).toLowerCase()); return n.find((x) => T[x]) || "en"; })(), t = T[L];
+document.documentElement.lang = L;
+document.querySelectorAll("[data-i]").forEach((el) => { const v = t[el.dataset.i]; if (typeof v === "string") el.textContent = v; });
+document.title = { ru: "Сколько стоит электричество в Германии и откуда оно сегодня", de: "Was kostet Strom in Deutschland und woher kommt er heute", en: "What does electricity cost in Germany and where does it come from today" }[L] + " · " + t.h1 + " ENTSO-E · Orb Studio";
+const loc = { ru: "ru-RU", de: "de-DE", en: "en-GB" }[L], $ = (id) => document.getElementById(id);
+const fmtT = (s) => s ? new Date(s).toLocaleString(loc, { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–";
+const hh = (s) => s ? new Date(s).toLocaleTimeString(loc, { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }) : "–";
+const num = (x, d = 0) => x == null ? "–" : Number(x).toLocaleString(loc, { maximumFractionDigits: d, minimumFractionDigits: d });
+const COLORS = { wind_onshore: "#6fe6ff", wind_offshore: "#3aa6ff", solar: "#ffc857", biomass: "#7ccf6a", hydro_run_of_river: "#4fd8a4", hydro_reservoir: "#2fb39a", hydro_pumped: "#5b7fa8", other_renewable: "#a8e07a", geothermal: "#d9a66b", lignite: "#8a6a4f", hard_coal: "#5d5d6e", gas: "#ff8c5a", oil: "#b04a4a", nuclear: "#c78bff", waste: "#9a8f7a", other: "#7b869c", storage: "#8fa3c8", coal_gas: "#6e5a48" };
+function day(name, d) { return d ? `<div class="row"><span>${name}</span><span>${t.avg} <b>${num(d.avg_eur_mwh, 1)}</b> · ${t.min} ${num(d.min_eur_mwh, 0)} · ${t.max} ${num(d.max_eur_mwh, 0)} <span class="dim">€/MWh</span></span></div>` : `<div class="row"><span>${name}</span><span class="dim">${t.notYet}</span></div>`; }
+fetch("/api/v1/power-radar").then((r) => r.json()).then((d) => {
+  if (!d || d.ok === false) throw new Error("no data");
+  const c = d.price_crosscheck || {}, cls = c.status === "agree" ? "agree" : c.status === "differ" ? "differ" : "nosig";
+  $("check").innerHTML = `<h2>${t.checkH}</h2><p class="verdict ${cls}">● ${t[cls]}</p><p>${c.status === "agree" ? t.agreeTxt(c.hours_compared, num(c.max_abs_diff_eur_mwh, 1)) : c.status === "differ" ? t.differTxt(c.hours_compared, num(c.max_abs_diff_eur_mwh, 1), fmtT(c.worst_hour)) : t.nosigTxt}</p>`;
+  const p = d.price || {};
+  $("price").innerHTML = `<h2>${t.priceH}</h2>${p.no_signal ? `<p class="dim">${t.noData}</p>` : `<div class="big">${num(p.now_eur_mwh, 1)} <span class="u">€/MWh ${t.now} · ${num(p.now_eur_mwh / 10, 1)} ${t.ct}</span></div>${day(t.today, p.today)}${day(t.tomorrow, p.tomorrow)}<p class="dim small">${t.priceNote}</p>`}`;
+  const l = d.load || {};
+  $("load").innerHTML = `<h2>${t.loadH}</h2>${l.no_signal ? `<p class="dim">${t.noData}</p>` : `<div class="big">${num(l.now_mw / 1000, 1)} <span class="u">GW · ${t.loadNow}</span></div><div class="row"><span>${t.loadAvg}</span><span>${num(l.avg_24h_mw / 1000, 1)} GW</span></div><p>${t.vs(l.now_vs_avg_pct)}</p><p class="dim small">${t.upd} ${fmtT(l.now_at)}</p>`}`;
+  const g = d.generation || {};
+  if (g.no_signal || !g.mix) $("gen").innerHTML = `<h2>${t.genH}</h2><p class="dim">${t.noData}</p>`;
+  else { const mix = g.mix.filter((m) => m.share_pct >= 0.5);
+    $("gen").innerHTML = `<h2>${t.genH}</h2><p style="font-size:18px"><b style="color:var(--up)">${g.renewable_share_pct_24h} % ${t.ren}</b> · ${g.fossil_share_pct_24h} % ${t.fos} · <span class="dim">${t.total} ${num(g.total_gwh_24h, 0)} GWh</span></p>
+    <div class="mix">${mix.map((m) => `<i style="width:${m.share_pct}%;background:${COLORS[m.type] || "#7b869c"}" title="${t.types[m.type] || m.type} ${m.share_pct} %"></i>`).join("")}</div>
+    <div class="legend">${mix.map((m) => `<span style="--c:${COLORS[m.type] || "#7b869c"}">${t.types[m.type] || m.type} ${num(m.share_pct, 1)} %</span>`).join("")}</div><p class="dim small">${t.upd} ${fmtT(g.latest_at)}</p>`; }
+}).catch(() => { $("check").innerHTML = `<p class="dim">${t.err}</p>`; });
+try { var first = !sessionStorage.getItem("orb_power_hit"); if (first) sessionStorage.setItem("orb_power_hit", "1"); } catch (e) { var first = true; }
+(first ? fetch("/api/v1/hit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: "power-radar", lang: L, auto: !!navigator.webdriver }) }) : fetch("/api/v1/stats?page=power-radar")).then((r) => r.json()).then((d) => { $("visits").textContent = d && d.page_total != null ? String(d.page_total) : "—"; }).catch(() => { $("visits").textContent = "—"; });
+</script>
+<div class="orb-partners" data-from="power-radar"><p class="pstrip"><a href="/go/kraken?from=power-radar" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=power-radar" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
+<script src="/backnav.js" defer></script>
+<script type="module" src="/share-x.js"></script>
+</body>
+</html>
