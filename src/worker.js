@@ -3226,7 +3226,7 @@ const GF_NOTE = { source: GF_ATTR, source_url: "https://transparency.entsoe.eu",
 async function gridFlowsData(env) {
   const token = env && (env.ENTSOE_TOKEN || env.ENTSOE_API_KEY || env.ENTSOE_KEY);
   if (!token) return { ok: false, status: "not_configured", note: "The ENTSO-E security token is not set yet (worker secret ENTSOE_TOKEN). Nothing is estimated.", ...GF_NOTE };
-  const d = await cachedSensor("grid-flows-v1", 3 * 3600, 2 * 86400, async () => {
+  const d = await cachedSensor("grid-flows-v2", 3 * 3600, 2 * 86400, async () => {
     let unauthorized = false;
     const get = (inE, outE) => fetch(gfFlowUrl(token, inE, outE), { signal: AbortSignal.timeout(20000), headers: { ...SENSOR_UA, Accept: "application/xml, text/xml" } })
       .then((r) => { if (r.status === 401 || r.status === 403) unauthorized = true; return r.ok || r.status === 400 ? r.text() : null; }).then((x) => (x == null ? null : gfParse(x))).catch(() => null);
