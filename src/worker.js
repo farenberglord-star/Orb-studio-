@@ -3241,16 +3241,18 @@ async function gridFlowsData(env) {
   return { ...d, ...GF_NOTE };
 }
 // ================= Энергетический радар ENTSO-E: /api/v1/power-radar, MCP get_power_radar (задача #21, «выкладывай» владельца 15.12.2026) =================
-const PR_NOTE = { source: PR_ATTR, source_url: "https://transparency.entsoe.eu", second_source: "Energy-Charts (Fraunhofer ISE), data Bundesnetzagentur | SMARD.de, CC BY 4.0 — used only for the price cross-check", page: "https://orbstudio.org/tools/power-radar" };
+const PR_NOTE = { source: PR_ATTR, source_url: "https://transparency.entsoe.eu", second_source: "Energy-Charts (Fraunhofer ISE); if it is down, SMARD.de (Bundesnetzagentur) — CC BY 4.0, used only for the price cross-check", page: "https://orbstudio.org/tools/power-radar" };
 async function powerRadarData(env) {
   const token = env && (env.ENTSOE_TOKEN || env.ENTSOE_API_KEY || env.ENTSOE_KEY);
   if (!token) return { ok: false, status: "not_configured", note: "The ENTSO-E security token is not set (worker secret ENTSOE_TOKEN). Nothing is estimated.", ...PR_NOTE };
-  const d = await cachedSensor("power-radar-v1", 3600, 2 * 86400, async () => {
+  const d = await cachedSensor("power-radar-v2", 3600, 2 * 86400, async () => {
     let unauthorized = false; const u = prUrls(token);
     const get = (url, vt) => fetch(url, { signal: AbortSignal.timeout(20000), headers: { ...SENSOR_UA, Accept: "application/xml, text/xml" } })
       .then((r) => { if (r.status === 401 || r.status === 403) unauthorized = true; return r.ok || r.status === 400 ? r.text() : null; }).then((x) => (x == null ? null : prParse(x, vt))).catch(() => null);
-    const ecGet = async () => { const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }), end = new Date(Date.now() + 2 * 86400e3).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
-      const j = await fetch(`https://api.energy-charts.info/price?bzn=DE-LU&start=${today}&end=${end}`, { signal: AbortSignal.timeout(12000), headers: SENSOR_UA }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    // вторая публикация той же цены: копия, которую держит датчик цены (Energy-Charts, при сбое — SMARD), иначе прямой запрос к Energy-Charts
+    const ecGet = async () => { let j = await sharedGet(env, "power-price-raw-v1", 3 * 3600e3).catch(() => null);
+      if (!j || !Array.isArray(j.unix_seconds)) { const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }), end = new Date(Date.now() + 2 * 86400e3).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+        j = await sensorsFetchJson(`https://api.energy-charts.info/price?bzn=DE-LU&start=${today}&end=${end}`, 12000).catch(() => null); }
       return j && Array.isArray(j.unix_seconds) ? j.unix_seconds.map((t, i) => ({ t: t * 1000, v: j.price[i] })).filter((x) => typeof x.v === "number") : null; };
     const [price, load, gen, ec] = await Promise.all([get(u.price, "price.amount"), get(u.load, "quantity"), get(u.gen, "quantity"), ecGet()]);
     if (unauthorized) throw new Error("ENTSO-E rejected the token (401/403)");
