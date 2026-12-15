@@ -172,18 +172,18 @@ export async function relayRun(env, now = Date.now(), force = false) {
       const r = await callJSON(env, who, p.system, p.user, 1500);
       const qs = (r.data.queries || []).filter((q) => q && q.query).slice(0, 14).map((q) => ({ zone: String(q.zone || ""), query: String(q.query).slice(0, 200), why: String(q.why || "").slice(0, 160) }));
       if (!qs.length) throw new Error(who + " returned no queries");
-      run.data.keywords = { by: r.who || who, model: r.model, queries: qs };
+      run.data.keywords = { by: r.who || who, fallback_from: r.fallback_from || null, fallback_reason: r.fallback_reason || null, model: r.model, queries: qs };
       run.step = 1;
     } else if (run.step === 1) {
       const who = pick(env, roles.searcher, SEARCHERS); const p = step2Prompt(run.data.keywords.queries, who, !!run.data.era);
       const g = await callText(env, who, p.system, p.user, 3000);
-      run.data.gemini = { by: g.who || who, fallback_from: g.fallback_from || null, model: g.model, text: g.text.slice(0, 12000), sources: g.sources || [], search_queries: g.search_queries || [], web_search: !!g.web_search, searches: g.searches ?? null, search_error: g.search_error || null };
+      run.data.gemini = { by: g.who || who, fallback_from: g.fallback_from || null, fallback_reason: g.fallback_reason || null, model: g.model, text: g.text.slice(0, 12000), sources: g.sources || [], search_queries: g.search_queries || [], web_search: !!g.web_search, searches: g.searches ?? null, search_error: g.search_error || null };
       run.step = 2;
     } else if (run.step === 2) {
       const who = pick(env, roles.reviewer); const p = step3Prompt(run.data.gemini, who, NAMES[run.data.gemini.by || "gemini"], !!run.data.era);
       const r = await callJSON(env, who, p.system, p.user, 4000);
       const cands = (r.data.candidates || []).map((c) => ({ ...c, known: isKnown(c.name, c.years) }));
-      run.data.review = { by: r.who || who, fallback_from: r.fallback_from || null, model: r.model, candidates: cands, gemini_errors: r.data.gemini_errors || [], summary: r.data.summary || "" };
+      run.data.review = { by: r.who || who, fallback_from: r.fallback_from || null, fallback_reason: r.fallback_reason || null, model: r.model, candidates: cands, gemini_errors: r.data.gemini_errors || [], summary: r.data.summary || "" };
       run.step = 3; run.status = "done";
     }
   } catch (e) {

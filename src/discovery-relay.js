@@ -180,14 +180,14 @@ export async function discoveryRun(env, radars = [], now = Date.now(), force = f
       const who = pick(env, roles.planner); const ideas = await seenIdeas(env); const p = step1Prompt(summary, sample, who, ideas, modeFor(run.id)); run.data.mode = modeFor(run.id); const r = await callJSON(env, who, p.system, p.user, 1500);
       run.data.angles = (r.data.angles || []).filter((a) => a && a.query).slice(0, 12).map((a) => ({ type: String(a.type || "source"), query: String(a.query).slice(0, 200), why: String(a.why || "").slice(0, 160) }));
       if (!run.data.angles.length) throw new Error(who + " returned no angles");
-      run.data.planner_used = r.who || who;
+      run.data.planner_used = r.who || who; run.data.planner_fallback = r.fallback_from ? { from: r.fallback_from, reason: r.fallback_reason || null } : null;
       run.data.tokens += r.tokens; run.step = 1;
     } else if (run.step === 1) {
       const scouts = [...new Set(roles.searchers.map((w) => pick(env, w, SEARCHERS)).filter(Boolean))];
       const ideas2 = await seenIdeas(env);
       const res = await Promise.allSettled(scouts.map((w) => { const p = step2Prompt(summary, run.data.angles, sample, w, ideas2); return callText(env, w, p.system, p.user, 2500); }));
       run.data.finds = []; run.data.find_errors = [];
-      res.forEach((x, i) => { if (x.status === "fulfilled") { run.data.finds.push({ by: x.value.who || scouts[i], fallback_from: x.value.fallback_from || null, model: x.value.model, web_search: !!x.value.web_search, searches: x.value.searches ?? null, search_error: x.value.search_error || null, grounding_hits: x.value.grounding_hits || 0, text: x.value.text.slice(0, 12000) }); run.data.tokens += x.value.tokens || 0; } else run.data.find_errors.push(scouts[i] + ": " + String(x.reason?.message || x.reason).slice(0, 300)); });
+      res.forEach((x, i) => { if (x.status === "fulfilled") { run.data.finds.push({ by: x.value.who || scouts[i], fallback_from: x.value.fallback_from || null, fallback_reason: x.value.fallback_reason || null, search_queries: x.value.search_queries || [], model: x.value.model, web_search: !!x.value.web_search, searches: x.value.searches ?? null, search_error: x.value.search_error || null, grounding_hits: x.value.grounding_hits || 0, text: x.value.text.slice(0, 12000) }); run.data.tokens += x.value.tokens || 0; } else run.data.find_errors.push(scouts[i] + ": " + String(x.reason?.message || x.reason).slice(0, 300)); });
       if (!run.data.finds.length) throw new Error(run.data.find_errors.join(" / "));
       run.step = 2;
     } else if (run.step === 2) {
@@ -206,7 +206,7 @@ export async function discoveryRun(env, radars = [], now = Date.now(), force = f
       const ok = new Set((run.data.checks || []).filter((c) => c.verdict === "data").map((c) => c.url));
       const bridges = (r.data.bridges || []).filter((x) => x && Number(x.score) > 5 && ok.has(x.data_url) && !/paid/i.test(x.auth || ""));
       const report = { bridges, blind_spots: (r.data.blind_spots || []).filter((x) => Number(x.score) > 5), agents: (r.data.agents || []).filter((x) => Number(x.score) > 5),
-        rejected: r.data.rejected || [], summary: r.data.summary || "", model: r.model, by: r.who || who, fallback_from: r.fallback_from || null };
+        rejected: r.data.rejected || [], summary: r.data.summary || "", model: r.model, by: r.who || who, fallback_from: r.fallback_from || null, fallback_reason: r.fallback_reason || null };
       run.data.report = report; run.data.tokens += r.tokens;
       run.data.stats = { candidates: (run.data.parsed?.sources || 0) + (run.data.parsed?.blind?.length || 0) + (run.data.parsed?.agents?.length || 0),
         grounding_hits: (run.data.finds || []).reduce((n, f) => n + (f.grounding_hits || 0), 0), endpoints_checked: (run.data.checks || []).filter((c) => c.verdict !== "already_seen").length,

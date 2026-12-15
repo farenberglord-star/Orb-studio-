@@ -91,6 +91,14 @@ export function responsesText(j) {
   if (typeof j?.output_text === "string" && j.output_text.trim()) return j.output_text;
   return (j?.output || []).filter((o) => o.type === "message").flatMap((o) => o.content || []).map((p) => p.text || "").join("");
 }
+export function grokQueries(calls) {
+  const out = [];
+  for (const o of calls || []) {
+    const a = o.action || {};
+    for (const q of [a.query, ...(Array.isArray(a.queries) ? a.queries : []), o.query]) if (typeof q === "string" && q.trim() && !out.includes(q.trim())) out.push(q.trim().slice(0, 200));
+  }
+  return out.slice(0, 20);
+}
 async function grokSearch(env, system, user, maxTokens) {
   const model = env.RELAY_XAI_MODEL || env.XAI_MODEL || "grok-4.3";
   const r = await fetch("https://api.x.ai/v1/responses", { method: "POST", signal: AbortSignal.timeout(110000),
@@ -99,8 +107,11 @@ async function grokSearch(env, system, user, maxTokens) {
   if (!r.ok) throw new Error("grok search " + r.status + " " + (await r.text()).slice(0, 160));
   const j = await r.json(); const text = responsesText(j);
   if (text.trim().length < 200) throw new Error("grok search: no final answer (" + text.trim().length + " chars)"); // обрывок вместо списка (прогон 33, 14.12.2026) — сбой поиска
-  const searches = (j.output || []).filter((o) => o.type === "web_search_call").length;
-  return { text, model: j.model || model, tokens: j.usage?.total_tokens || ((j.usage?.input_tokens || 0) + (j.usage?.output_tokens || 0)), web_search: true, searches };
+  const calls = (j.output || []).filter((o) => o.type === "web_search_call");
+  const searches = calls.length;
+  // Сами запросы Grok (раньше не сохранялись): action.query или action.queries у каждого web_search_call.
+  const search_queries = grokQueries(calls);
+  return { text, model: j.model || model, tokens: j.usage?.total_tokens || ((j.usage?.input_tokens || 0) + (j.usage?.output_tokens || 0)), web_search: true, searches, search_queries };
 }
 
 // Текстовый ответ (поисковик), всегда с попыткой веб-поиска.

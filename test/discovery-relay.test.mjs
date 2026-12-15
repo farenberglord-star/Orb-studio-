@@ -59,6 +59,7 @@ test("carousel: a failing model hands its role to the next one", async () => {
   try {
     const r = await callJSON({ GEMINI_API_KEY: "g", XAI_API_KEY: "x", DEEPSEEK_API_KEY: "d" }, "gemini", "s", "u", 100);
     assert.equal(r.data.ok, 1); assert.equal(r.fallback_from, "gemini"); assert.notEqual(r.who, "gemini");
+    assert.match(r.fallback_reason, /gemini: .*User location is not supported/); // причина замены сохраняется (15.12.2026)
   } finally { globalThis.fetch = real; }
 });
 
@@ -74,4 +75,11 @@ test("discovery: режим узкий каждый третий прогон, �
   const f = step1Prompt(s, [], "deepseek", [], "focused").user, fr = step1Prompt(s, [], "deepseek", [], "free").user;
   assert.match(f, /CKAN/); assert.doesNotMatch(fr, /CKAN/);
   assert.match(f, /wild cards/); assert.match(fr, /wild cards/);
+});
+
+import { grokQueries } from "../src/relay-models.js";
+test("grok: запросы веб-поиска достаются из web_search_call (15.12.2026)", () => {
+  const q = grokQueries([{ type: "web_search_call", action: { type: "search", query: "Weber law 1834" } }, { action: { queries: ["a", "Weber law 1834", "b"] } }, { query: "c" }, {}]);
+  assert.deepEqual(q, ["Weber law 1834", "a", "b", "c"]);
+  assert.deepEqual(grokQueries(undefined), []);
 });
