@@ -54,3 +54,21 @@ test("wired: route, tool, announcement and key stay in the Worker and docs", () 
   assert.ok(readFileSync("public/.well-known/agent.json", "utf8").includes("/api/v1/gps-jam"));
   assert.ok(readFileSync("src/crystal_bridges.js", "utf8").includes("gps_trust"));
 });
+
+import { GPSJAM_REGIONS } from "../src/gps-jam.js";
+test("regions: Baltic keeps its old keys and wording; new regions have their own history and box", () => {
+  assert.equal(GPSJAM_REGIONS.baltic.hist, "gpsjam-hist-v1"); assert.equal(GPSJAM_REGIONS.baltic.cache, "gpsjam-v1");
+  const keys = Object.values(GPSJAM_REGIONS).map((r) => r.hist); assert.equal(new Set(keys).size, keys.length);
+  for (const r of Object.values(GPSJAM_REGIONS)) for (const c of r.circles) assert.ok(c.nm <= 250, "adsb.lol caps the radius at 250 nm");
+  const b = gpsJamReport({ sample: { t: NOW, n: 40, bad: 5 }, history: hist(10, 0.1), now: NOW });
+  assert.equal(b.sensor, "gps_jam_baltic"); assert.match(b.say_ru, /^Копим историю/);
+  const bs = gpsJamReport({ sample: { t: NOW, n: 40, bad: 5 }, history: hist(10, 0.1), now: NOW, region: "black_sea" });
+  assert.equal(bs.sensor, "gps_jam_black_sea"); assert.match(bs.say_ru, /^Чёрное море: Копим/); assert.match(bs.rule, /Black Sea/);
+  const em = gpsJamReport({ sample: { t: NOW, n: 40, bad: 16 }, history: hist(T.min_samples + 10, 0.1), now: NOW, region: "east_med" });
+  assert.equal(em.level, "strong"); assert.match(em.say_ru, /востоком Средиземного/);
+});
+test("parser uses the region box: a Black Sea aircraft is dropped by the Baltic box and kept by its own", () => {
+  const j = { ac: [ac("bs1", 5, { lat: 43, lon: 34 })] };
+  assert.equal(parseGpsAircraft(j).length, 0);
+  assert.equal(parseGpsAircraft(j, GPSJAM_REGIONS.black_sea.box).length, 1);
+});
