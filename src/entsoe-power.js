@@ -65,7 +65,7 @@ export function priceStats(parsed, now = Date.now()) {
   const today = berlinDay(now), tomorrow = berlinDay(now + 24 * HOUR);
   const day = (d) => { const a = pts.filter((p) => berlinDay(p.t) === d).map((p) => p.v); return a.length ? { avg_eur_mwh: r1(avg(a)), min_eur_mwh: Math.min(...a), max_eur_mwh: Math.max(...a), points: a.length } : null; };
   const cur = pts.filter((p) => p.t <= now).pop() || null;
-  return { now_eur_mwh: cur ? cur.v : null, now_at: cur ? new Date(cur.t).toISOString() : null, today: day(today), tomorrow: day(tomorrow), tomorrow_published: !!day(tomorrow), resolution_min: step, _pts: pts };
+  return { now_eur_mwh: cur ? cur.v : null, now_at: cur ? new Date(cur.t).toISOString() : null, today: day(today), tomorrow: day(tomorrow), tomorrow_published: !!day(tomorrow), resolution_min: step, series: ((parsed && parsed.series) || []).map((x) => ({ points: x.points.length, step_min: x.points[0] ? x.points[0].step : null, first: x.points[0] ? new Date(x.points[0].t).toISOString() : null, mean: x.points.length ? r1(avg(x.points.map((q) => q.v))) : null })), _pts: pts };
 }
 // Нагрузка: сейчас (последний замер) и средняя за 24 часа
 export function loadStats(parsed) {
