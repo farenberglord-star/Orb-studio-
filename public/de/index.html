@@ -616,7 +616,6 @@ details.machine a{color:var(--holo)}
     <div><div class="e">Indizes · für KI-Agenten</div><h3>Stimmung der Nachrichten</h3><div class="fr"><span>👻 Halluzinationen <b id="ixH">—</b></span><span>👍 Konsens <b id="ixC">—</b></span><span>☁️ Tokens <b id="ixT">—</b></span></div></div>
     <span class="go">Öffnen →</span></a>
   <script>fetch('/api/v1/indices').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.indices)return;const b=Object.fromEntries(d.indices.map(x=>[x.id,x])),S={clear:'klar',cloudy:'bewölkt',storm:'Gewitter'};document.getElementById('ixH').textContent=b.hallucination.value;document.getElementById('ixC').textContent=(b.consensus.value??'—');document.getElementById('ixT').textContent=Math.round(b.token_hunger.value/100)/10+'k · '+(S[b.token_hunger.sky]||b.token_hunger.sky);}).catch(()=>{});</script>
-  <p class="agentline">🤖 Für Agenten: diese Sendung als JSON → <a href="/api/v1/broadcast/latest">/api/v1/broadcast/latest</a> · Stream <a href="/api/v1/stream">SSE</a> · MCP-Server <a href="/mcp">/mcp</a></p>
 
   <div class="sec">
     <style>.rdc{width:100%;font:inherit;text-align:left;cursor:pointer;background:none}.rdc .fp{animation:none}.rdc .fr b.hot{color:#ff5d7a}.rdc .fr b.mid{color:#ffb547}#radars.rdhide{display:none}#radars{margin-top:10px}</style>
