@@ -94,8 +94,11 @@ export function crossCheck(entsoePts, ecPts, now = Date.now()) {
   const a = hour(entsoePts), b = hour(ecPts), today = berlinDay(now), common = [...a.keys()].filter((h) => b.has(h) && berlinDay(h) >= today);
   if (!common.length) return { status: "no_signal", note: "No common hours between the two publications yet; nothing is compared." };
   const diffs = common.map((h) => Math.abs(a.get(h) - b.get(h))), maxD = Math.max(...diffs), worst = common[diffs.indexOf(maxD)];
+  // диагностика: при каком сдвиге (−60…+60 мин, шаг 15) ряды совпадают лучше всего — ненулевой сдвиг значит ошибку времени, а не расхождение цен
+  const bm = new Map((ecPts || []).map((p) => [p.t, p.v])); let best = null;
+  for (let sh = -60; sh <= 60; sh += 15) { const d = (entsoePts || []).filter((p) => bm.has(p.t + sh * 60e3)).map((p) => Math.abs(p.v - bm.get(p.t + sh * 60e3))); if (d.length >= 8) { const m = avg(d); if (!best || m < best.m) best = { sh, m, n: d.length }; } }
   const agree = maxD <= 1;   // 1 €/МВт·ч = 0,1 ct/кВт·ч: округления и шаг 15 минут; больше — расхождение
-  return { status: agree ? "agree" : "differ", hours_compared: common.length, max_abs_diff_eur_mwh: r1(maxD), worst_hour: new Date(worst).toISOString(), worst_hour_entsoe_eur_mwh: r1(a.get(worst)), worst_hour_second_eur_mwh: r1(b.get(worst)), mean_abs_diff_eur_mwh: r1(avg(diffs)),
+  return { status: agree ? "agree" : "differ", hours_compared: common.length, max_abs_diff_eur_mwh: r1(maxD), worst_hour: new Date(worst).toISOString(), worst_hour_entsoe_eur_mwh: r1(a.get(worst)), worst_hour_second_eur_mwh: r1(b.get(worst)), mean_abs_diff_eur_mwh: r1(avg(diffs)), best_shift_min: best ? best.sh : null, best_shift_mean_diff: best ? r1(best.m) : null, quarter_points_matched: best ? best.n : 0,
     rule: "Two independent publications of the same day-ahead auction. 'agree' = every common hour within 1 EUR/MWh. If they differ, quote the price with both sources and do not build a conclusion on one number." };
 }
 export function summarize({ price, load, gen, ec }, now = Date.now()) {
