@@ -88,6 +88,7 @@ export function step2Prompt(summary, angles, seenSample, who, doneIdeas = []) {
   const tool = who === "gemini" ? "Google search" : "your web search tool";
   const system = "You are " + NAMES[who] + ", scout of the Orb Studio discovery relay. SEARCH FIRST: use " + tool + " for every angle before answering (about 8-12 searches in total, no more), and only report what the search results show. Prefer official primary sources (statistics offices, agencies, open-data portals, exchanges, scientific services). Give only endpoint URLs you actually found; they will be tested.";
   const user = [
+    "TASK (owner's own wording, 15.12.2026): Ищи новые мостики для ИИ-агентов, слепые зоны и т.д. — find new bridges and new sensors for AI agents, blind spots of the radars, and anything else that would help the agents. Search broadly like a person asking Google; the angles below are only hints.",
     "Site: " + summary,
     "Angles from the planner:\n" + angles.map((a, i) => (i + 1) + ". [" + a.type + "] " + a.query + (a.why ? " — " + a.why : "")).join("\n"),
     "Already in use or reviewed (do not propose these hosts): " + seenSample.join(", "),
