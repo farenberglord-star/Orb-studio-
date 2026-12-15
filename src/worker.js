@@ -3245,7 +3245,7 @@ const PR_NOTE = { source: PR_ATTR, source_url: "https://transparency.entsoe.eu",
 async function powerRadarData(env) {
   const token = env && (env.ENTSOE_TOKEN || env.ENTSOE_API_KEY || env.ENTSOE_KEY);
   if (!token) return { ok: false, status: "not_configured", note: "The ENTSO-E security token is not set (worker secret ENTSOE_TOKEN). Nothing is estimated.", ...PR_NOTE };
-  const d = await cachedSensor("power-radar-v5", 3600, 2 * 86400, async () => {
+  const d = await cachedSensor("power-radar-v6", 3600, 2 * 86400, async () => {
     let unauthorized = false; const u = prUrls(token);
     const get = (url, vt) => fetch(url, { signal: AbortSignal.timeout(20000), headers: { ...SENSOR_UA, Accept: "application/xml, text/xml" } })
       .then((r) => { if (r.status === 401 || r.status === 403) unauthorized = true; return r.ok || r.status === 400 ? r.text() : null; }).then((x) => (x == null ? null : prParse(x, vt))).catch(() => null);
@@ -3254,9 +3254,12 @@ async function powerRadarData(env) {
       if (!j || !Array.isArray(j.unix_seconds)) { const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }), end = new Date(Date.now() + 2 * 86400e3).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
         j = await sensorsFetchJson(`https://api.energy-charts.info/price?bzn=DE-LU&start=${today}&end=${end}`, 12000).catch(() => null); }
       return j && Array.isArray(j.unix_seconds) ? j.unix_seconds.map((t, i) => ({ t: t * 1000, v: j.price[i] })).filter((x) => typeof x.v === "number") : null; };
-    const [price, load, gen, ec] = await Promise.all([get(u.price, "price.amount"), get(u.load, "quantity"), get(u.gen, "quantity"), ecGet()]);
+    let [price, load, gen, ec] = await Promise.all([get(u.price, "price.amount"), get(u.load, "quantity"), get(u.gen, "quantity"), ecGet()]);
     if (unauthorized) throw new Error("ENTSO-E rejected the token (401/403)");
-    return prSummarize({ price, load, gen, ec });
+    if (!price || price.empty) { await new Promise((r) => setTimeout(r, 1500)); price = await get(u.price, "price.amount"); }   // один повтор
+    const out = prSummarize({ price, load, gen, ec });
+    if (out.ok && out.price && out.price.no_signal) throw new Error("ENTSO-E price missing");   // не кладём на час копию без цены — отдаём прошлую целую
+    return out;
   }, "ENTSO-E did not answer and there is no recent copy. Nothing is estimated.");
   return { ...d, ...PR_NOTE };
 }
