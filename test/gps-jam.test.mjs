@@ -72,3 +72,9 @@ test("parser uses the region box: a Black Sea aircraft is dropped by the Baltic 
   assert.equal(parseGpsAircraft(j).length, 0);
   assert.equal(parseGpsAircraft(j, GPSJAM_REGIONS.black_sea.box).length, 1);
 });
+test("extra regions start gently: dated, one hourly minute each, only after a full Baltic read, agents read cache only", () => {
+  const w = readFileSync("src/worker.js", "utf8");
+  assert.match(w, /black_sea: \{ from: "2026-12-17", minute: 24 \}/); assert.match(w, /east_med: \{ from: "2026-12-19", minute: 48 \}/);
+  assert.ok(w.includes("b.circles_read !== GPSJAM_CIRCLES.length"), "extras wait for a full Baltic read");
+  assert.ok(w.includes("async function gpsJamRead"), "agent requests read the last reading only");
+});

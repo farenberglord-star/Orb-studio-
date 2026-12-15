@@ -11,10 +11,10 @@ export const GPSJAM_REGIONS = {
   baltic: { sensor: "gps_jam_baltic", circles: GPSJAM_CIRCLES, box: GPSJAM_BOX, hist: "gpsjam-hist-v1", cache: "gpsjam-v1", cache_ms: 10 * 60e3, since: "2026-12-08",
     region: "Baltic Sea, 3 circles of 250 nm (south, middle, north)", en: "the Baltic", ru: "над Балтикой", Ru: "Балтика" },
   // Чёрное море: запад (Румыния, Болгария, Стамбул) и восток (север Турции, Грузия); воздушное пространство над Украиной закрыто — самолётов меньше
-  black_sea: { sensor: "gps_jam_black_sea", circles: [{ id: "west", lat: 43.5, lon: 31.0, nm: 250 }, { id: "east", lat: 43.0, lon: 37.5, nm: 250 }], box: { lat0: 40.5, lat1: 47.5, lon0: 27, lon1: 42 }, hist: "gpsjam-hist-black_sea-v1", cache: "gpsjam-black_sea-v1", cache_ms: 50 * 60e3, since: "2026-12-15",
+  black_sea: { sensor: "gps_jam_black_sea", circles: [{ id: "west", lat: 43.5, lon: 31.0, nm: 250 }, { id: "east", lat: 43.0, lon: 37.5, nm: 250 }], box: { lat0: 40.5, lat1: 47.5, lon0: 27, lon1: 42 }, hist: "gpsjam-hist-black_sea-v1", cache: "gpsjam-black_sea-v1", cache_ms: 50 * 60e3, since: "2026-12-17",
     region: "Black Sea, 2 circles of 250 nm (west, east)", en: "the Black Sea", ru: "над Чёрным морем", Ru: "Чёрное море" },
   // восток Средиземного моря: запад (Крит, Родос, юг Турции) и восток (Кипр, Ливан, Израиль, Синай)
-  east_med: { sensor: "gps_jam_east_med", circles: [{ id: "west", lat: 34.5, lon: 28.5, nm: 250 }, { id: "east", lat: 33.5, lon: 34.0, nm: 250 }], box: { lat0: 30, lat1: 38.5, lon0: 24, lon1: 37 }, hist: "gpsjam-hist-east_med-v1", cache: "gpsjam-east_med-v1", cache_ms: 50 * 60e3, since: "2026-12-15",
+  east_med: { sensor: "gps_jam_east_med", circles: [{ id: "west", lat: 34.5, lon: 28.5, nm: 250 }, { id: "east", lat: 33.5, lon: 34.0, nm: 250 }], box: { lat0: 30, lat1: 38.5, lon0: 24, lon1: 37 }, hist: "gpsjam-hist-east_med-v1", cache: "gpsjam-east_med-v1", cache_ms: 50 * 60e3, since: "2026-12-19",
     region: "Eastern Mediterranean, 2 circles of 250 nm (west, east)", en: "the Eastern Mediterranean", ru: "над востоком Средиземного моря", Ru: "Восток Средиземного моря" },
 };
 export const GPSJAM_THRESHOLDS = { degraded_nacp_max: 7, min_aircraft: 15, min_samples: 336, window_samples: 672, raised_factor: 2, raised_add_pp: 10, strong_add_pp: 25, skip_last: 3, record_every_ms: 55 * 60e3 };
