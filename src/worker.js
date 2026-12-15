@@ -3,6 +3,7 @@
 // Переменные окружения: ANTHROPIC_API_KEY (секрет), ANTHROPIC_MODEL, KRAKEN_URL, KRAKEN_CODE; KV: ORB_KV (необязательно).
 
 import { slimLaunch, countTle, buildTicker } from "./space-ticker.js";
+import { parseTle, pack, unpack, overhead as starlinkAbove } from "./starlink-overhead.js"; // спутники Starlink над Гамбургом для баннера (15.12.2026)
 import { echoGroups, agencyOf, ECHO_EXPLAIN, ECHO_RULE, fourValued } from "./echo.js";
 import { asLines } from "./voicelines.js";
 import { segOk, langOk, DUO_FIELDS } from "./langcheck.js";
@@ -3427,6 +3428,33 @@ async function starlinkInOrbit(env) {
   } catch (e) {}
   return await sharedGet(env, "celestrak-starlink-n", 7 * 86400e3);
 }
+// Спутники Starlink над Гамбургом (15.12.2026, просьба владельца): элементы орбит CelesTrak раз в 6 ч в общий кэш D1
+// (CelesTrak просит не скачивать группу чаще раза в 2 ч), в памяти изолята — разобранные; ответ — кэш 60 с.
+let SL_ELS = null, SL_ELS_T = 0;
+async function starlinkElements(env) {
+  if (SL_ELS && Date.now() - SL_ELS_T < 3600e3) return SL_ELS;
+  let rows = await sharedGet(env, "celestrak-starlink-el", 6 * 3600e3);
+  if (!rows) {
+    try {
+      const r = await fetch("https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle", { signal: AbortSignal.timeout(20000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org)" } });
+      if (r.ok) { const els = parseTle(await r.text()); if (els.length > 100) { rows = pack(els); await sharedPut(env, "celestrak-starlink-el", rows); } }
+    } catch (e) {}
+  }
+  if (!rows) rows = await sharedGet(env, "celestrak-starlink-el", 7 * 86400e3);
+  if (!rows) return SL_ELS || [];
+  SL_ELS = unpack(rows); SL_ELS_T = Date.now();
+  return SL_ELS;
+}
+async function starlinkOverhead(env) {
+  const key = new Request("https://orbstudio.org/__cache/starlink-overhead-v1"), hit = await caches.default.match(key);
+  let out = hit ? await hit.json() : null;
+  if (!out) {
+    out = starlinkAbove(await starlinkElements(env));
+    if (out.status === "ok") await caches.default.put(key, new Response(JSON.stringify(out), { headers: { "Cache-Control": "max-age=60" } }));
+  }
+  if (out.computed_at) out.age = Math.max(0, Math.round((Date.now() - Date.parse(out.computed_at)) / 1000)); // баннер сдвигает точки на этот возраст
+  return out;
+}
 async function spaceTicker(env) {
   const key = new Request("https://orbstudio.org/__cache/space-ticker-v1"), hit = await caches.default.match(key);
   if (hit) return hit.json();
@@ -5599,7 +5627,9 @@ async function recordHit(env, page, kind, name) {
 // ================= Детектор аномалий интереса агентов =================
 // Сканеры каталогов (Agent402 и т. п.) обходят все адреса подряд — их не считаем.
 // Аномалия: (1) один датчик вырос к своей норме за 7 дней, а сайт в целом нет; (2) новый агент берёт конкретные данные; (3) оплата x402.
-const ANOM_SCANNER = /agent402|payai|lychee|x402-|x402lens|probe|indexer|collector|observer|mcpbeat|uptime|monitor|googlebot|bingbot|applebot|yandex|baidu|ahrefs|semrush|petal|duckduck|^script · curl$/i;
+const ANOM_SCANNER = /agent402|payai|lychee|x402-|x402lens|probe|indexer|collector|observer|mcpbeat|uptime|monitor|googlebot|bingbot|applebot|^apple$|yandex|baidu|ahrefs|semrush|petal|duckduck|^script · curl$/i; // ^apple$ — так счётчик называет Applebot (15.12.2026)
+// Данные, которые сами берут баннеры страниц (krb-chart.js, sl-globe.js): их запрашивает каждый робот, открывший страницу со скриптами, — это не интерес агентов (15.12.2026, просьба владельца).
+const ANOM_BANNER_FEEDS = new Set(["/api/v1/kraken-candles", "/api/v1/krb-tape", "/api/v1/starlink-overhead", "/api/v1/space-ticker"]);
 const ANOM_KEY = "anomaly-log";
 async function anomalyDetect(env) {
   if (!env.DB) return { enabled: false };
@@ -5612,6 +5642,7 @@ async function anomalyDetect(env) {
     if (ANOM_SCANNER.test(r.name)) continue;
     if (r.name === "Other bot" && r.day < "2026-11-15") continue; // до 15.11 под этим именем шёл сканер Agent402
     const pg = r.page.replace(/^\/mcp\/get_/, "/api/v1/").replace(/_/g, "/");
+    if (ANOM_BANNER_FEEDS.has(pg)) continue;
     (per[pg] = per[pg] || {})[r.day] = (per[pg][r.day] || 0) + r.n; site[r.day] = (site[r.day] || 0) + r.n;
     if (r.day === d) (names[r.name] = names[r.name] || {})[pg] = ((names[r.name] || {})[pg] || 0) + r.n;
   }
@@ -11563,6 +11594,10 @@ async function handleRequest(request, env, ctx) {
       const d = await routeData(env, Object.fromEntries(url.searchParams));
       const { http, ...rest } = d;
       return json(rest, { "Cache-Control": "public, max-age=60", "Access-Control-Allow-Origin": "*" }, http || 200);
+    }
+    if (url.pathname === "/api/v1/starlink-overhead") {
+      const d = await starlinkOverhead(env);
+      return json(d, { "Cache-Control": d.status === "ok" ? "public, max-age=60" : "public, max-age=300", "Access-Control-Allow-Origin": "*" });
     }
     if (url.pathname === "/api/v1/space-ticker") {
       return json(await spaceTicker(env), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
