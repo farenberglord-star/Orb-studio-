@@ -2336,9 +2336,11 @@ async function marketsNow(env, fresh = false) { // датчик «Биржи»: 
 async function gpsJamNow(env, fresh = false, regionId = "baltic") { // датчик «Помехи GPS»: Балтика (с 08.12) + Чёрное море и восток Средиземного (с 15.12); у каждого района своя история раз в час в D1
   const R = GPSJAM_REGIONS[regionId] || GPSJAM_REGIONS.baltic, rid = GPSJAM_REGIONS[regionId] ? regionId : "baltic";
   if (!fresh) { const c = await sharedGet(env, R.cache, R.cache_ms).catch(() => null); if (c) return c; }
-  const lists = await Promise.all(R.circles.map(async (c) => {
-    try { const r = await fetch(`${ADSB_BASE}/${c.lat}/${c.lon}/${c.nm}`, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/api/v1/gps-jam)", Accept: "application/json" } });
-      return r.ok ? parseGpsAircraft(await r.json(), R.box) : null; } catch { return null; } }));
+  // круги по очереди и с одним повтором: adsb.lol — общественный сервис, пачку одновременных запросов он режет
+  const one = async (c) => { try { const r = await fetch(`${ADSB_BASE}/${c.lat}/${c.lon}/${c.nm}`, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/api/v1/gps-jam)", Accept: "application/json" } });
+      return r.ok ? parseGpsAircraft(await r.json(), R.box) : null; } catch { return null; } };
+  const lists = [];
+  for (const c of R.circles) { let l = await one(c); if (l == null) { await new Promise((ok) => setTimeout(ok, 1500)); l = await one(c); } lists.push(l); }
   const read = lists.filter((l) => l != null);
   const old = await sharedGet(env, R.hist, 40 * 864e5).catch(() => null);
   let hist = Array.isArray(old) ? old : [];
@@ -11475,8 +11477,7 @@ export default {
       ctx.waitUntil(discoveryRun(env, RADARS.map((r) => r.id + ": " + r.title)).catch(() => null)); // эстафета открытий #19: шаг за тик
       ctx.waitUntil(blindspotRun(env).catch(() => null)); // разговор о слепых зонах ИИ-агентов (Grok↔Gemini↔DeepSeek), раз в сутки
       ctx.waitUntil(cyberData().catch(() => null)); // снимок киберпредупреждений для паспорта (копия 3 ч, наружу редко)
-      ctx.waitUntil(gpsJamNow(env).catch(() => null)); // помехи GPS: кэш 10 минут, история раз в час
-      for (const gid of ["black_sea", "east_med"]) ctx.waitUntil(gpsJamNow(env, false, gid).catch(() => null)); // те же помехи над Чёрным и восточным Средиземным: кэш 50 минут → запрос к adsb.lol не чаще раза в час
+      ctx.waitUntil((async () => { await gpsJamNow(env).catch(() => null); for (const gid of ["black_sea", "east_med"]) await gpsJamNow(env, false, gid).catch(() => null); })()); // помехи GPS по очереди: Балтика кэш 10 минут, Чёрное и восточное Средиземное — 50 минут (adsb.lol не чаще раза в час); история раз в час
       ctx.waitUntil(freshnessData(env, ctx, "https://orbstudio.org").catch(() => null)); // карта задержек: перепроверка по очереди и без заходов на страницу
       ctx.waitUntil(ixRecord(env, ctx).catch(() => null)); ctx.waitUntil(radiationData(undefined, undefined, env).catch(() => null)); ctx.waitUntil(schelerTick(env).catch(() => null)); ctx.waitUntil(cryptoPassportRecord(env, ctx).catch(() => null)); ctx.waitUntil(sensorBridgeTick(env).catch(() => null)); ctx.waitUntil(firmsTick(env).catch(() => null)); ctx.waitUntil(roadsSnapshot(env).catch(() => null)); ctx.waitUntil(pulseRefresh(env, false).catch(() => null)); ctx.waitUntil(aviationPoll(env, ctx).catch(() => null)); ctx.waitUntil(duoWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRegionWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioSensorsWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRadarWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioHealthTick(env, ctx).catch(() => null)); ctx.waitUntil(parkWarm(env, ctx).catch(() => null)); ctx.waitUntil(zivTick(env, ctx).catch(() => null)); ctx.waitUntil(coxTick(env, ctx).catch(() => null)); ctx.waitUntil(rabinTick(env, ctx).catch(() => null)); ctx.waitUntil(rinneTick(env, ctx).catch(() => null)); ctx.waitUntil(rtWarm(env, ctx, rtDeps("https://" + (env.MAIN_HOST || "orbstudio.org"))).catch(() => null)); ctx.waitUntil(rqTick(env, rqDeps(env)).catch(() => null)); ctx.waitUntil(usdcPoll(env).catch(() => null)); ctx.waitUntil(purgeInbox(env).catch(() => null)); ctx.waitUntil(voiceWarm(env, ctx).catch((e) => sharedPut(env, "voice-last-error", { at: new Date().toISOString(), error: "warm: " + String(e && e.message || e).slice(0, 300) }))); if (!EMO_RETIRED) ctx.waitUntil(emoDiagnostic(env).catch(() => null)); return; }
     if (event.cron === EMO_RADAR_CRON) {
