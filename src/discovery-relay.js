@@ -63,13 +63,13 @@ const LINE_FORMAT = [
 ].join("\n");
 
 export function siteSummary(radars, extra = "") {
-  return "Orb Studio (orbstudio.org): a dashboard for humans and AI agents. Radars: " + radars.join("; ") + ". Sections: sensors (/sensors, open data feeds with a freshness map), news passport, AI Round Table, two-seat studio with Grok, radio, Agent Court, crystal library of scientists' rules, MCP server (/mcp) and /orb7 agent hub. Languages ru/de/en, Hamburg/Germany focus plus world picture. " + extra;
+  return "Orb Studio (orbstudio.org): a dashboard for humans and AI agents. Radars: " + radars.join("; ") + ". Sections: sensors (/sensors, open data feeds with a freshness map), news passport, AI Round Table, two-seat studio with Grok, radio, Agent Court, crystal library of scientists' rules, MCP server (/mcp) and /orb7 agent hub. Languages ru/de/en. Home base Hamburg/Germany; SEARCH AREA (owner rule 15.12.2026) is the whole European Union: all 27 member states and EU institutions are in scope, plus the world picture. " + extra;
 }
 // Режим прогона (правило владельца от 13.12.2026): не всегда сужать. Каждый третий прогон — «узкий» (классы источников), остальные — «свободные»;
 // в любом режиме 3 угла из 12 планировщик придумывает сам, вне наших списков («окно для фантазии»).
 export const SOURCE_CLASSES = [
-  "open data portals of German Länder and cities (Transparenzportal Hamburg, GovData, Open.NRW) with an /api/ or CKAN datastore endpoint and a stated update frequency",
-  "agency feeds with a live number: weather services (DWD, GeoSphere, MeteoSwiss), water, air, grid, traffic and rail operators",
+  "open data portals of EU member states, their regions and cities (Germany: Transparenzportal Hamburg, GovData, Open.NRW; also France, Netherlands, Nordics, Poland, Italy, Spain and others) with an /api/ or CKAN datastore endpoint and a stated update frequency",
+  "agency feeds with a live number: weather services (DWD, GeoSphere, national met offices of EU states), water, air, grid, traffic and rail operators anywhere in the EU",
   "RSS/Atom and JSON feeds of courts, parliaments, regulators and statistics offices that update daily",
   "EU and UN open APIs that need no key (SDMX, OData, GeoJSON) with a time series that changes at least daily",
 ];
@@ -107,6 +107,7 @@ export function step4Prompt(summary, finds, checks, who = "deepseek") {
         "score every item 1-10; anything <= 5 is rejected",
         "blind spots must be concrete (region, market, risk), not general advice",
         "agent proposals need concrete data inputs that exist",
+        "search area is the whole European Union (all 27 member states and EU institutions): do not reject a source for being outside Germany if it is in the EU; non-EU sources only if they are global or directly affect the EU",
       ],
       site: summary,
       scouts: finds.map((f) => ({ scout: NAMES[f.by], web_search: !!f.web_search, text: f.text })),
