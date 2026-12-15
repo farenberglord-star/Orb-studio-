@@ -80,11 +80,12 @@ export async function fetchOpenSky(bbox, timeoutMs = 9000) {
 }
 
 // ---- Посадки в Финкенвердере ----
-// Опрос раз в 6 минут. Посадка = самолёт был замечен низко и со снижением в 18 км от аэродрома, а затем
+// Опрос раз в 12 минут (с 15.12.2026, adsb.lol отвечал 429). Посадка = самолёт был замечен низко и со снижением в 30 км от аэродрома, а затем
 // на земле у аэродрома (признак ADS-B on_ground) или пропал с сигнала у самой полосы (тогда evidence = signal_lost_at_field).
 // Самолёт, который сразу появился на земле, посадкой не считается (мог выкатиться из ангара).
 export const EDHI_BBOX = { lamin: 53.37, lamax: 53.70, lomin: 9.55, lomax: 10.12 };
-const APPROACH_KM = 18, FIELD_KM = 3, WINDOW_MS = 25 * 60e3;
+// при опросе раз в 12 минут заход ловим раньше: 30 км и до 3000 м (на глиссаде 3° это ~1600 м); ложный «заход» к аэропорту Гамбурга безвреден — посадка засчитывается только на земле у EDHI
+const APPROACH_KM = 30, FIELD_KM = 3, WINDOW_MS = 28 * 60e3, APPROACH_ALT_M = 3000;
 
 export function detectLandings(prev, states, now) {
   const st = { approach: { ...((prev && prev.approach) || {}) }, ground: [] };
@@ -99,7 +100,7 @@ export function detectLandings(prev, states, now) {
         if (a && now - a.t <= WINDOW_MS && !was.has(s.icao24)) landings.push({ t: now, icao24: s.icao24, callsign: s.callsign || a.callsign || null, evidence: "on_ground" });
         delete st.approach[s.icao24];
       }
-    } else if (d < APPROACH_KM && s.alt != null && s.alt < 1800 && ((s.vr != null && s.vr < -0.5) || s.alt < 300)) {
+    } else if (d < APPROACH_KM && s.alt != null && s.alt < APPROACH_ALT_M && ((s.vr != null && s.vr < -0.5) || s.alt < 300)) {
       st.approach[s.icao24] = { t: now, d: Math.round(d * 10) / 10, alt: Math.round(s.alt), callsign: s.callsign };
     }
   }

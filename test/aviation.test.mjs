@@ -27,7 +27,7 @@ r = detectLandings(null, [st("d1", { alt: 120, vr: -2 })], T);
 r = detectLandings(r.state, [], T + M);
 assert.equal(r.landings.length, 1); assert.equal(r.landings[0].evidence, "signal_lost_at_field");
 
-// 5) старый заход (>25 мин) не даёт посадку
+// 5) старый заход (>28 мин: два 12-минутных опроса с запасом) не даёт посадку
 r = detectLandings(null, [st("e1", { lat: EDHI.lat + 0.05, alt: 700 })], T);
 r = detectLandings(r.state, [st("e1", { ground: true, alt: 0 })], T + 30 * 60e3);
 assert.equal(r.landings.length, 0);
@@ -49,3 +49,7 @@ let q = detectLandings(null, parseAdsbLol({ ac: [{ hex: "AAA111", flight: "AIB1"
 q = detectLandings(q.state, parseAdsbLol({ ac: [{ hex: "AAA111", flight: "AIB1", lat: EDHI.lat, lon: EDHI.lon, alt_baro: "ground" }] }), T + M);
 assert.equal(q.landings.length, 1);
 console.log("aviation: ok");
+// 12-минутный опрос: заход на 25 км и 2200 м, через 12 минут на земле у полосы — посадка
+{ const M12 = 12 * 60e3; let q = detectLandings(null, [st("f1", { lat: EDHI.lat + 0.22, alt: 2200, vr: -4 })], T);
+  q = detectLandings(q.state, [st("f1", { ground: true, alt: 0, vr: 0 })], T + M12);
+  if (q.landings.length !== 1) throw new Error("12-minute poll must still catch a landing seen 25 km out"); }
