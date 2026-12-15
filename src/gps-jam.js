@@ -8,7 +8,8 @@ export const GPSJAM_CIRCLES = [{ id: "south", lat: 55.0, lon: 19.0, nm: 250 }, {
 export const GPSJAM_BOX = { lat0: 53.5, lat1: 61, lon0: 12, lon1: 30.5 };
 // другие районы — свои круги, своя рамка и СВОЯ история (норма не смешивается с Балтикой); опрашиваются раз в час, чтобы беречь adsb.lol
 export const GPSJAM_REGIONS = {
-  baltic: { sensor: "gps_jam_baltic", circles: GPSJAM_CIRCLES, box: GPSJAM_BOX, hist: "gpsjam-hist-v1", cache: "gpsjam-v1", cache_ms: 10 * 60e3, since: "2026-12-08",
+  baltic: { sensor: "gps_jam_baltic", circles: GPSJAM_CIRCLES, box: GPSJAM_BOX, hist: "gpsjam-hist-v1", cache: "gpsjam-v1", cache_ms: 30 * 60e3, // 15.12: adsb.lol отвечал 429 — для почасовой нормы хватает опроса раз в 30 минут
+    since: "2026-12-08",
     region: "Baltic Sea, 3 circles of 250 nm (south, middle, north)", en: "the Baltic", ru: "над Балтикой", Ru: "Балтика" },
   // Чёрное море: запад (Румыния, Болгария, Стамбул) и восток (север Турции, Грузия); воздушное пространство над Украиной закрыто — самолётов меньше
   black_sea: { sensor: "gps_jam_black_sea", circles: [{ id: "west", lat: 43.5, lon: 31.0, nm: 250 }, { id: "east", lat: 43.0, lon: 37.5, nm: 250 }], box: { lat0: 40.5, lat1: 47.5, lon0: 27, lon1: 42 }, hist: "gpsjam-hist-black_sea-v1", cache: "gpsjam-black_sea-v1", cache_ms: 50 * 60e3, since: "2026-12-17",
