@@ -56,14 +56,16 @@ const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
 const berlinDay = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 // Цены → по дням Берлина: средняя, мин, макс; плюс текущая цена
 export function priceStats(parsed, now = Date.now()) {
+  // С октября 2025 года A44 для DE-LU может прийти двумя рядами: 15 минут и 60 минут. Берём только самый мелкий шаг, ряды не смешиваем.
+  const all = ((parsed && parsed.series) || []).flatMap((x) => x.points), step = all.length ? Math.min(...all.map((p) => p.step)) : null;
   const pts = []; const seen = new Set();
-  for (const s of (parsed && parsed.series) || []) for (const p of s.points) if (!seen.has(p.t)) { seen.add(p.t); pts.push(p); }
+  for (const p of all) if (p.step === step && !seen.has(p.t)) { seen.add(p.t); pts.push(p); }
   pts.sort((a, b) => a.t - b.t);
   if (!pts.length) return null;
   const today = berlinDay(now), tomorrow = berlinDay(now + 24 * HOUR);
   const day = (d) => { const a = pts.filter((p) => berlinDay(p.t) === d).map((p) => p.v); return a.length ? { avg_eur_mwh: r1(avg(a)), min_eur_mwh: Math.min(...a), max_eur_mwh: Math.max(...a), points: a.length } : null; };
   const cur = pts.filter((p) => p.t <= now).pop() || null;
-  return { now_eur_mwh: cur ? cur.v : null, now_at: cur ? new Date(cur.t).toISOString() : null, today: day(today), tomorrow: day(tomorrow), tomorrow_published: !!day(tomorrow), _pts: pts };
+  return { now_eur_mwh: cur ? cur.v : null, now_at: cur ? new Date(cur.t).toISOString() : null, today: day(today), tomorrow: day(tomorrow), tomorrow_published: !!day(tomorrow), resolution_min: step, _pts: pts };
 }
 // Нагрузка: сейчас (последний замер) и средняя за 24 часа
 export function loadStats(parsed) {
@@ -93,7 +95,7 @@ export function crossCheck(entsoePts, ecPts, now = Date.now()) {
   if (!common.length) return { status: "no_signal", note: "No common hours between the two publications yet; nothing is compared." };
   const diffs = common.map((h) => Math.abs(a.get(h) - b.get(h))), maxD = Math.max(...diffs), worst = common[diffs.indexOf(maxD)];
   const agree = maxD <= 1;   // 1 €/МВт·ч = 0,1 ct/кВт·ч: округления и шаг 15 минут; больше — расхождение
-  return { status: agree ? "agree" : "differ", hours_compared: common.length, max_abs_diff_eur_mwh: r1(maxD), worst_hour: new Date(worst).toISOString(), mean_abs_diff_eur_mwh: r1(avg(diffs)),
+  return { status: agree ? "agree" : "differ", hours_compared: common.length, max_abs_diff_eur_mwh: r1(maxD), worst_hour: new Date(worst).toISOString(), worst_hour_entsoe_eur_mwh: r1(a.get(worst)), worst_hour_second_eur_mwh: r1(b.get(worst)), mean_abs_diff_eur_mwh: r1(avg(diffs)),
     rule: "Two independent publications of the same day-ahead auction. 'agree' = every common hour within 1 EUR/MWh. If they differ, quote the price with both sources and do not build a conclusion on one number." };
 }
 export function summarize({ price, load, gen, ec }, now = Date.now()) {

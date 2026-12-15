@@ -19,6 +19,10 @@ test("entsoe power: parse price / load / generation, curve A03 filled, consumpti
   assert.equal(crossCheck(p.series[0].points, bad, NOW).status, "differ");
   assert.equal(crossCheck(p.series[0].points, null, NOW).status, "no_signal");
 });
+test("entsoe power: 15-minute and 60-minute series are not mixed", () => {
+  const two = `<Publication_MarketDocument><TimeSeries>${period("2026-12-14T23:00Z", "2026-12-15T23:00Z", "PT60M", Array.from({ length: 24 }, (_, i) => [i + 1, 500]), "price.amount")}</TimeSeries><TimeSeries>${period("2026-12-14T23:00Z", "2026-12-15T23:00Z", "PT15M", Array.from({ length: 96 }, (_, i) => [i + 1, 100]), "price.amount")}</TimeSeries></Publication_MarketDocument>`;
+  const s = summarize({ price: parseSeries(two, "price.amount"), ec: [] }, NOW); assert.equal(s.price.today.max_eur_mwh, 100); assert.equal(s.price.today.points, 96);
+});
 test("entsoe power: acknowledgement = no data, never zero; token only in the url", () => {
   const ack = parseSeries("<Acknowledgement_MarketDocument><Reason><code>999</code><text>No matching data found</text></Reason></Acknowledgement_MarketDocument>", "quantity");
   assert.equal(ack.empty, true);
