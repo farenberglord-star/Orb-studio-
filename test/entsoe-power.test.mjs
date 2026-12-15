@@ -14,9 +14,12 @@ test("entsoe power: parse price / load / generation, curve A03 filled, consumpti
   assert.equal(s.ok, true); assert.equal(s.price.now_eur_mwh, 117); assert.equal(s.price.today.min_eur_mwh, 100); assert.equal(s.price.tomorrow_published, false);
   assert.equal(s.load.now_mw, 60000); assert.ok(s.load.now_vs_avg_pct > 0);
   assert.equal(s.generation.renewable_share_pct_24h, 80); assert.equal(s.generation.fossil_share_pct_24h, 20); assert.equal(s.generation.mix[0].type, "wind_onshore");
-  assert.equal(s.price_crosscheck.status, "agree"); assert.ok(!("_pts" in s.price));
+  assert.equal(s.price_crosscheck.status, "agree"); assert.ok(!("_check" in s.price));
   const bad = ec.map((x, i) => (i === 20 ? { ...x, v: x.v + 30 } : x));
   assert.equal(crossCheck(p.series[0].points, bad, NOW).status, "differ");
+  const seq2 = price.replace("</Publication_MarketDocument>", `<TimeSeries><classificationSequence_AttributeInstanceComponent.position>2</classificationSequence_AttributeInstanceComponent.position>${period("2026-12-14T23:00Z", "2026-12-15T23:00Z", "PT60M", Array.from({ length: 24 }, (_, i) => [i + 1, 90 + i]), "price.amount")}</TimeSeries></Publication_MarketDocument>`).replace("<TimeSeries>", "<TimeSeries><classificationSequence_AttributeInstanceComponent.position>1</classificationSequence_AttributeInstanceComponent.position>");
+  const s2 = summarize({ price: parseSeries(seq2, "price.amount"), ec: ec.map((x) => ({ ...x, v: x.v - 10.4 })) }, NOW);
+  assert.equal(s2.price.sequence, 2); assert.equal(s2.price_crosscheck.status, "agree"); assert.match(s2.price_crosscheck.note, /#1 differs/);
   assert.equal(crossCheck(p.series[0].points, null, NOW).status, "no_signal");
 });
 test("entsoe power: 15-minute and 60-minute series are not mixed", () => {

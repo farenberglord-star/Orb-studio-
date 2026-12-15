@@ -35,7 +35,7 @@ export function parseSeries(xml, valueTag) {
   if (/Acknowledgement_MarketDocument/.test(s)) return { series: [], empty: true, reason: (tag(s, "text") || "no data").slice(0, 120) };
   const series = [];
   for (const ts of s.match(/<TimeSeries>[\s\S]*?<\/TimeSeries>/g) || []) {
-    const psr = (ts.match(/<psrType>([^<]+)<\/psrType>/) || [])[1] || null;
+    const psr = (ts.match(/<psrType>([^<]+)<\/psrType>/) || [])[1] || null, seq = +((ts.match(/<classificationSequence_AttributeInstanceComponent\.position>(\d+)</) || [])[1] || 1);
     const inZone = (ts.match(/<inBiddingZone_Domain\.mRID[^>]*>([^<]+)</) || [])[1] || null, outZone = (ts.match(/<outBiddingZone_Domain\.mRID[^>]*>([^<]+)</) || [])[1] || null;
     const points = [];
     for (const p of ts.match(/<Period>[\s\S]*?<\/Period>/g) || []) {
@@ -47,7 +47,7 @@ export function parseSeries(xml, valueTag) {
       const nMax = Number.isFinite(end) ? Math.round((end - start) / (step * 60e3)) : (raw.length ? raw[raw.length - 1].pos : 0);
       for (let i = 0; i < raw.length; i++) { const last = i + 1 < raw.length ? raw[i + 1].pos - 1 : Math.max(raw[i].pos, nMax); for (let pos = raw[i].pos; pos <= last; pos++) points.push({ t: start + (pos - 1) * step * 60e3, v: raw[i].v, step }); }
     }
-    series.push({ psr, inZone, outZone, points });
+    series.push({ psr, seq, inZone, outZone, points });
   }
   return { series, empty: !series.some((x) => x.points.length) };
 }
@@ -55,17 +55,29 @@ const r1 = (x) => Math.round(x * 10) / 10;
 const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
 const berlinDay = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 // Цены → по дням Берлина: средняя, мин, макс; плюс текущая цена
-export function priceStats(parsed, now = Date.now()) {
-  // С октября 2025 года A44 для DE-LU может прийти двумя рядами: 15 минут и 60 минут. Берём только самый мелкий шаг, ряды не смешиваем.
-  const all = ((parsed && parsed.series) || []).flatMap((x) => x.points), step = all.length ? Math.min(...all.map((p) => p.step)) : null;
-  const pts = []; const seen = new Set();
-  for (const p of all) if (p.step === step && !seen.has(p.t)) { seen.add(p.t); pts.push(p); }
-  pts.sort((a, b) => a.t - b.t);
-  if (!pts.length) return null;
+// Для DE-LU ENTSO-E публикует два ряда цен на одни сутки (classificationSequence 1 и 2 — два аукциона). Ряды не смешиваем:
+// считаем каждый отдельно; на экран идёт тот, что совпадает со второй публикацией (Energy-Charts/SMARD), а расхождение второго ряда называем.
+function seqPoints(parsed) {
+  const all = ((parsed && parsed.series) || []).flatMap((x) => x.points.map((p) => ({ ...p, seq: x.seq || 1 })));
+  const step = all.length ? Math.min(...all.map((p) => p.step)) : null, bySeq = new Map();
+  for (const p of all) { if (p.step !== step) continue; const m = bySeq.get(p.seq) || new Map(); if (!m.has(p.t)) m.set(p.t, p); bySeq.set(p.seq, m); }
+  return { step, bySeq: new Map([...bySeq].sort((a, b) => a[0] - b[0]).map(([k, m]) => [k, [...m.values()].sort((a, b) => a.t - b.t)])) };
+}
+function statsOf(pts, now) {
+  if (!pts || !pts.length) return null;
   const today = berlinDay(now), tomorrow = berlinDay(now + 24 * HOUR);
   const day = (d) => { const a = pts.filter((p) => berlinDay(p.t) === d).map((p) => p.v); return a.length ? { avg_eur_mwh: r1(avg(a)), min_eur_mwh: Math.min(...a), max_eur_mwh: Math.max(...a), points: a.length } : null; };
   const cur = pts.filter((p) => p.t <= now).pop() || null;
-  return { now_eur_mwh: cur ? cur.v : null, now_at: cur ? new Date(cur.t).toISOString() : null, today: day(today), tomorrow: day(tomorrow), tomorrow_published: !!day(tomorrow), resolution_min: step, series: ((parsed && parsed.series) || []).map((x) => ({ points: x.points.length, step_min: x.points[0] ? x.points[0].step : null, first: x.points[0] ? new Date(x.points[0].t).toISOString() : null, mean: x.points.length ? r1(avg(x.points.map((q) => q.v))) : null })), _pts: pts };
+  return { now_eur_mwh: cur ? cur.v : null, now_at: cur ? new Date(cur.t).toISOString() : null, today: day(today), tomorrow: day(tomorrow), tomorrow_published: !!day(tomorrow) };
+}
+export function priceStats(parsed, now = Date.now(), ecPts = null) {
+  const { step, bySeq } = seqPoints(parsed);
+  if (!bySeq.size) return null;
+  const checks = [...bySeq].map(([seq, pts]) => ({ seq, pts, check: crossCheck(pts, ecPts, now) }));
+  const score = (c) => (c.check.status === "no_signal" ? Infinity : c.check.mean_abs_diff_eur_mwh);
+  const main = checks.slice().sort((a, b) => score(a) - score(b) || a.seq - b.seq)[0];
+  const others = checks.filter((c) => c !== main).map((c) => ({ sequence: c.seq, today_avg_eur_mwh: (statsOf(c.pts, now).today || {}).avg_eur_mwh ?? null, vs_second_source: c.check.status === "no_signal" ? null : { mean_abs_diff_eur_mwh: c.check.mean_abs_diff_eur_mwh, max_abs_diff_eur_mwh: c.check.max_abs_diff_eur_mwh } }));
+  return { ...statsOf(main.pts, now), resolution_min: step, sequence: main.seq, other_sequences: others, _check: main.check };
 }
 // Нагрузка: сейчас (последний замер) и средняя за 24 часа
 export function loadStats(parsed) {
@@ -102,10 +114,11 @@ export function crossCheck(entsoePts, ecPts, now = Date.now()) {
     rule: "Two independent publications of the same day-ahead auction. 'agree' = every common hour within 1 EUR/MWh. If they differ, quote the price with both sources and do not build a conclusion on one number." };
 }
 export function summarize({ price, load, gen, ec }, now = Date.now()) {
-  const p = price ? priceStats(price, now) : null, l = load ? loadStats(load) : null, g = gen ? genStats(gen) : null;
+  const p = price ? priceStats(price, now, ec) : null, l = load ? loadStats(load) : null, g = gen ? genStats(gen) : null;
   if (!p && !l && !g) return { ok: false, reason: "ENTSO-E returned no price, load or generation data" };
-  const check = p ? crossCheck(p._pts, ec, now) : { status: "no_signal", note: "ENTSO-E price not available; nothing is compared." };
-  if (p) delete p._pts;
+  const check = p ? p._check : { status: "no_signal", note: "ENTSO-E price not available; nothing is compared." };
+  if (p) delete p._check;
+  if (p && p.other_sequences.length && check.status !== "no_signal") check.note = "ENTSO-E publishes " + (p.other_sequences.length + 1) + " day-ahead price series for DE-LU (classificationSequence); the one shown matches the second source best. Other series: " + p.other_sequences.map((o) => "#" + o.sequence + (o.vs_second_source ? " differs by " + o.vs_second_source.mean_abs_diff_eur_mwh + " EUR/MWh on average" : "")).join("; ") + ".";
   return { ok: true, zone: "DE-LU", unit_price: "EUR/MWh", price: p || { no_signal: true }, load: l || { no_signal: true }, generation: g || { no_signal: true }, price_crosscheck: check,
     note: "Wholesale day-ahead price without grid fees and taxes — not the household tariff (10 EUR/MWh = 1 ct/kWh). Load and generation are actual values published with a delay of about an hour. Not a forecast." };
 }
