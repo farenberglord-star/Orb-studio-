@@ -22,6 +22,14 @@ export const SB_METRICS = {
     implication: "Rhine at Kaub at 80 cm or lower: barges must sail partly loaded, freight on the Rhine gets dearer.",
     recommended_action: "Mention shipping limits on the middle Rhine; it is a gauge reading, not a closure.",
     source: "PEGELONLINE (WSV), Kaub gauge", modality: "water_level", noise: true, max_static_s: 6 * 3600, max_skew_s: 3600, tremor_floor: 4 },
+  maas_high: { unit: "m3/s", metric: "discharge", direction: "high", trigger: 1250, reset: 1000, ttl_seconds: 6 * 3600, max_age_seconds: 3600, min_dwell: 2, h3_resolution: 8,
+    implication: "Maas at Sint Pieter (Maastricht, entering the Netherlands) carries 1,250 m3/s or more: high water on the Meuse; floodplains along the Dutch Maas fill and river shipping can be restricted.",
+    recommended_action: "Say it is a discharge measurement, not a warning; point to the official Rijkswaterstaat water bulletin (waterinfo.rws.nl).",
+    source: "Rijkswaterstaat WaterWebservices (DDL 2.0, public domain), discharge Q at Sint Pieter", modality: "discharge", noise: false, max_static_s: null, max_skew_s: 3600, tremor_floor: null },
+  surge_hvh: { unit: "cm", metric: "water_level_nap", direction: "high", trigger: 250, reset: 200, ttl_seconds: 3 * 3600, max_age_seconds: 1800, min_dwell: 2, h3_resolution: 8,
+    implication: "North Sea at Hoek van Holland 2.5 m+ above NAP (an ordinary high tide is roughly 1 m): storm surge at the entrance to the port of Rotterdam.",
+    recommended_action: "Say it is a gauge reading, not a warning; the Maeslant barrier and port closures are decided by Rijkswaterstaat (waterinfo.rws.nl).",
+    source: "Rijkswaterstaat WaterWebservices (DDL 2.0, public domain), water level WATHTE at Hoek van Holland", modality: "water_level", noise: true, max_static_s: 3600, max_skew_s: 3600, tremor_floor: 9, tide_period_s: 44712 },
   elbtunnel_delay: { unit: "min", metric: "jam_delay", direction: "high", trigger: 30, reset: 10, ttl_seconds: 2 * 3600, max_age_seconds: 1200, min_dwell: 1, h3_resolution: 8,
     implication: "Jam at the Elbtunnel (A7) with 30+ minutes delay.",
     recommended_action: "Suggest leaving earlier or another crossing; check /de/vor-der-fahrt-hamburg.",
@@ -31,6 +39,8 @@ export const SB_SENSORS = {
   "elbe-st-pauli": { metric: "surge_hh", lat: 53.5458, lon: 9.9706, name: "Hamburg St. Pauli (Elbe)" },
   "elbe-cuxhaven": { metric: "surge_cux", lat: 53.8678, lon: 8.7173, name: "Cuxhaven Steubenhöft (Elbe)" },
   "rhine-kaub": { metric: "rhine_kaub_low", lat: 50.0853, lon: 7.7650, name: "Kaub (Rhine)" },
+  "maas-sint-pieter": { metric: "maas_high", lat: 50.8323, lon: 5.6967, name: "Sint Pieter, Maastricht (Maas)" },
+  "sea-hoek-van-holland": { metric: "surge_hvh", lat: 51.9775, lon: 4.1200, name: "Hoek van Holland (North Sea / port of Rotterdam)" },
   "a7-elbtunnel": { metric: "elbtunnel_delay", lat: 53.5390, lon: 9.9330, name: "A7 Elbtunnel" },
 };
 
@@ -258,11 +268,11 @@ export function bridgeSummary(state, nowMs = Date.now()) {
         thresholds: { direction: cfg.direction, trigger: cfg.trigger, reset: cfg.reset } }; }),
     recent_events: (state.events || []).slice(0, 12), stats: state.stats,
     detectors: ["CRITICAL_TRANSITION / RECOVERY (hysteresis)", "ZOMBIE_STALE (no movement at all on a gauge that always moves)", "SILENCE_ANOMALY (gap > 3 × usual interval)", "PRE_FAILURE_TREMOR (jitter of second differences grew > 100% while still in range)", "LATE_OUT_OF_ORDER (late readings kept for history only)", "CALIBRATION_DRIFT (gauge leaves its usual gap to neighbouring gauges on the same river for 30+ min; triggers carry cross_check.corroborated)", "clock skew lowers confidence"],
-    note: "Readings every 6 minutes from open sources (PEGELONLINE, Autobahn GmbH). Thresholds are Orb Studio working assumptions, not official warnings. Neighbour gauges: Seemannshöft and Schulau for St. Pauli, Brunsbüttel and Otterndorf for Cuxhaven, Bingen, St. Goar and Oberwesel for Kaub (whichever PEGELONLINE publishes). The gap is averaged over a whole tide (12.4 h; 2 h on the Rhine), so the tide arriving earlier at one gauge does not count as drift; the usual gap is learned over the first ~15 hours." };
+    note: "Readings every 6 minutes from open sources (PEGELONLINE, Autobahn GmbH, Rijkswaterstaat for the Maas at Sint Pieter and the sea at Hoek van Holland). Thresholds are Orb Studio working assumptions, not official warnings. Neighbour gauges: Seemannshöft and Schulau for St. Pauli, Brunsbüttel and Otterndorf for Cuxhaven, Bingen, St. Goar and Oberwesel for Kaub (whichever PEGELONLINE publishes). The gap is averaged over a whole tide (12.4 h; 2 h on the Rhine), so the tide arriving earlier at one gauge does not count as drift; the usual gap is learned over the first ~15 hours." };
 }
 
 // Из ответов наших датчиков — в замеры шлюза
-export function readingsFrom({ hydro, rhine, roads } = {}) {
+export function readingsFrom({ hydro, rhine, roads, rws } = {}) {
   const out = [];
   for (const s of (hydro && hydro.stations) || []) {
     const id = s.station === "st_pauli" ? "elbe-st-pauli" : s.station === "cuxhaven" ? "elbe-cuxhaven" : null;
@@ -274,5 +284,6 @@ export function readingsFrom({ hydro, rhine, roads } = {}) {
     const d = (roads.summary.elbtunnel || []).reduce((m, x) => Math.max(m, x.delay_min || 0), 0);
     out.push({ sensor_id: "a7-elbtunnel", value: d, timestamp: roads.updated });
   }
+  for (const [id, r] of Object.entries(rws || {})) if (r && Number.isFinite(+r.value) && r.timestamp && SB_SENSORS[id]) out.push({ sensor_id: id, value: +r.value, timestamp: r.timestamp });   // Нидерланды (Rijkswaterstaat)
   return out;
 }

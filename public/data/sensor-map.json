@@ -602,6 +602,33 @@
           "label": "IMF, Washington D.C. (USA) — PortWatch"
         }
       ]
+    },
+    {
+      "id": "nl-water",
+      "ico": "🌊",
+      "scope": "place",
+      "api": "/api/v1/sensor-bridge",
+      "mcp": "get_sensor_bridge_summary",
+      "time_key": null,
+      "time_kind": null,
+      "name": {
+        "ru": "Нидерланды: Маас и море",
+        "de": "Niederlande: Maas und Nordsee",
+        "en": "Netherlands: Maas and North Sea"
+      },
+      "what": {
+        "ru": "Расход Мааса у Маастрихта и уровень моря у Хук-ван-Холланда (Rijkswaterstaat) в сенсорном шлюзе: тревога только при переходе порога. Метка — Маастрихт; Хук-ван-Холланд западнее рамки карты.",
+        "de": "Abfluss der Maas bei Maastricht und Wasserstand der Nordsee bei Hoek van Holland (Rijkswaterstaat) im Sensor-Gateway: Alarm nur beim Überschreiten der Schwelle. Markierung: Maastricht; Hoek van Holland liegt westlich des Kartenausschnitts.",
+        "en": "Maas discharge at Maastricht and North Sea level at Hoek van Holland (Rijkswaterstaat) in the sensor bridge: alerts only when a threshold is crossed. Pin: Maastricht; Hoek van Holland lies west of the map frame."
+      },
+      "pins": [
+        {
+          "lat": 50.8323,
+          "lon": 5.6967,
+          "kind": "point",
+          "label": "Sint Pieter (Maas)"
+        }
+      ]
     }
   ]
 }

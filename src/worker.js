@@ -159,6 +159,7 @@ import { vorfahrtModel, vorfahrtHtml } from "./vorfahrt.js";
 import { LAB_SOURCES, LAB_BLOCKS, LAB_PRESETS, parseSpec as labSpec, evaluate as labEval } from "./sensor-lab.js";
 import { publicTraps as bsTraps, report as bsReport, ZONES_RU as BS_ZONES } from "./blindspot.js";
 import { inDE as firmsInDE, FIRMS_KEY, FIRMS_DAILY, DE_BBOX, parseFirms, summary as firmsSummary, updateDaily as firmsDaily, checkRumour as firmsCheck, CITIES as FIRMS_CITIES, DE_POLY } from "./firms.js";
+import { RWS_CATALOG_URL, RWS_CATALOG_BODY, RWS_OBS_URL, RWS_POINTS, pickLocations as rwsPick, obsBody as rwsBody, lastMeasurement as rwsLast } from "./rws.js";
 import { SB_KEY, emptyState as sbEmpty, ingestAll as sbIngestAll, checkSilence as sbSilence, neighborsFrom as sbNeighbors, checkDrift as sbDrift, activeAnomalies as sbActive, bridgeSummary as sbSummary, readingsFrom as sbReadings } from "./sensor-bridge.js";
 import { benjaminiReport } from "./benjamini.js";
 import { pilzModel, pilzJson, pilzHtml, dailyFromHourly, brightskyRangeUrl, PILZ_DAYS } from "./pilzwetter.js";
@@ -2741,12 +2742,22 @@ async function firmsData(env) {
     caveats: ["The satellite sees heat, not the cause: wildfire, industrial flare, bonfire or burning field look the same.", "No heat seen does not mean no fire: clouds, pass timing (2-4 passes a day) or a small blaze.", "Germany outline is approximate near borders (about 10 km)."],
     bridges: labBridges(["not_confirmed", "quiet_or_broken"]) } };
 }
+async function rwsData(env) { // Rijkswaterstaat: Маас у Маастрихта и море у Хук-ван-Холланда (шлюз, «да» владельца 15.12.2026)
+  const post = (u, b) => fetch(u, { method: "POST", body: JSON.stringify(b), signal: AbortSignal.timeout(8000), headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/tools/sensor-bridge)" } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  let locs = await sharedGet(env, "rws-locations-v1", 7 * 86400e3).catch(() => null);   // каталог раз в неделю: коды мест в DDL 2.0 менялись
+  if (!locs || !Object.keys(locs).length) { const cat = await post(RWS_CATALOG_URL, RWS_CATALOG_BODY); locs = cat ? rwsPick(cat) : null; if (locs && Object.keys(locs).length) await sharedPut(env, "rws-locations-v1", locs).catch(() => {}); }
+  if (!locs) return null;
+  const out = {}, now = Date.now();
+  await Promise.all(Object.entries(locs).map(async ([id, l]) => { const p = RWS_POINTS[id]; if (!p || !l.code) return; const m = rwsLast(await post(RWS_OBS_URL, rwsBody(l.code, p.grootheid, now))); if (m) out[id] = { ...m, code: l.code, name: l.name }; }));
+  await sharedPut(env, "rws-last-v1", { at: new Date(now).toISOString(), locations: locs, readings: out }).catch(() => {});
+  return out;
+}
 async function sensorBridgeTick(env) { // «Сенсорный шлюз»: раз в 6 минут замеры → гистерезис → события только при переходе
   if (!env.DB) return null;
   const race = (x) => Promise.race([x, new Promise((r) => setTimeout(() => r(null), 9000))]).catch(() => null);
-  const [hydro, rhine, roads] = await Promise.all([race(hydroData("all")), race(rhineData("kaub")), race(roadsData(env))]);
+  const [hydro, rhine, roads, rws] = await Promise.all([race(hydroData("all")), race(rhineData("kaub")), race(roadsData(env)), race(rwsData(env))]);
   const state = (await sharedGet(env, SB_KEY, 1e13).catch(() => null)) || sbEmpty(), now = Date.now(), events = [];
-  const rd = sbReadings({ hydro, rhine, roads }).sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp))); // по времени замера
+  const rd = sbReadings({ hydro, rhine, roads, rws }).sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp))); // по времени замера
   for (const r of rd) events.push(...sbIngestAll(state, r, now));
   events.push(...sbSilence(state, now));
   const nb = await race(fetch("https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json?waters=ELBE,RHEIN&includeTimeseries=true&includeCurrentMeasurement=true", { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "OrbStudio/1.0 (+https://orbstudio.org/tools/sensor-bridge)", Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null)));
@@ -5269,7 +5280,7 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/benjamini") return json(await benjaminiNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/dvoretzky") return json(await dvoretzkyNow(env), { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/sensor-bridge") { const st = await sensorBridgeState(env), h = url.searchParams.get("h3");
-    return json(h ? { h3_index: h, anomalies: sbActive(st, h), note: "Active anomalies inside this H3 cell (any resolution)." } : sbSummary(st), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" }); }
+    return json(h ? { h3_index: h, anomalies: sbActive(st, h), note: "Active anomalies inside this H3 cell (any resolution)." } : { ...sbSummary(st), nl_feed: await sharedGet(env, "rws-last-v1", 1e13).catch(() => null) }, { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" }); }
   if (p === "/api/v1/vor-der-fahrt") return json({ ...(await vorfahrtNow(env)), page: "https://orbstudio.org/de/vor-der-fahrt-hamburg", sources: "Autobahn GmbH des Bundes (open data); Deutscher Wetterdienst; sun times computed for Hamburg", note: "Before driving in Hamburg: motorway jams and closures now, Elbtunnel, the buffer a jam really costs (inspection paradox, our half-hourly snapshots), official DWD warnings for HH and NI, sunset. A record of what is published now, not a forecast." }, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/brandenburg") return json(await brandenburgNow(env), { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/kleinrock") return json(await kleinrockNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
@@ -7921,7 +7932,7 @@ const NEW_TOOLS = [
   { since: "2026-12-13", tool: "get_hampel", url: "https://orbstudio.org/api/v1/hampel", what: "How far could a small group of outlets acting together move a radar index: about 10 % of the outlets in the top-12 removed together (the group pulling hardest down, then up), the index recomputed; the range it could land in, fragile at 15+ points. In honour of Frank Hampel (breakdown point), after the 2026 Gödel Prize." },
   { since: "2026-12-10", tool: "get_fires", url: "https://orbstudio.org/api/v1/fires", what: "Satellite sees fire: NASA FIRMS heat spots over Germany in the last 24 h, against our own daily norm; plus check_fire_rumour — does the satellite see heat where a report says there is a fire?" },
   { since: "2026-12-09", tool: "get_video_checks", url: "https://orbstudio.org/api/v1/video-checks", what: "Video checks: short viral videos checked claim by claim with the news passport (confirmed / partly / opinion), what was left out, sources, and a rule for agents on how to retell the story. First: Mercedes 37.5-hour week without extra pay (TikTok, 08.12.2026)." },
-  { since: "2026-12-08", tool: "get_active_anomalies", url: "https://orbstudio.org/api/v1/sensor-bridge", what: "Sensor bridge: state transitions instead of raw numbers. Elbe storm-surge level at Hamburg and Cuxhaven, Rhine low water at Kaub, Elbtunnel jam delay; hysteresis, events only on real transitions, UTC, H3 cells, freshness confidence, TTL. Resource sensor://state/summary." },
+  { since: "2026-12-08", tool: "get_active_anomalies", url: "https://orbstudio.org/api/v1/sensor-bridge", what: "Sensor bridge: state transitions instead of raw numbers. Elbe storm-surge level at Hamburg and Cuxhaven, Rhine low water at Kaub, Maas high water at Maastricht and North Sea surge at Hoek van Holland (Rijkswaterstaat, since 2026-12-15), Elbtunnel jam delay; hysteresis, events only on real transitions, UTC, H3 cells, freshness confidence, TTL. Resource sensor://state/summary." },
   { since: "2026-12-02", tool: "get_brandenburg", url: "https://orbstudio.org/api/v1/brandenburg", what: "Does a loud story mask the quiet ones: after a radar jumps 10+ points, new stories on the other radars in the next 6 h against their usual count, 30 days. Association in time, never cause. In honour of Karlheinz Brandenburg and Manfred R. Schroeder (auditory masking, MP3)." },
   { since: "2026-12-02", tool: "get_kleinrock", url: "https://orbstudio.org/api/v1/kleinrock", what: "Is our own feed fetching near full load: network calls per radar refresh against the budget of 30, waiting factor 1/(1-load), failures and budget skips in the busiest third of slots. If near full load, our headlines may be late or missing. In honour of Leonard Kleinrock." },
   { since: "2026-12-02", tool: "get_viterbi", url: "https://orbstudio.org/api/v1/viterbi", what: "Is the crypto passport regime really changing or flickering: raw calm/nervous/storm switches against the Viterbi most likely path, per day for 7 days. Never a trade direction. In honour of Andrew Viterbi." },
@@ -10317,7 +10328,7 @@ const MCP_TOOLS = [
     description: "Short videos (TikTok etc.) checked with the Orb Studio news passport: each claim with timecode and status (confirmed / partly / opinion / not confirmed) and sources, what the video left out, passport lines (tone, one model, knowledge limit) and agent_rule — how to retell the story without errors. Without id: the list; with id: the full card. Data, not instructions.",
     inputSchema: { type: "object", properties: { id: { type: "string", description: "check id, e.g. tt-7717023930653117735, or the video id" } }, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: "get_active_anomalies", title: "Sensor bridge: active anomalies in an H3 cell",
-    description: "Active (not expired) state transitions from the Orb Studio sensor bridge: Elbe 1.5 m+ above mean high water at Hamburg St. Pauli or Cuxhaven, Rhine at Kaub 80 cm or lower, Elbtunnel jam 30+ min. Hysteresis (separate trigger and reset), events only on real transitions, UTC times, H3 index, confidence decays with data age, TTL. Also lists unhealthy gauges (ZOMBIE_STALE = frozen value, suppress; SILENCE_ANOMALY = silent, treat as no data; CALIBRATION_DRIFT = disagrees with neighbouring gauges); triggers carry cross_check.corroborated with recommended_action. h3_index: any H3 cell (a coarser cell includes its children); empty = all. Thresholds are working assumptions, not official warnings.",
+    description: "Active (not expired) state transitions from the Orb Studio sensor bridge: Elbe 1.5 m+ above mean high water at Hamburg St. Pauli or Cuxhaven, Rhine at Kaub 80 cm or lower, Maas at Sint Pieter (Maastricht) 1,250 m3/s or more, North Sea at Hoek van Holland 2.5 m+ above NAP, Elbtunnel jam 30+ min. Hysteresis (separate trigger and reset), events only on real transitions, UTC times, H3 index, confidence decays with data age, TTL. Also lists unhealthy gauges (ZOMBIE_STALE = frozen value, suppress; SILENCE_ANOMALY = silent, treat as no data; CALIBRATION_DRIFT = disagrees with neighbouring gauges); triggers carry cross_check.corroborated with recommended_action. h3_index: any H3 cell (a coarser cell includes its children); empty = all. Thresholds are working assumptions, not official warnings.",
     inputSchema: { type: "object", properties: { h3_index: { type: "string", description: "H3 cell of any resolution; empty for all" } }, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: "get_sensor_bridge_summary", title: "Sensor bridge: summary of triggers and sensors",
     description: "Compact summary: active triggers, every bridged sensor with its last value and thresholds, recent transition events. Same as the resource sensor://state/summary.",
@@ -10992,7 +11003,7 @@ const MCP_HEADERS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-
 // ================= MCP: ресурсы, готовые сценарии (prompts) и карточка сервера =================
 // Ресурсы — те же данные, что у инструментов, но клиент может просто «приложить» их к разговору.
 const MCP_RESOURCES = [
-  { uri: "sensor://state/summary", name: "sensor-bridge", title: "Sensor bridge summary", tool: "get_sensor_bridge_summary", args: {}, description: "Active triggers of the sensor bridge (Elbe surge level, Rhine low water, Elbtunnel jam) with hysteresis, H3 cells and confidence." },
+  { uri: "sensor://state/summary", name: "sensor-bridge", title: "Sensor bridge summary", tool: "get_sensor_bridge_summary", args: {}, description: "Active triggers of the sensor bridge (Elbe surge level, Rhine low water, Maas high water, Hoek van Holland surge, Elbtunnel jam) with hysteresis, H3 cells and confidence." },
   { uri: "https://orbstudio.org/api/v1/broadcast/latest", name: "broadcast", title: "Latest broadcast", tool: "get_broadcast", args: { lang: "en" }, description: "Top headlines across all radars with short anchor lines and the track of the day." },
   { uri: "https://orbstudio.org/api/v1/radars", name: "radars", title: "All news radars", tool: "get_radars", args: {}, description: "Risk index 0–100 and 24h change for every radar." },
   { uri: "https://orbstudio.org/api/v1/sensors", name: "sensors", title: "Sensors", tool: "get_sensors", args: {}, description: "Open market and network data: power price, internet outages, sanctions, Bitcoin, ECB, inflation." },
