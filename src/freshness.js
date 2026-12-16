@@ -57,6 +57,8 @@ export const CATALOG = [
     name: { ru: "Рынок ученичества Германии (БА)", de: "Ausbildungsmarkt Deutschland (BA)", en: "Germany apprenticeship market (BA)" }, get: (d) => d && d.ok !== false && d.report_month && d.report_month + "-28T00:00:00Z" },
   { id: "france_macro", src: "insee", endpoint: "/api/v1/france-macro", expect_h: 45 * 24, kind: "measure", source: "INSEE (BDM)",
     name: { ru: "Макроданные Франции (INSEE)", de: "Makrodaten Frankreich (INSEE)", en: "France macro figures (INSEE)" }, get: (d) => d && d.ok !== false && d.newest_period && (String(d.newest_period).length === 7 ? d.newest_period + "-28T00:00:00Z" : null) },
+  { id: "lombardy_air", src: "lombardy", endpoint: "/api/v1/lombardy-air", expect_h: 4, kind: "measure", source: "ARPA Lombardia (dati.lombardia.it)",
+    name: { ru: "Воздух Ломбардии (NO2, PM)", de: "Luft in der Lombardei (NO2, PM)", en: "Air quality in Lombardy (NO2, PM)" }, get: (d) => d && d.ok !== false && d.latest_measurement_at },
   { id: "finland_traffic", src: "finland", endpoint: "/api/v1/finland-traffic", expect_h: 1, kind: "measure", source: "Fintraffic Digitraffic",
     name: { ru: "Финляндия: порты и поезда (Digitraffic)", de: "Finnland: Häfen und Züge (Digitraffic)", en: "Finland: ports and trains (Digitraffic)" }, get: (d) => d && d.ok !== false && d.as_of },
   { id: "cyber_advisories", src: "cyber", endpoint: "/api/v1/cyber-advisories", expect_h: 3 * 24, kind: "event", source: "CERT-EU, BSI CERT-Bund, NIST NVD",
