@@ -86,7 +86,7 @@ async function getText(url, accept, tries = 2) {
   throw last;
 }
 
-// Поиск аналогов: GitHub (без ключа ~10 запросов в минуту — между запросами 7 с) и официальный реестр MCP.
+// Поиск аналогов: GitHub (без ключа 10 поисков в минуту; у нас до 6 в сутки, пауза 1,5 с) и официальный реестр MCP.
 async function findHits(keywords) {
   const q = (keywords || []).slice(0, 4).join(" ").slice(0, 120), hits = [], errors = [];
   if (!q) return { hits, ok: false, errors: ["no keywords"] };
@@ -133,21 +133,22 @@ export async function arxivDaily(env, now = Date.now(), force = false, deps = {}
   const fresh = papers.filter((p) => !seen.has(p.id));
   data.new = fresh.length;
   if (!fresh.length) return save("done");
-  const judged = [];
-  for (let i = 0; i < fresh.length; i += BATCH) {
-    const part = fresh.slice(i, i + BATCH), p = filterPrompt(part);
-    try {
-      const r = await judge(env, "deepseek", p.system, p.user, 6000); data.tokens += r.tokens || 0; data.filter_by = r.who; if (r.fallback_from) data.filter_fallback_from = r.fallback_from;
-      const byId = new Map((r.data?.items || []).map((x) => [String(x.id), x]));
-      for (const paper of part) {
-        const x = byId.get(paper.id) || {}, c = (q) => ({ yes: !!(q && q.yes && quoteOk(q.quote, paper.abstract)), quote: q && q.yes ? String(q.quote || "").slice(0, 300) : "", ...(q && q.yes && !quoteOk(q.quote, paper.abstract) ? { rejected: "quote not found in abstract" } : {}) });
-        judged.push({ paper, q1: c(x.q1), q2: c(x.q2), tool_keywords: (Array.isArray(x.tool_keywords) ? x.tool_keywords : []).map((k) => String(k).slice(0, 40)).filter(Boolean).slice(0, 4) });
-      }
-    } catch (e) { data.errors.push("filter: " + String(e?.message || e).slice(0, 200)); }
+  // Пачки по 25 статей идут к модели параллельно (ручной запуск укладывается в одно ожидание браузера).
+  const judged = [], parts = [];
+  for (let i = 0; i < fresh.length; i += BATCH) parts.push(fresh.slice(i, i + BATCH));
+  const answers = await Promise.all(parts.map((part) => { const p = filterPrompt(part); return judge(env, "deepseek", p.system, p.user, 6000).then((r) => ({ part, r }), (e) => ({ part, e })); }));
+  for (const { part, r, e } of answers) {
+    if (e) { data.errors.push("filter: " + String(e?.message || e).slice(0, 200)); continue; }
+    data.tokens += r.tokens || 0; data.filter_by = r.who; if (r.fallback_from) data.filter_fallback_from = r.fallback_from;
+    const byId = new Map((r.data?.items || []).map((x) => [String(x.id), x]));
+    for (const paper of part) {
+      const x = byId.get(paper.id) || {}, c = (q) => ({ yes: !!(q && q.yes && quoteOk(q.quote, paper.abstract)), quote: q && q.yes ? String(q.quote || "").slice(0, 300) : "", ...(q && q.yes && !quoteOk(q.quote, paper.abstract) ? { rejected: "quote not found in abstract" } : {}) });
+      judged.push({ paper, q1: c(x.q1), q2: c(x.q2), tool_keywords: (Array.isArray(x.tool_keywords) ? x.tool_keywords : []).map((k) => String(k).slice(0, 40)).filter(Boolean).slice(0, 4) });
+    }
   }
   // Аналоги — только у прошедших 1 и 2 (не больше 6 за день, чтобы не упереться в лимит GitHub).
   const cands = judged.filter((j) => j.q1.yes && j.q2.yes).slice(0, MAX_ANALOG_CHECKS);
-  for (const [k, c] of cands.entries()) { if (k) await sleep(deps.gapMs ?? 7000); const h = await hitsOf(c.tool_keywords); c.hits = h.hits; c.hits_ok = h.ok; c.hits_errors = h.errors; }
+  for (const [k, c] of cands.entries()) { if (k) await sleep(deps.gapMs ?? 1500); const h = await hitsOf(c.tool_keywords); c.hits = h.hits; c.hits_ok = h.ok; c.hits_errors = h.errors; }
   const verdict = new Map();
   if (cands.length) {
     try {
