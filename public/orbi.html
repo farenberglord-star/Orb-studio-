@@ -373,7 +373,7 @@ function next(){
   if(!on)return;const arr=LINES[lang],text=arr[idx++%arr.length];sayEl.textContent=text;talking=true;st.textContent='ON AIR';
   const done=()=>{talking=false;st.textContent='STANDBY';if(on)setTimeout(next,700)};
   if(window.OrbTTS&&OrbTTS.ok&&!muted){
-    OrbTTS.speak(text,{lang:lang==='de'?'de-DE':'ru-RU',pitch:.75,rate:1,gender:'m'},{onEnd:done,onBoundary:()=>{syl=.5},onError:()=>{clearTimeout(timer);timer=setTimeout(done,Math.max(2500,text.length*55))}});
+    OrbTTS.speak(text,{lang:lang==='de'?'de-DE':'ru-RU',pitch:.75,rate:1,gender:'m'},{onEnd:done,onBoundary:()=>{syl=.5},onError:()=>{clearTimeout(timer);const w=()=>{let b=false;try{b=speechSynthesis.speaking}catch(e){}if(b)timer=setTimeout(w,1000);else done()};timer=setTimeout(w,Math.max(2500,text.length*55))}});
   }else{clearTimeout(timer);timer=setTimeout(done,Math.max(2500,text.length*60))}
 }
 const tb=document.getElementById('talk');

@@ -6,6 +6,8 @@
   const synth = window.speechSynthesis;
   const ok = !!synth && typeof SpeechSynthesisUtterance !== 'undefined';
   let voices = [], token = 0, keepAlive = null, hintShown = false;
+  // 16.12.2026: на Android pause() не ставит речь на паузу, а обрывает фразу — «подкачка» pause/resume нужна только настольному Chrome
+  const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
   function loadVoices() { try { voices = synth.getVoices() || []; } catch (e) { voices = []; } return voices; }
   if (ok) { loadVoices(); try { synth.addEventListener('voiceschanged', loadVoices); } catch (e) { synth.onvoiceschanged = loadVoices; } }
 
@@ -52,14 +54,17 @@
       let fired = false;
       const fin = () => { if (fired) return; fired = true; clearTimeout(guard); next(); };
       // страховка: если браузер «завис» на фразе, через разумное время идём дальше
-      const guard = setTimeout(() => { if (my !== token || fired) return; try { synth.cancel(); } catch (e) {} fin(); }, 4000 + u.text.length * 110 / (u.rate || 1));
+      // 16.12.2026: пока браузер ещё говорит, фразу не обрываем — ждём дальше (медленные голоса Android не успевали в старый срок)
+      let guard = null, waits = 0;
+      const arm = (ms) => { guard = setTimeout(() => { if (my !== token || fired) return; let busy = false; try { busy = synth.speaking; } catch (e) {} if (busy && waits++ < 6) return arm(3000); try { synth.cancel(); } catch (e) {} fin(); }, ms); };
+      arm(5000 + u.text.length * 150 / (u.rate || 1));
       u.onstart = () => { started = true; };
       u.onboundary = () => { cb.onBoundary && cb.onBoundary(); };
       u.onend = () => { if (my === token) fin(); };
       u.onerror = (e) => {
         if (my !== token) return;
         const err = e && e.error;
-        if (err === 'interrupted' || err === 'canceled') return;
+        if (err === 'interrupted' || err === 'canceled') { if (!fired) { fired = true; clearTimeout(guard); setTimeout(next, 250); } return; }   // прервал не наш stop() (тот меняет token) — продолжаем со следующей фразы
         if (['synthesis-failed', 'synthesis-unavailable', 'language-unavailable', 'voice-unavailable', 'not-allowed', 'audio-hardware'].includes(err)) {
           fired = true; clearTimeout(guard); clearInterval(keepAlive); token++;
           hint(err === 'not-allowed'
@@ -75,10 +80,11 @@
     // после cancel() мобильный Chrome теряет фразу, если сразу вызвать speak — даём паузу
     if (wasBusy) setTimeout(next, 150); else next();
     clearInterval(keepAlive);
-    keepAlive = setInterval(() => { if (my !== token) return clearInterval(keepAlive); try { if (synth.speaking && !synth.paused) { synth.pause(); synth.resume(); } } catch (e) {} }, 10000);
+    if (!MOBILE) keepAlive = setInterval(() => { if (my !== token) return clearInterval(keepAlive); try { if (synth.speaking && !synth.paused) { synth.pause(); synth.resume(); } } catch (e) {} }, 10000);
     // если за 3 c звук так и не начался — подсказка и продолжение эфира без голоса
     setTimeout(() => {
-      if (my !== token || started) return;
+      let busy = false; try { busy = synth.speaking; } catch (e) {}
+      if (my !== token || started || busy) return;   // некоторые голоса Android не шлют onstart, хотя уже говорят
       const has = !!pickVoice(lang, null);
       hint(has
         ? 'Звук не запустился. Проверьте громкость мультимедиа и беззвучный режим, затем нажмите кнопку ещё раз.'
