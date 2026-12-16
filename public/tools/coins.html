@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сколько сейчас на нашем счёте Kraken и почём монеты? · Счёт и монеты · Orb Studio</title>
+<meta name="description" content="Весь счёт Orb Studio на Kraken в евро и курсы BTC, ETH, SOL и XRP: цена сейчас, изменение за сегодня и за 30 дней, график. Данные Kraken.">
+<link rel="canonical" href="https://orbstudio.org/tools/coins">
+<link rel="alternate" hreflang="ru" href="https://orbstudio.org/tools/coins">
+<link rel="alternate" hreflang="de" href="https://orbstudio.org/de/tools/coins">
+<link rel="alternate" hreflang="en" href="https://orbstudio.org/en/tools/coins">
+<link rel="alternate" hreflang="x-default" href="https://orbstudio.org/en/tools/coins">
+<meta property="og:url" content="https://orbstudio.org/tools/coins">
+<meta property="og:site_name" content="Orb Studio">
+<meta property="og:title" content="Сколько сейчас на нашем счёте Kraken и почём монеты? · Счёт и монеты · Orb Studio">
+<meta property="og:description" content="Весь счёт Orb Studio на Kraken в евро и курсы BTC, ETH, SOL и XRP: цена сейчас, изменение за сегодня и за 30 дней, график. Данные Kraken.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>:root{--bg:#05060d;--panel:#0b0e1c;--line:#1b2145;--fg:#cfd6ff;--dim:#8a92b8;--holo:#00f0ff;color-scheme:dark}
+*{box-sizing:border-box}body{background:radial-gradient(1000px 500px at 85% -10%,rgba(80,30,150,.25),transparent),radial-gradient(800px 400px at -10% 5%,rgba(0,240,255,.07),transparent),var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:860px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 40px}.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:#6f78a8;text-transform:uppercase}</style>
+<style>
+.fx{--cy:#00f0ff;--mg:#ff2bd6;--gr:#39ff88;--am:#ffb800;--rd:#ff3b5c;font-family:ui-monospace,'JetBrains Mono',monospace}
+.fx h1{font-family:'Chakra Petch',system-ui,sans-serif;font-size:clamp(22px,5vw,32px);letter-spacing:.06em;color:var(--cy);text-shadow:0 0 14px rgba(0,240,255,.6);margin:4px 0}
+.fx .lead{color:#9aa6d0;max-width:70ch}
+.fx-sel{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.fx-sel button{background:#0b0e1c;color:#6f78a8;border:1px solid #1b2145;padding:10px 16px;font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;border-radius:0}
+.fx-sel button[aria-pressed=true]{color:#05060d;background:var(--cy);border-color:var(--cy);box-shadow:0 0 16px rgba(0,240,255,.55)}
+.fx-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.fx-stat div{background:#0b0e1c;border:1px solid #1b2145;padding:10px;text-align:center}
+.fx-stat small{display:block;color:#6f78a8;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.fx-stat strong{font:700 clamp(15px,4vw,21px) 'Chakra Petch',system-ui,sans-serif;color:var(--gr);text-shadow:0 0 10px rgba(57,255,136,.45)}
+.fx-card{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;background:#0b0e1c;border:1px solid #1b2145;border-left:3px solid var(--cy);padding:10px 12px;margin:8px 0}
+.fx-card.best{border-left-color:var(--gr);box-shadow:0 0 18px rgba(57,255,136,.14)}
+.fx-rank{font:700 16px 'Chakra Petch',system-ui,sans-serif;color:var(--mg)}
+.fx-nm{font-weight:600}.fx-nm i{font-style:normal;color:#6f78a8;font-weight:400}
+.fx-pr{font:700 clamp(18px,4.5vw,23px) 'Chakra Petch',system-ui,sans-serif;color:var(--cy);text-shadow:0 0 10px rgba(0,240,255,.45);text-align:right}
+.fx-card.best .fx-pr{color:var(--gr)}
+.fx-tag{display:inline-block;margin-left:6px;padding:0 5px;font-size:10px;border:1px solid var(--gr);color:var(--gr)}
+.fx-pass{margin-top:18px;border:1px solid var(--mg);background:rgba(255,43,214,.04);padding:12px}
+.fx-pass h2{font:700 13px 'Chakra Petch',system-ui,sans-serif;color:var(--mg);letter-spacing:.1em;margin:0 0 8px}
+.fx-pass li{list-style:none;font-size:12px;padding:3px 0;border-bottom:1px dashed #1b2145}
+.fx-pass ul{margin:0;padding:0}.fx-pass li em{color:var(--rd);font-style:normal}.fx-pass li u{text-decoration:none;color:var(--am)}
+.fx-rules{font-size:11.5px;color:#8a92b8;margin:10px 0 0}
+.fx-ban{display:flex;gap:8px;margin:10px 0}
+.fx-ban a{flex:1;text-align:center;padding:9px 8px;font-size:12px;text-decoration:none;color:#cfd6ff;border:1px solid #1b2145;background:#0b0e1c;letter-spacing:.04em}
+.fx-ban a:first-of-type{border-color:rgba(185,174,255,.5)}
+.fx-hd{font:700 clamp(19px,5.4vw,25px)/1.25 'Chakra Petch',system-ui,sans-serif;color:#fff}.fx-hd b{color:var(--gr);text-shadow:0 0 12px rgba(57,255,136,.55)}
+.fx-sub{color:#9aa4d4;font-size:12.5px;margin:6px 0 0}
+.fx-bar{display:flex;height:18px;margin:16px 0 6px;border:1px solid #1b2145;background:#06081a}.fx-bar i{display:block;height:100%;min-width:2px}
+.fx-b1{background:linear-gradient(90deg,#1fbf63,var(--gr));box-shadow:0 0 14px rgba(57,255,136,.4)}.fx-b2{background:repeating-linear-gradient(45deg,#3a4170 0 4px,#2a3058 4px 8px)}.fx-b3{background:var(--am);box-shadow:0 0 10px rgba(255,184,0,.6)}
+.fx-leg{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:#6f78a8;flex-wrap:wrap}
+.fx-row{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:11px 0;border-top:1px dashed #1b2145;align-items:start}
+.fx-n{font:700 20px 'Chakra Petch',system-ui,sans-serif;text-align:center;color:#8b95cf}.fx-row.g .fx-n{color:var(--gr)}.fx-row.a .fx-n{color:var(--am)}
+.fx-row h3{font:700 13.5px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.04em;color:#fff;margin:0}.fx-row p{font-size:12.5px;color:#9aa4d4;margin:2px 0 0}
+.fx-note{margin-top:12px;padding:10px 12px;border-left:3px solid var(--cy);background:rgba(0,240,255,.05);font-size:12.5px}
+.fx-det{margin-top:12px;border:1px solid #1b2145;padding:10px 12px}.fx-det summary{cursor:pointer;color:var(--cy);font-size:12.5px}.fx-det ul{margin:10px 0 0}
+.fx-pb{display:flex;gap:8px;margin:10px 0}
+.fx-pb a{flex:1;min-width:0;position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;text-decoration:none;color:#fff;font:700 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.12em;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.fx-pb a:before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:currentColor;box-shadow:0 0 8px currentColor,0 0 16px currentColor;animation:fxp 1.8s ease-in-out infinite}
+.fx-pb a:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);transform:translateX(-120%);animation:fxs 4.5s linear infinite;pointer-events:none}
+.fx-pb small{display:block;font:400 10px ui-monospace,monospace;letter-spacing:.04em;color:rgba(255,255,255,.62);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-pb .k{background:linear-gradient(120deg,#1a0f3d,#3b1f8f);box-shadow:inset 0 0 0 1px #8f7dff,inset 0 0 14px rgba(143,125,255,.35);color:#b9aeff}
+.fx-pb .s{background:linear-gradient(120deg,#06142a,#0b3a5c);box-shadow:inset 0 0 0 1px #00d4ff,inset 0 0 14px rgba(0,212,255,.3);color:#5fe3ff}
+.fx-pb b{color:#fff;font-weight:700}
+@keyframes fxp{50%{opacity:.35}}@keyframes fxs{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.fx-pb a:before,.fx-pb a:after{animation:none}}
+.fx-st{min-height:1.4em;color:var(--am);font-size:12.5px}
+.fx-foot{margin-top:16px;font-size:11.5px;color:#8a92b8;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.fx-share{border:1px solid var(--cy);color:var(--cy);padding:6px 12px;text-decoration:none;font-size:12px}
+</style>
+<style>
+.fx-tot{margin:14px 0 6px;border:1px solid rgba(143,123,255,.6);background:linear-gradient(135deg,rgba(143,123,255,.12),rgba(0,240,255,.05));padding:14px}
+.fx-tot small{display:block;color:#b3a6ff;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.fx-tot strong{display:block;font:700 clamp(28px,8vw,40px)/1.15 'Chakra Petch',system-ui,sans-serif;color:var(--gr);text-shadow:0 0 14px rgba(57,255,136,.5);font-variant-numeric:tabular-nums}
+.fx-tot .sp{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:#cfd9ea}.fx-tot .sp b{color:#fff}
+.fx-sel button{border-radius:0}
+.fx-stat strong.dn{color:#ff6b8b;text-shadow:0 0 10px rgba(255,107,139,.45)}
+.fx-chart{border:1px solid #1b2145;background:#06081a;padding:8px;margin:8px 0}.fx-chart svg{display:block;width:100%;height:150px}
+.fx-chart .cap{display:flex;justify-content:space-between;font-size:10.5px;color:#6f78a8}
+.fx-card{cursor:pointer}.fx-card.sel{border-left-color:#8f7bff;box-shadow:0 0 18px rgba(143,123,255,.18)}
+.fx-pr small{display:block;font:600 11px ui-monospace,monospace;text-shadow:none}
+.up{color:#39ff88}.dn2{color:#ff6b8b}
+</style>
+<!--orb-nav-css--><style>
+@view-transition{navigation:auto}
+.onav{position:sticky;top:0;z-index:50;background:rgba(5,8,16,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid rgba(120,160,220,.16);padding-top:env(safe-area-inset-top,0px)}
+.onav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.onav-brand{font:700 14px/1 "Chakra Petch",system-ui,sans-serif;letter-spacing:.14em;color:#e8f1ff;text-decoration:none;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.onav-brand i{width:11px;height:11px;border-radius:50%;background:#5fe3ff;box-shadow:0 0 12px #5fe3ff;display:inline-block}
+.onav-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;min-width:0;flex:1;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);padding:0 14px}
+.onav-tabs::-webkit-scrollbar{display:none}
+.onav-tabs a{font:12px/1 "JetBrains Mono",ui-monospace,monospace;white-space:nowrap;text-decoration:none;color:#8b9bb8;padding:8px 11px;border-radius:7px;border:1px solid transparent;scroll-snap-align:center;flex-shrink:0}
+.onav-tabs a:hover,.onav-tabs a:focus-visible{color:#e8f1ff;border-color:rgba(120,160,220,.3);outline:none}
+.onav-tabs a.on{color:#5fe3ff;border-color:rgba(95,227,255,.45);background:rgba(95,227,255,.07)}
+.onav-lang{display:flex;gap:2px;flex-shrink:0;border:1px solid rgba(120,160,220,.22);border-radius:8px;padding:2px}
+.onav-lang a{font:700 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-decoration:none;color:#8b9bb8;padding:6px 7px;border-radius:6px}
+.onav-lang a:hover,.onav-lang a:focus-visible{color:#e8f1ff;outline:none}
+.onav-lang a.on{color:#05080f;background:#5fe3ff}
+@media (max-width:560px){.onav-brand span{display:none}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+</style>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script><!--/orb-nav-css-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Сколько сейчас на нашем счёте Kraken и почём монеты? · Счёт и монеты · Orb Studio", "url": "https://orbstudio.org/tools/coins", "inLanguage": "ru", "description": "Весь счёт Orb Studio на Kraken в евро и курсы BTC, ETH, SOL и XRP: цена сейчас, изменение за сегодня и за 30 дней, график. Данные Kraken."}</script>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
+</head>
+<body><!--orb-nav--><header class="onav"><div class="onav-in"><a class="onav-brand" href="/" aria-label="Orb Studio — главная"><i></i><span>ORB STUDIO</span></a><nav class="onav-tabs" aria-label="Разделы Orb Studio"><a href="/">Главная</a><a href="/world">Мир сейчас</a><a href="/ground">С земли</a><a href="/air">Эфир</a><a href="/deck">Рубка</a><a href="/for-agents" class="on" aria-current="page">Агентам</a></nav><!--orb-lang--><div class="onav-lang" role="group" aria-label="Language / Sprache / Язык"><a href="/ru/tools/coins" hreflang="ru" lang="ru" class="on" aria-current="true">RU</a><a href="/de/tools/coins" hreflang="de" lang="de">DE</a><a href="/en/tools/coins" hreflang="en" lang="en">EN</a></div><!--/orb-lang--></div></header><script>(function(){var a=document.querySelector(".onav-tabs a.on");if(a)a.scrollIntoView({block:"nearest",inline:"center"})})()</script><!--/orb-nav-->
+<main class="wrap fx">
+<header><div class="eyebrow">Orb Studio · крипто · счёт</div><h1>Наш счёт на Kraken и монеты</h1><p class="lead">Весь счёт автора Orb Studio на Kraken в евро — по последней цене Kraken, со стейкингом и Earn. Ниже курсы четырёх монет, с которыми работает наш эксперимент: BTC, ETH, SOL и XRP.</p></header>
+<div class="fx-st" id="st" role="status">Загружаем данные Kraken…</div>
+<section class="fx-tot" id="tot"><small>Весь счёт</small><strong id="ttl">–</strong><div class="sp" id="tsp"></div></section>
+<div class="fx-sel" role="group" id="sel"><button type="button" data-c="BTC" aria-pressed="true">BTC</button><button type="button" data-c="ETH" aria-pressed="false">ETH</button><button type="button" data-c="SOL" aria-pressed="false">SOL</button><button type="button" data-c="XRP" aria-pressed="false">XRP</button></div>
+<div class="fx-stat"><div><small>цена</small><strong id="sp">–</strong></div><div><small>сегодня</small><strong id="sd">–</strong></div><div><small>30 дней</small><strong id="sm">–</strong></div></div>
+<div class="fx-chart"><svg id="chart" viewBox="0 0 300 150" preserveAspectRatio="none" role="img" aria-label="Закрытия за 30 дней, €"></svg><div class="cap"><span id="c0"></span><span>Закрытия за 30 дней, €</span><span id="c1"></span></div></div>
+<p class="fx-sub" id="rng"></p>
+<section class="fx-pass" style="border-color:#1b2145;background:none"><h2 style="color:var(--holo)">МОНЕТЫ · курс в евро</h2><div id="list"></div></section>
+<section class="fx-pass" id="accsec"><h2>СОСТАВ СЧЁТА</h2><ul id="assets"></ul><p class="fx-rules">Суммы — по последней цене Kraken в евро. Мелочь меньше 50 центов не показываем.</p></section>
+<section class="fx-pass" style="border-color:#1b2145;background:none"><h2 style="color:var(--holo)">ПАСПОРТ ДАННЫХ</h2><p class="fx-rules" style="margin:0">Баланс читается ключом «только смотреть» на сервере сайта (вывод денег этим ключом невозможен), кэш 5 минут. Курсы — публичный тикер Kraken; «сегодня» считается с 00:00 UTC. График — дневные закрытия Kraken. Сайт ничего не пересчитывает и не советует: это не финансовый совет.</p></section>
+<section class="fx-pass" style="border-color:#1b2145;background:none"><h2 style="color:var(--holo)">Для агентов</h2><p class="fx-rules" style="margin:0">То же отдаёт API: GET /api/v1/kraken-account. Бесплатно, без ключа.</p></section>
+<div class="orb-partners" data-from="coins"><p class="pstrip"><a href="/go/kraken?from=coins" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=coins" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
+<div class="fx-foot"><span>Данные: <a href="https://www.kraken.com" target="_blank" rel="noopener">Kraken</a> · <span id="when"></span></span><span>Визитов: <b id="vc">—</b></span><a class="fx-share" href="https://x.com/intent/post?text=Orb%20Studio%20Kraken%20account%20and%20BTC%2C%20ETH%2C%20SOL%2C%20XRP%20in%20euros%20-%20live%2C%20with%20a%2030-day%20chart&url=https://orbstudio.org/en/tools/coins" target="_blank" rel="noopener">Поделиться в X</a></div>
+</main>
+<script>(function(){
+var T={"loc": "ru-RU", "loading": "Загружаем данные Kraken…", "err": "Kraken сейчас не ответил. Попробуйте через минуту.", "total": "Весь счёт", "trade": "торгуется", "locked": "в стейкинге и Earn", "stale": "Kraken не отдал баланс — показана последняя удачная копия от {t}.", "noacc": "Баланс счёта сейчас недоступен: Kraken не ответил. Курсы монет ниже — живые.", "at": "Баланс на {t}", "price": "цена", "today": "сегодня", "month": "30 дней", "range": "За 24 часа: от {lo} до {hi}", "chart": "Закрытия за 30 дней, €", "spot": "спот", "staking": "стейкинг", "earn": "Earn", "fetched": "Данные получены"},coin='BTC',D=null;
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+function eur(x,k){if(x==null)return '–';if(k==null)k=x<10?3:x<1000?2:0;return x.toLocaleString(T.loc,{minimumFractionDigits:k,maximumFractionDigits:k})+' €'}
+function pct(x){return x==null?'–':(x>0?'+':'')+x.toLocaleString(T.loc,{minimumFractionDigits:1,maximumFractionDigits:1})+' %'}
+function tm(s){try{return new Date(s).toLocaleString(T.loc,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function kind(k){return /Earn/.test(k)?T.earn:/stak/.test(k)?T.staking:k==='spot'?T.spot:k}
+function chart(days){var s=$('chart');s.textContent='';if(!days||days.length<2)return;var v=days.map(function(d){return d.close}),mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),r=mx-mn||1;
+ var pts=v.map(function(y,i){return (i*300/(v.length-1)).toFixed(1)+','+(140-(y-mn)/r*128).toFixed(1)});var up=v[v.length-1]>=v[0],col=up?'#39ff88':'#ff6b8b',ns='http://www.w3.org/2000/svg';
+ var g=document.createElementNS(ns,'linearGradient');g.id='cg';g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','0');g.setAttribute('y2','1');[['0',.35],['1',0]].forEach(function(o){var st=document.createElementNS(ns,'stop');st.setAttribute('offset',o[0]);st.setAttribute('stop-color',col);st.setAttribute('stop-opacity',o[1]);g.appendChild(st)});var df=document.createElementNS(ns,'defs');df.appendChild(g);s.appendChild(df);
+ var a=document.createElementNS(ns,'polygon');a.setAttribute('points','0,150 '+pts.join(' ')+' 300,150');a.setAttribute('fill','url(#cg)');s.appendChild(a);
+ var l=document.createElementNS(ns,'polyline');l.setAttribute('points',pts.join(' '));l.setAttribute('fill','none');l.setAttribute('stroke',col);l.setAttribute('stroke-width','2');l.setAttribute('vector-effect','non-scaling-stroke');s.appendChild(l);
+ $('c0').textContent=eur(v[0]);$('c1').textContent=eur(v[v.length-1])}
+function render(){if(!D)return;var c=(D.coins||[]).filter(function(x){return x.coin===coin})[0];if(!c)return;
+ $('sp').textContent=eur(c.price_eur);[['sd',c.day_pct],['sm',c.month_pct]].forEach(function(p){var e=$(p[0]);e.textContent=pct(p[1]);e.className=p[1]!=null&&p[1]<0?'dn':''});
+ $('rng').textContent=T.range.replace('{lo}',eur(c.low_24h)).replace('{hi}',eur(c.high_24h));chart(c.days);
+ Array.prototype.forEach.call(document.querySelectorAll('#list .fx-card'),function(x){x.classList.toggle('sel',x.dataset.c===coin)})}
+function pickCoin(k){coin=k;Array.prototype.forEach.call(document.querySelectorAll('#sel button'),function(x){x.setAttribute('aria-pressed',x.dataset.c===k?'true':'false')});render()}
+Array.prototype.forEach.call(document.querySelectorAll('#sel button'),function(b){b.addEventListener('click',function(){pickCoin(b.dataset.c)})});
+fetch('/api/v1/kraken-account',{headers:{accept:'application/json'}}).then(function(r){return r.json()}).then(function(d){
+ D=d;if(d.status!=='ok'){$('st').textContent=T.err;return}$('st').textContent='';
+ if(d.total_eur!=null){$('ttl').textContent=eur(d.total_eur,2);var sp=$('tsp');sp.textContent='';
+  [[T.trade,d.trade_eur],[T.locked,d.not_traded_eur]].forEach(function(p){if(p[1]==null)return;var s=el('span',null,p[0]+' ');s.appendChild(el('b',null,eur(p[1],2)));sp.appendChild(s)});
+  sp.appendChild(el('span',null,(d.account_stale?T.stale:T.at).replace('{t}',tm(d.account_at))))}
+ else{$('ttl').textContent='–';$('tsp').textContent=T.noacc}
+ var ul=$('assets');ul.textContent='';(d.assets||[]).forEach(function(a){var li=el('li');li.appendChild(el('b',null,a.asset+' '));li.appendChild(document.createTextNode(kind(a.kind)+' · '+a.amount.toLocaleString(T.loc,{maximumFractionDigits:6})+' · '));li.appendChild(el('u',null,eur(a.eur,2)));ul.appendChild(li)});
+ if(!(d.assets||[]).length)$('accsec').style.display='none';
+ var list=$('list');list.textContent='';(d.coins||[]).forEach(function(c){var card=el('div','fx-card');card.dataset.c=c.coin;card.setAttribute('role','button');card.tabIndex=0;
+  card.appendChild(el('div','fx-rank',c.coin.slice(0,1)));var m=el('div'),n=el('div','fx-nm',c.coin+' ');n.appendChild(el('i',null,'· '+T.today+' '+pct(c.day_pct)+' · '+T.month+' '+pct(c.month_pct)));m.appendChild(n);card.appendChild(m);
+  var pr=el('div','fx-pr',eur(c.price_eur));var sm=el('small',c.day_pct!=null&&c.day_pct<0?'dn2':'up',c.day_pct!=null&&c.day_pct<0?'▼':'▲');pr.appendChild(sm);card.appendChild(pr);
+  card.addEventListener('click',function(){pickCoin(c.coin)});card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pickCoin(c.coin)}});list.appendChild(card)});
+ try{$('when').textContent=T.fetched+' '+new Date(d.fetched_at).toLocaleTimeString(T.loc,{hour:'2-digit',minute:'2-digit'})}catch(e){}
+ render()}).catch(function(){$('st').textContent=T.err});
+try{var first=!sessionStorage.getItem('orbCounted_coins');if(first)sessionStorage.setItem('orbCounted_coins','1');
+(first?fetch('/api/v1/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({page:'coins',lang:'ru',auto:!!navigator.webdriver})}):fetch('/api/v1/stats?page=coins')).then(function(r){return r.json()}).then(function(s){if(s&&s.page_total!=null)$('vc').textContent=s.page_total}).catch(function(){})}catch(e){}
+})();</script>
+<script src="/backnav.js" defer></script>
+</body>
+</html>

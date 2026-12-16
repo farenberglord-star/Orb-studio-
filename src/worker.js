@@ -4413,6 +4413,36 @@ async function expEurPrice(asset) {
   const usd = await tick(alt + "USD").catch(() => null), eurusd = usd ? await tick("EURUSD").catch(() => null) : null;
   return usd && eurusd ? usd / eurusd : null;
 }
+// карточка на главной и страница /tools/coins: весь счёт Kraken в EUR (как в /api/v1/experiment) + курсы наших монет и 30 дней закрытий
+const KA_COINS = { BTC: "XBTEUR", ETH: "ETHEUR", SOL: "SOLEUR", XRP: "XRPEUR" };
+async function krakenAccountView(env) {
+  const tick = await fetch("https://api.kraken.com/0/public/Ticker?pair=" + Object.values(KA_COINS).join(","), { signal: AbortSignal.timeout(8000), cf: { cacheTtl: 30 } }).then((r) => r.json()).catch(() => null);
+  const pick = (res, pair) => res && (res[pair] || Object.entries(res).find(([k]) => k.replace(/^X(\w{3})Z(\w{3})$/, "$1$2") === pair || k === "X" + pair.slice(0, 3) + "Z" + pair.slice(3))?.[1]);
+  const coins = (await Promise.all(Object.entries(KA_COINS).map(async ([coin, pair]) => {
+    const v = pick(tick && tick.result, pair); if (!v) return null;
+    const last = parseFloat(v.c[0]), open = parseFloat(v.o);
+    let days = [];
+    try {
+      const o = await fetch("https://api.kraken.com/0/public/OHLC?interval=1440&pair=" + pair, { signal: AbortSignal.timeout(8000), cf: { cacheTtl: 3600 } }).then((r) => r.json());
+      const rows = Object.entries(o.result || {}).find(([k]) => k !== "last")?.[1] || [];
+      days = rows.slice(-31).map((r) => ({ day: new Date(r[0] * 1000).toISOString().slice(0, 10), close: parseFloat(r[4]) }));
+    } catch (e) {}
+    const d30 = days.length > 1 ? days[0].close : null;
+    return { coin, price_eur: last, day_pct: open ? +((last / open - 1) * 100).toFixed(2) : null, high_24h: parseFloat(v.h[1]), low_24h: parseFloat(v.l[1]),
+      month_pct: d30 ? +((last / d30 - 1) * 100).toFixed(2) : null, days };
+  }))).filter(Boolean);
+  let acc = null, accErr = null, stale = false;
+  if (expClean(env.KRAKEN_API_KEY) && expClean(env.KRAKEN_API_SECRET)) {
+    try { acc = await expAccount(env, 300000); } catch (e) { accErr = "account unavailable"; acc = await sharedGet(env, "exp-account", 1e13).catch(() => null); stale = !!acc; }
+  } else accErr = "no key";
+  const ok = !!(acc || coins.length);
+  return { sensor: "kraken_account", status: ok ? "ok" : "unavailable",
+    total_eur: acc ? acc.total_eur : null, trade_eur: acc ? acc.trade_eur : null, not_traded_eur: acc ? acc.not_traded_eur : null,
+    assets: acc ? (acc.assets || []).filter((a) => a.eur == null || a.eur >= 0.5).map((a) => ({ asset: a.asset, kind: a.kind, amount: a.amount, eur: a.eur })).sort((a, b) => (b.eur || 0) - (a.eur || 0)) : [],
+    account_at: acc ? new Date(acc.at).toISOString() : null, account_stale: stale, account_error: accErr, coins, fetched_at: new Date().toISOString(),
+    source: "Kraken (balance: read-only key on the worker, cache 5 min; prices: public ticker, change since 00:00 UTC; daily closes: public OHLC)", page: "https://orbstudio.org/tools/coins",
+    note: "The Orb Studio author's own Kraken account, total in EUR at Kraken's last price. Not financial advice." };
+}
 async function expAccount(env, maxAgeMs = 60000) {
   const cached = await sharedGet(env, "exp-account", maxAgeMs);
   if (cached) return cached;
@@ -5320,16 +5350,7 @@ async function handleApi(url, request, env, ctx) {
     if (d.status === "ok") ctx.waitUntil(c.put(key, new Response(JSON.stringify(d), { headers: { "content-type": "application/json", "Cache-Control": "public, max-age=60" } })));
     return json(d, { "Cache-Control": d.status === "ok" ? "public, max-age=60" : "no-store", "Access-Control-Allow-Origin": "*" });
   }
-  if (p === "/api/v1/kraken-account") { // карточка на главной: весь счёт Kraken в EUR (только итог, как в /api/v1/experiment) + курсы наших монет; общий кэш 5 мин
-    let px = null, acc = null, accErr = null;
-    try { px = await expPrices(); } catch (e) {}
-    if (expClean(env.KRAKEN_API_KEY) && expClean(env.KRAKEN_API_SECRET)) { try { acc = await expAccount(env, 300000); } catch (e) { accErr = "account unavailable"; } } else accErr = "no key";
-    const coins = px ? ["BTC", "ETH", "SOL", "XRP"].map((c) => ({ coin: c, price_eur: px[c].last, day_pct: px[c].open ? +((px[c].last / px[c].open - 1) * 100).toFixed(2) : null })) : [];
-    const ok = !!(acc || coins.length);
-    return json({ sensor: "kraken_account", status: ok ? "ok" : "unavailable", total_eur: acc ? acc.total_eur : null, account_at: acc ? new Date(acc.at).toISOString() : null, account_error: accErr, coins,
-      source: "Kraken (balance: read-only key on the worker; prices: public ticker, change since 00:00 UTC)", page: "https://orbstudio.org/sensors#exp",
-      note: "The Orb Studio author's own Kraken account, total in EUR at Kraken's last price. Not financial advice." }, { "Cache-Control": ok ? "public, max-age=120" : "no-store", "Access-Control-Allow-Origin": "*" });
-  }
+  if (p === "/api/v1/kraken-account") return json(...await (async () => { const d = await krakenAccountView(env); return [d, { "Cache-Control": d.status === "ok" ? "public, max-age=120" : "no-store", "Access-Control-Allow-Origin": "*" }]; })());
   if (p === "/api/v1/kraken-candles") { const kc = await krbCandles(); return json(kc, { "Cache-Control": kc.status === "ok" ? "public, max-age=3600" : "public, max-age=300", "Access-Control-Allow-Origin": "*" }); }
   if (p === "/api/v1/markets") return json(await marketsNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/crypto-passport") return json(await cryptoPassportNow(env, ctx), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
@@ -5679,7 +5700,7 @@ function classifyAgent(ua) {
   return null; // обычный браузер
 }
 const AGENT_PATHS = /^\/(api\/|llms(-full)?\.txt$|\.well-known\/|robots\.txt$|mcp\/server-card)/;
-const PAGES = new Set(["radio", "studio-listen", "power-radar", "icu", "ai-pulse", "apprenticeship", "rulings", "cems", "fires", "studio-done", "roundtable", "roundtable-listen", "roundtable-done", "world", "ground", "air", "deck", "for-agents", "home", "radar", "anchors", "agents", "orb7", "orbi", "hall", "indices", "music", "prices", "archive", "impulse", "bridge", "quality", "followups", "places", "live", "tariffs", "wallet", "sensors", "violin", "canvas", "tools", "fuel", "court", "dance", "clips", "interview", "studio", "hamilton", "mikrin", "polyak", "park", "scientists", "impulse", "kahneman", "ziv", "cox", "halpern", "howard", "leamer", "baird", "lyberg", "hagenauer", "crystals", "frankfurt", "duckworth", "trevisan", "bertsekas", "rabin", "searle", "codd", "simpson", "trackrecord", "kasperson", "method", "timemachine", "newcomb", "pareto", "pearson", "cohen", "harman", "frege"]);
+const PAGES = new Set(["radio", "studio-listen", "power-radar", "icu", "ai-pulse", "apprenticeship", "rulings", "cems", "fires", "studio-done", "roundtable", "roundtable-listen", "roundtable-done", "world", "ground", "air", "deck", "for-agents", "home", "radar", "anchors", "agents", "orb7", "orbi", "hall", "indices", "music", "prices", "archive", "impulse", "bridge", "quality", "followups", "places", "live", "tariffs", "wallet", "sensors", "violin", "canvas", "tools", "fuel", "court", "dance", "coins", "clips", "interview", "studio", "hamilton", "mikrin", "polyak", "park", "scientists", "impulse", "kahneman", "ziv", "cox", "halpern", "howard", "leamer", "baird", "lyberg", "hagenauer", "crystals", "frankfurt", "duckworth", "trevisan", "bertsekas", "rabin", "searle", "codd", "simpson", "trackrecord", "kasperson", "method", "timemachine", "newcomb", "pareto", "pearson", "cohen", "harman", "frege"]);
 let tableReady = false;
 async function ensureTable(env) {
   if (tableReady) return;
@@ -11430,7 +11451,7 @@ setCourtLangPicker(pickLang); // суд выбирает язык страниц
 // страницы, у которых есть немецкая и английская версии (public/de/<page>.html, public/en/<page>.html; собирает tools/i18n_pages.py)
 // слитые страницы: старый адрес → новое место (раздел на другой странице)
 const MOVED_PAGES = { "/tools/cockpit": "/sensors#cockpit", "/map": "/sensors#map", "/guests": "/hall#guest-cards", "/tools/interview": "/tools/clips#interview" };
-const TRANSLATED_PAGES = new Set(["world", "ground", "air", "deck", "for-agents", "prices", "bridge", "hall", "radar", "about", "route", "guests", "sensors", "music", "places", "quality", "violin", "tariffs", "tools", "archive", "followups", "live", "canvas", "orbi", "indices", "orb7", "map", "tools/clips", "tools/hamilton", "tools/mikrin", "tools/polyak", "tools/park", "tools/scientists", "tools/impulse", "tools/kahneman", "tools/ziv", "tools/cox", "tools/halpern", "tools/howard", "tools/leamer", "tools/baird", "tools/lyberg", "tools/hagenauer", "tools/crystals", "tools/frankfurt", "tools/duckworth", "tools/trevisan", "tools/bertsekas", "tools/rabin", "tools/searle", "tools/simpson", "tools/trackrecord", "tools/kasperson", "tools/newcomb", "tools/pareto", "tools/pearson", "tools/cohen", "tools/harman", "tools/frege", "tools/fuel", "tools/dance", "tools/method", "tools/timemachine", "tools/interview", "tools/court", "podcast", "tools/agent-wallet", "interviews"]); // вложенные: public/de/tools/clips.html и т. п.
+const TRANSLATED_PAGES = new Set(["world", "ground", "air", "deck", "for-agents", "prices", "bridge", "hall", "radar", "about", "route", "guests", "sensors", "music", "places", "quality", "violin", "tariffs", "tools", "archive", "followups", "live", "canvas", "orbi", "indices", "orb7", "map", "tools/clips", "tools/hamilton", "tools/mikrin", "tools/polyak", "tools/park", "tools/scientists", "tools/impulse", "tools/kahneman", "tools/ziv", "tools/cox", "tools/halpern", "tools/howard", "tools/leamer", "tools/baird", "tools/lyberg", "tools/hagenauer", "tools/crystals", "tools/frankfurt", "tools/duckworth", "tools/trevisan", "tools/bertsekas", "tools/rabin", "tools/searle", "tools/simpson", "tools/trackrecord", "tools/kasperson", "tools/newcomb", "tools/pareto", "tools/pearson", "tools/cohen", "tools/harman", "tools/frege", "tools/fuel", "tools/dance", "tools/coins", "tools/method", "tools/timemachine", "tools/interview", "tools/court", "podcast", "tools/agent-wallet", "interviews"]); // вложенные: public/de/tools/clips.html и т. п.
 const HTML_PAGES = { "/sensors": "sensors", "/sensors.html": "sensors", "/live": "live", "/live.html": "live", "/places": "places", "/places.html": "places", "/followups": "followups", "/followups.html": "followups", "/": "home", "/index.html": "home", "/ru/": "home", "/de/": "home", "/en/": "home", "/orb7.html": "orb7", "/orb7": "orb7", "/orbi.html": "orbi", "/orbi": "orbi", "/hall.html": "hall", "/hall": "hall", "/indices.html": "indices", "/indices": "indices", "/music.html": "music", "/music": "music", "/violin.html": "violin", "/violin": "violin", "/canvas.html": "canvas", "/canvas": "canvas", "/prices.html": "prices", "/prices": "prices", "/quality.html": "quality", "/quality": "quality", "/archive.html": "archive", "/archive": "archive", "/radar.html": "impulse", "/radar": "impulse", "/bridge.html": "bridge", "/bridge": "bridge", "/map.html": "map", "/map": "map" };
 
 // ================= Защитные заголовки для всех ответов воркера =================
