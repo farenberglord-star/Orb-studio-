@@ -4414,6 +4414,27 @@ async function expEurPrice(asset) {
   const usd = await tick(alt + "USD").catch(() => null), eurusd = usd ? await tick("EURUSD").catch(() => null) : null;
   return usd && eurusd ? usd / eurusd : null;
 }
+// проверка отчёта Grokbot: только числа и короткие строки, лишние поля отбрасываются
+function grokbotReportClean(b) {
+  if (!b || typeof b !== "object") return { error: "body must be an object" };
+  const num = (x) => (x === null || x === undefined || x === "") ? null : (Number.isFinite(+x) ? +x : NaN);
+  const str = (x, n) => x == null ? null : String(x).replace(/[^\w .:/()\-]/g, "").slice(0, n);
+  const ms = (x) => { if (x == null || x === "") return null; const v = typeof x === "number" ? (x < 1e12 ? x * 1000 : x) : Date.parse(x); return Number.isFinite(v) ? Math.round(v) : NaN; };
+  const at = ms(b.at) ?? Date.now(), total = num(b.total_eur);
+  if (Number.isNaN(at) || at > Date.now() + 600000 || at < Date.now() - 7 * 864e5) return { error: "at: ISO time or ms within the last 7 days" };
+  if (total == null || Number.isNaN(total) || total < 0) return { error: "total_eur: number >= 0" };
+  const arr = (x, n) => Array.isArray(x) ? x.slice(0, n) : [];
+  const assets = arr(b.assets, 50).map((x) => ({ asset: str(x.asset, 12), kind: str(x.kind, 30) || "spot", amount: num(x.amount), eur: num(x.eur) }));
+  const side = (x) => /^(buy|покупка)$/i.test(String(x)) ? "buy" : /^(sell|продажа)$/i.test(String(x)) ? "sell" : null;
+  const trades = arr(b.trades, 100).map((x) => ({ id: str(x.id || x.order, 40), order: str(x.order || x.id, 40), pair: str(x.pair, 16), time: ms(x.time), side: side(x.side), ordertype: str(x.ordertype, 20),
+    price: num(x.price), volume: num(x.volume), cost: num(x.cost), fee: num(x.fee) }));
+  const open = arr(b.open, 50).map((x, i) => ({ id: str(x.id, 40) || "open-" + (i + 1), pair: str(x.pair, 16), side: side(x.side), ordertype: str(x.ordertype, 20), price: num(x.price), price2: num(x.price2), volume: num(x.volume), opened: ms(x.opened) || 0 }));
+  const bad = [...assets.filter((x) => !x.asset || Number.isNaN(x.amount) || Number.isNaN(x.eur)), ...trades.filter((x) => !x.pair || !x.side || !Number.isFinite(x.time) || [x.price, x.volume, x.cost].some((v) => v == null || Number.isNaN(v)) || Number.isNaN(x.fee)),
+    ...open.filter((x) => !x.pair || !x.side || [x.price, x.price2, x.volume].some((v) => Number.isNaN(v)))];
+  if (bad.length) return { error: "bad rows: every asset needs asset/amount/eur, every trade pair/side/time/price/volume/cost, every open order pair/side/volume (numbers as numbers)" };
+  trades.sort((p, q) => q.time - p.time);
+  return { report: { at, source: "grokbot_push", total_eur: +total.toFixed(2), assets, trades, open } };
+}
 // сделки и открытые ордера на счёте Kraken (счёт ведёт Grokbot, криптофинансист); кэш 5 мин, при ошибке — последняя удачная копия
 async function krakenActivity(env) {
   const fresh = await sharedGet(env, "kraken-activity", 300000);
@@ -5400,6 +5421,19 @@ async function handleApi(url, request, env, ctx) {
     const d = await krbTape(fetch, sn && sn.derivatives);
     if (d.status === "ok") ctx.waitUntil(c.put(key, new Response(JSON.stringify(d), { headers: { "content-type": "application/json", "Cache-Control": "public, max-age=60" } })));
     return json(d, { "Cache-Control": d.status === "ok" ? "public, max-age=60" : "no-store", "Access-Control-Allow-Origin": "*" });
+  }
+  if (p === "/api/v1/grokbot-report") { // Grokbot (криптофинансист) сам присылает состояние счёта Kraken: сайт из воркера получает от Kraken HTTP 526 на приватные запросы
+    const H = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
+    if (request.method !== "POST") return json({ how: "POST JSON {at, total_eur, assets[], trades[], open[]} with header Authorization: Bearer <GROKBOT_REPORT_TOKEN>", shown_at: "https://orbstudio.org/tools/coins" }, H);
+    const tok = expClean(env.GROKBOT_REPORT_TOKEN), got = String(request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+    if (!tok || tok.length < 24) return json({ error: "receiving is not configured on the site yet" }, H, 503);
+    const enc = new TextEncoder(), a = enc.encode(got), b = enc.encode(tok);
+    if (a.length !== b.length || !crypto.subtle.timingSafeEqual(a, b)) return json({ error: "unauthorized" }, H, 401);
+    let body; try { body = await request.json(); } catch (e) { return json({ error: "body must be JSON" }, H, 400); }
+    const r = grokbotReportClean(body);
+    if (r.error) return json({ error: r.error }, H, 400);
+    await sharedPut(env, "grokbot-report", r.report);
+    return json({ ok: true, at: new Date(r.report.at).toISOString(), assets: r.report.assets.length, trades: r.report.trades.length, open: r.report.open.length, page: "https://orbstudio.org/tools/coins" }, H);
   }
   if (p === "/api/v1/kraken-account") return json(...await (async () => { const d = await krakenAccountView(env); return [d, { "Cache-Control": d.status === "ok" ? "public, max-age=120" : "no-store", "Access-Control-Allow-Origin": "*" }]; })());
   if (p === "/api/v1/kraken-candles") { const kc = await krbCandles(); return json(kc, { "Cache-Control": kc.status === "ok" ? "public, max-age=3600" : "public, max-age=300", "Access-Control-Allow-Origin": "*" }); }

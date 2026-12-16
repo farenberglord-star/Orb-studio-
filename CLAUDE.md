@@ -52,6 +52,9 @@
 - Возврат на всех страницах — только плавающее окошко «← Назад · ⌂ Главная» (`<script src="/backnav.js" defer></script>` перед `</body>`), правило владельца от 13.12.2026. Своих полос «На главную», ссылок «← Orb Studio» и т. п. не добавлять.
 - Отдельную страницу делаем только для датчика, который люди сами ищут в поиске, и только с «да» владельца. Кандидаты: Gasspeicher Füllstand, Polarlicht heute, Wasserstand Elbe/Sturmflut, Stau Elbtunnel A7. Уже есть: /de/strompreis-morgen.
 
+## Счёт Kraken и Grokbot (/tools/coins, /api/v1/kraken-account)
+- Счёт ведёт Grokbot (криптофинансист). Приватные запросы воркера к Kraken с 03.12.2026 получают HTTP 526, поэтому баланс, сделки и ордера Grokbot присылает сам: `POST /api/v1/grokbot-report` с `Authorization: Bearer <GROKBOT_REPORT_TOKEN>` (секрет в Cloudflare). Режим паспорта у сделки сайт берёт из D1 crypto_passport, не со слов Grokbot; «против паспорта» = покупка в «шторме».
+
 ## Платные продукты (x402)
 - /api/v1/crypto-history/full за 0,01 USDC (src/crypto-history.js, paidFlow из x402-flow.js); без истории радара товар не собирается — деньги не списываются. Радар и /predict остаются бесплатными.
 
