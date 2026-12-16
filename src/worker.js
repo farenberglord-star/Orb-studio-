@@ -4476,17 +4476,18 @@ async function krakenAccountView(env) {
   const ok = !!(acc || coins.length);
   let act = { trades: [], open: [], error: "no key" }, tp = { trades: [], policy: null }, regimeNow = null;
   if (expClean(env.KRAKEN_API_KEY) && expClean(env.KRAKEN_API_SECRET)) act = await krakenActivity(env);
+  const krakenTradesErr = act.error || null;
   // отчёт Grokbot (записывает Claude по пересланному владельцем ответу), если сайт сам не прочитал Kraken или его копия старее отчёта
   const rep = await sharedGet(env, "grokbot-report", 1e13).catch(() => null);
   let tradesSource = act.at ? (act.stale ? "kraken_copy" : "kraken") : null, accSource = acc ? (stale ? "kraken_copy" : "kraken") : null;
   if (rep && rep.at && (!act.at || act.stale || act.error) && (!act.at || rep.at > act.at)) { act = { at: rep.at, trades: rep.trades || [], open: rep.open || [], stale: false, error: null }; tradesSource = "grokbot_report"; }
-  if (rep && rep.at && rep.total_eur != null && (!acc || stale) && (!acc || rep.at > acc.at)) { acc = { at: rep.at, total_eur: rep.total_eur, trade_eur: null, not_traded_eur: null, assets: rep.assets || [] }; stale = false; accErr = null; accSource = "grokbot_report"; }
+  if (rep && rep.at && rep.total_eur != null && (!acc || stale) && (!acc || rep.at > acc.at)) { acc = { at: rep.at, total_eur: rep.total_eur, trade_eur: null, not_traded_eur: null, assets: rep.assets || [] }; stale = false; accSource = "grokbot_report"; }
   tp = await krakenTradesWithPolicy(env, act);
   try { const r = await env.DB.prepare("SELECT ts, regime FROM crypto_passport ORDER BY ts DESC LIMIT 1").first(); if (r) regimeNow = { regime: r.regime, at: new Date(r.ts).toISOString() }; } catch (e) {}
   return { sensor: "kraken_account", status: ok ? "ok" : "unavailable",
     manager: { name: "Grokbot", role: "crypto financier", follows: "Orb Studio crypto passport (/api/v1/crypto-passport): calm 100 % / nervous 50 % / storm 0 % of a planned trade", passport_now: regimeNow,
       attribution: "trades placed by the site's own experiment are marked site_experiment (matched by order id); every other trade on the account is shown as Grokbot's" },
-    account_source: accSource, trades_source: tradesSource, trades: tp.trades.slice(0, 30), open_orders: act.open || [], trades_at: act.at ? new Date(act.at).toISOString() : null, trades_stale: !!act.stale, trades_error: act.error || null, policy: tp.policy,
+    account_source: accSource, trades_source: tradesSource, kraken_trades_error: krakenTradesErr, trades: tp.trades.slice(0, 30), open_orders: act.open || [], trades_at: act.at ? new Date(act.at).toISOString() : null, trades_stale: !!act.stale, trades_error: act.error || null, policy: tp.policy,
     total_eur: acc ? acc.total_eur : null, trade_eur: acc ? acc.trade_eur : null, not_traded_eur: acc ? acc.not_traded_eur : null,
     assets: acc ? (acc.assets || []).filter((a) => a.eur == null || a.eur >= 0.5).map((a) => ({ asset: a.asset, kind: a.kind, amount: a.amount, eur: a.eur })).sort((a, b) => (b.eur || 0) - (a.eur || 0)) : [],
     account_at: acc ? new Date(acc.at).toISOString() : null, account_stale: stale, account_error: accErr, coins, fetched_at: new Date().toISOString(),
