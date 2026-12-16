@@ -66,3 +66,19 @@ test("arxiv: off switch and daily cron hook", async () => {
   assert.ok(line && line.indexOf("//") > line.indexOf("arxivDaily"), "daily cron calls arxivDaily");
   assert.ok(!/crons = \[[^\]]*,[^\]]*,[^\]]*,/.test(readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8")), "no new cron routine");
 });
+test("arxiv: odd answer shapes still match papers; unanswered papers are not marked seen", async () => {
+  const { answerItems, normId, answerOf } = await import("../src/arxiv-blindspots.js");
+  assert.equal(answerItems([{ id: 1 }]).length, 1); assert.equal(answerItems({ papers: [{}, {}] }).length, 2);
+  assert.equal(normId("arXiv:2512.01234v3"), "2512.01234"); assert.equal(normId("https://arxiv.org/abs/2512.01234v1"), "2512.01234");
+  assert.deepEqual(answerOf({ q1: "yes", q1_quote: "abc" }, "q1"), { yes: true, quote: "abc" });
+  const DB = fakeDB(), env = { DB, DEEPSEEK_API_KEY: "x" };
+  const odd = async () => ({ who: "gemini", fallback_from: "deepseek", fallback_reason: "deepseek: 400", tokens: 1, data: [{ arxiv_id: "arXiv:2512.01234v2", q1: "yes", q1_quote: "LLM agents repeat stale facts from cached search results", q2: { answer: "no" } }] });
+  const r = await arxivDaily(env, 1e12, false, { fetchText: async () => ATOM, callJSON: odd, gapMs: 0 });
+  assert.equal(r.matched, 1); assert.equal(r.items.length, 1); assert.equal(r.items[0].passed, 1);
+  assert.equal(r.filter_fallback_reason, "deepseek: 400");
+  assert.ok(DB.seen.has("2512.01234") && !DB.seen.has("2512.09999"));
+});
+test("arxiv: prompts ask for JSON (DeepSeek json mode needs the word)", async () => {
+  const { filterPrompt, analogPrompt } = await import("../src/arxiv-blindspots.js");
+  assert.match(filterPrompt([]).system, /JSON/); assert.match(analogPrompt([]).system, /JSON/);
+});
