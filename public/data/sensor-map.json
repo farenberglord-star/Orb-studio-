@@ -644,27 +644,27 @@
         "en": "Air in Lombardy (ARPA)"
       },
       "what": {
-        "ru": "Проверенные данные ARPA Lombardia: NO2 по часам, PM10 и PM2.5 по суткам на станциях Милан (via Marche), Бергамо (via Meucci), Брешия (Villaggio Sereno), с нормами ЕС. Данные часто отстают на 2–3 часа. Метки — города станций.",
-        "de": "Validierte Daten von ARPA Lombardia: NO2 stündlich, PM10 und PM2,5 als Tagesmittel an den Stationen Mailand (via Marche), Bergamo (via Meucci), Brescia (Villaggio Sereno), mit EU-Grenzwerten. Oft 2–3 Stunden Verzug. Markierungen: Städte der Stationen.",
-        "en": "Validated ARPA Lombardia data: hourly NO2, daily PM10 and PM2.5 at Milano (via Marche), Bergamo (via Meucci) and Brescia (Villaggio Sereno), against the EU limits. Often 2-3 hours behind. Pins mark the station cities."
+        "ru": "Проверенные данные ARPA Lombardia: NO2 по часам, PM10 и PM2.5 по суткам на станциях Милан (via Marche), Бергамо (via Meucci), Брешия (Villaggio Sereno), с нормами ЕС. Данные часто отстают на 2–3 часа. Метки — сами станции.",
+        "de": "Validierte Daten von ARPA Lombardia: NO2 stündlich, PM10 und PM2,5 als Tagesmittel an den Stationen Mailand (via Marche), Bergamo (via Meucci), Brescia (Villaggio Sereno), mit EU-Grenzwerten. Oft 2–3 Stunden Verzug. Markierungen: die Stationen selbst.",
+        "en": "Validated ARPA Lombardia data: hourly NO2, daily PM10 and PM2.5 at Milano (via Marche), Bergamo (via Meucci) and Brescia (Villaggio Sereno), against the EU limits. Often 2-3 hours behind. Pins mark the stations."
       },
       "pins": [
         {
-          "lat": 45.4642,
-          "lon": 9.19,
-          "kind": "area",
+          "lat": 45.4963,
+          "lon": 9.1909,
+          "kind": "point",
           "label": "Milano · via Marche"
         },
         {
-          "lat": 45.6983,
-          "lon": 9.6773,
-          "kind": "area",
+          "lat": 45.691,
+          "lon": 9.6437,
+          "kind": "point",
           "label": "Bergamo · via Meucci"
         },
         {
-          "lat": 45.5416,
-          "lon": 10.2118,
-          "kind": "area",
+          "lat": 45.5131,
+          "lon": 10.1919,
+          "kind": "point",
           "label": "Brescia · Villaggio Sereno"
         }
       ]
