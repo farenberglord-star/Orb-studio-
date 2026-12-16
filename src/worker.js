@@ -4384,7 +4384,8 @@ async function krakenPrivate(env, path, params = {}) {
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
   const r = await fetch("https://api.kraken.com" + path, { method: "POST", body, signal: AbortSignal.timeout(10000),
     headers: { "API-Key": expClean(env.KRAKEN_API_KEY), "API-Sign": btoa(String.fromCharCode(...sig)), "Content-Type": "application/x-www-form-urlencoded" } });
-  const j = await r.json();
+  const txt = await r.text(); let j;
+  try { j = JSON.parse(txt); } catch (e) { throw new Error("Kraken HTTP " + r.status + " (not JSON)"); }
   if (j.error && j.error.length) throw new Error("Kraken: " + j.error.join(", "));
   return j.result;
 }
@@ -4429,7 +4430,8 @@ async function krakenActivity(env) {
     return { ...out, stale: false };
   } catch (e) {
     const last = await sharedGet(env, "kraken-activity", 1e13);
-    return last ? { ...last, stale: true, error: "trades unavailable" } : { at: null, trades: [], open: [], stale: false, error: "trades unavailable" };
+    const msg = String(e.message || e).replace(/[^\w :.,()\-]/g, "").slice(0, 120);
+    return last ? { ...last, stale: true, error: msg } : { at: null, trades: [], open: [], stale: false, error: msg };
   }
 }
 // режим крипто-паспорта в момент сделки (D1 crypto_passport, срез каждые 30 мин) и метка «чья сделка»
@@ -4469,7 +4471,7 @@ async function krakenAccountView(env) {
   }))).filter(Boolean);
   let acc = null, accErr = null, stale = false;
   if (expClean(env.KRAKEN_API_KEY) && expClean(env.KRAKEN_API_SECRET)) {
-    try { acc = await expAccount(env, 300000); } catch (e) { accErr = "account unavailable"; acc = await sharedGet(env, "exp-account", 1e13).catch(() => null); stale = !!acc; }
+    try { acc = await expAccount(env, 300000); } catch (e) { accErr = String(e.message || e).replace(/[^\w :.,()\-]/g, "").slice(0, 120); acc = await sharedGet(env, "exp-account", 1e13).catch(() => null); stale = !!acc; }
   } else accErr = "no key";
   const ok = !!(acc || coins.length);
   let act = { trades: [], open: [], error: "no key" }, tp = { trades: [], policy: null }, regimeNow = null;
