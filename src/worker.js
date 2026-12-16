@@ -4413,6 +4413,42 @@ async function expEurPrice(asset) {
   const usd = await tick(alt + "USD").catch(() => null), eurusd = usd ? await tick("EURUSD").catch(() => null) : null;
   return usd && eurusd ? usd / eurusd : null;
 }
+// сделки и открытые ордера на счёте Kraken (счёт ведёт Grokbot, криптофинансист); кэш 5 мин, при ошибке — последняя удачная копия
+async function krakenActivity(env) {
+  const fresh = await sharedGet(env, "kraken-activity", 300000);
+  if (fresh) return { ...fresh, stale: false };
+  try {
+    const th = await krakenPrivate(env, "/0/private/TradesHistory");
+    let oo = null; try { oo = await krakenPrivate(env, "/0/private/OpenOrders"); } catch (e) {}
+    const trades = Object.entries((th && th.trades) || {}).map(([id, t]) => ({ id, order: t.ordertxid, pair: t.pair, time: Math.round(t.time * 1000), side: t.type, ordertype: t.ordertype,
+      price: parseFloat(t.price), volume: parseFloat(t.vol), cost: parseFloat(t.cost), fee: parseFloat(t.fee) })).sort((a, b) => b.time - a.time).slice(0, 50);
+    const open = Object.entries((oo && oo.open) || {}).map(([id, o]) => ({ id, pair: o.descr && o.descr.pair, side: o.descr && o.descr.type, ordertype: o.descr && o.descr.ordertype,
+      price: o.descr && parseFloat(o.descr.price) || null, price2: o.descr && parseFloat(o.descr.price2) || null, volume: parseFloat(o.vol), opened: Math.round((o.opentm || 0) * 1000) }));
+    const out = { at: Date.now(), trades, open, open_ok: !!oo };
+    await sharedPut(env, "kraken-activity", out);
+    return { ...out, stale: false };
+  } catch (e) {
+    const last = await sharedGet(env, "kraken-activity", 1e13);
+    return last ? { ...last, stale: true, error: "trades unavailable" } : { at: null, trades: [], open: [], stale: false, error: "trades unavailable" };
+  }
+}
+// режим крипто-паспорта в момент сделки (D1 crypto_passport, срез каждые 30 мин) и метка «чья сделка»
+async function krakenTradesWithPolicy(env, act) {
+  const trades = act.trades || [];
+  if (!trades.length) return { trades, policy: null };
+  let rows = [], expTx = new Set();
+  try { rows = (await env.DB.prepare("SELECT ts, regime FROM crypto_passport WHERE ts > ?1 ORDER BY ts").bind(trades[trades.length - 1].time - 864e5).all()).results || []; } catch (e) {}
+  try { for (const r of ((await env.DB.prepare("SELECT data FROM exp_log WHERE kind = 'decision' ORDER BY id DESC LIMIT 200").all()).results || [])) for (const o of (JSON.parse(r.data).orders || [])) for (const t of (o.txid || [])) expTx.add(t); } catch (e) {}
+  const regimeAt = (ts) => { let r = null; for (const x of rows) { if (x.ts <= ts) r = x.regime; else break; } return r; };
+  const out = trades.map((t) => { const regime = regimeAt(t.time); return { ...t, by: expTx.has(t.order) ? "site_experiment" : "grokbot", passport: regime,
+    against_passport: regime ? (t.side === "buy" && regime === "storm") : null }; });
+  const week = out.filter((t) => t.time > Date.now() - 7 * 864e5 && t.by === "grokbot");
+  const cnt = (f) => week.filter(f).length;
+  return { trades: out, policy: { days: 7, trades: week.length, buys: cnt((t) => t.side === "buy"), sells: cnt((t) => t.side === "sell"),
+    in_calm: cnt((t) => t.passport === "calm"), in_nervous: cnt((t) => t.passport === "nervous"), in_storm: cnt((t) => t.passport === "storm"),
+    against_passport: cnt((t) => t.against_passport === true), volume_eur: +week.reduce((a, t) => a + (t.cost || 0), 0).toFixed(2), fees_eur: week.some((t) => t.fee != null && !isNaN(t.fee)) ? +week.reduce((a, t) => a + (t.fee || 0), 0).toFixed(2) : null,
+    rule: "against_passport = a buy while the Orb Studio crypto passport was 'storm' (new trade size 0 %); sells reduce risk and are not counted" } };
+}
 // карточка на главной и страница /tools/coins: весь счёт Kraken в EUR (как в /api/v1/experiment) + курсы наших монет и 30 дней закрытий
 const KA_COINS = { BTC: "XBTEUR", ETH: "ETHEUR", SOL: "SOLEUR", XRP: "XRPEUR" };
 async function krakenAccountView(env) {
@@ -4436,7 +4472,19 @@ async function krakenAccountView(env) {
     try { acc = await expAccount(env, 300000); } catch (e) { accErr = "account unavailable"; acc = await sharedGet(env, "exp-account", 1e13).catch(() => null); stale = !!acc; }
   } else accErr = "no key";
   const ok = !!(acc || coins.length);
+  let act = { trades: [], open: [], error: "no key" }, tp = { trades: [], policy: null }, regimeNow = null;
+  if (expClean(env.KRAKEN_API_KEY) && expClean(env.KRAKEN_API_SECRET)) act = await krakenActivity(env);
+  // отчёт Grokbot (записывает Claude по пересланному владельцем ответу), если сайт сам не прочитал Kraken или его копия старее отчёта
+  const rep = await sharedGet(env, "grokbot-report", 1e13).catch(() => null);
+  let tradesSource = act.at ? (act.stale ? "kraken_copy" : "kraken") : null, accSource = acc ? (stale ? "kraken_copy" : "kraken") : null;
+  if (rep && rep.at && (!act.at || act.stale || act.error) && (!act.at || rep.at > act.at)) { act = { at: rep.at, trades: rep.trades || [], open: rep.open || [], stale: false, error: null }; tradesSource = "grokbot_report"; }
+  if (rep && rep.at && rep.total_eur != null && (!acc || stale) && (!acc || rep.at > acc.at)) { acc = { at: rep.at, total_eur: rep.total_eur, trade_eur: null, not_traded_eur: null, assets: rep.assets || [] }; stale = false; accErr = null; accSource = "grokbot_report"; }
+  tp = await krakenTradesWithPolicy(env, act);
+  try { const r = await env.DB.prepare("SELECT ts, regime FROM crypto_passport ORDER BY ts DESC LIMIT 1").first(); if (r) regimeNow = { regime: r.regime, at: new Date(r.ts).toISOString() }; } catch (e) {}
   return { sensor: "kraken_account", status: ok ? "ok" : "unavailable",
+    manager: { name: "Grokbot", role: "crypto financier", follows: "Orb Studio crypto passport (/api/v1/crypto-passport): calm 100 % / nervous 50 % / storm 0 % of a planned trade", passport_now: regimeNow,
+      attribution: "trades placed by the site's own experiment are marked site_experiment (matched by order id); every other trade on the account is shown as Grokbot's" },
+    account_source: accSource, trades_source: tradesSource, trades: tp.trades.slice(0, 30), open_orders: act.open || [], trades_at: act.at ? new Date(act.at).toISOString() : null, trades_stale: !!act.stale, trades_error: act.error || null, policy: tp.policy,
     total_eur: acc ? acc.total_eur : null, trade_eur: acc ? acc.trade_eur : null, not_traded_eur: acc ? acc.not_traded_eur : null,
     assets: acc ? (acc.assets || []).filter((a) => a.eur == null || a.eur >= 0.5).map((a) => ({ asset: a.asset, kind: a.kind, amount: a.amount, eur: a.eur })).sort((a, b) => (b.eur || 0) - (a.eur || 0)) : [],
     account_at: acc ? new Date(acc.at).toISOString() : null, account_stale: stale, account_error: accErr, coins, fetched_at: new Date().toISOString(),
