@@ -192,6 +192,7 @@ import { reissReport } from "./reiss.js";
 import { bridgesReport, CRYSTAL_BRIDGES } from "./crystal_bridges.js";
 import { relayRun, relayStatus } from "./scout-relay.js";
 import { blindspotRun, blindspotStatus } from "./blindspot-dialogue.js";
+import { arxivDaily, arxivStatus } from "./arxiv-blindspots.js";
 import { TIMEOUT as CODD_TIMEOUT, update as coddUpdate, build as coddBuild } from "./codd.js"; // датчик Кодда: статус и формат ответа источников
 import { getSwitches, setSwitches, controlPage } from "./relay-control.js";
 import { discoveryRun, discoveryStatus } from "./discovery-relay.js";
@@ -5430,6 +5431,8 @@ async function handleApi(url, request, env, ctx) {
   }
   if (p === "/api/v1/blindspot-dialogue") return json(await blindspotStatus(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
   if (p === "/api/v1/blindspot-dialogue/run") { const deny = await relayGuard(); if (deny) return deny; return json(await blindspotRun(env, Date.now(), url.searchParams.get("force") === "1"), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }); }
+  if (p === "/api/v1/arxiv-blindspots") return json(await arxivStatus(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }); // источник arXiv: новые статьи о слепых зонах агентов (раз в сутки)
+  if (p === "/api/v1/arxiv-blindspots/run") { const deny = await relayGuard(); if (deny) return deny; return json(await arxivDaily(env, Date.now(), url.searchParams.get("force") === "1"), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }); }
   if (p === "/api/v1/scout-relay") return json(await relayStatus(env), { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
   if (p === "/api/v1/scout-relay/run") { // с 11.12.2026 только владелец; force=1 пропускает 3-часовую паузу между прогонами
     const deny = await relayGuard(); if (deny) return deny;
@@ -11686,6 +11689,7 @@ export default {
     ctx.waitUntil(chokepointsRefresh(env).catch((e) => sharedPut(env, CP_KEY + ":err", { at: new Date().toISOString(), why: String(e && e.message || e).slice(0, 120) }).catch(() => null))); // узкие места: раз в сутки из ArcGIS PortWatch (запасной путь HDX); ошибка видна в last_refresh_error
     ctx.waitUntil(violinDaily(env, ctx).catch(() => null));
     ctx.waitUntil(interviewDaily(env).catch(() => null)); // проверка интервью: у прогнозов наступил срок → события
+    ctx.waitUntil(arxivDaily(env).catch(() => null)); // arXiv: один запрос в сутки, фильтр DeepSeek, дубли в D1 arxiv_seen (src/arxiv-blindspots.js)
     ctx.waitUntil(waysOutCompute(env, ctx).catch(() => null));
     ctx.waitUntil(promUpdate(env, ctx).catch(() => null));
     ctx.waitUntil(expRun(env, ctx).catch((e) => expLog(env, "error", { message: String(e && e.message || e).slice(0, 300) })));
@@ -11700,7 +11704,7 @@ export default {
     { const u = new URL(request.url);
       if (u.pathname === "/api/v1/admin/login" || u.pathname === "/api/v1/admin/logout") return withSecurityHeaders(noCors(await handleAdminLogin(request, env, u))); }
     let res = withSecurityHeaders(await handleRequest(request, env, ctx));
-    { const u = new URL(request.url); if (u.pathname.startsWith("/api/v1/admin/") || u.pathname === "/me" || u.pathname === "/me/relays" || u.pathname.startsWith("/api/v1/relays/") || u.pathname === "/api/v1/scout-relay/run" || u.pathname === "/api/v1/discovery-relay/run" || u.pathname === "/api/v1/blindspot-dialogue/run") res = noCors(res); } // админ-адреса и /me: чужим сайтам CORS не даём
+    { const u = new URL(request.url); if (u.pathname.startsWith("/api/v1/admin/") || u.pathname === "/me" || u.pathname === "/me/relays" || u.pathname.startsWith("/api/v1/relays/") || u.pathname === "/api/v1/scout-relay/run" || u.pathname === "/api/v1/discovery-relay/run" || u.pathname === "/api/v1/blindspot-dialogue/run" || u.pathname === "/api/v1/arxiv-blindspots/run") res = noCors(res); } // админ-адреса и /me: чужим сайтам CORS не даём
     res = await withEtag(request, res).catch(() => res);
     // ИИ-ассистенту (не поисковому краулеру) EMO представляется прямо в странице
     const ai = request.method === "GET" && EMO_AI_GUESTS.test(request.headers.get("user-agent") || "");
