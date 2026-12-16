@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Что сейчас в финских портах и на рельсах? Digitraffic · Orb Studio</title>
+<meta name="description" content="Заходы судов в порты Финляндии и поезда на линии прямо сейчас — по открытым данным Fintraffic Digitraffic. Показываем то, что видит лента, без оценок и прогнозов.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://orbstudio.org/tools/finland-traffic">
+<link rel="alternate" type="application/json" href="/api/v1/finland-traffic">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#8796b6;--holo:#6fe6ff;--up:#4fd8a4;--hot:#ff5d7a;--warn:#ffc857;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0 0 8px;color:var(--holo)}
+.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}.lead{color:var(--dim);margin:2px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.card p{margin:4px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.k .v{font-size:34px;font-weight:700}.k .d{color:var(--dim);font-size:13px}
+.row{display:grid;grid-template-columns:1fr 90px 90px 70px;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.row.hh{background:#0f1a30;border-radius:8px;padding:5px 6px}
+.bar{height:10px;border-radius:6px;background:#0f1a30;position:relative;overflow:hidden}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.num{text-align:right;font-variant-numeric:tabular-nums}.ch{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)}.small{font-size:12px}code{font-family:ui-monospace,monospace;color:var(--holo)}
+.lang{display:flex;gap:6px}.lang button{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}.lang button.on{border-color:var(--holo);color:var(--holo)}
+.pstrip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.75;padding:8px 0}.pstrip small{width:100%;opacity:.7}
+.share-x{display:inline-block;padding:.25rem .7rem;border:1px solid currentColor;border-radius:999px;font-size:.85rem;text-decoration:none}
+@media (max-width:520px){.row{grid-template-columns:1fr 70px 70px 54px;font-size:13px}}
+</style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
+</head>
+<body><main class="wrap">
+<header><div class="eyebrow"><span id="home" style="color:var(--holo);text-decoration:none">Orb Studio</span> · <span data-i="eye"></span></div>
+<div class="top"><h1 data-i="h1"></h1><div class="lang"><button data-l="ru">RU</button><button data-l="de">DE</button><button data-l="en">EN</button></div></div>
+<p class="lead" data-i="lead"></p></header>
+<section class="kpis">
+<div class="k"><div class="d" data-i="k1"></div><div class="v" id="v1">…</div><div class="d" id="d1"></div></div>
+<div class="k"><div class="d" data-i="k2"></div><div class="v" id="v2">…</div><div class="d" id="d2"></div></div>
+<div class="k"><div class="d" data-i="k3"></div><div class="v" id="v3">…</div><div class="d" id="d3"></div></div>
+</section>
+<section class="card"><h2 data-i="tbl"></h2><p class="dim small" id="day"></p><div id="list"></div></section>
+<section class="card"><h2 data-i="how"></h2><p data-i="how1"></p><p data-i="how2"></p>
+<p class="dim small">Source: Fintraffic / Digitraffic (meri.digitraffic.fi, rata.digitraffic.fi), CC BY 4.0.</p></section>
+<section class="card"><h2 data-i="ag"></h2><p>JSON: <a href="/api/v1/finland-traffic">/api/v1/finland-traffic</a> · MCP: <code>get_finland_traffic</code></p></section>
+<div class="orb-partners" data-from="finland-traffic"><p class="pstrip"><a href="/go/kraken?from=finland-traffic" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=finland-traffic" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--dim)"><span id="home2">Orb Studio</span><span><span data-i="views"></span>: <span id="vc">—</span></span></div>
+</main>
+<script>
+const T = {
+ ru: { eye: "датчик · Финляндия · Digitraffic", h1: "Что сейчас в финских портах и на рельсах?", lead: "Открытые данные Fintraffic: заходы судов в порты и поезда на линии. Это то, что видит лента сейчас, не оценка торговли или сбоев.", k1: "Заходов в порты", k2: "Судов", k3: "Поездов в ленте", tbl: "Самые занятые порты", how: "Как читать", how1: "Число заходов считается за окно, которое отдаёт лента (его границы указаны выше), а не за сутки. Истории пока нет, поэтому «много» или «мало» мы не говорим.", how2: "«Нет сигнала» значит, что лента не ответила или её не удалось прочитать. Это не ноль.", ag: "Для агентов", views: "Просмотров", nosig: "нет сигнала",
+  d1: (o) => `окно ${o.window_hours} ч, до ${(o.window_to || "").slice(0, 16).replace("T", " ")} UTC`, d2: (o) => `портов: ${o.ports}`, d3: (r) => `действующих позиций: ${r.vehicles_live}, линий: ${r.lines}`, delay: (x) => x.status === "ok" ? `Задержка: медиана ${x.median_min} мин, опаздывают от 5 мин: ${x.share_late_pct} %` : "Задержки лента не публикует (нет сигнала).", asof: "Данные на" },
+ de: { eye: "Sensor · Finnland · Digitraffic", h1: "Was ist gerade in Finnlands Häfen und auf den Schienen los?", lead: "Offene Daten von Fintraffic: Hafenanläufe und Züge im Netz. Das zeigt der Feed jetzt, keine Bewertung von Handel oder Störungen.", k1: "Hafenanläufe", k2: "Schiffe", k3: "Züge im Feed", tbl: "Die belebtesten Häfen", how: "So liest man es", how1: "Die Anläufe gelten für das Fenster, das der Feed liefert (Grenzen oben), nicht für einen Tag. Es gibt noch keine Historie, daher sagen wir nicht «viel» oder «wenig».", how2: "«Kein Signal» heißt: der Feed hat nicht geantwortet oder war nicht lesbar. Das ist keine Null.", ag: "Für Agenten", views: "Aufrufe", nosig: "kein Signal",
+  d1: (o) => `Fenster ${o.window_hours} h, bis ${(o.window_to || "").slice(0, 16).replace("T", " ")} UTC`, d2: (o) => `Häfen: ${o.ports}`, d3: (r) => `gültige Positionen: ${r.vehicles_live}, Linien: ${r.lines}`, delay: (x) => x.status === "ok" ? `Verspätung: Median ${x.median_min} Min., ab 5 Min. spät: ${x.share_late_pct} %` : "Der Feed nennt keine Verspätungen (kein Signal).", asof: "Stand" },
+ en: { eye: "sensor · Finland · Digitraffic", h1: "What is happening in Finland's ports and on its rails right now?", lead: "Open data from Fintraffic: port calls and trains on the line. This is what the feed shows now, not a judgement of trade or disruption.", k1: "Port calls", k2: "Vessels", k3: "Trains in feed", tbl: "Busiest ports", how: "How to read it", how1: "Calls are counted over the window the feed returns (bounds above), not over a day. There is no history yet, so we do not say high or low.", how2: "'No signal' means the feed did not answer or could not be read. It is not zero.", ag: "For agents", views: "Views", nosig: "no signal",
+  d1: (o) => `window ${o.window_hours} h, to ${(o.window_to || "").slice(0, 16).replace("T", " ")} UTC`, d2: (o) => `ports: ${o.ports}`, d3: (r) => `valid positions: ${r.vehicles_live}, lines: ${r.lines}`, delay: (x) => x.status === "ok" ? `Delay: median ${x.median_min} min, 5 min or more late: ${x.share_late_pct} %` : "The feed publishes no delays (no signal).", asof: "As of" } };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let L = (navigator.language || "ru").slice(0, 2); if (!T[L]) L = "en"; try { const q = new URLSearchParams(location.search).get("lang"); if (T[q]) L = q; } catch {}
+let D = null;
+const n = (x) => (x == null ? "—" : Number(x).toLocaleString(L));
+function draw() {
+  const t = T[L]; document.documentElement.lang = L;
+  document.querySelectorAll("[data-i]").forEach((e) => { if (typeof t[e.dataset.i] === "string") e.textContent = t[e.dataset.i]; });
+  document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.l === L));
+  ["home", "home2"].forEach((id) => (document.getElementById(id).href = L === "ru" ? "/" : "/" + L + "/"));
+  if (!D || D.ok === false) return;
+  const p = D.ports || {}, r = D.rail || {}, ok = p.status === "ok", rk = r.status === "ok";
+  document.getElementById("v1").textContent = ok ? n(p.calls) : t.nosig; document.getElementById("d1").textContent = ok ? t.d1(p) : (p.reason || "");
+  document.getElementById("v2").textContent = ok ? n(p.distinct_vessels) : t.nosig; document.getElementById("d2").textContent = ok ? t.d2(p) : "";
+  document.getElementById("v3").textContent = rk ? n(r.vehicles) : t.nosig; document.getElementById("d3").textContent = rk ? t.d3(r) : (r.reason || "");
+  document.getElementById("day").textContent = t.asof + " " + (D.as_of || "").slice(0, 16).replace("T", " ") + " UTC. " + (rk ? t.delay(r.delay) : "");
+  document.getElementById("list").innerHTML = ok ? (p.top_ports || []).map((x) => `<div class="row" style="grid-template-columns:1fr 90px"><span>${esc(x.locode)}</span><span class="num">${n(x.calls)}</span></div>`).join("") : "";
+}
+document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => { L = b.dataset.l; draw(); }));
+draw();
+fetch("/api/v1/finland-traffic").then((r) => r.json()).then((d) => { D = d; draw(); }).catch(() => { document.getElementById("v1").textContent = "–"; });
+try { const first = !sessionStorage.getItem("orbCounted_finland-traffic"); if (first) sessionStorage.setItem("orbCounted_finland-traffic", "1");
+  (first ? fetch("/api/v1/hit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: "finland-traffic", lang: L, auto: !!navigator.webdriver }) }) : fetch("/api/v1/stats?page=finland-traffic"))
+    .then((r) => r.json()).then((s) => { if (s && s.page_total != null) document.getElementById("vc").textContent = s.page_total; }).catch(() => {}); } catch (e) {}
+</script>
+<script src="/backnav.js" defer></script>
+</body></html>
