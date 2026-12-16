@@ -55,6 +55,8 @@ export const CATALOG = [
     name: { ru: "Санкционный список СБ ООН", de: "UN-Sanktionsliste (Sicherheitsrat)", en: "UN Security Council sanctions list" }, get: (d) => d && d.ok !== false && d.list_generated },
   { id: "apprenticeship_market", src: "apprenticeship", endpoint: "/api/v1/apprenticeship-market", expect_h: 45 * 24, kind: "measure", source: "Bundesagentur für Arbeit, Ausbildungsmarkt",
     name: { ru: "Рынок ученичества Германии (БА)", de: "Ausbildungsmarkt Deutschland (BA)", en: "Germany apprenticeship market (BA)" }, get: (d) => d && d.ok !== false && d.report_month && d.report_month + "-28T00:00:00Z" },
+  { id: "france_macro", src: "insee", endpoint: "/api/v1/france-macro", expect_h: 45 * 24, kind: "measure", source: "INSEE (BDM)",
+    name: { ru: "Макроданные Франции (INSEE)", de: "Makrodaten Frankreich (INSEE)", en: "France macro figures (INSEE)" }, get: (d) => d && d.ok !== false && d.newest_period && (String(d.newest_period).length === 7 ? d.newest_period + "-28T00:00:00Z" : null) },
   { id: "cyber_advisories", src: "cyber", endpoint: "/api/v1/cyber-advisories", expect_h: 3 * 24, kind: "event", source: "CERT-EU, BSI CERT-Bund, NIST NVD",
     name: { ru: "Киберпредупреждения (CERT-EU, BSI, NVD)", de: "Cyber-Warnungen (CERT-EU, BSI, NVD)", en: "Cyber advisories (CERT-EU, BSI, NVD)" }, get: (d) => d && d.ok !== false && d.newest_advisory },
   { id: "us_federal_register", src: "fedreg", endpoint: "/api/v1/us-federal-register", expect_h: 4 * 24, kind: "event", source: "US Federal Register",
