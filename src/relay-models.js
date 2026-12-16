@@ -99,19 +99,26 @@ export function grokQueries(calls) {
   }
   return out.slice(0, 20);
 }
-async function grokSearch(env, system, user, maxTokens) {
+async function grokSearchOnce(env, system, user, maxTokens, retry) {
   const model = env.RELAY_XAI_MODEL || env.XAI_MODEL || "grok-4.3";
+  // Сбой 16.12.2026 (прогоны 35, 39, 44, 47): ответ ~100 знаков — лимит токенов уходил на рассуждения и поиск, до списка не доходило (status incomplete). Берём запас и один повтор с требованием сразу выдать список.
+  const cap = Math.max(maxTokens * 3, 9000);
+  const sys = retry ? system + " IMPORTANT: do at most 3 web searches, then immediately write the final answer in the exact requested format. Never reply with an introduction only." : system;
   const r = await fetch("https://api.x.ai/v1/responses", { method: "POST", signal: AbortSignal.timeout(110000),
     headers: { "content-type": "application/json", authorization: "Bearer " + env.XAI_API_KEY },
-    body: JSON.stringify({ model, max_output_tokens: maxTokens, tools: [{ type: "web_search" }], input: [{ role: "system", content: system }, { role: "user", content: user }] }) });
+    body: JSON.stringify({ model, max_output_tokens: cap, tools: [{ type: "web_search" }], input: [{ role: "system", content: sys }, { role: "user", content: user }] }) });
   if (!r.ok) throw new Error("grok search " + r.status + " " + (await r.text()).slice(0, 160));
   const j = await r.json(); const text = responsesText(j);
-  if (text.trim().length < 200) throw new Error("grok search: no final answer (" + text.trim().length + " chars)"); // обрывок вместо списка (прогон 33, 14.12.2026) — сбой поиска
+  if (text.trim().length < 200) throw new Error("grok search: no final answer (" + text.trim().length + " chars, status=" + (j.status || "?") + ")"); // обрывок вместо списка (прогон 33, 14.12.2026) — сбой поиска
   const calls = (j.output || []).filter((o) => o.type === "web_search_call");
   const searches = calls.length;
   // Сами запросы Grok (раньше не сохранялись): action.query или action.queries у каждого web_search_call.
   const search_queries = grokQueries(calls);
   return { text, model: j.model || model, tokens: j.usage?.total_tokens || ((j.usage?.input_tokens || 0) + (j.usage?.output_tokens || 0)), web_search: true, searches, search_queries };
+}
+async function grokSearch(env, system, user, maxTokens) {
+  try { return await grokSearchOnce(env, system, user, maxTokens, false); }
+  catch (e) { if (!/no final answer/.test(String(e?.message))) throw e; return await grokSearchOnce(env, system, user, maxTokens, true); }
 }
 
 // Текстовый ответ (поисковик), всегда с попыткой веб-поиска.
