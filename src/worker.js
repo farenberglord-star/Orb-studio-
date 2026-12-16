@@ -5320,6 +5320,16 @@ async function handleApi(url, request, env, ctx) {
     if (d.status === "ok") ctx.waitUntil(c.put(key, new Response(JSON.stringify(d), { headers: { "content-type": "application/json", "Cache-Control": "public, max-age=60" } })));
     return json(d, { "Cache-Control": d.status === "ok" ? "public, max-age=60" : "no-store", "Access-Control-Allow-Origin": "*" });
   }
+  if (p === "/api/v1/kraken-account") { // карточка на главной: весь счёт Kraken в EUR (только итог, как в /api/v1/experiment) + курсы наших монет; общий кэш 5 мин
+    let px = null, acc = null, accErr = null;
+    try { px = await expPrices(); } catch (e) {}
+    if (expClean(env.KRAKEN_API_KEY) && expClean(env.KRAKEN_API_SECRET)) { try { acc = await expAccount(env, 300000); } catch (e) { accErr = "account unavailable"; } } else accErr = "no key";
+    const coins = px ? ["BTC", "ETH", "SOL", "XRP"].map((c) => ({ coin: c, price_eur: px[c].last, day_pct: px[c].open ? +((px[c].last / px[c].open - 1) * 100).toFixed(2) : null })) : [];
+    const ok = !!(acc || coins.length);
+    return json({ sensor: "kraken_account", status: ok ? "ok" : "unavailable", total_eur: acc ? acc.total_eur : null, account_at: acc ? new Date(acc.at).toISOString() : null, account_error: accErr, coins,
+      source: "Kraken (balance: read-only key on the worker; prices: public ticker, change since 00:00 UTC)", page: "https://orbstudio.org/sensors#exp",
+      note: "The Orb Studio author's own Kraken account, total in EUR at Kraken's last price. Not financial advice." }, { "Cache-Control": ok ? "public, max-age=120" : "no-store", "Access-Control-Allow-Origin": "*" });
+  }
   if (p === "/api/v1/kraken-candles") { const kc = await krbCandles(); return json(kc, { "Cache-Control": kc.status === "ok" ? "public, max-age=3600" : "public, max-age=300", "Access-Control-Allow-Origin": "*" }); }
   if (p === "/api/v1/markets") return json(await marketsNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/crypto-passport") return json(await cryptoPassportNow(env, ctx), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
@@ -5694,7 +5704,7 @@ async function recordHit(env, page, kind, name) {
 // Аномалия: (1) один датчик вырос к своей норме за 7 дней, а сайт в целом нет; (2) новый агент берёт конкретные данные; (3) оплата x402.
 const ANOM_SCANNER = /agent402|payai|lychee|x402-|x402lens|probe|indexer|collector|observer|mcpbeat|uptime|monitor|googlebot|bingbot|applebot|^apple$|yandex|baidu|ahrefs|semrush|petal|duckduck|^script · curl$/i; // ^apple$ — так счётчик называет Applebot (15.12.2026)
 // Данные, которые сами берут баннеры страниц (krb-chart.js, sl-globe.js): их запрашивает каждый робот, открывший страницу со скриптами, — это не интерес агентов (15.12.2026, просьба владельца).
-const ANOM_BANNER_FEEDS = new Set(["/api/v1/kraken-candles", "/api/v1/krb-tape", "/api/v1/starlink-overhead", "/api/v1/space-ticker"]);
+const ANOM_BANNER_FEEDS = new Set(["/api/v1/kraken-account", "/api/v1/kraken-candles", "/api/v1/krb-tape", "/api/v1/starlink-overhead", "/api/v1/space-ticker"]);
 const ANOM_KEY = "anomaly-log";
 async function anomalyDetect(env) {
   if (!env.DB) return { enabled: false };
