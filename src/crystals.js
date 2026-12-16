@@ -18479,6 +18479,60 @@ export const CRYSTALS = [
 "code": "covered",
 "note": "applied: line slow_or_dead"
 }
+},
+{
+"id": "bienayme_ij",
+"name": "Irénée-Jules Bienaymé",
+"name_ru": "Ирене-Жюль Бьенеме",
+"years": "1796–1878",
+"wiki": "https://en.wikipedia.org/wiki/Ir%C3%A9n%C3%A9e-Jules_Bienaym%C3%A9",
+"zone": "own_limits",
+"idea": {
+"en": "Bienaymé's formula (1853): the variance of a sum of uncorrelated quantities is the sum of their variances; errors shrink as 1/√n only when the sources really are uncorrelated.",
+"ru": "Формула Бьенеме (1853): дисперсия суммы некоррелированных величин равна сумме их дисперсий; ошибка падает как 1/√n, только если источники правда не связаны.",
+"de": "Bienaymé-Formel (1853): Die Varianz einer Summe unkorrelierter Größen ist die Summe der Varianzen."
+},
+"rule": "Do not count many outlets or radars as many independent witnesses; first check how correlated they are.",
+"needs": {
+"code": "needs_history",
+"note": "bridge how_many_numbers: variance share of the first component of the 8 radar series, waits for history (~21.12)"
+}
+},
+{
+"id": "chauvenet_w",
+"name": "William Chauvenet",
+"name_ru": "Уильям Шовене",
+"years": "1820–1870",
+"wiki": "https://en.wikipedia.org/wiki/William_Chauvenet",
+"zone": "measurement_error",
+"idea": {
+"en": "Chauvenet's criterion (Manual of Spherical and Practical Astronomy, 1863): a reading is rejected if the expected number of readings as extreme in a sample of N is below one half — the verdict depends on how many readings you have.",
+"ru": "Критерий Шовене («Manual of Spherical and Practical Astronomy», 1863): значение отбрасывают, если ожидаемое число столь же крайних значений в выборке из N меньше половины — вердикт зависит от числа наблюдений.",
+"de": "Chauvenet-Kriterium (1863): Ein Wert wird verworfen, wenn die erwartete Zahl ebenso extremer Werte in N Messungen unter 0,5 liegt."
+},
+"rule": "Before calling a reading an anomaly, say how many readings it was compared with.",
+"needs": {
+"code": "needs_source",
+"note": "bridge outlier_needs_n: stored raw readings of grid frequency / water level / magnitude per 30 min"
+}
+},
+{
+"id": "peirce_b",
+"name": "Benjamin Peirce",
+"name_ru": "Бенджамин Пирс",
+"years": "1809–1880",
+"wiki": "https://en.wikipedia.org/wiki/Benjamin_Peirce",
+"zone": "measurement_error",
+"idea": {
+"en": "Peirce's criterion ('Criterion for the Rejection of Doubtful Observations', Astronomical Journal, 1852): doubtful observations are rejected by a rule fixed in advance from the number of observations and of suspects, not by eye.",
+"ru": "Критерий Пирса («Criterion for the Rejection of Doubtful Observations», Astronomical Journal, 1852): сомнительные наблюдения отбрасывают по правилу, заданному заранее из числа наблюдений и числа подозрительных, а не на глаз.",
+"de": "Peirce-Kriterium (1852): Zweifelhafte Beobachtungen werden nach einer vorab festgelegten Regel verworfen, nicht nach Augenmaß."
+},
+"rule": "Fix the rejection rule before looking at the data; never drop a reading because it spoils the picture.",
+"needs": {
+"code": "needs_source",
+"note": "bridge outlier_needs_n: stored raw readings of grid frequency / water level / magnitude per 30 min"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
