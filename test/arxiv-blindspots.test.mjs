@@ -48,7 +48,8 @@ test("arxiv: daily run scores conditions, rejects fake quotes, hides duplicates"
   const [a, b] = r.items;
   assert.equal(a.id, "2512.01234"); assert.equal(a.passed, 3); assert.equal(a.url, "https://arxiv.org/abs/2512.01234"); assert.equal(a.date, "2026-12-15");
   assert.equal(b.passed, 0); assert.equal(b.q1.rejected, "quote not found in abstract"); assert.equal(b.q3.yes, null);
-  assert.ok(!JSON.stringify(r).includes("protein folding with a new"), "abstract text is not stored");
+  assert.ok(!JSON.stringify(r.items).includes("protein folding with a new"), "abstracts are not stored in items (only in the 6-paper audit sample)");
+  assert.ok(r.audit_sample.length === 2 && r.audit_sample.every((x) => x.abstract));
   assert.equal((await arxivDaily(env, 1e12 + 3600e3, false, deps)).status, "skipped");
   const again = await arxivDaily(env, 1e12 + 25 * 3600e3, false, deps);
   assert.equal(again.new, 0); assert.equal(again.items.length, 0);
@@ -81,4 +82,15 @@ test("arxiv: odd answer shapes still match papers; unanswered papers are not mar
 test("arxiv: prompts ask for JSON (DeepSeek json mode needs the word)", async () => {
   const { filterPrompt, analogPrompt } = await import("../src/arxiv-blindspots.js");
   assert.match(filterPrompt([]).system, /JSON/); assert.match(analogPrompt([]).system, /JSON/);
+});
+test("arxiv: audit sample and trust verdict", async () => {
+  const { auditSample, auditSummary, AUDIT_MIN } = await import("../src/arxiv-blindspots.js");
+  const j = (id, y) => ({ paper: { id, title: id, abstract: "a" }, q1: { yes: y }, q2: { yes: false } });
+  const s = auditSample([j("a", true), j("b", true), j("c", true), j("d", true), j("e", false), j("f", false)], () => 0.5);
+  assert.equal(s.length, 5); assert.equal(s.filter((x) => x.q1).length, 3); assert.ok(s[0].abstract);
+  assert.equal(auditSummary([]).verdict, "too_few_checks");
+  const ok = Array.from({ length: AUDIT_MIN }, () => ({ q1_model: 1, q1_check: 1, q2_model: 0, q2_check: 0 }));
+  assert.equal(auditSummary(ok).verdict, "trusted");
+  const bad = ok.map((r, i) => (i < 5 ? { ...r, q1_model: 0, q1_check: 1 } : r));
+  const b = auditSummary(bad); assert.equal(b.verdict, "not_trusted"); assert.equal(b.missed_relevant, 5);
 });

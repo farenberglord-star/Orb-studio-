@@ -103,11 +103,33 @@ async function findHits(keywords) {
 
 async function ensure(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS arxiv_seen (id TEXT PRIMARY KEY, seen INTEGER NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS arxiv_audit (ts INTEGER NOT NULL, run_id INTEGER, id TEXT NOT NULL, q1_model INTEGER, q1_check INTEGER, q2_model INTEGER, q2_check INTEGER, checker TEXT, note TEXT)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS arxiv_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, status TEXT NOT NULL, data TEXT NOT NULL)").run();
 }
 async function latest(env) { const r = await env.DB.prepare("SELECT * FROM arxiv_runs ORDER BY id DESC LIMIT 1").first(); return r ? { ...r, data: JSON.parse(r.data || "{}") } : null; }
 function view(r) { return r ? { id: r.id, at: new Date(r.ts).toISOString(), status: r.status, ...r.data } : { status: "none" }; }
-export async function arxivStatus(env) { if (!env.DB) return { status: "off" }; await ensure(env); return view(await latest(env)); }
+// Самопроверка фильтра (принцип из arXiv 2612.24822, «Hidden Confidence»): проверяющий (Клод или владелец) сверяет случайную выборку
+// ответов DeepSeek с аннотацией и пишет строку в D1 arxiv_audit. Доверие фильтру — только по накопленной сверке, не по уверенности модели.
+export const AUDIT_MIN = 30, AUDIT_OK = 0.9;
+export function auditSummary(rows) {
+  const n = rows.length, agree = (k) => rows.filter((r) => r[k + "_check"] != null && r[k + "_check"] === r[k + "_model"]).length, done = (k) => rows.filter((r) => r[k + "_check"] != null).length;
+  const q1 = done("q1") ? agree("q1") / done("q1") : null, q2 = done("q2") ? agree("q2") / done("q2") : null;
+  const missed = rows.filter((r) => r.q1_model === 0 && r.q1_check === 1).length, false_yes = rows.filter((r) => r.q1_model === 1 && r.q1_check === 0).length;
+  const verdict = n < AUDIT_MIN ? "too_few_checks" : (q1 ?? 0) >= AUDIT_OK && (q2 ?? 0) >= AUDIT_OK ? "trusted" : "not_trusted";
+  return { checked: n, q1_agreement: q1 == null ? null : Math.round(q1 * 100) / 100, q2_agreement: q2 == null ? null : Math.round(q2 * 100) / 100, missed_relevant: missed, false_yes, verdict,
+    rule: "Filter trusted only after " + AUDIT_MIN + "+ random checks with agreement >= " + AUDIT_OK * 100 + "% on both questions." };
+}
+export async function arxivStatus(env) {
+  if (!env.DB) return { status: "off" }; await ensure(env);
+  const rows = (await env.DB.prepare("SELECT * FROM arxiv_audit ORDER BY ts DESC LIMIT 500").all()).results || [];
+  return { ...view(await latest(env)), audit: auditSummary(rows) };
+}
+// Случайная выборка для сверки: до 3 статей с «да» и до 3 с «нет» по условию 1. Аннотации выборки храним (метаданные arXiv — CC0), чтобы сверять без похода на arXiv.
+export function auditSample(judged, rnd = Math.random) {
+  const pick = (arr, k) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); };
+  return [...pick(judged.filter((j) => j.q1.yes), 3), ...pick(judged.filter((j) => !j.q1.yes), 3)]
+    .map((j) => ({ id: j.paper.id, title: j.paper.title, abstract: j.paper.abstract, q1: j.q1.yes, q2: j.q2.yes }));
+}
 
 // Ответ модели бывает разной формы (массив сверху, items/papers/results, «yes» строкой, id с версией или ссылкой) — приводим к одному виду.
 export function answerItems(data) {
@@ -187,6 +209,7 @@ export async function arxivDaily(env, now = Date.now(), force = false, deps = {}
     if (c) { it.analog_hits = (c.hits || []).slice(0, 6); it.manual_check = manualLinks(c.tool_keywords); }
     data.items.push(it);
   }
+  data.audit_sample = auditSample(judged, deps.random);
   data.items.sort((a, b) => b.passed - a.passed || String(b.date).localeCompare(String(a.date)));
   data.summary = { "3": data.items.filter((i) => i.passed === 3).length, "2": data.items.filter((i) => i.passed === 2).length, "1": data.items.filter((i) => i.passed === 1).length, "0": data.items.filter((i) => i.passed === 0).length };
   // Помечаем показанными только разобранные статьи: если фильтр упал, завтра они придут снова.
