@@ -13,6 +13,11 @@ export function probeList(now = Date.now()) {
     { id: "hh_verkehr", source: "Hamburg SensorThings", url: "https://iot.hamburg.de/v1.1/Datastreams?$top=3&$count=true&$filter=substringof('Verkehr',name)&$select=@iot.id,name,description" },
     { id: "hh_rad", source: "Hamburg SensorThings", url: "https://iot.hamburg.de/v1.1/Things?$top=3&$count=true&$filter=substringof('StadtRAD',name)&$select=@iot.id,name,description" },
     { id: "bsh_root", source: "BSH Wasserstandsvorhersage", url: "https://wasserstand-nordsee.bsh.de/", max: 12000, from: 3000 },
+    // Воздух Ломбардии (ARPA, CC0) — тест доступа из воркера 16.12.2026 перед датчиком NO2/PM (Милан, Бергамо, Брешия)
+    { id: "lomb_nicp_last", source: "ARPA Lombardia · Dati sensori aria", url: "https://www.dati.lombardia.it/resource/nicp-bhqi.json?$select=max(data)" },
+    { id: "lomb_nicp_no2", source: "ARPA Lombardia · Dati sensori aria", url: "https://www.dati.lombardia.it/resource/nicp-bhqi.json?" + new URLSearchParams({ $where: "idsensore in('5504','5586','30163')", $order: "data DESC", $limit: "6" }), max: 1500 },
+    { id: "lomb_nicp_pm", source: "ARPA Lombardia · Dati sensori aria", url: "https://www.dati.lombardia.it/resource/nicp-bhqi.json?" + new URLSearchParams({ $where: "idsensore in('20429','6931','9961','20529','10399','9984')", $order: "data DESC", $limit: "6" }), max: 1500 },
+    { id: "lomb_nrt_last", source: "ARPA Lombardia · Dati sensori aria NRT", url: "https://www.dati.lombardia.it/resource/ykhg-b8rs.json?$select=max(data)" },
     { id: "entsog_agg", source: "ENTSOG Transparency", url: `https://transparency.entsog.eu/api/v1/aggregatedData?countryKey=DE&periodType=day&limit=4&timezone=CET&from=${d0}&to=${d0}` },
   ];
 }
