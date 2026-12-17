@@ -73,12 +73,15 @@ export const SOURCE_CLASSES = [
   "RSS/Atom and JSON feeds of courts, parliaments, regulators and statistics offices that update daily",
   "EU and UN open APIs that need no key (SDMX, OData, GeoJSON) with a time series that changes at least daily",
 ];
+// Словарь владельца от 17.12.2026 для запросов планировщика (источники и датчики).
+export const SENSOR_VOCAB = ["open data API", "real-time data", "near real-time", "sensor network", "public dataset", "no API key", "CC0", "open government data", "monitoring station", "measurement", "time series", "ground truth"];
+export const NOISE_WORDS = ["marketing", "course", "tutorial", "hiring", "webinar", "crypto airdrop", "top 10"];
 export function modeFor(runId) { return Number(runId) % 3 === 0 ? "focused" : "free"; }
 export function step1Prompt(summary, seenSample, who = "deepseek", seenIdeas = [], mode = "free") {
   return {
     system: "You are " + NAMES[who] + ", planner of the Orb Studio discovery relay. Answer with JSON only.",
     user: JSON.stringify({
-      task: "Write 10-12 fresh search angles for the two scouts of this run: (a) blind spots — topics, regions, markets, systemic risks missing from the radars; (b) open, free APIs, live data feeds and primary sources that would fill them; (c) new AI agents or agent-facing tools worth building. Avoid the hosts already in use or reviewed. Do NOT repeat any blind spot or agent idea from already_reported_ideas: pick different topics, regions and sectors. Exactly 3 of the angles must be your own wild cards: write them as you see fit, outside the lists above, in any region or field, even odd ones, and say in why what made you think of it. " + (mode === "focused" ? "The other angles this run are FOCUSED on these source classes: " + SOURCE_CLASSES.join(" | ") : "The other angles this run are FREE: choose your own search directions without a fixed list."),
+      task: "Write 10-12 fresh search angles for the two scouts of this run: (a) blind spots — topics, regions, markets, systemic risks missing from the radars; (b) open, free APIs, live data feeds and primary sources that would fill them; (c) new AI agents or agent-facing tools worth building. Avoid the hosts already in use or reviewed. Write each source/agent query in English and, where it fits, use words from this vocabulary: " + SENSOR_VOCAB.join(", ") + ". A blind-spot or agent angle must name a concrete agent error AND the concrete data source that would close it.  Do NOT repeat any blind spot or agent idea from already_reported_ideas: pick different topics, regions and sectors. Exactly 3 of the angles must be your own wild cards: write them as you see fit, outside the lists above, in any region or field, even odd ones, and say in why what made you think of it. " + (mode === "focused" ? "The other angles this run are FOCUSED on these source classes: " + SOURCE_CLASSES.join(" | ") : "The other angles this run are FREE: choose your own search directions without a fixed list."),
       site: summary, already_seen_hosts_sample: seenSample, already_reported_ideas: seenIdeas,
       answer_format: { angles: [{ type: "blind_spot | source | agent", query: "search query, English", why: "<= 15 words" }] },
     }),
@@ -93,7 +96,7 @@ export function step2Prompt(summary, angles, seenSample, who, doneIdeas = []) {
     "Angles from the planner:\n" + angles.map((a, i) => (i + 1) + ". [" + a.type + "] " + a.query + (a.why ? " — " + a.why : "")).join("\n"),
     "Already in use or reviewed (do not propose these hosts): " + seenSample.join(", "),
     doneIdeas.length ? "Blind spots and agent ideas already reported in earlier runs (do not repeat them, find different ones): " + doneIdeas.join("; ") : "",
-    "Exclude: paid-only APIs, aggregators that only repackage others, military and medical targeting topics, trading signals.",
+    "Exclude pages about: " + NOISE_WORDS.join(", ") + ". Exclude: paid-only APIs, aggregators that only repackage others, military and medical targeting topics, trading signals.",
     LINE_FORMAT,
   ].filter(Boolean).join("\n\n");
   return { system, user };

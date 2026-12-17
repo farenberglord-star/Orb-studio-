@@ -27,7 +27,8 @@ const judge = async (env, who, system, user) => {
 };
 
 test("arxiv: query, user agent, id without version", () => {
-  assert.equal(queryUrl({}), "https://export.arxiv.org/api/query?search_query=cat:cs.MA+OR+cat:cs.AI+OR+cat:cs.IR+OR+cat:cs.CR&sortBy=submittedDate&sortOrder=descending&start=0&max_results=50");
+  assert.equal(queryUrl({ ARXIV_KEYWORDS: "0" }), "https://export.arxiv.org/api/query?search_query=(cat:cs.MA+OR+cat:cs.AI+OR+cat:cs.IR+OR+cat:cs.CR)&sortBy=submittedDate&sortOrder=descending&start=0&max_results=50");
+  assert.match(queryUrl({}), /\)\+AND\+\(abs:%22AI\+agent%22\+OR\+abs:%22LLM\+agent%22/);
   assert.match(queryUrl({ ARXIV_EXTRA: "1" }), /physics\.soc-ph.*eess\.SP/);
   assert.match(UA, /^OrbStudio/);
   assert.equal(arxivId("http://arxiv.org/abs/2512.01234v2"), "2512.01234");

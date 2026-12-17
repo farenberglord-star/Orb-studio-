@@ -14,9 +14,12 @@ export const BASE_CATS = ["cs.MA", "cs.AI", "cs.IR", "cs.CR"];
 export const EXTRA_CATS = ["physics.soc-ph", "q-fin.ST", "q-fin.TR", "eess.SP"]; // «чужие» домены — только при ARXIV_EXTRA = "1"
 const MAX_RESULTS = 50, BATCH = 25, MAX_ANALOG_CHECKS = 6, MIN_GAP_MS = 20 * 3600e3;
 
+// Слова владельца от 17.12.2026 (группы «агенты» и «слепые зоны»); сужают выборку до статей, где они есть в названии или аннотации. ARXIV_KEYWORDS = "0" — вернуть выборку только по категориям.
+export const KEYWORDS = ["AI agent", "LLM agent", "agentic", "MCP server", "tool use", "function calling", "multi-agent", "failure mode", "blind spot", "hallucination", "fabrication", "silent failure", "stale data", "knowledge cutoff", "temporal reasoning", "source attribution", "citation error", "fact verification", "misinformation", "prompt injection", "tool failure", "data drift"];
 export function queryUrl(env = {}) {
   const cats = env.ARXIV_EXTRA === "1" ? [...BASE_CATS, ...EXTRA_CATS] : BASE_CATS;
-  return "https://export.arxiv.org/api/query?search_query=" + cats.map((c) => "cat:" + c).join("+OR+") +
+  const kw = env.ARXIV_KEYWORDS === "0" ? "" : "+AND+(" + KEYWORDS.map((k) => "abs:%22" + k.replace(/ /g, "+") + "%22").join("+OR+") + ")";
+  return "https://export.arxiv.org/api/query?search_query=(" + cats.map((c) => "cat:" + c).join("+OR+") + ")" + kw +
     "&sortBy=submittedDate&sortOrder=descending&start=0&max_results=" + MAX_RESULTS;
 }
 
@@ -48,9 +51,10 @@ export function filterPrompt(papers) {
       questions: {
         q1: "Does the paper describe a concrete error, failure mode or limitation of AI agents or LLMs when they handle textual information: news, documents, web or search/retrieval results, sources, tables or databases, stored facts or memory (e.g. stale facts, source mixing, false confidence, retrieval or citation errors, injected instructions)? Papers about robotics, vision, audio, physics, model training or merging internals, or a purely theoretical result: answer no.",
         q2: "Does it propose a checkable rule or method (test, metric, procedure, detector) that could be turned into a small tool or API check?",
+        q4: "Does the abstract name both a concrete agent error and a concrete, existing data source (open API, dataset, registry, sensor feed) that would close it? A general wish for 'better data' is no.",
       },
       also: "If q1 and q2 are both yes, give 2-4 English keyword phrases of 1-3 words each, the first one naming the tool such a method would become (e.g. \"citation checker\", \"rag freshness\"); they are used to search GitHub and MCP directories for existing analogs.",
-      answer_format: { items: [{ id: "", q1: { yes: false, quote: "" }, q2: { yes: false, quote: "" }, tool_keywords: [""] }] },
+      answer_format: { items: [{ id: "", q1: { yes: false, quote: "" }, q2: { yes: false, quote: "" }, q4: { yes: false, quote: "" }, tool_keywords: [""] }] },
       papers: papers.map((p) => ({ id: p.id, title: p.title, abstract: p.abstract })),
     }),
   };
@@ -184,7 +188,7 @@ export async function arxivDaily(env, now = Date.now(), force = false, deps = {}
       if (!x) continue; // нет ответа по статье — не помечаем показанной, завтра придёт снова
       data.matched = (data.matched || 0) + 1;
       const c = (q) => ({ yes: !!(q && q.yes && quoteOk(q.quote, paper.abstract)), quote: q && q.yes ? String(q.quote || "").slice(0, 300) : "", ...(q && q.yes && !quoteOk(q.quote, paper.abstract) ? { rejected: "quote not found in abstract" } : {}) });
-      judged.push({ paper, q1: c(answerOf(x, "q1")), q2: c(answerOf(x, "q2")), tool_keywords: (Array.isArray(x.tool_keywords) ? x.tool_keywords : []).map((k) => String(k).slice(0, 40)).filter(Boolean).slice(0, 4) });
+      judged.push({ paper, q1: c(answerOf(x, "q1")), q2: c(answerOf(x, "q2")), q4: c(answerOf(x, "q4")), tool_keywords: (Array.isArray(x.tool_keywords) ? x.tool_keywords : []).map((k) => String(k).slice(0, 40)).filter(Boolean).slice(0, 4) });
     }
   }
   // Аналоги — только у прошедших 1 и 2 (не больше 6 за день, чтобы не упереться в лимит GitHub).
@@ -204,7 +208,7 @@ export async function arxivDaily(env, now = Date.now(), force = false, deps = {}
     const q3 = !c ? { yes: null, note: "checked only after conditions 1 and 2" }
       : !c.hits_ok || !v ? { yes: null, note: "analog search failed: " + (c.hits_errors || []).join("; ") }
       : { yes: !v.analog, which: String(v.which || "").slice(0, 120), why: String(v.why || "").slice(0, 200), auto_checked: ["github", "mcp_registry"], ...(!(c.hits || []).length ? { weak: "search found nothing at all — check the manual links before building" } : {}) };
-    const it = { id: j.paper.id, url: "https://arxiv.org/abs/" + j.paper.id, date: j.paper.date, title: j.paper.title, q1: j.q1, q2: j.q2, q3 };
+    const it = { id: j.paper.id, url: "https://arxiv.org/abs/" + j.paper.id, date: j.paper.date, title: j.paper.title, q1: j.q1, q2: j.q2, q3, q4: j.q4 }; // q4 (с 17.12.2026) — только наблюдение, в счёт passed не идёт
     it.passed = score(it);
     if (c) { it.analog_hits = (c.hits || []).slice(0, 6); it.manual_check = manualLinks(c.tool_keywords); }
     data.items.push(it);
