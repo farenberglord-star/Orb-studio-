@@ -6,13 +6,14 @@
 // 2) проверяемое правило или метод, из которого можно сделать инструмент; 3) нет готового аналога.
 // Аналоги (шаг 0 перед любой постройкой): автоматически GitHub и официальный реестр MCP; mcp.so, Smithery и Glama
 // без ключа автоматически не читаются — у каждой статьи готовые ссылки поиска для ручной проверки.
+// Защита от двойного запуска — 6 ч (17.12.2026: 20 ч пропускали утренний крон после вечернего ручного прогона).
 // Дубли: id в D1 arxiv_seen, повторно не показываются. Модуль ничего не публикует на сайте — только отчёт /api/v1/arxiv-blindspots.
 import { callJSON } from "./relay-models.js";
 
 export const UA = "OrbStudio/1.0 (+https://orbstudio.org; daily arXiv metadata check, 1 request/day)";
 export const BASE_CATS = ["cs.MA", "cs.AI", "cs.IR", "cs.CR"];
 export const EXTRA_CATS = ["physics.soc-ph", "q-fin.ST", "q-fin.TR", "eess.SP"]; // «чужие» домены — только при ARXIV_EXTRA = "1"
-const MAX_RESULTS = 50, BATCH = 25, MAX_ANALOG_CHECKS = 6, MIN_GAP_MS = 20 * 3600e3;
+const MAX_RESULTS = 50, BATCH = 25, MAX_ANALOG_CHECKS = 6, MIN_GAP_MS = 6 * 3600e3;
 
 // Слова владельца от 17.12.2026 (группы «агенты» и «слепые зоны»); сужают выборку до статей, где они есть в названии или аннотации. ARXIV_KEYWORDS = "0" — вернуть выборку только по категориям.
 export const KEYWORDS = ["AI agent", "LLM agent", "agentic", "MCP server", "tool use", "function calling", "multi-agent", "failure mode", "blind spot", "hallucination", "fabrication", "silent failure", "stale data", "knowledge cutoff", "temporal reasoning", "source attribution", "citation error", "fact verification", "misinformation", "prompt injection", "tool failure", "data drift"];
