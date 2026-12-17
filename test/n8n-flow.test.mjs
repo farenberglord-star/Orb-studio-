@@ -1,0 +1,46 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { flowStages, flowStats, flowReport, slimRunData, n8nFlowData, N8N_STAGES } from "../src/n8n-flow.js";
+
+const ok = () => [{ executionStatus: "success", data: { main: [[{ json: { secret: "PROMPT TEXT", url: "https://x.example" } }]] } }];
+function fullRun() {
+  const rd = {};
+  for (const [id, nodes] of N8N_STAGES) if (id !== "p") for (const n of nodes) rd[n] = ok();
+  rd["7c. Сводка отчёта"] = [{ executionStatus: "success", data: { main: [[{ json: { text: "secret text", summary: { stats: { queries: 20, gemini_found: 21, grounded: false, dup_seen: 0, fresh: 21, deepseek_passed: 13, deepseek_rejected: 8, url_verified: 1, url_failed: 12, claude_ok: 0, claude_maybe: 0, claude_no: 1 }, approved: [], queries: ["q1"] } } }]] } }];
+  return rd;
+}
+
+test("n8n flow: stages and stats from a finished run, publish node shown as off", () => {
+  const st = flowStages(fullRun(), true);
+  assert.equal(st.trg, "done"); assert.equal(st.r, "done"); assert.equal(st.p, "off");
+  const s = flowStats(fullRun());
+  assert.equal(s.queries, 20); assert.equal(s.grounded, false); assert.equal(s.url_verified, 1); assert.equal(s.approved, 0);
+});
+
+test("n8n flow: a run in progress marks the next stage as running", () => {
+  const rd = {}; for (const n of N8N_STAGES[0][1].concat(N8N_STAGES[1][1])) rd[n] = ok();
+  const st = flowStages(rd, false);
+  assert.equal(st.mem, "done"); assert.equal(st.q, "running"); assert.equal(st.g, "idle");
+});
+
+test("n8n flow: report exposes no prompts, links or node data; diagnosis flags missing Google search", () => {
+  const r = flowReport({ active: false }, [{ id: "1", status: "success", mode: "manual", startedAt: "2026-12-17T17:36:51.410Z", stoppedAt: "2026-12-17T17:39:47.276Z" }], { data: { resultData: { runData: fullRun() } } }, Date.now());
+  const txt = JSON.stringify(r);
+  assert.ok(!/PROMPT TEXT|x\.example|secret text|q1/.test(txt));
+  assert.equal(r.run.seconds, 176); assert.equal(r.workflow.active, false);
+  assert.ok(r.diagnosis.some((d) => d.id === "no_google"));
+  const slim = JSON.stringify(slimRunData(fullRun()));
+  assert.ok(!/PROMPT TEXT|x\.example|secret text|q1/.test(slim));
+  assert.equal(flowStats(slimRunData(fullRun())).queries, 20);
+});
+
+test("n8n flow: no key means unavailable, fresh cache is used without calling n8n", async () => {
+  const none = await n8nFlowData({}, { sharedGet: async () => null, sharedPut: async () => {} });
+  assert.equal(none.status, "unavailable");
+  const orig = globalThis.fetch; let calls = 0; globalThis.fetch = async () => { calls++; throw new Error("no"); };
+  try {
+    const cached = { report: { status: "ok", run: { running: false } } };
+    const r = await n8nFlowData({ N8N_API_KEY: "k", N8N_BASE_URL: "https://n.example" }, { sharedGet: async () => cached, sharedPut: async () => {} });
+    assert.equal(r.status, "ok"); assert.equal(r.cached, true); assert.equal(calls, 0);
+  } finally { globalThis.fetch = orig; }
+});

@@ -1,0 +1,146 @@
+// Живой датчик «Сканер слепых зон»: эстафета агентов в n8n (DeepSeek → Gemini → DeepSeek → проверка ссылок → Claude).
+// Просьба владельца 17.12.2026. Воркер читает открытый API n8n (ключ N8N_API_KEY и адрес N8N_BASE_URL — только в секретах
+// Cloudflare) и отдаёт наружу только сводку: статус цепочки, какие этапы пройдены и счётчики итогов.
+// Никаких текстов промптов, ссылок кандидатов, учётных данных и сырых данных узлов в ответ не попадает.
+// Только чтение: воркер ничего в n8n не меняет и не запускает.
+export const N8N_FLOW_WORKFLOW = "plPFbq9qstQpVenX"; // «Orb Studio — Эстафета поиска слепых зон и мостиков»
+export const N8N_FLOW_KEY = "n8n-flow-v1";
+export const N8N_FLOW_TTL_IDLE_MS = 60e3;   // цепочка стоит: обновляем раз в минуту
+export const N8N_FLOW_TTL_RUN_MS = 8e3;     // идёт запуск: чаще, чтобы этапы загорались вживую
+
+// Этапы датчика ↔ узлы n8n (имена узлов как в цепочке).
+export const N8N_STAGES = [
+  ["trg", ["1. Cron (20 мин)"]],
+  ["mem", ["База: seen_sources", "База: seen_queries", "Слияние баз", "1b. Собрать seen_sources"]],
+  ["q", ["2. DeepSeek: Запросы", "2b. Разбор запросов"]],
+  ["g", ["3. Gemini + Поиск", "3b. Разбор Gemini + дедуп"]],
+  ["f", ["4. DeepSeek: Фильтр", "4b. Разбор фильтра"]],
+  ["u", ["5. Проверка URL", "5b. Оценка ответа URL", "5c. Собрать для Claude"]],
+  ["v", ["6. Claude: Вердикт", "6b. Разбор вердикта"]],
+  ["sw", ["7. Switch: Вердикт"]],
+  ["p", ["7a. Публикация (выкл. в тесте)"]],
+  ["m2", ["7b. Обновить seen_sources"]],
+  ["r", ["7c. Сводка отчёта", "8. Telegram: Отчёт"]],
+];
+const SUMMARY_NODE = "7c. Сводка отчёта";
+const STAT_KEYS = ["queries", "gemini_found", "grounded", "dup_seen", "fresh", "deepseek_passed", "deepseek_rejected", "url_verified", "url_failed", "claude_ok", "claude_maybe", "claude_no"];
+
+const num = (x) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.round(x)) : null);
+const iso = (x) => { const t = Date.parse(x); return Number.isFinite(t) ? new Date(t).toISOString() : null; };
+const STATUS = new Set(["success", "error", "running", "waiting", "canceled", "crashed", "new"]);
+
+// Этапы по runData одного запуска: done — все узлы этапа отработали (или узел выключен), error — ошибка в узле.
+export function flowStages(runData, finished) {
+  const rd = runData && typeof runData === "object" ? runData : {};
+  const out = {};
+  let lastDone = -1;
+  N8N_STAGES.forEach(([id, nodes], i) => {
+    const runs = nodes.map((n) => (Array.isArray(rd[n]) ? rd[n] : null));
+    const err = runs.some((r) => r && r.some((x) => x && (x.error || x.executionStatus === "error")));
+    const any = runs.some(Boolean), all = runs.every(Boolean);
+    out[id] = err ? "error" : all ? "done" : any ? "running" : "idle";
+    if (out[id] === "done") lastDone = i;
+  });
+  out.p = rd["7a. Публикация (выкл. в тесте)"] ? out.p : "off"; // узел публикации выключен на время теста
+  if (!finished) { // во время запуска следующий после последнего готового этап — «идёт»
+    const next = N8N_STAGES.findIndex(([id], i) => i > lastDone && id !== "p" && out[id] === "idle");
+    if (next >= 0 && lastDone >= 0 && out[N8N_STAGES[next][0]] === "idle") out[N8N_STAGES[next][0]] = "running";
+  }
+  return out;
+}
+
+// Счётчики итога из узла «7c. Сводка отчёта» (json.summary.stats) — только числа и да/нет.
+export function flowStats(runData) {
+  try {
+    const it = runData[SUMMARY_NODE][0].data.main[0][0].json;
+    const s = (it.summary && it.summary.stats) || {};
+    const o = {};
+    for (const k of STAT_KEYS) o[k] = k === "grounded" ? (typeof s[k] === "boolean" ? s[k] : null) : num(s[k]);
+    o.approved = Array.isArray(it.summary.approved) ? it.summary.approved.length : null;
+    return o;
+  } catch { return null; }
+}
+
+// Самодиагностика: что в запуске пошло не так, простыми словами (ru/de/en).
+export function flowDiagnosis(stats, status) {
+  const d = [];
+  if (status === "error" || status === "crashed") d.push({ level: "bad", id: "run_error" });
+  if (!stats) return d;
+  if (stats.grounded === false) d.push({ level: "bad", id: "no_google" });
+  if (stats.deepseek_passed > 0 && stats.url_verified != null && stats.url_verified / stats.deepseek_passed < 0.3) d.push({ level: "warn", id: "few_live_links" });
+  if (status === "success") d.push({ level: "ok", id: "finished" });
+  return d;
+}
+
+async function api(env, path) {
+  const base = String(env.N8N_BASE_URL || "").replace(/\/+$/, "");
+  const r = await fetch(base + "/api/v1" + path, { headers: { "X-N8N-API-KEY": env.N8N_API_KEY, Accept: "application/json" }, signal: AbortSignal.timeout(12000) });
+  if (!r.ok) throw new Error("n8n http " + r.status);
+  return r.json();
+}
+
+export function flowReport(wf, execs, detail, at) {
+  const list = Array.isArray(execs) ? execs : [];
+  const last = list[0] || null;
+  const status = last && STATUS.has(last.status) ? last.status : null;
+  const running = status === "running" || status === "new" || status === "waiting";
+  const rd = detail && detail.data && detail.data.resultData ? detail.data.resultData.runData : null;
+  const stats = rd ? flowStats(rd) : null;
+  return {
+    status: "ok", sensor: "blind-spot scanner (n8n relay of AI agents)", fetched_at: new Date(at).toISOString(),
+    workflow: { active: !!(wf && wf.active), schedule_minutes: 20 },
+    run: last ? { id: String(last.id).slice(0, 20), status, mode: last.mode === "manual" ? "manual" : last.mode === "trigger" ? "schedule" : "other", running, started_at: iso(last.startedAt), stopped_at: iso(last.stoppedAt),
+      seconds: last.startedAt && last.stoppedAt ? Math.round((Date.parse(last.stoppedAt) - Date.parse(last.startedAt)) / 1000) : null } : null,
+    stages: rd ? flowStages(rd, !running) : null,
+    stats, diagnosis: flowDiagnosis(stats, status),
+    recent: list.slice(0, 10).map((e) => ({ status: STATUS.has(e.status) ? e.status : null, started_at: iso(e.startedAt), stopped_at: iso(e.stoppedAt) })),
+    note: "Read-only summary of the n8n relay: DeepSeek writes search queries, Gemini searches, DeepSeek filters, the worker checks links, Claude gives the verdict. No prompts, candidate links or node data are exposed. Publication node is off during the test.",
+  };
+}
+
+export async function n8nFlowData(env, deps) {
+  const { sharedGet, sharedPut } = deps;
+  const wfId = (env && env.N8N_WORKFLOW_ID) || N8N_FLOW_WORKFLOW;
+  const hot = await sharedGet(env, N8N_FLOW_KEY, N8N_FLOW_TTL_RUN_MS);
+  if (hot && hot.report) return { ...hot.report, cached: true };
+  const warm = await sharedGet(env, N8N_FLOW_KEY, N8N_FLOW_TTL_IDLE_MS);
+  if (warm && warm.report && !(warm.report.run && warm.report.run.running)) return { ...warm.report, cached: true };
+  if (!env || !env.N8N_API_KEY || !env.N8N_BASE_URL) return { status: "unavailable", reason: "not_configured" };
+  try {
+    const [wf, ex] = await Promise.all([api(env, "/workflows/" + encodeURIComponent(wfId)).catch(() => null), api(env, "/executions?workflowId=" + encodeURIComponent(wfId) + "&limit=10")]);
+    const execs = ex && Array.isArray(ex.data) ? ex.data : [];
+    let detail = null;
+    const last = execs[0];
+    if (last) {
+      const prev = warm || (await sharedGet(env, N8N_FLOW_KEY, 24 * 3600e3));
+      const finished = !["running", "new", "waiting"].includes(last.status);
+      if (finished && prev && prev.detailId === String(last.id) && prev.detail) detail = prev.detail; // законченный запуск читаем один раз
+      else detail = await api(env, "/executions/" + encodeURIComponent(last.id) + "?includeData=true").catch(() => null);
+    }
+    const at = Date.now();
+    const report = flowReport(wf, execs, detail, at);
+    const slim = detail && detail.data ? { data: { resultData: { runData: slimRunData(detail.data.resultData && detail.data.resultData.runData) } } } : null;
+    await sharedPut(env, N8N_FLOW_KEY, { report, at, detailId: last ? String(last.id) : null, detail: slim });
+    return { ...report, cached: false };
+  } catch (e) {
+    const old = await sharedGet(env, N8N_FLOW_KEY, 24 * 3600e3);
+    if (old && old.report) return { ...old.report, cached: true, stale: true };
+    return { status: "unavailable", reason: "source_down" };
+  }
+}
+
+// В кэш кладём только то, что нужно датчику: факт работы узла, ошибку и сводку 7c (без текстов).
+export function slimRunData(rd) {
+  const out = {};
+  if (!rd || typeof rd !== "object") return out;
+  for (const [, nodes] of N8N_STAGES) for (const n of nodes) {
+    if (!Array.isArray(rd[n])) continue;
+    out[n] = rd[n].map((x) => ({ executionStatus: x && x.executionStatus === "error" ? "error" : "success", error: x && x.error ? true : undefined }));
+  }
+  const st = flowStats(rd);
+  if (st && out[SUMMARY_NODE]) {
+    const { approved, ...stats } = st;
+    out[SUMMARY_NODE][0].data = { main: [[{ json: { summary: { stats, approved: Array.from({ length: approved || 0 }, () => 1) } } }]] };
+  }
+  return out;
+}
