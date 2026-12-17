@@ -10,10 +10,10 @@ export const N8N_FLOW_TTL_RUN_MS = 8e3;     // идёт запуск: чаще, 
 
 // Этапы датчика ↔ узлы n8n (имена узлов как в цепочке).
 export const N8N_STAGES = [
-  ["trg", ["1. Cron (20 мин)"]],
+  ["trg", ["1. Cron (12 ч)", "1. Cron (20 мин)"]],
   ["mem", ["База: seen_sources", "База: seen_queries", "Слияние баз", "1b. Собрать seen_sources"]],
   ["q", ["2. DeepSeek: Запросы", "2b. Разбор запросов"]],
-  ["g", ["3. Gemini + Поиск", "3b. Разбор Gemini + дедуп"]],
+  ["g", ["3. Gemini + Поиск", "3a. Был поиск?", "3r. Gemini: повтор", "3b. Разбор Gemini + дедуп"]],
   ["f", ["4. DeepSeek: Фильтр", "4b. Разбор фильтра"]],
   ["u", ["5. Проверка URL", "5b. Оценка ответа URL", "5c. Собрать для Claude"]],
   ["v", ["6. Claude: Вердикт", "6b. Разбор вердикта"]],
@@ -23,7 +23,9 @@ export const N8N_STAGES = [
   ["r", ["7c. Сводка отчёта", "8. Telegram: Отчёт"]],
 ];
 const SUMMARY_NODE = "7c. Сводка отчёта";
-const STAT_KEYS = ["queries", "gemini_found", "grounded", "dup_seen", "fresh", "deepseek_passed", "deepseek_rejected", "url_verified", "url_failed", "claude_ok", "claude_maybe", "claude_no"];
+// Необязательные узлы: этап готов и без них (повтор Gemini идёт только без поиска, старое имя таймера — для прошлых запусков).
+const OPTIONAL = new Set(["3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
+const STAT_KEYS = ["queries", "gemini_found", "grounded", "search_retried", "memory_only", "dup_seen", "fresh", "deepseek_passed", "deepseek_rejected", "url_verified", "url_failed", "claude_ok", "claude_maybe", "claude_no"];
 
 const num = (x) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.round(x)) : null);
 const iso = (x) => { const t = Date.parse(x); return Number.isFinite(t) ? new Date(t).toISOString() : null; };
@@ -37,7 +39,8 @@ export function flowStages(runData, finished) {
   N8N_STAGES.forEach(([id, nodes], i) => {
     const runs = nodes.map((n) => (Array.isArray(rd[n]) ? rd[n] : null));
     const err = runs.some((r) => r && r.some((x) => x && (x.error || x.executionStatus === "error")));
-    const any = runs.some(Boolean), all = runs.every(Boolean);
+    const any = runs.some(Boolean), req = nodes.filter((n) => !OPTIONAL.has(n));
+    const all = req.length ? req.every((n) => Array.isArray(rd[n])) : any;
     out[id] = err ? "error" : all ? "done" : any ? "running" : "idle";
     if (out[id] === "done") lastDone = i;
   });
@@ -55,7 +58,7 @@ export function flowStats(runData) {
     const it = runData[SUMMARY_NODE][0].data.main[0][0].json;
     const s = (it.summary && it.summary.stats) || {};
     const o = {};
-    for (const k of STAT_KEYS) o[k] = k === "grounded" ? (typeof s[k] === "boolean" ? s[k] : null) : num(s[k]);
+    for (const k of STAT_KEYS) o[k] = k === "grounded" || k === "search_retried" ? (typeof s[k] === "boolean" ? s[k] : null) : num(s[k]);
     o.approved = Array.isArray(it.summary.approved) ? it.summary.approved.length : null;
     return o;
   } catch { return null; }
@@ -88,7 +91,7 @@ export function flowReport(wf, execs, detail, at) {
   const stats = rd ? flowStats(rd) : null;
   return {
     status: "ok", sensor: "blind-spot scanner (n8n relay of AI agents)", fetched_at: new Date(at).toISOString(),
-    workflow: { active: !!(wf && wf.active), schedule_minutes: 20 },
+    workflow: { active: !!(wf && wf.active), schedule_hours: 12 },
     run: last ? { id: String(last.id).slice(0, 20), status, mode: last.mode === "manual" ? "manual" : last.mode === "trigger" ? "schedule" : "other", running, started_at: iso(last.startedAt), stopped_at: iso(last.stoppedAt),
       seconds: last.startedAt && last.stoppedAt ? Math.round((Date.parse(last.stoppedAt) - Date.parse(last.startedAt)) / 1000) : null } : null,
     stages: rd ? flowStages(rd, !running) : null,
