@@ -12,7 +12,7 @@ export const N8N_FLOW_TTL_RUN_MS = 8e3;     // идёт запуск: чаще, 
 export const N8N_STAGES = [
   ["trg", ["1. Cron (12 ч)", "1. Cron (20 мин)"]],
   ["mem", ["База: seen_sources", "База: seen_queries", "Слияние баз", "1b. Собрать seen_sources"]],
-  ["q", ["2. DeepSeek: Запросы", "2b. Разбор запросов"]],
+  ["q", ["2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "2b. Разбор запросов"]],
   ["g", ["3. Gemini + Поиск", "3a. Был поиск?", "3r. Gemini: повтор", "3b. Разбор Gemini + дедуп"]],
   ["f", ["4. DeepSeek: Фильтр", "4b. Разбор фильтра"]],
   ["u", ["4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "5. Проверка URL", "5b. Оценка ответа URL", "5c. Собрать для Claude"]],
@@ -24,7 +24,7 @@ export const N8N_STAGES = [
 ];
 const SUMMARY_NODE = "7c. Сводка отчёта";
 // Необязательные узлы: этап готов и без них (повтор Gemini идёт только без поиска, старое имя таймера — для прошлых запусков).
-const OPTIONAL = new Set(["4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
+const OPTIONAL = new Set(["2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
 const STAT_KEYS = ["queries", "gemini_found", "grounded", "search_retried", "memory_only", "dup_seen", "fresh", "deepseek_passed", "deepseek_rejected", "url_verified", "url_failed", "claude_ok", "claude_maybe", "claude_no"];
 
 const num = (x) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.round(x)) : null);
@@ -95,6 +95,7 @@ export function flowReport(wf, execs, detail, at) {
     run: last ? { id: String(last.id).slice(0, 20), status, mode: last.mode === "manual" ? "manual" : last.mode === "trigger" ? "schedule" : "other", running, started_at: iso(last.startedAt), stopped_at: iso(last.stoppedAt),
       seconds: last.startedAt && last.stoppedAt ? Math.round((Date.parse(last.stoppedAt) - Date.parse(last.startedAt)) / 1000) : null } : null,
     stages: rd ? flowStages(rd, !running) : null,
+    planner: rd ? (rd["2. Запросы: Grok"] ? "grok" : rd["2. Запросы: Gemini"] ? "gemini" : rd["2. DeepSeek: Запросы"] ? "deepseek" : null) : null,
     stats, diagnosis: flowDiagnosis(stats, status),
     recent: list.slice(0, 10).map((e) => ({ status: STATUS.has(e.status) ? e.status : null, started_at: iso(e.startedAt), stopped_at: iso(e.stoppedAt) })),
     note: "Read-only summary of the n8n relay: DeepSeek writes search queries, Gemini searches, DeepSeek filters, the worker checks links, Claude gives the verdict. No prompts, candidate links or node data are exposed. Publication node is off during the test.",
