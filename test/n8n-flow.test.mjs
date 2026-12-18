@@ -55,3 +55,14 @@ test2("n8n-flow: next run = last scheduled run + 12 h, moved past now; manual ru
   assert2.equal(nextRunAt([{ mode: "trigger", startedAt: "2026-12-16T00:00:00Z" }], at), "2026-12-18T12:00:00.000Z");
   assert2.equal(nextRunAt([{ mode: "manual", startedAt: "2026-12-18T06:30:00Z" }], at), null);
 });
+
+test("n8n flow: publish node — off, nothing to publish, issue created; old disabled name never counts", () => {
+  const rd = fullRun(); rd["7a. Публикация (выкл. в тесте)"] = ok();
+  assert.equal(flowStages(rd, true, false).p, "off");
+  assert.equal(flowStages(rd, true, true).p, "skip");
+  const rd2 = fullRun(); rd2["7a. Публикация"] = ok();
+  assert.equal(flowStages(rd2, true, true).p, "done");
+  assert.equal(flowStages(rd2, true, false).p, "off");
+  const r = flowReport({ active: true, nodes: [{ name: "7a. Публикация", disabled: false }] }, [], null, Date.now());
+  assert.equal(r.workflow.publish, "on");
+});

@@ -18,13 +18,13 @@ export const N8N_STAGES = [
   ["u", ["4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "5. Проверка URL", "5b. Оценка ответа URL", "5c. Собрать для Claude"]],
   ["v", ["6. Claude: Вердикт", "6b. Разбор вердикта"]],
   ["sw", ["7. Switch: Вердикт"]],
-  ["p", ["7a. Публикация (выкл. в тесте)"]],
+  ["p", ["7a. Публикация", "7a. Публикация (выкл. в тесте)"]],
   ["m2", ["7b. Обновить seen_sources"]],
   ["r", ["7c. Сводка отчёта", "8. Telegram: Отчёт"]],
 ];
 const SUMMARY_NODE = "7c. Сводка отчёта";
 // Необязательные узлы: этап готов и без них (повтор Gemini идёт только без поиска, старое имя таймера — для прошлых запусков).
-const OPTIONAL = new Set(["2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
+const OPTIONAL = new Set(["7a. Публикация", "7a. Публикация (выкл. в тесте)", "2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
 const STAT_KEYS = ["queries", "gemini_found", "grounded", "search_retried", "memory_only", "dup_seen", "fresh", "deepseek_passed", "deepseek_rejected", "url_verified", "url_failed", "claude_ok", "claude_maybe", "claude_no"];
 
 const num = (x) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.round(x)) : null);
@@ -32,7 +32,7 @@ const iso = (x) => { const t = Date.parse(x); return Number.isFinite(t) ? new Da
 const STATUS = new Set(["success", "error", "running", "waiting", "canceled", "crashed", "new"]);
 
 // Этапы по runData одного запуска: done — все узлы этапа отработали (или узел выключен), error — ошибка в узле.
-export function flowStages(runData, finished) {
+export function flowStages(runData, finished, publishOn = false) {
   const rd = runData && typeof runData === "object" ? runData : {};
   const out = {};
   let lastDone = -1;
@@ -44,7 +44,10 @@ export function flowStages(runData, finished) {
     out[id] = err ? "error" : all ? "done" : any ? "running" : "idle";
     if (out[id] === "done") lastDone = i;
   });
-  out.p = rd["7a. Публикация (выкл. в тесте)"] ? out.p : "off"; // узел публикации выключен на время теста
+  // Публикация — боковая ветка: идёт только при одобренных находках. Не сработала — «нечего публиковать» (узел включён) или «выкл.».
+  // Старое имя узла было только у выключенного узла (выключенный узел n8n пропускает данные дальше) — это не публикация.
+  if (!Array.isArray(rd["7a. Публикация"])) out.p = publishOn ? (finished ? "skip" : "idle") : "off";
+  else if (!publishOn && out.p === "done") out.p = "off";
   if (!finished) { // во время запуска следующий после последнего готового этап — «идёт»
     const next = N8N_STAGES.findIndex(([id], i) => i > lastDone && id !== "p" && out[id] === "idle");
     if (next >= 0 && lastDone >= 0 && out[N8N_STAGES[next][0]] === "idle") out[N8N_STAGES[next][0]] = "running";
@@ -99,16 +102,18 @@ export function flowReport(wf, execs, detail, at) {
   const running = status === "running" || status === "new" || status === "waiting";
   const rd = detail && detail.data && detail.data.resultData ? detail.data.resultData.runData : null;
   const stats = rd ? flowStats(rd) : null;
+  const pubNode = wf && Array.isArray(wf.nodes) ? wf.nodes.find((n) => n && typeof n.name === "string" && n.name.startsWith("7a.")) : null;
+  const publishOn = !!(pubNode && !pubNode.disabled);
   return {
     status: "ok", sensor: "blind-spot scanner (n8n relay of AI agents)", fetched_at: new Date(at).toISOString(),
-    workflow: { active: !!(wf && wf.active), schedule_hours: 12, next_run_at: wf && wf.active ? nextRunAt(list, at) : null },
+    workflow: { active: !!(wf && wf.active), schedule_hours: 12, next_run_at: wf && wf.active ? nextRunAt(list, at) : null, publish: publishOn ? "on" : "off" },
     run: last ? { id: String(last.id).slice(0, 20), status, mode: last.mode === "manual" ? "manual" : last.mode === "trigger" ? "schedule" : "other", running, started_at: iso(last.startedAt), stopped_at: iso(last.stoppedAt),
       seconds: last.startedAt && last.stoppedAt ? Math.round((Date.parse(last.stoppedAt) - Date.parse(last.startedAt)) / 1000) : null } : null,
-    stages: rd ? flowStages(rd, !running) : null,
+    stages: rd ? flowStages(rd, !running, publishOn) : null,
     planner: rd ? (rd["2. Запросы: Grok"] ? "grok" : rd["2. Запросы: Gemini"] ? "gemini" : rd["2. DeepSeek: Запросы"] ? "deepseek" : null) : null,
     stats, diagnosis: flowDiagnosis(stats, status),
     recent: list.slice(0, 10).map((e) => ({ status: STATUS.has(e.status) ? e.status : null, started_at: iso(e.startedAt), stopped_at: iso(e.stoppedAt) })),
-    note: "Read-only summary of the n8n relay: DeepSeek writes search queries, Gemini searches, DeepSeek filters, the worker checks links, Claude gives the verdict. No prompts, candidate links or node data are exposed. Publication node is off during the test.",
+    note: "Read-only summary of the n8n relay: DeepSeek writes search queries, Gemini searches, DeepSeek filters, the worker checks links, Claude gives the verdict. No prompts, candidate links or node data are exposed. Publication node creates a GitHub issue \"new bridge\" for each approved find (proposal only; nothing goes on the site without the owner).",
   };
 }
 
