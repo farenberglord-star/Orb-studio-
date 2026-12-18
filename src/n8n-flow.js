@@ -13,7 +13,7 @@ export const N8N_STAGES = [
   ["trg", ["1. Cron (12 ч)", "1. Cron (20 мин)"]],
   ["mem", ["База: seen_sources", "База: seen_queries", "Слияние баз", "1b. Собрать seen_sources"]],
   ["q", ["2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "2b. Разбор запросов"]],
-  ["g", ["3. Gemini + Поиск", "3a. Был поиск?", "3r. Gemini: повтор", "3b. Разбор Gemini + дедуп"]],
+  ["g", ["2h. Exa: запросы", "2i. Exa поиск", "2j. Итоги Exa", "3. Gemini + Поиск", "3a. Был поиск?", "3r. Gemini: повтор", "3b. Разбор Gemini + дедуп"]],
   ["f", ["4. DeepSeek: Фильтр", "4b. Разбор фильтра"]],
   ["u", ["4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "5. Проверка URL", "5b. Оценка ответа URL", "5c. Собрать для Claude"]],
   ["v", ["6. Claude: Вердикт", "6b. Разбор вердикта"]],
@@ -24,7 +24,7 @@ export const N8N_STAGES = [
 ];
 const SUMMARY_NODE = "7c. Сводка отчёта";
 // Необязательные узлы: этап готов и без них (повтор Gemini идёт только без поиска, старое имя таймера — для прошлых запусков).
-const OPTIONAL = new Set(["7a. Публикация", "7a. Публикация (выкл. в тесте)", "2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
+const OPTIONAL = new Set(["2h. Exa: запросы", "2i. Exa поиск", "2j. Итоги Exa", "7a. Публикация", "7a. Публикация (выкл. в тесте)", "2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
 const STAT_KEYS = ["queries", "gemini_found", "grounded", "search_retried", "memory_only", "dup_seen", "fresh", "deepseek_passed", "deepseek_rejected", "url_verified", "url_failed", "claude_ok", "claude_maybe", "claude_no"];
 
 const num = (x) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.round(x)) : null);
