@@ -50,7 +50,7 @@ import test2 from "node:test";
 import assert2 from "node:assert/strict";
 test2("n8n-flow: next run = last scheduled run + 12 h, moved past now; manual runs ignored", () => {
   const at = Date.parse("2026-12-18T06:45:00Z");
-  const ex = [{ mode: "manual", startedAt: "2026-12-18T06:30:00Z" }, { mode: "trigger", startedAt: "2026-12-18T00:00:20Z" }];
+  const ex = [{ mode: "trigger", startedAt: "2026-12-18T06:18:05Z" }, { mode: "manual", startedAt: "2026-12-18T06:30:00Z" }, { mode: "trigger", startedAt: "2026-12-18T00:00:20Z" }];
   assert2.equal(nextRunAt(ex, at), "2026-12-18T12:00:00.000Z");
   assert2.equal(nextRunAt([{ mode: "trigger", startedAt: "2026-12-16T00:00:00Z" }], at), "2026-12-18T12:00:00.000Z");
   assert2.equal(nextRunAt([{ mode: "manual", startedAt: "2026-12-18T06:30:00Z" }], at), null);

@@ -88,7 +88,8 @@ async function api(env, path) {
 // Когда следующий запуск по таймеру: последний запуск по расписанию + шаг (12 ч), сдвинутый вперёд, если время уже прошло.
 export function nextRunAt(execs, at, hours = 12) {
   const step = hours * 3600e3;
-  const sch = (Array.isArray(execs) ? execs : []).find((e) => e && e.mode === "trigger" && Number.isFinite(Date.parse(e.startedAt)));
+  // Таймер n8n срабатывает в начале часа; запуск «по таймеру» вручную через API (mode тоже trigger) в другую минуту не считаем.
+  const sch = (Array.isArray(execs) ? execs : []).find((e) => e && e.mode === "trigger" && Number.isFinite(Date.parse(e.startedAt)) && new Date(e.startedAt).getUTCMinutes() === 0);
   if (!sch) return null;
   let t = Math.floor(Date.parse(sch.startedAt) / 60e3) * 60e3 + step;
   while (t <= at) t += step;
