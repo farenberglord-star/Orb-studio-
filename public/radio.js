@@ -6,7 +6,7 @@ import { buildQueue, boardFor, pickLang, lineMs, T as ST } from "./studio-duo.js
 export const API = "/api/v1/broadcast/duo";
 // Музыка Orb Studio (сделана в Suno, файлы прислал автор сайта). Чужой музыки в эфире нет.
 export const TRACKS = [
-  { id: "night-sensors", title: "Night Sensors News Bed (Remastered)", src: "/media/radio/night-sensors-news-bed.m4a", sec: 52 },
+  { id: "night-sensors", title: "Night Sensors News Bed (Remastered)", src: "/media/radio/night-sensors-news-bed.m4a", sec: 143 },
   { id: "autobahn-3", title: "Autobahn 3", src: "/media/radio/autobahn-3.m4a", sec: 267 },
   { id: "night-shift", title: "Night Shift", src: "/media/radio/night-shift.m4a", sec: 184 },
   { id: "orbit-city", title: "Orbit City", src: "/media/radio/orbit-city.m4a", sec: 105 },
@@ -17,6 +17,27 @@ export const TRACKS = [
   { id: "cold-meridian", title: "Cold Meridian", src: "/media/radio/cold-meridian.m4a", sec: 212 },
   { id: "heavy-current", title: "Heavy Current", src: "/media/radio/heavy-current.m4a", sec: 269 },
   { id: "static-lanterns", title: "Static Lanterns", src: "/media/radio/static-lanterns.m4a", sec: 79 },
+  { id: "ainews-diesel-desk-bed", title: "Ainews Diesel Desk Bed", src: "/media/radio/ainews-diesel-desk-bed.m4a", sec: 126 },
+  { id: "broken-satellites-v1", title: "Broken Satellites (v1)", src: "/media/radio/broken-satellites-v1.m4a", sec: 69 },
+  { id: "broken-satellites-v2", title: "Broken Satellites (v2)", src: "/media/radio/broken-satellites-v2.m4a", sec: 60 },
+  { id: "control-room-drift-v1", title: "Control Room Drift (v1)", src: "/media/radio/control-room-drift-v1.m4a", sec: 208 },
+  { id: "control-room-drift-v2", title: "Control Room Drift (v2)", src: "/media/radio/control-room-drift-v2.m4a", sec: 220 },
+  { id: "geoquant-radar-soundtrack", title: "GeoQuant Radar Soundtrack", src: "/media/radio/geoquant-radar-soundtrack.m4a", sec: 184 },
+  { id: "iron-harbor", title: "Iron Harbor", src: "/media/radio/iron-harbor.m4a", sec: 233 },
+  { id: "liana-radar-on-v1", title: "Liana — Radar On (v1)", src: "/media/radio/liana-radar-on-v1.m4a", sec: 174 },
+  { id: "liana-radar-on-v2", title: "Liana — Radar On (v2)", src: "/media/radio/liana-radar-on-v2.m4a", sec: 173 },
+  { id: "orb-7-core-signal", title: "ORB-7 Core Signal", src: "/media/radio/orb-7-core-signal.m4a", sec: 40 },
+  { id: "orb-7-impact", title: "ORB-7 Impact", src: "/media/radio/orb-7-impact.m4a", sec: 39 },
+  { id: "orb-7-violin-rush", title: "ORB-7 Violin Rush", src: "/media/radio/orb-7-violin-rush.m4a", sec: 42 },
+  { id: "peak-voltage-v1", title: "Peak Voltage (v1)", src: "/media/radio/peak-voltage-v1.m4a", sec: 204 },
+  { id: "peak-voltage-v2", title: "Peak Voltage (v2)", src: "/media/radio/peak-voltage-v2.m4a", sec: 210 },
+  { id: "politics-bed-v1", title: "Politics Bed (v1)", src: "/media/radio/politics-bed-v1.m4a", sec: 227 },
+  { id: "politics-bed-v2", title: "Politics Bed (v2)", src: "/media/radio/politics-bed-v2.m4a", sec: 188 },
+  { id: "quarter-in-the-claw-v1", title: "Quarter in the Claw (v1)", src: "/media/radio/quarter-in-the-claw-v1.m4a", sec: 203 },
+  { id: "quarter-in-the-claw-v2", title: "Quarter in the Claw (v2)", src: "/media/radio/quarter-in-the-claw-v2.m4a", sec: 199 },
+  { id: "sturm-bleib-ruhig-v1", title: "Sturm, bleib ruhig (v1)", src: "/media/radio/sturm-bleib-ruhig-v1.m4a", sec: 237 },
+  { id: "sturm-bleib-ruhig-v2", title: "Sturm, bleib ruhig (v2)", src: "/media/radio/sturm-bleib-ruhig-v2.m4a", sec: 180 },
+  { id: "sturm-bleib-ruhig-v3", title: "Sturm, bleib ruhig (v3)", src: "/media/radio/sturm-bleib-ruhig-v3.m4a", sec: 152 },
 ];
 // Музыкальная полка: треки идут вперемешку; пока не прозвучат все, ни один не повторяется. bag — что ещё не звучало в этом круге.
 export function nextTrackId(ids, bag, last, rnd = Math.random) {
