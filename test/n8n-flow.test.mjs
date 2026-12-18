@@ -44,3 +44,14 @@ test("n8n flow: no key means unavailable, fresh cache is used without calling n8
     assert.equal(r.status, "ok"); assert.equal(r.cached, true); assert.equal(calls, 0);
   } finally { globalThis.fetch = orig; }
 });
+
+import { nextRunAt } from "../src/n8n-flow.js";
+import test2 from "node:test";
+import assert2 from "node:assert/strict";
+test2("n8n-flow: next run = last scheduled run + 12 h, moved past now; manual runs ignored", () => {
+  const at = Date.parse("2026-12-18T06:45:00Z");
+  const ex = [{ mode: "manual", startedAt: "2026-12-18T06:30:00Z" }, { mode: "trigger", startedAt: "2026-12-18T00:00:20Z" }];
+  assert2.equal(nextRunAt(ex, at), "2026-12-18T12:00:00.000Z");
+  assert2.equal(nextRunAt([{ mode: "trigger", startedAt: "2026-12-16T00:00:00Z" }], at), "2026-12-18T12:00:00.000Z");
+  assert2.equal(nextRunAt([{ mode: "manual", startedAt: "2026-12-18T06:30:00Z" }], at), null);
+});

@@ -4,7 +4,7 @@ var L0=(document.documentElement.lang||'ru').slice(0,2),LANG=/^(ru|de|en)$/.test
 var TX={
 ru:{l1:'Запросы',l2:'Найдено',l3:'Одобрено',play:'Проиграть запуск',hR:'Радар находок',hL:'Журнал эстафеты',hD:'Самодиагностика',
  lg:['найдено','отсеяно','живая ссылка','вердикт Claude'],on:'цепочка включена, каждые 12 ч',off:'цепочка выключена',
- last:'последний запуск',now:'идёт запуск',replay:'повтор последнего запуска',dur:'длился',min:'мин',sec:'с',none:'запусков пока нет',down:'n8n сейчас не отвечает',stale:'данные могут быть устаревшими',
+ last:'последний запуск',fin:'✓ запуск завершён',nx:'следующий в',now:'идёт запуск',replay:'повтор последнего запуска',dur:'длился',min:'мин',sec:'с',none:'запусков пока нет',down:'n8n сейчас не отвечает',stale:'данные могут быть устаревшими',
  rej:'отклонено',ok:'одобрено',src:'Данные: n8n, сводка эстафеты Orb Studio. Только чтение.',vc:'Визитов: ',share:'Поделиться в X',
  ag:'Для агентов: GET /api/v1/n8n-flow — та же сводка без ключа: статус, этапы, счётчики, самодиагностика.',
  st:{trg:['Таймер','Cron · каждые 12 ч','триггер'],mem:['Память','Две базы и слияние','seen_sources'],q:['Агент запросов','Пишет поисковые запросы','Gemini'],g:['Агент поиска','Ищет в интернете','Gemini'],f:['Агент фильтра','Отсеивает лишнее','DeepSeek'],u:['Проверка ссылок','Grok ищет, сайт проверяет','Grok'],v:['Агент вердикта','Решает, что подходит','Claude'],sw:['Развилка','Куда идёт результат','Switch'],p:['Публикация','На сайт Orb Studio','выкл. в тесте'],m2:['Обновить базу','Запомнить источники','seen_sources'],r:['Отчёт','Сводка в Telegram','Telegram']},
@@ -14,7 +14,7 @@ ru:{l1:'Запросы',l2:'Найдено',l3:'Одобрено',play:'Прои
  dx:{no_google:['Gemini искал без Google','Поэтому ссылки часто выдуманные. Нужно, чтобы поиск срабатывал.'],few_live_links:['Мало живых ссылок','Проверка честно отсеяла пустые адреса.'],finished:['Эстафета дошла до конца','Все этапы без ошибок, отчёт ушёл в Telegram.'],run_error:['Запуск остановился с ошибкой','Смотрим, на каком этапе.'],empty:['Пока всё спокойно','Замечаний к последнему запуску нет.']}},
 de:{l1:'Anfragen',l2:'Gefunden',l3:'Freigegeben',play:'Lauf abspielen',hR:'Fund-Radar',hL:'Staffel-Logbuch',hD:'Selbstdiagnose',
  lg:['gefunden','aussortiert','lebender Link','Urteil von Claude'],on:'Kette aktiv, alle 12 Std.',off:'Kette ausgeschaltet',
- last:'letzter Lauf',now:'Lauf läuft',replay:'Wiederholung des letzten Laufs',dur:'Dauer',min:'Min.',sec:'s',none:'noch keine Läufe',down:'n8n antwortet gerade nicht',stale:'Daten evtl. veraltet',
+ last:'letzter Lauf',fin:'✓ Lauf beendet',nx:'nächster um',now:'Lauf läuft',replay:'Wiederholung des letzten Laufs',dur:'Dauer',min:'Min.',sec:'s',none:'noch keine Läufe',down:'n8n antwortet gerade nicht',stale:'Daten evtl. veraltet',
  rej:'abgelehnt',ok:'freigegeben',src:'Daten: n8n, Zusammenfassung der Orb-Studio-Staffel. Nur lesend.',vc:'Besuche: ',share:'Auf X teilen',
  ag:'Für Agenten: GET /api/v1/n8n-flow — dieselbe Zusammenfassung ohne Schlüssel: Status, Etappen, Zähler, Selbstdiagnose.',
  st:{trg:['Timer','Cron · alle 12 Std.','Auslöser'],mem:['Gedächtnis','Zwei Tabellen, zusammengeführt','seen_sources'],q:['Anfrage-Agent','Schreibt Suchanfragen','Gemini'],g:['Such-Agent','Sucht im Internet','Gemini'],f:['Filter-Agent','Sortiert Unpassendes aus','DeepSeek'],u:['Link-Prüfung','Grok sucht, die Seite prüft','Grok'],v:['Urteils-Agent','Entscheidet, was passt','Claude'],sw:['Weiche','Wohin das Ergebnis geht','Switch'],p:['Veröffentlichung','Auf Orb Studio','im Test aus'],m2:['Tabelle aktualisieren','Quellen merken','seen_sources'],r:['Bericht','Zusammenfassung in Telegram','Telegram']},
@@ -24,7 +24,7 @@ de:{l1:'Anfragen',l2:'Gefunden',l3:'Freigegeben',play:'Lauf abspielen',hR:'Fund-
  dx:{no_google:['Gemini suchte ohne Google','Darum sind Links oft erfunden. Die Suche muss greifen.'],few_live_links:['Wenige lebende Links','Die Prüfung hat leere Adressen ehrlich aussortiert.'],finished:['Staffel bis zum Ende gelaufen','Alle Etappen ohne Fehler, Bericht an Telegram.'],run_error:['Lauf mit Fehler gestoppt','Wir sehen nach, an welcher Etappe.'],empty:['Alles ruhig','Keine Auffälligkeiten im letzten Lauf.']}},
 en:{l1:'Queries',l2:'Found',l3:'Approved',play:'Replay the run',hR:'Finds radar',hL:'Relay log',hD:'Self-diagnosis',
  lg:['found','dropped','live link','Claude verdict'],on:'relay on, every 12 h',off:'relay switched off',
- last:'last run',now:'run in progress',replay:'replay of the last run',dur:'took',min:'min',sec:'s',none:'no runs yet',down:'n8n is not answering right now',stale:'data may be out of date',
+ last:'last run',fin:'✓ run finished',nx:'next at',now:'run in progress',replay:'replay of the last run',dur:'took',min:'min',sec:'s',none:'no runs yet',down:'n8n is not answering right now',stale:'data may be out of date',
  rej:'rejected',ok:'approved',src:'Data: n8n, summary of the Orb Studio relay. Read only.',vc:'Visits: ',share:'Share on X',
  ag:'For agents: GET /api/v1/n8n-flow — the same summary, no key: status, stages, counters, self-diagnosis.',
  st:{trg:['Timer','Cron · every 12 h','trigger'],mem:['Memory','Two tables, merged','seen_sources'],q:['Query agent','Writes search queries','Gemini'],g:['Search agent','Searches the web','Gemini'],f:['Filter agent','Drops what does not fit','DeepSeek'],u:['Link check','Grok finds, the site checks','Grok'],v:['Verdict agent','Decides what fits','Claude'],sw:['Switch','Where the result goes','Switch'],p:['Publishing','To Orb Studio','off in test'],m2:['Update table','Remember sources','seen_sources'],r:['Report','Summary to Telegram','Telegram']},
@@ -101,7 +101,7 @@ function setEdges(){ED.forEach(function(e){var el=$('e-'+e[0]+'-'+e[1]);if(!el)r
  el.setAttribute('class','ed'+(dim?' dim':ca&&cb?(/run/.test(b.getAttribute('class'))?' act':' dn'):''))})}
 function applyStages(st){IDS.forEach(function(id){if(id==='p')return;var v=st?st[id]:'done';setCard(id,v==='done'?'ok':v==='running'?'run':v==='error'?'err':'');var o=$('o-'+id);if(o)o.textContent=v==='running'?TX.o.run:v==='error'?TX.o.err:outText(id)});setEdges()}
 var playing=false,tm,prevSt={};
-function replay(){if(!D||!D.run||D.run.running)return;clearTimeout(tm);playing=true;$('play').disabled=true;liveSet('act',TX.replay);
+function replay(){if(!D||!D.run||D.run.running)return;clearTimeout(tm);rest(false);playing=true;$('play').disabled=true;liveSet('act',TX.replay);
  IDS.forEach(function(id){if(id!=='p')setCard(id,'')});setEdges();log.textContent='';rstage='none';var k=0;
  (function step(){if(k>0)setCard(SEQ[k-1],'ok');
   if(k===SEQ.length){playing=false;$('play').disabled=false;setEdges();liveIdle();return}
@@ -112,7 +112,15 @@ function replay(){if(!D||!D.run||D.run.running)return;clearTimeout(tm);playing=t
   logLine(id,k===0?hm(D.run.started_at):(k===SEQ.length-1?hm(D.run.stopped_at):''));k++;
   tm=setTimeout(step,['q','g','f','v'].indexOf(id)>=0?1700:1100)})()}
 function liveSet(cls,txt){var l=$('live');l.className='live'+(cls?' '+cls:'');$('liveT').textContent=txt}
-function liveIdle(){if(!D)return;if(!D.run){liveSet('',TX.none);return}liveSet('',TX.last+' '+(function(){try{return new Date(D.run.started_at).toLocaleString(LANG==='en'?'en-GB':LANG,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return''}})()+(D.stale?' · '+TX.stale:''))}
+function fmtT(x,day){try{var d=new Date(x),o={hour:'2-digit',minute:'2-digit'};if(day)o.day='2-digit',o.month='2-digit';return d.toLocaleString(LANG==='en'?'en-GB':LANG,o)}catch(e){return''}}
+function nextRun(){var w=D&&D.workflow,t=w&&w.next_run_at?Date.parse(w.next_run_at):NaN,st=(w&&w.schedule_hours||12)*3600e3;if(!isFinite(t))return null;while(t<=Date.now())t+=st;return t}
+var restT;
+function rest(on){clearTimeout(restT);restT=null;g.classList.toggle('rest',!!on)}
+function restLater(){if(restT||g.classList.contains('rest'))return;restT=setTimeout(function(){restT=null;if(!playing&&!(D&&D.run&&D.run.running))rest(true)},90e3)}
+function liveIdle(){if(!D)return;if(!D.run){liveSet('',TX.none);return}
+ var ok=D.run.status==='success',end=D.run.stopped_at||D.run.started_at,nx=nextRun(),today=new Date(end).toDateString()===new Date().toDateString();
+ var txt=(ok?TX.fin:TX.last)+' '+fmtT(end,!today)+(nx?' · '+TX.nx+' '+fmtT(nx,new Date(nx).toDateString()!==new Date().toDateString()):'')+(D.stale?' · '+TX.stale:'');
+ liveSet(ok?'done':'',txt);restLater()}
 function hud(){var s=S||{};$('s1').textContent=s.queries!=null?s.queries:'–';$('s2').textContent=s.gemini_found!=null?s.gemini_found:'–';$('s3').textContent=s.approved!=null?s.approved:'–';
  $('wf').textContent=D.workflow&&D.workflow.active?TX.on:TX.off;
  var sec=D.run&&D.run.seconds;$('dur').textContent=sec!=null?TX.dur+' '+(sec>=60?Math.floor(sec/60)+' '+TX.min+' ':'')+(sec%60)+' '+TX.sec:''}
@@ -124,7 +132,7 @@ function load(){fetch('/api/v1/n8n-flow',{headers:{accept:'application/json'}}).
   if(d.stats)S=d.stats;else if(newRun)S=null;
   warnCalc();draw();hud();diag();
   if(d.run&&d.run.running){ // живой запуск: этапы по настоящим данным
-   clearTimeout(tm);playing=false;$('play').disabled=true;liveSet('on',TX.now);applyStages(d.stages||{trg:'running'});
+   clearTimeout(tm);rest(false);playing=false;$('play').disabled=true;liveSet('on',TX.now);applyStages(d.stages||{trg:'running'});
    var st=d.stages||{};SEQ.forEach(function(id){if(st[id]==='done'&&prevSt[id]!=='done'){logLine(id,'');ED.forEach(function(e){if(e[0]===id&&e[1]!=='p')spawn(e[0],e[1],outText(id),true)})}});prevSt=st;rstage='none';
    schedule(5e3)}
   else{prevSt={};makeBlips();

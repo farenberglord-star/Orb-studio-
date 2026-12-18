@@ -30,6 +30,8 @@ h1{font:700 clamp(26px,5.5vw,40px)/1.1 'Chakra Petch',system-ui,sans-serif;margi
 .bar b{color:var(--ink)}
 .live{display:inline-flex;gap:7px;align-items:center}.live i{width:10px;height:10px;border-radius:50%;background:#5a6684}
 .live.on i{background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pl 1s infinite}.live.act i{background:var(--c)}
+.live.done i{background:var(--ok)}.live.done{color:#a6ffcf}
+#g .cd,#g .ed{transition:opacity 1.6s}#g.rest .cd,#g.rest .ed{opacity:.38}#g.rest .cd.off{opacity:.25}
 @keyframes pl{50%{opacity:.3}}
 button.rp{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--c);background:rgba(41,224,255,.12);color:#fff;cursor:pointer}
 button.rp:disabled{opacity:.5;cursor:default}button.rp:focus-visible{outline:3px solid #ff3d9a;outline-offset:2px}

@@ -82,6 +82,16 @@ async function api(env, path) {
   return r.json();
 }
 
+// Когда следующий запуск по таймеру: последний запуск по расписанию + шаг (12 ч), сдвинутый вперёд, если время уже прошло.
+export function nextRunAt(execs, at, hours = 12) {
+  const step = hours * 3600e3;
+  const sch = (Array.isArray(execs) ? execs : []).find((e) => e && e.mode === "trigger" && Number.isFinite(Date.parse(e.startedAt)));
+  if (!sch) return null;
+  let t = Math.floor(Date.parse(sch.startedAt) / 60e3) * 60e3 + step;
+  while (t <= at) t += step;
+  return new Date(t).toISOString();
+}
+
 export function flowReport(wf, execs, detail, at) {
   const list = Array.isArray(execs) ? execs : [];
   const last = list[0] || null;
@@ -91,7 +101,7 @@ export function flowReport(wf, execs, detail, at) {
   const stats = rd ? flowStats(rd) : null;
   return {
     status: "ok", sensor: "blind-spot scanner (n8n relay of AI agents)", fetched_at: new Date(at).toISOString(),
-    workflow: { active: !!(wf && wf.active), schedule_hours: 12 },
+    workflow: { active: !!(wf && wf.active), schedule_hours: 12, next_run_at: wf && wf.active ? nextRunAt(list, at) : null },
     run: last ? { id: String(last.id).slice(0, 20), status, mode: last.mode === "manual" ? "manual" : last.mode === "trigger" ? "schedule" : "other", running, started_at: iso(last.startedAt), stopped_at: iso(last.stoppedAt),
       seconds: last.startedAt && last.stoppedAt ? Math.round((Date.parse(last.stoppedAt) - Date.parse(last.startedAt)) / 1000) : null } : null,
     stages: rd ? flowStages(rd, !running) : null,
