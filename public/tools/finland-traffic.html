@@ -34,7 +34,8 @@ h1{font-size:25px;margin:4px 0 0}h2{font-size:16px;letter-spacing:.05em;margin:0
 <body><main class="wrap">
 <header><div class="eyebrow"><span id="home" style="color:var(--holo);text-decoration:none">Orb Studio</span> · <span data-i="eye"></span></div>
 <div class="top"><h1 data-i="h1"></h1><div class="lang"><button data-l="ru">RU</button><button data-l="de">DE</button><button data-l="en">EN</button></div></div>
-<p class="lead" data-i="lead"></p></header>
+<p class="lead" data-i="lead"></p>
+<p><a class="share-x" id="share" target="_blank" rel="noopener">𝕏</a></p></header>
 <section class="kpis">
 <div class="k"><div class="d" data-i="k1"></div><div class="v" id="v1">…</div><div class="d" id="d1"></div></div>
 <div class="k"><div class="d" data-i="k2"></div><div class="v" id="v2">…</div><div class="d" id="d2"></div></div>
@@ -64,6 +65,8 @@ function draw() {
   document.querySelectorAll("[data-i]").forEach((e) => { if (typeof t[e.dataset.i] === "string") e.textContent = t[e.dataset.i]; });
   document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.l === L));
   ["home", "home2"].forEach((id) => (document.getElementById(id).href = L === "ru" ? "/" : "/" + L + "/"));
+  const sh = document.getElementById("share"); sh.textContent = "𝕏 " + ({ ru: "поделиться", de: "teilen", en: "share" }[L] || "share");
+  sh.href = "https://x.com/intent/post?text=" + encodeURIComponent(t.h1) + "&url=" + encodeURIComponent("https://orbstudio.org/tools/finland-traffic");
   if (!D || D.ok === false) return;
   const p = D.ports || {}, r = D.rail || {}, ok = p.status === "ok", rk = r.status === "ok";
   document.getElementById("v1").textContent = ok ? n(p.calls) : t.nosig; document.getElementById("d1").textContent = ok ? t.d1(p) : (p.reason || "");

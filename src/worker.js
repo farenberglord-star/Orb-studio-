@@ -1799,7 +1799,7 @@ async function duoWarm(env, ctx) {
     const have = new Set(cands.map((c) => c.headline));
     for (const r of radarsNow) for (const f of (r.feed || []).slice(0, 8)) {
       if (cands.length >= PICK_CANDIDATES + 5 || have.has(f[1])) continue;
-      if (trendMatch(f[1], terms).length) { have.add(f[1]); cands.push({ radar: r.id, radarTitle: r.title, anchor: r.anchor, headline: f[1], source: f[2], time: f[0], link: f[4], weight: f[3], risk_index: r.lvl }); }
+      if (trendMatch(f[1], terms).length) { have.add(f[1]); cands.push({ radar: r.id, radarTitle: r.title, anchor: r.anchor, headline: f[1], source: f[2], time: f[0], published_at: Number.isFinite(f[5]) && f[5] > 0 ? new Date(f[5]).toISOString() : null, link: f[4], weight: f[3], risk_index: r.lvl }); }
     }
     for (const c of cands) { const m = trendMatch(c.headline, terms); if (m.length) c.trending = m.slice(0, 3); }
     if (DUO_CAROUSEL) menu.unshift({ id: "trends", kind: "trends", title: "What the world is talking about (trends)", reading: terms.slice(0, 15).map((t) => `${t.term} [${t.src}]`).join("; "), source: "Google Trends, Wikipedia most read" + (tr.x && tr.x.by_location ? ", X trends" : "") });
