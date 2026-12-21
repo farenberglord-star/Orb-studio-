@@ -2766,7 +2766,7 @@ NEEDS["postman"] = ("covered", "applied: Grok and David must say 'not known yet'
 NEEDS["bobbio"] = ("covered", "applied: Orb Studio's method resolves conflicting rules by priority — the more cautious rule wins (/tools/method)")
 NEEDS["salmon_w"] = ("needs_history", "bridge 'who leads whom' with Granger and the track record sensor: cause or shadow?", "2026-12-14")
 
-NEEDS["leontief"] = ("needs_history", "bridge 'spill-over between radars' (Leontief + Granger + Haavelmo): only the geo and crypto radar levels are stored, and the geo radar barely moves (70–73 over 11 days); all eight radar levels need to be stored for a few weeks", "2026-12-21")
+NEEDS["leontief"] = ("needs_history", "bridge 'spill-over between radars' (Leontief + Granger + Haavelmo): all eight radar levels have been stored since 23.11.2026 (about 1,350 half-hour steps each by 21.12; the geo radar barely moves, so it carries little for this bridge); history is ready, the bridge is not computed yet", "2026-12-21")
 NEEDS["griliches"] = ("covered", "the track record sensor already reports intervals; noisy radar readings make real links look weaker", None, "trackrecord")
 
 NEEDS["osgood"] = ("covered", "applied: the news passport marks emotionally loaded headlines with Orb Studio's own short word list, each word rated for evaluation, potency and activity (field tone; a 'say' line asks for neutral words)")

@@ -6904,7 +6904,7 @@ export const CRYSTALS = [
 "rule": "Follow a shock past its first stop: ask which other areas it feeds into.",
 "needs": {
 "code": "needs_history",
-"note": "bridge 'spill-over between radars' (Leontief + Granger + Haavelmo): only the geo and crypto radar levels are stored, and the geo radar barely moves (70–73 over 11 days); all eight radar levels need to be stored for a few weeks",
+"note": "bridge 'spill-over between radars' (Leontief + Granger + Haavelmo): all eight radar levels have been stored since 23.11.2026 (about 1,350 half-hour steps each by 21.12; the geo radar barely moves, so it carries little for this bridge); history is ready, the bridge is not computed yet",
 "not_before": "2026-12-21"
 }
 },
