@@ -1059,3 +1059,7 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 
 ## 22.12.2026 — Минкер (withdrawable_conclusions)
 - Без нового датчика: в `after_correction` у «Хармана» блок `minker` — сколько историй радара получили опровержение/поправку за 72 ч и медиана часов до отзыва (`withdrawn_after_h` у каждой пары). Мостик `withdrawable_conclusions` (line, harman), карточка `minker` → covered (harman). Данных мало (11 историй за месяц), поэтому цифру подавать как «мало истории», пока verdict = collecting.
+
+## 22.12.2026 — Кодд: fedreg и aviation
+- fedreg: с 15.12 ответ Federal Register — HTTP 400 (ни одного нормального чтения). Из shell и WebFetch источник недоступен, причину увидеть не удалось. Правка вслепую: при отказе запрос повторяется без `fields[]` (поля по умолчанию), а в тексте ошибки теперь первые 100 знаков ответа. После выкладки смотреть `/api/v1/us-federal-register` и Кодд; если снова 400 — в ошибке будет причина.
+- aviation: adsb.lol отвечает 429 (лимит источника); сайт отдаёт последнее хорошее чтение (degraded). Кодд пометил «error» верно. Не чинилось.

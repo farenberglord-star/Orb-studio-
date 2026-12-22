@@ -5,10 +5,11 @@ export const API = "https://www.federalregister.gov/api/v1/documents.json";
 export const ATTRIBUTION = "Federal Register (Office of the Federal Register, NARA), https://www.federalregister.gov, public API v1. Not an official edition; the official edition is on govinfo.gov.";
 const FIELDS = ["title", "type", "publication_date", "signing_date", "html_url", "document_number", "presidential_document_type", "executive_order_number", "agencies"];
 const day = (t) => new Date(t).toISOString().slice(0, 10);
-export function presUrl(now = Date.now(), days = 14) {
+// plain = true: без списка полей (запасной запрос: с 15.12.2026 запрос с fields[] получал HTTP 400, без него API отдаёт поля по умолчанию)
+export function presUrl(now = Date.now(), days = 14, plain = false) {
   const q = new URLSearchParams({ per_page: "20", order: "newest" });
   q.append("conditions[type][]", "PRESDOCU"); q.set("conditions[publication_date][gte]", day(now - days * 864e5));
-  for (const f of FIELDS) q.append("fields[]", f);
+  if (!plain) for (const f of FIELDS) q.append("fields[]", f);
   return API + "?" + q;
 }
 export function countUrl(type, now = Date.now(), days = 7) {

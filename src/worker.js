@@ -3206,8 +3206,8 @@ async function displacementData() {
 // ================= Federal Register США: /api/v1/us-federal-register, MCP get_us_federal_register =================
 async function fedRegData() {
   const d = await cachedSensor("fedreg-v1", 3 * 3600, 14 * 86400, async () => {
-    const get = (u) => fetch(u, { signal: AbortSignal.timeout(15000), headers: SENSOR_UA }).then((r) => { if (!r.ok) throw new Error("Federal Register " + r.status); return r.json(); });
-    const [pres, rule, pro] = await Promise.all([get(fedRegPresUrl()), get(fedRegCountUrl("RULE")).catch(() => null), get(fedRegCountUrl("PRORULE")).catch(() => null)]);
+    const get = (u) => fetch(u, { signal: AbortSignal.timeout(15000), headers: SENSOR_UA }).then(async (r) => { if (!r.ok) throw new Error("Federal Register " + r.status + " " + (await r.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 100)); return r.json(); });
+    const [pres, rule, pro] = await Promise.all([get(fedRegPresUrl()).catch(() => get(fedRegPresUrl(Date.now(), 14, true))), get(fedRegCountUrl("RULE")).catch(() => null), get(fedRegCountUrl("PRORULE")).catch(() => null)]);
     return fedRegSummarize(pres, { RULE: rule, PRORULE: pro });
   }, "The Federal Register did not answer and there is no recent copy. Nothing is estimated.");
   return { ...d, source: FEDREG_ATTR, source_url: "https://www.federalregister.gov",
