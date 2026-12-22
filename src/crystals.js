@@ -54,9 +54,9 @@ export const CRYSTALS = [
 },
 "rule": "Mark conclusions as 'holds until new facts arrive' and be ready to retract them.",
 "needs": {
-"code": "needs_history",
-"note": "record headlines with correction/update/denial words and link them to the original story",
-"not_before": "2026-12-13"
+"code": "covered",
+"note": "Harman sensor, after_correction.minker: radar stories followed by a denial or correction within 72 h and the median hours until the withdrawal; bridge withdrawable_conclusions",
+"covered_by": "harman"
 }
 },
 {

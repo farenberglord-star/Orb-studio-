@@ -2599,7 +2599,7 @@ C = [
 # covered — суть уже закрывает наш датчик (указан); blocked_analog — у других есть инструмент с той же сутью; blocked_rule — мешает наше правило (нет прогнозов);
 # needs_idea — пока не придумано, как превратить мысль в живое число.
 NEEDS = {
-        "minker": ("needs_history", "record headlines with correction/update/denial words and link them to the original story", "2026-12-13"),
+        "minker": ("covered", "Harman sensor, after_correction.minker: radar stories followed by a denial or correction within 72 h and the median hours until the withdrawal; bridge withdrawable_conclusions", None, "harman"),
   "dagum": ("needs_history", "3–4 weeks of 30-minute index history to remove the daily and weekly rhythm", "2026-12-20"),
   "tiao": ("needs_history", "a few weeks of index history to measure how single events changed a series", "2026-12-20"),
   "latour": ("needs_source", "an open source of citation chains behind news claims"),

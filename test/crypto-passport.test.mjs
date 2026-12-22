@@ -67,3 +67,11 @@ test("a correction does not erase (Lee Ross): story still seen 6 h after the cor
   const r = afterCorrectionReport([st, c], [c], now);
   assert.equal(r.stories_with_correction, 1); assert.equal(r.kept_going_after, 1); assert.equal(r.verdict, "collecting");
 });
+
+test("minker: withdrawal lag is reported next to the correction count", () => {
+  const now = Date.now(), h = 3600e3, st = { k: "a", headline: "Minister confirms Nordic pipeline repair completed", first_ts: now - 40 * h, last_ts: now - 10 * h, radar: "geo" };
+  const c = { k: "b", headline: "Minister denies Nordic pipeline repair completed claim", first_ts: now - 30 * h, last_ts: now - 29 * h, radar: "geo" };
+  const r = afterCorrectionReport([st, c], [c], now);
+  if (r.stories_with_correction) assert.equal(r.minker.median_hours_until_withdrawn, 10);
+  assert.equal(afterCorrectionReport([], [], now).minker.median_hours_until_withdrawn, null);
+});

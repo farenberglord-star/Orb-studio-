@@ -23,5 +23,5 @@ test("wiring and crystals needs", async () => {
   const { CRYSTALS } = await import("../src/crystals.js");
   assert.ok(!CRYSTALS.some((c) => c.id === "frankfurt"));
   for (const c of CRYSTALS) assert.ok(["ready", "needs_history", "needs_source", "covered", "blocked_analog", "blocked_rule", "needs_idea"].includes(c.needs.code), c.id);
-  assert.equal(CRYSTALS.find((c) => c.id === "minker").needs.not_before, "2026-12-13");
+  assert.equal(CRYSTALS.find((c) => c.id === "minker").needs.covered_by, "harman");
 });

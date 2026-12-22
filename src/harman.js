@@ -132,10 +132,14 @@ export function afterCorrectionReport(all, corr, now = Date.now()) {
     if (CORRECTION_RE.test(st.headline) || !Number.isFinite(+st.last_ts)) continue;
     const t0 = +st.first_ts, c = (corr || []).find((x) => x.k !== st.k && +x.first_ts >= t0 && +x.first_ts <= t0 + HARMAN_WINDOW && sameEvent(st.headline, x.headline));
     if (!c || now - +c.first_ts < AFTER_GAP) continue; // ещё рано судить
-    pairs.push({ headline: st.headline, radar: st.radar || null, correction: c.headline, kept_going: +st.last_ts > +c.first_ts + AFTER_GAP, hours_after: Math.max(0, Math.round((+st.last_ts - +c.first_ts) / 3600e3)) });
+    pairs.push({ headline: st.headline, radar: st.radar || null, correction: c.headline, kept_going: +st.last_ts > +c.first_ts + AFTER_GAP, hours_after: Math.max(0, Math.round((+st.last_ts - +c.first_ts) / 3600e3)), withdrawn_after_h: Math.max(0, Math.round((+c.first_ts - t0) / 3600e3)) });
   }
-  const kept = pairs.filter((x) => x.kept_going);
+  const kept = pairs.filter((x) => x.kept_going), lag = pairs.map((x) => x.withdrawn_after_h).sort((a, b) => a - b), mid = lag.length >> 1;
+  // Минкер (немонотонные рассуждения): вывод держится, пока не пришёл факт против него; сколько он в среднем живёт до отзыва
+  const minker = { stories_withdrawn: pairs.length, median_hours_until_withdrawn: lag.length ? (lag.length % 2 ? lag[mid] : Math.round((lag[mid - 1] + lag[mid]) / 2)) : null, withdrawn_within_6h: lag.filter((h) => h <= 6).length,
+    rule: "Say 'holds until new facts arrive': a reading of a fresh story is provisional, and the typical wait before it is walked back is the median here.", bridge: "Crystal Library bridge 'conclusions that can be withdrawn': Minker (non-monotonic reasoning) + Harman + Ross.", note: "Only withdrawals that reached a headline are seen; most never do." };
   return {
+    minker,
     stories_with_correction: pairs.length, kept_going_after: kept.length, kept_going_pct: pairs.length ? Math.round((100 * kept.length) / pairs.length) : null,
     verdict: pairs.length < AFTER_MIN ? "collecting" : kept.length / pairs.length >= 0.5 ? "corrections_rarely_stop_stories" : "corrections_usually_stop_stories",
     examples: kept.slice(0, 6),

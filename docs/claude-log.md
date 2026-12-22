@@ -1056,3 +1056,6 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 ## 22.12.2026 — мостик Брауна (outlets_needed_for_reliability)
 - Без нового датчика: блок `brown` в ответе «Криппендорфа» (`/api/v1/krippendorff`, `get_krippendorff`). Формула Спирмена–Брауна n·r/(1+(n−1)·r); r — согласие сверх случайного (альфа Криппендорфа; сырое попарное согласие почти 1, когда все заголовки «событие» — поэтому оно показано отдельно, но в расчёт не идёт); n — среднее число изданий в событии. «Нужно изданий для 0,8» = ⌈4·(1−r)/r⌉; при r < 0,05 — null («больше изданий не помогает»). Меньше 15 событий — collecting.
 - Статус мостика ready → line; карточка `brown_w` covered (krippendorff). Кэш `krippendorff-v3`. Живые числа смотреть после выкладки.
+
+## 22.12.2026 — Минкер (withdrawable_conclusions)
+- Без нового датчика: в `after_correction` у «Хармана» блок `minker` — сколько историй радара получили опровержение/поправку за 72 ч и медиана часов до отзыва (`withdrawn_after_h` у каждой пары). Мостик `withdrawable_conclusions` (line, harman), карточка `minker` → covered (harman). Данных мало (11 историй за месяц), поэтому цифру подавать как «мало истории», пока verdict = collecting.

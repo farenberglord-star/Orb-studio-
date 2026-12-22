@@ -151,6 +151,7 @@ export const CRYSTAL_BRIDGES = [
   B("worth_checking", "Is the check worth it", "Стоит ли проверка усилий", "answer_cost", "covered", ["vroom", "mooers", "cohen"], { sensor: "cohen" }),
   B("neighbour_not_same", "A neighbour is not the same", "Соседнее ≠ то же", "look_alike", "idea", ["collins_am", "harris_z", "kilgarriff"]),
   // Психологи 1900–2026 по паспорту (Грок, 24.11.2026)
+  B("withdrawable_conclusions", "A conclusion that can be withdrawn", "Вывод, который можно отозвать", "stale_data", "line", ["minker", "harman", "ross_l"], { sensor: "harman", number: "per 30 days: radar stories that a denial or correction headline followed within 72 h, and the median hours from the story to that correction (radar_life, every 30 minutes; harman after_correction.minker)" }),
   B("correction_not_erase", "A correction does not erase", "Опровержение не стирает", "own_limits", "sensor", ["ross_l", "kunda", "festinger", "harman"], { sensor: "harman" }),
   B("confidence_not_accuracy", "Confidence is not accuracy", "Уверенность ≠ точность", "own_limits", "covered", ["brown_r", "neisser", "stern_w", "einhorn"], { sensor: "harman" }),
   B("lens_of_warnings", "Weigh each warning by its record", "Линза тревог", "measurement_error", "covered", ["brunswik", "reason_j", "harman"], { sensor: "harman" }),
