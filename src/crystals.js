@@ -13670,8 +13670,9 @@ export const CRYSTALS = [
 },
 "rule": "Do not call an estimate settled until successive corrections shrink; if they do not, say the figure has not settled.",
 "needs": {
-"code": "needs_history",
-"note": "median ratio of successive 30-minute shifts of a radar index after a shift of 10 points or more (below 1 means the shock dies away); needs a history without feed-failure points, about 30 days (see the 25.11 episode)"
+"code": "covered",
+"note": "sensor banach: share of a 10-point radar jump still there after 1, 4 and 12 hours, feed-wide jumps skipped; bridge shock_settles",
+"covered_by": "banach"
 }
 },
 {
