@@ -195,6 +195,7 @@
     "rinne": "https://orbstudio.org/api/v1/rinne",
     "dagum": "https://orbstudio.org/api/v1/dagum",
     "granger": "https://orbstudio.org/api/v1/granger",
+    "mach": "https://orbstudio.org/api/v1/mach",
     "pearson": "https://orbstudio.org/api/v1/pearson",
     "cohen": "https://orbstudio.org/api/v1/cohen",
     "harman": "https://orbstudio.org/api/v1/harman",

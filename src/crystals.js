@@ -9729,9 +9729,9 @@ export const CRYSTALS = [
 },
 "rule": "Do not compress several measures into one number without showing the parts it hides.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'one number or several' (Das + Goldberg + Spearman + Leontief): how many independent dimensions the 8 radars have — ix_hist keeps all 8 since 23.11",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "sensor mach: principal components of the hourly changes of the eight radars (first-component share, components for 80 %, effective dimensions); bridges how_many_numbers and one_number_or_several",
+"covered_by": "mach"
 }
 },
 {
@@ -9804,9 +9804,9 @@ export const CRYSTALS = [
 },
 "rule": "Check how many independent dimensions a set of indicators really has before summing them.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'one number or several' (Goldberg + Das + Spearman)",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "sensor mach: principal components of the hourly changes of the eight radars (first-component share, components for 80 %, effective dimensions); bridges how_many_numbers and one_number_or_several",
+"covered_by": "mach"
 }
 },
 {
@@ -12117,9 +12117,9 @@ export const CRYSTALS = [
 },
 "rule": "Use the fewest numbers that still reproduce what you see.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'how many numbers do we need' (Mach + Das + Spearman): share of variance in the first component of the 8 radar series; ix_hist keeps all 8 since 23.11.2026",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "sensor mach: principal components of the hourly changes of the eight radars (first-component share, components for 80 %, effective dimensions); bridges how_many_numbers and one_number_or_several",
+"covered_by": "mach"
 }
 },
 {
@@ -18496,8 +18496,9 @@ export const CRYSTALS = [
 },
 "rule": "Do not count many outlets or radars as many independent witnesses; first check how correlated they are.",
 "needs": {
-"code": "needs_history",
-"note": "bridge how_many_numbers: variance share of the first component of the 8 radar series, waits for history (~21.12)"
+"code": "covered",
+"note": "sensor mach: principal components of the hourly changes of the eight radars (first-component share, components for 80 %, effective dimensions); bridges how_many_numbers and one_number_or_several",
+"covered_by": "mach"
 }
 },
 {
