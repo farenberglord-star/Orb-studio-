@@ -196,6 +196,7 @@
     "dagum": "https://orbstudio.org/api/v1/dagum",
     "granger": "https://orbstudio.org/api/v1/granger",
     "mach": "https://orbstudio.org/api/v1/mach",
+    "leontief": "https://orbstudio.org/api/v1/leontief",
     "banach": "https://orbstudio.org/api/v1/banach",
     "myrdal": "https://orbstudio.org/api/v1/myrdal",
     "pearson": "https://orbstudio.org/api/v1/pearson",

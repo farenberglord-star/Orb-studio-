@@ -301,6 +301,8 @@ PORTAL_RENDER = """if(!d||!Array.isArray(d.sensors))return;for(const s of d.sens
   el.textContent=P.now+": "+t;}"""
 # Датчики в честь учёных без собственной страницы (работают для агентов через API и MCP) — строки на портале, чтобы ни один не потерялся.
 AGENT_ONLY = [
+  ("leontief", "/api/v1/leontief", "Wassily Leontief (1906–1999)", "https://en.wikipedia.org/wiki/Wassily_Leontief",
+   {"ru": "Когда один радар двигается, идёт ли за ним другой в ближайшие два часа?", "de": "Wenn sich ein Radar bewegt, folgt ihm ein anderes innerhalb von zwei Stunden?", "en": "When one radar moves, does another follow within two hours?"}),
   ("banach", "/api/v1/banach", "Stefan Banach (1892–1945)", "https://en.wikipedia.org/wiki/Stefan_Banach",
    {"ru": "Если радар скакнул на 10 пунктов и больше, новый уровень остаётся, отчасти возвращается или откатывается назад?", "de": "Wenn ein Radar um 10 Punkte oder mehr springt: bleibt das neue Niveau, geht es teilweise zurück oder ganz?", "en": "After a radar jumps 10 points or more, does the new level stay, partly go back, or revert?"}),
   ("myrdal", "/api/v1/myrdal", "Gunnar Myrdal (1898–1987)", "https://en.wikipedia.org/wiki/Gunnar_Myrdal",

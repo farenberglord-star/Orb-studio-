@@ -6903,9 +6903,9 @@ export const CRYSTALS = [
 },
 "rule": "Follow a shock past its first stop: ask which other areas it feeds into.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'spill-over between radars' (Leontief + Granger + Haavelmo): all eight radar levels have been stored since 23.11.2026 (about 1,350 half-hour steps each by 21.12; the geo radar barely moves, so it carries little for this bridge); history is ready, the bridge is not computed yet",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "sensor leontief: pairwise Granger test of the eight radars (hourly changes, 30 days): which radar is followed by which within two hours; bridge spill_over",
+"covered_by": "leontief"
 }
 },
 {
