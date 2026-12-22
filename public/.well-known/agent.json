@@ -221,7 +221,7 @@
     "items": [
       {
         "resource": "https://orbstudio.org/api/v1/violin/midi",
-        "price": "50 USDC",
+        "price": "20 USDC",
         "network": "eip155:8453 (Base)",
         "mime": "audio/midi",
         "free_alternative": "https://orbstudio.org/api/v1/violin"

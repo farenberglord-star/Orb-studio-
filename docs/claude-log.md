@@ -1104,3 +1104,4 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Сканер рисков крипторынка: /api/v1/crypto-risk-scan (седьмая проверка паспорта event_scan, включается после секрета CRYPTO_SCAN_TOKEN), бумажные прогнозы BTC /api/v1/paper-signals (D1 paper_signals, сверка через 24 ч).
 - Детектор аномалий, оплаты x402 (22.12.2026, по просьбе владельца): раньше искал продажи только в violin_sales по полю day (это день пьесы, не покупки) — внешние покупки SettledScout 08.11 и 29.11 не попали в отчёты. Теперь x402_payment берёт violin_sales и x402_sales за 26 ч по ts, без тестового кошелька владельца (OWN_BUYER_WALLETS); запись в журнале — по tx.
 - Цена MIDI «Скрипки дня» — 50 USDC за покупку (решение владельца 22.12.2026, было 0,01): X402_PRICE_USD в wrangler.toml, потолок в violin-sale.js поднят с 5 до 100; agent.json, llms.txt, OpenAPI обновлены.
+- Цена MIDI «Скрипки дня» снижена до 20 USDC (решение владельца 22.12.2026).
