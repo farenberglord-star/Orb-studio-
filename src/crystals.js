@@ -92,9 +92,9 @@ export const CRYSTALS = [
 },
 "rule": "Before calling a rise news, check whether it is the usual seasonal or daily rhythm.",
 "needs": {
-"code": "needs_history",
-"note": "3–4 weeks of 30-minute index history to remove the daily and weekly rhythm",
-"not_before": "2026-12-20"
+"code": "covered",
+"note": "sensor dagum: per radar, the share of movement that is the usual time-of-day and weekday rhythm and the latest level against the usual for this hour; bridge remove_the_rhythm_first",
+"covered_by": "dagum"
 }
 },
 {
@@ -167,9 +167,9 @@ export const CRYSTALS = [
 },
 "rule": "Separate the effect of a single event from the ongoing trend before you explain a change.",
 "needs": {
-"code": "needs_history",
-"note": "a few weeks of index history to measure how single events changed a series",
-"not_before": "2026-12-20"
+"code": "covered",
+"note": "sensor dagum covers the rhythm half (separate the usual pattern from what is left); the single-event intervention half (effect of one dated event on a series) is not built",
+"covered_by": "dagum"
 }
 },
 {

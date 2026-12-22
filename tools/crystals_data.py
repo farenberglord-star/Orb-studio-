@@ -2600,8 +2600,8 @@ C = [
 # needs_idea — пока не придумано, как превратить мысль в живое число.
 NEEDS = {
         "minker": ("covered", "Harman sensor, after_correction.minker: radar stories followed by a denial or correction within 72 h and the median hours until the withdrawal; bridge withdrawable_conclusions", None, "harman"),
-  "dagum": ("needs_history", "3–4 weeks of 30-minute index history to remove the daily and weekly rhythm", "2026-12-20"),
-  "tiao": ("needs_history", "a few weeks of index history to measure how single events changed a series", "2026-12-20"),
+        "dagum": ("covered", "sensor dagum: per radar, the share of movement that is the usual time-of-day and weekday rhythm and the latest level against the usual for this hour; bridge remove_the_rhythm_first", None, "dagum"),
+        "tiao": ("covered", "sensor dagum covers the rhythm half (separate the usual pattern from what is left); the single-event intervention half (effect of one dated event on a series) is not built", None, "dagum"),
   "latour": ("needs_source", "an open source of citation chains behind news claims"),
   "kripke": ("blocked_analog", "Wikidata already links names to entities; needs a new angle, e.g. one story naming a place differently across feeds"),
   "sims": ("blocked_rule", "'one series moves after another' is close to a forecast, which Orb Studio does not publish"),
