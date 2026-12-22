@@ -12246,9 +12246,9 @@ export const CRYSTALS = [
 },
 "rule": "Do not assume a shift fades by itself; check whether its effects feed back and reinforce it.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'spiral or bounce' (Myrdal + Hurst + Mandelbrot): lag-1 autocorrelation of half-hour increments per radar; needs weeks of history",
-"not_before": "2026-12-14"
+"code": "covered",
+"note": "sensor myrdal: autocorrelation of hourly radar changes (lags 1, 2, 4 h) with a rounding correction: spiral, bounce or random steps per radar; bridge spiral_or_bounce",
+"covered_by": "myrdal"
 }
 },
 {
@@ -12539,9 +12539,9 @@ export const CRYSTALS = [
 },
 "rule": "Do not assume a run returns to normal by itself; check what keeps feeding it.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'spiral or bounce' (Myrdal + Kaldor + Hurst + Mandelbrot): lag-1 autocorrelation of half-hour increments per radar; needs weeks of history",
-"not_before": "2026-12-14"
+"code": "covered",
+"note": "sensor myrdal: autocorrelation of hourly radar changes (lags 1, 2, 4 h) with a rounding correction: spiral, bounce or random steps per radar; bridge spiral_or_bounce",
+"covered_by": "myrdal"
 }
 },
 {

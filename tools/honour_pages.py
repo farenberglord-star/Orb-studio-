@@ -301,6 +301,8 @@ PORTAL_RENDER = """if(!d||!Array.isArray(d.sensors))return;for(const s of d.sens
   el.textContent=P.now+": "+t;}"""
 # Датчики в честь учёных без собственной страницы (работают для агентов через API и MCP) — строки на портале, чтобы ни один не потерялся.
 AGENT_ONLY = [
+  ("myrdal", "/api/v1/myrdal", "Gunnar Myrdal (1898–1987)", "https://en.wikipedia.org/wiki/Gunnar_Myrdal",
+   {"ru": "Если радар за час пошёл вверх, дальше он чаще идёт дальше (спираль) или возвращается (отскок)?", "de": "Wenn ein Radar in einer Stunde steigt, läuft es dann eher weiter (Spirale) oder kehrt es zurück (Rückprall)?", "en": "If a radar rises in one hour, does it tend to keep going (spiral) or come back (bounce)?"}),
   ("mach", "/api/v1/mach", "Ernst Mach (1838–1916)", "https://en.wikipedia.org/wiki/Ernst_Mach",
    {"ru": "Сколько независимых вещей на самом деле измеряют восемь радаров: одно общее «тепло новостей» или несколько своих ритмов?", "de": "Wie viele unabhängige Dinge messen die acht Radare wirklich: eine gemeinsame „Nachrichtenhitze“ oder mehrere eigene Rhythmen?", "en": "How many independent things do the eight radars really measure: one common 'news heat' or several rhythms of their own?"}),
   ("granger", "/api/v1/granger", "Clive Granger (1934–2009)", "https://en.wikipedia.org/wiki/Clive_Granger",
