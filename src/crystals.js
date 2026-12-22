@@ -18251,8 +18251,9 @@ export const CRYSTALS = [
 },
 "rule": "Before trusting the combined reading of several outlets, ask how well they agree pairwise: many weakly agreeing outlets can be worth less than a few that agree.",
 "needs": {
-"code": "ready",
-"note": "bridge 'how many outlets make a reliable reading' (Brown + Spearman + Fleiss + Krippendorff): mean pairwise agreement of outlets on a story's speech act is already measured by the Krippendorff sensor"
+"code": "covered",
+"note": "the Krippendorff sensor now returns a 'brown' block: Spearman-Brown reliability n*r/(1+(n-1)*r) of the combined outlets' reading and how many outlets are needed for 0.8; bridge 'how many outlets make a reliable reading'",
+"covered_by": "krippendorff"
 }
 },
 {

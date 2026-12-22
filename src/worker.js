@@ -2495,9 +2495,9 @@ async function shewhartNow(env) { // «Шухарт»: тихий устойчи
   const r = shewhartReport(rows, PARETO_SERIES); if (rows.length) await sharedPut(env, "shewhart-v5", r).catch(() => {}); return r;
 }
 async function krippendorffNow(env) { // «Криппендорф»: одинаково ли разные издания подают одно событие (альфа речевых актов)
-  const c = await sharedGet(env, "krippendorff-v2", 30 * 60e3).catch(() => null); if (c) return c;
+  const c = await sharedGet(env, "krippendorff-v3", 30 * 60e3).catch(() => null); if (c) return c;
   let rows = []; try { rows = (await env.DB.prepare("SELECT radar, source, headline, first_ts FROM radar_life WHERE first_ts > ?1 ORDER BY first_ts DESC LIMIT 900").bind(Date.now() - KRIPP_HOURS * 3600e3).all()).results || []; } catch {}
-  const r = krippendorffReport(rows); if (rows.length) await sharedPut(env, "krippendorff-v2", r).catch(() => {}); return r;
+  const r = krippendorffReport(rows); if (rows.length) await sharedPut(env, "krippendorff-v3", r).catch(() => {}); return r;
 }
 async function diceNow(env) { // «Дайс»: не похожи ли заголовки разных изданий об одном событии на один текст (след копии)
   const c = await sharedGet(env, "dice-v1", 30 * 60e3).catch(() => null); if (c) return c;

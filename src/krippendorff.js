@@ -55,6 +55,22 @@ export function sameEventGroups(rows) {
   return [...g.values()].map((xs) => { const by = new Map(); for (const x of xs.sort((a, b) => a.first_ts - b.first_ts)) if (!by.has(x.outlet)) by.set(x.outlet, x); return [...by.values()]; }).filter((xs) => xs.length >= 2);
 }
 
+// Спирмен — Браун (1910): надёжность среднего из n одинаковых судей при согласии r между двумя: n·r/(1+(n−1)·r).
+// Мостик «сколько изданий нужно для надёжного прочтения» (Браун + Спирмен + Флейс + Криппендорф): r — согласие изданий сверх случайного
+// (альфа Криппендорфа: сырое попарное согласие почти 1, когда все заголовки «событие»), n — сколько изданий в событии.
+export const BROWN_TARGET = 0.8, BROWN_MIN_R = 0.05;
+export function brownReliability(r, n) { return r > 0 && n >= 1 ? Math.round(((n * r) / (1 + (n - 1) * r)) * 100) / 100 : null; }
+export function brownNeeded(r, target = BROWN_TARGET) { return r >= BROWN_MIN_R ? Math.ceil(Math.round(((target * (1 - r)) / (r * (1 - target))) * 1e6) / 1e6) : null; }
+export function brownBlock(groups, alpha) {
+  const labels = groups.map((xs) => xs.map((x) => x.act)); let pairs = 0, same = 0;
+  for (const u of labels) for (let i = 0; i < u.length; i++) for (let j = i + 1; j < u.length; j++) { pairs++; if (u[i] === u[j]) same++; }
+  const n = groups.length ? groups.reduce((s, xs) => s + xs.length, 0) / groups.length : null, r = alpha != null ? Math.max(0, alpha) : null;
+  const ok = r != null && groups.length >= KRIPP_MIN_UNITS, need = ok ? brownNeeded(r) : null;
+  return { events: groups.length, mean_outlets_per_event: n == null ? null : Math.round(n * 10) / 10, raw_pairwise_agreement: pairs ? Math.round((100 * same) / pairs) / 100 : null,
+    r_beyond_chance: r == null ? null : Math.round(r * 100) / 100, reliability_of_mean_reading: ok && n ? brownReliability(r, n) : null,
+    outlets_needed_for_0_8: need, verdict: !ok ? "collecting" : need == null ? "more_outlets_add_little" : need <= (n || 2) ? "enough_outlets" : "more_outlets_needed",
+    note: "Spearman-Brown (1910): reliability of the combined reading of n outlets is n*r/(1+(n-1)*r). r is agreement beyond chance (Krippendorff alpha), because raw agreement is near 1 when nearly every headline is an event. When r is below 0.05, adding outlets does not help; the framing itself is disputed." };
+}
 export function krippendorffReport(rows, now = Date.now()) {
   const groups = sameEventGroups(rows).map((xs) => xs.map((x) => ({ ...x, act: searleHeadline(x.headline).act })));
   const a = alphaNominal(groups.map((xs) => xs.map((x) => x.act)));
@@ -66,7 +82,7 @@ export function krippendorffReport(rows, now = Date.now()) {
   return {
     sensor: "krippendorff", honour: KRIPPENDORFF, generated_at: new Date(now).toISOString(), verdict,
     question: "When several outlets report the same event, do they present it the same way — as something that happened, a statement, a promise, a threat or a demand?",
-    alpha: a ? a.alpha : null, gwet_ac1: ac1,
+    alpha: a ? a.alpha : null, gwet_ac1: ac1, brown: brownBlock(groups, a ? a.alpha : null),
     agreement_note: "alpha falls when almost every headline is an 'event' even if outlets agree; Gwet's AC1 (2008) stays stable then. Read both: low alpha with high AC1 = outlets mostly agree and the rare disagreements are about statements versus events.", events_with_2plus_outlets: groups.length, events_presented_differently: split.length,
     split_share_pct: groups.length ? Math.round((100 * split.length) / groups.length) : null,
     examples_split: split.slice(0, 6).map((xs) => ({ versions: xs.slice(0, 4).map((x) => ({ outlet: x.outlet, act: x.act, headline: x.headline })) })),

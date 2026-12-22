@@ -65,3 +65,13 @@ test("shewhart: wider swings around the same centre are spread_wider, not a leve
   const r = distributionShift(pts, now);
   assert.equal(r.verdict, "spread_wider"); assert.ok(r.ansari_bradley_z <= -3);
 });
+
+test("brown: Spearman-Brown arithmetic and honest edge cases", async () => {
+  const { brownReliability, brownNeeded, brownBlock } = await import("../src/krippendorff.js");
+  assert.equal(brownReliability(0.5, 3), 0.75); assert.equal(brownReliability(0, 5), null); assert.equal(brownNeeded(0.5), 4);
+  assert.equal(brownNeeded(0.2), 16); assert.equal(brownNeeded(0.02), null); // r < 0.05: больше изданий не помогает
+  const few = brownBlock([[{ act: "event" }, { act: "event" }]], 1); assert.equal(few.verdict, "collecting"); assert.equal(few.outlets_needed_for_0_8, null);
+  const groups = [...Array(20)].map((_, i) => [{ act: i % 2 ? "event" : "claim" }, { act: "event" }, { act: i % 2 ? "event" : "claim" }]);
+  const b = brownBlock(groups, 0.3); assert.equal(b.mean_outlets_per_event, 3); assert.equal(b.outlets_needed_for_0_8, 10); assert.equal(b.verdict, "more_outlets_needed");
+  assert.equal(brownBlock(groups, null).verdict, "collecting"); assert.equal(brownBlock(groups, -0.2).outlets_needed_for_0_8, null);
+});
