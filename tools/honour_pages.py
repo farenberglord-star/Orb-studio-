@@ -301,6 +301,8 @@ PORTAL_RENDER = """if(!d||!Array.isArray(d.sensors))return;for(const s of d.sens
   el.textContent=P.now+": "+t;}"""
 # Датчики в честь учёных без собственной страницы (работают для агентов через API и MCP) — строки на портале, чтобы ни один не потерялся.
 AGENT_ONLY = [
+  ("parfit", "/api/v1/parfit", "Derek Parfit (1942–2017)", "https://en.wikipedia.org/wiki/Derek_Parfit",
+   {"ru": "Сдвиг радара за сутки набрался мелкими шагами или одним скачком?", "de": "Hat sich die Tagesbewegung eines Radars aus kleinen Schritten oder aus einem Sprung ergeben?", "en": "Was a radar's daily move made of small steps or of one jump?"}),
   ("bartlett", "/api/v1/reading-lifetime", "Maurice S. Bartlett (1910–2002)", "https://en.wikipedia.org/wiki/M._S._Bartlett",
    {"ru": "Через сколько часов почасовой ряд воздуха теряет память: насколько старое показание ещё говорит о том, что сейчас?", "de": "Nach wie vielen Stunden hat eine stündliche Luftreihe ihr Gedächtnis verloren: wie alt darf ein Messwert sein, damit er noch etwas über jetzt sagt?", "en": "After how many hours has an hourly air series lost its memory: how old may a reading be and still say something about now?"}),
   ("craik", "/api/v1/craik", "Kenneth Craik (1914–1945)", "https://en.wikipedia.org/wiki/Kenneth_Craik",

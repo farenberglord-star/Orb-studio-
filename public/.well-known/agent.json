@@ -191,6 +191,7 @@
     "cohen_s": "https://orbstudio.org/api/v1/cohen-s",
     "newcomb": "https://orbstudio.org/api/v1/newcomb",
     "pareto": "https://orbstudio.org/api/v1/pareto",
+    "parfit": "https://orbstudio.org/api/v1/parfit",
     "pearson": "https://orbstudio.org/api/v1/pearson",
     "cohen": "https://orbstudio.org/api/v1/cohen",
     "harman": "https://orbstudio.org/api/v1/harman",

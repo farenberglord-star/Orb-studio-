@@ -13288,8 +13288,9 @@ export const CRYSTALS = [
 },
 "rule": "A change too small to notice at each step can be large in sum; watch the running total, not only the last step.",
 "needs": {
-"code": "ready",
-"note": "share of the 24-hour net move of a radar index that came in 30-minute steps all below the jump threshold (10 points held 2 hours); ix_hist has the data, thresholds to confirm"
+"code": "covered",
+"note": "sensor parfit: per radar, days that moved 10+ points with no single half-hour step of 10, and the share of the move from small steps (30 days of ix_hist); bridge small_steps_large_sum",
+"covered_by": "parfit"
 }
 },
 {
