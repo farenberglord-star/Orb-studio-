@@ -92,7 +92,7 @@ export const CATALOG = [
     name: { ru: "Автобаны вокруг Гамбурга", de: "Autobahnen um Hamburg", en: "Motorways around Hamburg" }, get: (d) => d && d.updated },
   { id: "parking", src: "parking", endpoint: "/api/v1/parking-de", expect_h: 1, kind: "measure", source: "Karlsruhe, Leipzig open data",
     name: { ru: "Парковки", de: "Parkhäuser", en: "Parking" }, get: (d) => newest((d && d.items || []).map((x) => x && x.updated_at)) },
-  { id: "aviation_hamburg", src: "aviation", endpoint: "/api/v1/aviation", expect_h: 1, kind: "measure", source: "adsb.lol (ADS-B)",
+  { id: "aviation_hamburg", src: "aviation", endpoint: "/api/v1/aviation", expect_h: 2, kind: "measure", source: "adsb.lol (ADS-B)",
     name: { ru: "Небо над Гамбургом", de: "Himmel über Hamburg", en: "Sky over Hamburg" }, get: (d) => d && d.generated_at },
   { id: "bafin", src: "bafin", endpoint: "/api/v1/finance/bafin-measures", expect_h: null, kind: "event", source: "BaFin",
     name: { ru: "Меры надзора BaFin", de: "BaFin-Maßnahmen", en: "BaFin measures" }, get: (d) => d && d.latest_published },

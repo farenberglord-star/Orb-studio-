@@ -4103,7 +4103,7 @@ async function aviationData(env, ctx) {
       const states = await fetchAdsbLol(HAMBURG.lat, HAMBURG.lon, 100 * NM_PER_KM, 9000);
       body = { generated_at: new Date().toISOString(), hamburg_sector: summarizeSector(states, 100) };
       const put = (k, ttl) => c.put(k, new Response(JSON.stringify(body), { headers: { "Cache-Control": "max-age=" + ttl } }));
-      await put(fresh, 1200); await put(stale, 3 * 3600); // 20 минут: бережём лимит adsb.lol (15.12 отвечал 429)
+      await put(fresh, 3600); await put(stale, 6 * 3600); // 60 минут (с 22.12.2026, было 20): бережём лимит adsb.lol (15.12 и 22.12 отвечал 429)
       await sharedPut(env, "avi-sector", body); // last good reading survives cache eviction and other data centers
     } catch (e) {
       err = String(e.message || e).slice(0, 80);
