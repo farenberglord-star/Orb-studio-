@@ -5886,9 +5886,9 @@ export const CRYSTALS = [
 },
 "rule": "Before saying A drives B, check that A's past actually adds to predicting B, in both directions.",
 "needs": {
-"code": "needs_history",
-"note": "bridge with the track record sensor: does the radar lead BTC/ETH or do prices lead the radar? needs a few weeks of hourly history",
-"not_before": "2026-12-14"
+"code": "covered",
+"note": "sensor granger: hourly changes of each radar against hourly BTC/EUR returns, cross-correlation at -6..+6 h and a Granger test both ways",
+"covered_by": "granger"
 }
 },
 {
@@ -8032,9 +8032,9 @@ export const CRYSTALS = [
 },
 "rule": "A correlation is not a cause; test whether the pattern could be chance before explaining it.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'who leads whom' (Granger + Pearson + Mill): correlation of radar and prices first, cause later",
-"not_before": "2026-12-14"
+"code": "covered",
+"note": "sensor granger starts with the plain correlation of radar and price per lag (the first step of the bridge)",
+"covered_by": "granger"
 }
 },
 {

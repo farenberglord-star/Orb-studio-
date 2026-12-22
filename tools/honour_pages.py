@@ -301,6 +301,8 @@ PORTAL_RENDER = """if(!d||!Array.isArray(d.sensors))return;for(const s of d.sens
   el.textContent=P.now+": "+t;}"""
 # Датчики в честь учёных без собственной страницы (работают для агентов через API и MCP) — строки на портале, чтобы ни один не потерялся.
 AGENT_ONLY = [
+  ("granger", "/api/v1/granger", "Clive Granger (1934–2009)", "https://en.wikipedia.org/wiki/Clive_Granger",
+   {"ru": "Что меняется раньше: часовой уровень радара или цена биткоина? Только прошлое, не причина и не сигнал к сделке.", "de": "Was ändert sich zuerst: der Stundenwert eines Radars oder der Bitcoin-Preis? Nur Vergangenheit, keine Ursache und kein Handelssignal.", "en": "What moves first: a radar's hourly level or the Bitcoin price? Past only; not a cause and not a trade signal."}),
   ("dagum", "/api/v1/dagum", "Estelle Bee Dagum (1935–2026) · George C. Tiao (1933–2026)", "https://en.wikipedia.org/wiki/Estelle_Bee_Dagum",
    {"ru": "Сдвиг радара — это просто обычный час суток и день недели или что-то необычное после поправки на ритм?", "de": "Ist die Bewegung eines Radars nur die übliche Tageszeit und der Wochentag, oder ungewöhnlich nach Abzug des Rhythmus?", "en": "Is a radar move just the usual time of day and weekday, or unusual once the rhythm is removed?"}),
   ("rinne", "/api/v1/rinne", "Horst Rinne (1939–2023) · Ramez Elmasri (1950–2022)", "https://de.wikipedia.org/wiki/Horst_Rinne",

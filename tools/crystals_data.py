@@ -2754,7 +2754,7 @@ NEEDS["mcmullin"] = ("covered", "the track record sensor already measures whethe
 
 
 NEEDS["zajonc"] = ("covered", "the Kasperson sensor already shows which stories were repeated by many outlets; check_headline counts independent voices", None, "kasperson")
-NEEDS["granger"] = ("needs_history", "bridge with the track record sensor: does the radar lead BTC/ETH or do prices lead the radar? needs a few weeks of hourly history", "2026-12-14")
+NEEDS["granger"] = ("covered", "sensor granger: hourly changes of each radar against hourly BTC/EUR returns, cross-correlation at -6..+6 h and a Granger test both ways", None, "granger")
 
 NEEDS["galbraith"] = ("covered", "the Kasperson sensor and the news passport already flag stories that feel true because they are repeated", None, "kasperson")
 NEEDS["breiman"] = ("covered", "the Leamer sensor already recomputes each index under all reasonable model variants", None, "leamer")
@@ -2824,7 +2824,7 @@ NEEDS["wallas"] = ("covered", "applied with Osgood: the news passport flags emot
 NEEDS["follett"] = ("covered", "applied: hosts present the main viewpoints on contested issues and name who else gains or pays")
 NEEDS["schlick"] = ("covered", "the Frankfurt sensor already tells checkable headlines from vague ones", None, "frankfurt")
 NEEDS["sapir"] = ("covered", "applied: the echo check compares the same story across ru/de/en and the passport flags metaphors")
-NEEDS["pearson_k"] = ("needs_history", "bridge 'who leads whom' (Granger + Pearson + Mill): correlation of radar and prices first, cause later", "2026-12-14")
+NEEDS["pearson_k"] = ("covered", "sensor granger starts with the plain correlation of radar and price per lag (the first step of the bridge)", None, "granger")
 NEEDS["bortkiewicz"] = ("covered", "the track record sensor already refuses conclusions from few days and shows ordinary noise", None, "trackrecord")
 NEEDS["gosset"] = ("covered", "the track record sensor already gives Wilson intervals that widen with fewer days", None, "trackrecord")
 NEEDS["ramsey_f"] = ("covered", "applied: the forecast game scores agents by the Brier rule, so honest degrees of belief pay off")
