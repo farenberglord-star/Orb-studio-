@@ -6023,13 +6023,17 @@ async function anomalyDetect(env) {
     const tot = Object.values(pages).reduce((a, b) => a + b, 0), top = Object.entries(pages).sort((a, b) => b[1] - a[1]);
     if (tot >= 5 && top.length <= 6) signals.push({ type: "new_agent", agent: nm.slice(0, 80), requests: tot, sensors: top.slice(0, 4).map(([p, n]) => ({ sensor: p, n })) });
   }
+  // Оплаты x402 за последние 26 ч по времени оплаты (ts), по всем товарам. В violin_sales поле day — день пьесы, а не день покупки,
+  // поэтому раньше покупки старых пьес не попадали в детектор (найдено 22.12.2026). Наш тестовый покупатель — не продажа.
   let sales = [];
-  try { sales = (await env.DB.prepare("SELECT ts, agent, network, usdc FROM violin_sales WHERE day=?1").bind(d).all()).results || []; } catch (e) {}
-  for (const x of sales) signals.push({ type: "x402_payment", product: "violin of the day", agent: String(x.agent || "").slice(0, 80), usdc: x.usdc, network: x.network });
+  for (const q of ["SELECT ts, 'violin of the day' AS product, payer, agent, tx, network, usdc FROM violin_sales WHERE ts>?1", "SELECT ts, product, payer, agent, tx, network, usdc FROM x402_sales WHERE ts>?1"]) {
+    try { sales.push(...((await env.DB.prepare(q).bind(now - 26 * 3600e3).all()).results || [])); } catch (e) {}
+  }
+  for (const x of sales.filter((x) => !isOwnBuyer(x))) signals.push({ type: "x402_payment", product: String(x.product || "").slice(0, 60), agent: String(x.agent || "").slice(0, 80), payer: String(x.payer || "").slice(0, 42), usdc: x.usdc, network: x.network, tx: String(x.tx || "").slice(0, 80), paid_at: new Date(x.ts).toISOString() });
   const vals = await anomalySensors(env).catch(() => []);
   for (const v of vals) { const agent = signals.find((x) => x.type === "sensor_spike" && x.sensor === v.sensor); if (agent) v.agents_also_interested = true; signals.push(v); }
   return { enabled: true, day: d, checked_at: new Date(now).toISOString(), site_ratio_vs_normal: +siteRatio.toFixed(1), anomaly: signals.length > 0, signals,
-    rules: "Agent interest (scanners and search crawlers excluded) and sensor readings. value_*: sharp change in a reading by the rule given in each signal; agents_also_interested=true when agents spiked on the same sensor. sensor_spike: today's projected requests to one sensor >= 3x its 7-day median and >= 2x the site-wide ratio, at least 25 requests. new_agent: a name not seen in 30 days with >= 5 requests to <= 6 sensors. x402_payment: a settled payment today.",
+    rules: "Agent interest (scanners and search crawlers excluded) and sensor readings. value_*: sharp change in a reading by the rule given in each signal; agents_also_interested=true when agents spiked on the same sensor. sensor_spike: today's projected requests to one sensor >= 3x its 7-day median and >= 2x the site-wide ratio, at least 25 requests. new_agent: a name not seen in 30 days with >= 5 requests to <= 6 sensors. x402_payment: a settled payment by an outside buyer in the last 26 hours (any paid product, by payment time).",
     note: "Observed interest of automated clients in Orb Studio sensors. Not a forecast, not a statement about the world." };
 }
 // сколько газа жгут электростанции (SMARD 4071): независимая проверка хранилищ; кэш час, при сбое копия до 6 часов
@@ -6084,11 +6088,14 @@ async function anomalySensors(env) {
   }
   return out;
 }
+// Наш тестовый покупатель x402 (кошелёк владельца): его покупки — проверка, а не продажа.
+const OWN_BUYER_WALLETS = new Set(["0x909ac2c8432440feac21d1caf4862104b2299cef"]);
+function isOwnBuyer(x) { return OWN_BUYER_WALLETS.has(String(x && x.payer || "").toLowerCase()) || /OrbStudio-agent-buyer/i.test(String(x && x.agent || "")); }
 async function anomalyRecord(env) {
   const r = await anomalyDetect(env); if (!r.enabled || !r.anomaly) return r;
   const log = (await sharedGet(env, ANOM_KEY, 1e15)) || { items: [] }, have = new Set(log.items.map((x) => x.id));
   for (const s of r.signals) {
-    const id = `${r.day}:${s.type}:${s.coin || s.market || s.article || s.radar || s.sensor || s.agent || ""}${s.factor ? ":" + s.factor : ""}`.slice(0, 160);
+    const id = s.type === "x402_payment" && s.tx ? `sale:${s.tx}`.slice(0, 160) : `${r.day}:${s.type}:${s.coin || s.market || s.article || s.radar || s.sensor || s.agent || ""}${s.factor ? ":" + s.factor : ""}`.slice(0, 160);
     if (have.has(id)) continue;
     log.items.unshift({ id, day: r.day, ts: Date.now(), ...s }); have.add(id);
   }

@@ -1102,3 +1102,4 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Карточка leontief → covered; мостик spill_over → sensor. Walras, Kahn, Quesnay (мультипликатор) не построены.
 - Поиск по Wikidata берёт и живых учёных (решение владельца 22.12.2026): нет даты смерти и рождены не раньше 1926.
 - Сканер рисков крипторынка: /api/v1/crypto-risk-scan (седьмая проверка паспорта event_scan, включается после секрета CRYPTO_SCAN_TOKEN), бумажные прогнозы BTC /api/v1/paper-signals (D1 paper_signals, сверка через 24 ч).
+- Детектор аномалий, оплаты x402 (22.12.2026, по просьбе владельца): раньше искал продажи только в violin_sales по полю day (это день пьесы, не покупки) — внешние покупки SettledScout 08.11 и 29.11 не попали в отчёты. Теперь x402_payment берёт violin_sales и x402_sales за 26 ч по ts, без тестового кошелька владельца (OWN_BUYER_WALLETS); запись в журнале — по tx.
