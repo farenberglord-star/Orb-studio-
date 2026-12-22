@@ -49,7 +49,7 @@ SCOUT_RELAY = "0"
 DISCOVERY_RELAY = "0"
 RADIO_TRACK_SALE = "1"
 RADIO_TRACK_PRICE_USD = "0.25"
-# X402_PRICE_USD = "0.01"
+X402_PRICE_USD = "50"   # цена MIDI «Скрипки дня» в USDC; 22.12.2026 Сергей: 50 $ за покупку (было 0.01)
 # X402_NETWORK = "eip155:8453"   # Base; для теста eip155:84532 (Base Sepolia) + X402_FACILITATOR_URL = "https://x402.org/facilitator"
 # Секреты (панель Worker → Settings → Variables and Secrets): CDP_API_KEY_ID, CDP_API_KEY_SECRET — фасилитатор Coinbase CDP.
 

@@ -134,7 +134,7 @@ export async function cdpCheck(env) {
 export function saleConfig(env) {
   const network = env.X402_NETWORK || "eip155:8453", net = NETS[network];
   const payTo = String(env.X402_PAY_TO || "").trim();
-  const usd = Math.min(5, Math.max(0.001, +(env.X402_PRICE_USD || 0.01)));
+  const usd = Math.min(100, Math.max(0.001, +(env.X402_PRICE_USD || 0.01))) // потолок 100 USDC — защита от опечатки; цену задаёт X402_PRICE_USD (wrangler.toml);
   // Явно заданный X402_FACILITATOR_URL (например, PayAI) важнее ключей Coinbase: иначе забытые CDP-ключи молча перебивали бы выбор.
   const explicit = String(env.X402_FACILITATOR_URL || "").trim().replace(/\/+$/, "");
   const cdp = !explicit && !!(env.CDP_API_KEY_ID && env.CDP_API_KEY_SECRET);
