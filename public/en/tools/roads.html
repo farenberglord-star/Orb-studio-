@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A7 and Elbe Tunnel jams right now · Hamburg motorway map · Orb Studio</title>
+<meta name="description" content="Live map of jams, closures and roadworks on the motorways around Hamburg: A1, A7, A23, A24, A25, A26, A39. Elbe Tunnel on its own line. Autobahn GmbH open data, every 10 minutes.">
+<link rel="canonical" href="https://orbstudio.org/en/tools/roads">
+<link rel="alternate" hreflang="ru" href="https://orbstudio.org/tools/roads">
+<link rel="alternate" hreflang="de" href="https://orbstudio.org/de/tools/roads">
+<link rel="alternate" hreflang="en" href="https://orbstudio.org/en/tools/roads">
+<link rel="alternate" hreflang="x-default" href="https://orbstudio.org/en/tools/roads">
+<meta property="og:url" content="https://orbstudio.org/en/tools/roads">
+<meta property="og:site_name" content="Orb Studio">
+<meta property="og:title" content="A7 and Elbe Tunnel jams right now · Hamburg motorway map · Orb Studio">
+<meta property="og:description" content="Live map of jams, closures and roadworks on the motorways around Hamburg: A1, A7, A23, A24, A25, A26, A39. Elbe Tunnel on its own line. Autobahn GmbH open data, every 10 minutes.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>:root{--bg:#05060d;--fg:#cfd6ff;color-scheme:dark}
+*{box-sizing:border-box}body{background:radial-gradient(1000px 500px at 85% -10%,rgba(150,80,30,.22),transparent),radial-gradient(800px 400px at -10% 5%,rgba(0,240,255,.06),transparent),var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 40px}.eyebrow{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;color:#6f78a8;text-transform:uppercase}</style>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<style>
+.fx{--cy:#00f0ff;--mg:#ff2bd6;--gr:#39ff88;--am:#ffb84d;--rd:#ff3b5c;font-family:ui-monospace,'JetBrains Mono',monospace}
+.fx h1{font-family:'Chakra Petch',system-ui,sans-serif;font-size:clamp(22px,5vw,32px);letter-spacing:.06em;color:var(--am);text-shadow:0 0 14px rgba(255,184,77,.5);margin:4px 0}
+.fx .lead{color:#9aa6d0;max-width:70ch}
+.fx-st{min-height:1.4em;color:var(--am);font-size:12.5px}
+.fx-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.fx-stat div{background:#0b0e1c;border:1px solid #1b2145;padding:10px;text-align:center}
+.fx-stat small{display:block;color:#6f78a8;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.fx-stat strong{font:700 clamp(17px,4.5vw,24px) 'Chakra Petch',system-ui,sans-serif;color:var(--gr);text-shadow:0 0 10px rgba(57,255,136,.45)}
+.fx-stat strong.w{color:var(--am);text-shadow:0 0 10px rgba(255,184,77,.45)}
+.fx-tn{margin:10px 0;border:1px solid rgba(255,184,77,.5);background:rgba(255,184,77,.06);padding:10px 12px;font-size:13px}
+.fx-tn b{font-family:'Chakra Petch',system-ui,sans-serif;color:var(--am);letter-spacing:.06em}
+#map{height:min(62vh,440px);border:1px solid #1b2145;margin:10px 0 6px;background:#0b0e1c}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+.leaflet-container{font-family:inherit}.leaflet-popup-content{font-size:12.5px;color:#111}
+.fx-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.fx-btns a,.fx-btns button{font:700 12.5px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.06em;text-decoration:none;cursor:pointer;color:#05060d;background:var(--am);border:0;padding:10px 14px}
+.fx-btns button{background:#0b0e1c;color:var(--am);border:1px solid rgba(255,184,77,.6)}
+.fx-leg{font-size:11px;color:#8a92b8;margin:4px 0}
+.fx-card{background:#0b0e1c;border:1px solid #1b2145;border-left:3px solid var(--am);padding:9px 12px;margin:7px 0;font-size:13px}
+.fx-card.j{border-left-color:var(--rd)}.fx-card.c{border-left-color:#ff8a3d}.fx-card i{font-style:normal;color:#6f78a8}
+.fx-card em{font-style:normal;color:var(--am);float:right}
+.fx-pass{margin-top:18px;border:1px solid #1b2145;padding:12px}
+.fx-pass h2{font:700 13px 'Chakra Petch',system-ui,sans-serif;color:var(--cy);letter-spacing:.1em;margin:0 0 8px}
+.fx-rules{font-size:11.5px;color:#8a92b8;margin:10px 0 0}
+.fx-foot{margin-top:16px;font-size:11.5px;color:#8a92b8;display:flex;flex-wrap:wrap;gap:10px 16px}
+.fx h2.lh{font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.1em;color:#fff;margin:18px 0 4px}
+</style>
+<!--orb-nav-css--><style>
+@view-transition{navigation:auto}
+.onav{position:sticky;top:0;z-index:50;background:rgba(5,8,16,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid rgba(120,160,220,.16);padding-top:env(safe-area-inset-top,0px)}
+.onav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.onav-brand{font:700 14px/1 "Chakra Petch",system-ui,sans-serif;letter-spacing:.14em;color:#e8f1ff;text-decoration:none;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.onav-brand i{width:11px;height:11px;border-radius:50%;background:#5fe3ff;box-shadow:0 0 12px #5fe3ff;display:inline-block}
+.onav-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;min-width:0;flex:1;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);padding:0 14px}
+.onav-tabs::-webkit-scrollbar{display:none}
+.onav-tabs a{font:12px/1 "JetBrains Mono",ui-monospace,monospace;white-space:nowrap;text-decoration:none;color:#8b9bb8;padding:8px 11px;border-radius:7px;border:1px solid transparent;scroll-snap-align:center;flex-shrink:0}
+.onav-tabs a:hover,.onav-tabs a:focus-visible{color:#e8f1ff;border-color:rgba(120,160,220,.3);outline:none}
+.onav-tabs a.on{color:#5fe3ff;border-color:rgba(95,227,255,.45);background:rgba(95,227,255,.07)}
+.onav-lang{display:flex;gap:2px;flex-shrink:0;border:1px solid rgba(120,160,220,.22);border-radius:8px;padding:2px}
+.onav-lang a{font:700 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-decoration:none;color:#8b9bb8;padding:6px 7px;border-radius:6px}
+.onav-lang a:hover,.onav-lang a:focus-visible{color:#e8f1ff;outline:none}
+.onav-lang a.on{color:#05080f;background:#5fe3ff}
+@media (max-width:560px){.onav-brand span{display:none}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+</style>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script><!--/orb-nav-css-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "A7 and Elbe Tunnel jams right now · Hamburg motorway map · Orb Studio", "url": "https://orbstudio.org/en/tools/roads", "inLanguage": "en", "description": "Live map of jams, closures and roadworks on the motorways around Hamburg: A1, A7, A23, A24, A25, A26, A39. Elbe Tunnel on its own line. Autobahn GmbH open data, every 10 minutes."}</script>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
+</head>
+<body><!--orb-nav--><header class="onav"><div class="onav-in"><a class="onav-brand" href="/" aria-label="Orb Studio – home"><i></i><span>ORB STUDIO</span></a><nav class="onav-tabs" aria-label="Orb Studio sections"><a href="/">Home</a><a href="/world">World now</a><a href="/ground">On the ground</a><a href="/air">Broadcast</a><a href="/deck">Bridge</a><a href="/for-agents" class="on" aria-current="page">For agents</a></nav><!--orb-lang--><div class="onav-lang" role="group" aria-label="Language / Sprache / Язык"><a href="/ru/tools/roads" hreflang="ru" lang="ru">RU</a><a href="/de/tools/roads" hreflang="de" lang="de">DE</a><a href="/en/tools/roads" hreflang="en" lang="en" class="on" aria-current="true">EN</a></div><!--/orb-lang--></div></header><script>(function(){var a=document.querySelector(".onav-tabs a.on");if(a)a.scrollIntoView({block:"nearest",inline:"center"})})()</script><!--/orb-nav-->
+<main class="wrap fx">
+<header><div class="eyebrow">Orb Studio · on the road · Hamburg</div><h1>Jams: Hamburg, A7 and the Elbe Tunnel</h1><p class="lead">Jams, closures and roadworks on the motorways around Hamburg from the official Autobahn GmbH open data. Refreshed every 10 minutes. City streets (for example the Köhlbrand Bridge) are not included.</p></header>
+<div class="fx-st" id="st" role="status">Loading traffic…</div>
+<div class="fx-stat"><div><small>jams</small><strong id="sj">–</strong></div><div><small>closures</small><strong id="sc">–</strong></div><div><small>max delay</small><strong id="sd">–</strong></div></div>
+<div class="fx-tn"><b>Elbe Tunnel</b> · <span id="tn">–</span></div>
+<div id="map" role="region" aria-label="Jams: Hamburg, A7 and the Elbe Tunnel"></div>
+<p class="fx-leg">On the map: red — jam, orange — closure, grey — roadworks. Map © OpenStreetMap.</p>
+<div class="fx-btns"><a href="https://www.google.com/maps/@53.5511,9.9937,11z/data=!5m1!1e1" target="_blank" rel="noopener">Google Maps with traffic ↗</a><button type="button" id="fly">Show the Elbe Tunnel</button></div>
+<p class="fx-rules">Opens Google Maps with the traffic layer. Our data covers motorways only.</p>
+<h2 class="lh">On the road now</h2>
+<div id="list"></div>
+<section class="fx-pass"><h2>For agents</h2><p class="fx-rules" style="margin:0">The API gives the same: GET /api/v1/roads (filter ?road=A7), MCP tool get_roads. Free, no key. Not a navigator or a route: Autobahn GmbH messages as they are.</p></section>
+<div class="orb-partners" data-from="roads"><p class="pstrip"><a href="/go/kraken?from=roads" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=roads" target="_blank" rel="sponsored noopener">Starlink ↗</a> <a href="/go/klarna?from=roads" target="_blank" rel="sponsored noopener">Klarna ↗</a></p></div>
+<div class="fx-foot"><span>Data: <a href="https://verkehr.autobahn.de" target="_blank" rel="noopener">Autobahn GmbH</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span id="when"></span></span></div>
+</main>
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script>(function(){
+var T={"loading": "Loading traffic…", "err": "The source did not answer just now. Try again in a minute.", "mn": "min", "tn_free": "No messages — Autobahn GmbH shows traffic flowing without disruption.", "tn_works": "Roadworks, no delay in the data.", "tn_bad": "Disruption reported — see the list.", "l_jam": "jam", "l_clo": "closure", "l_wrk": "roadworks", "none": "No jams.", "dir": "direction", "delay": "delay", "since": "since", "fetched": "Data from", "loc": "en-GB", "map_c": "Map © OpenStreetMap"},EL=[53.5455,9.9],map=null;
+function $(i){return document.getElementById(i)}
+function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
+if(window.L){map=L.map('map',{scrollWheelZoom:false}).setView([53.5511,9.9937],10);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:T.map_c}).addTo(map);
+  L.circleMarker(EL,{radius:9,color:'#ffb84d',weight:2,fill:false}).addTo(map).bindTooltip('Elbe Tunnel')}
+$('fly').addEventListener('click',function(){if(map)map.setView(EL,14)});
+var pts=[EL];function dot(x,color,r,txt){if(!map||x.lat==null||x.lon==null)return;if(r>=7)pts.push([x.lat,x.lon]);var m=L.circleMarker([x.lat,x.lon],{radius:r,color:color,fillColor:color,fillOpacity:.75,weight:1}).addTo(map);m.bindPopup(txt)}
+function line(x,kind,cls){var c=el('div','fx-card '+cls);kind=kind.charAt(0).toUpperCase()+kind.slice(1);c.appendChild(document.createTextNode(kind+' · '+(x.title||x.road||'')));if(x.delay_min>0)c.appendChild(el('em',null,T.delay+' '+x.delay_min+' '+T.mn));
+  var sub=[];if(x.direction)sub.push(T.dir+': '+x.direction);if(x.since){try{sub.push(T.since+' '+new Date(x.since).toLocaleString(T.loc,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}catch(e){}}
+  if(sub.length){c.appendChild(document.createElement('br'));c.appendChild(el('i',null,sub.join(' · ')))}return c}
+fetch('/api/v1/roads',{headers:{accept:'application/json'}}).then(function(r){return r.json()}).then(function(d){
+  if(!d||!d.summary||!Array.isArray(d.jams)){$('st').textContent=T.err;return}
+  $('st').textContent='';var s=d.summary;
+  $('sj').textContent=String(s.jams);$('sc').textContent=String(s.closures);$('sd').textContent=s.max_delay_min>0?s.max_delay_min+' '+T.mn:'0';
+  if(s.jams>0)$('sj').className='w';
+  var el_=s.elbtunnel||[],hit=el_.some(function(x){return x.blocked||x.kind==='jam'||x.kind==='closure'||x.delay_min>0});
+  $('tn').textContent=hit?T.tn_bad:el_.length?T.tn_works:T.tn_free;
+  (d.roadworks||[]).forEach(function(x){dot(x,'#8a92b8',4,x.title||x.road)});
+  (d.closures||[]).forEach(function(x){dot(x,'#ff8a3d',7,x.title||x.road)});
+  (d.jams||[]).forEach(function(x){dot(x,'#ff3b5c',9,(x.title||x.road)+(x.delay_min>0?' · '+x.delay_min+' '+T.mn:''))});
+  if(map&&pts.length>1)map.fitBounds(pts,{padding:[30,30],maxZoom:11});
+  var list=$('list');list.textContent='';
+  el_.forEach(function(x){list.appendChild(line(x,'Elbe Tunnel','e'))});
+  (d.jams||[]).forEach(function(x){list.appendChild(line(x,T.l_jam,'j'))});
+  (d.closures||[]).forEach(function(x){list.appendChild(line(x,T.l_clo,'c'))});
+  if(!list.childNodes.length)list.appendChild(el('div','fx-card',T.none));
+  try{$('when').textContent=T.fetched+' '+new Date(d.updated).toLocaleTimeString(T.loc,{hour:'2-digit',minute:'2-digit'})}catch(e){}
+}).catch(function(){$('st').textContent=T.err});
+try{var first=!sessionStorage.getItem('orbCounted_roads');if(first){sessionStorage.setItem('orbCounted_roads','1');fetch('/api/v1/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({page:'roads',lang:'en',auto:!!navigator.webdriver})})}}catch(e){}
+})();</script>
+<script src="/backnav.js" defer></script>
+</body>
+</html>

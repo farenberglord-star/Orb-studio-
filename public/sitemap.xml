@@ -31,6 +31,9 @@
   <url><loc>https://orbstudio.org/tools/video-checks</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://orbstudio.org/tools/power-radar</loc><lastmod>2026-12-15</lastmod><changefreq>hourly</changefreq><priority>0.6</priority></url>
   <url><loc>https://orbstudio.org/tools/sensor-bridge</loc><lastmod>2026-12-08</lastmod><changefreq>hourly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://orbstudio.org/tools/roads</loc><lastmod>2026-12-22</lastmod><changefreq>hourly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://orbstudio.org/de/tools/roads</loc><lastmod>2026-12-22</lastmod><changefreq>hourly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://orbstudio.org/en/tools/roads</loc><lastmod>2026-12-22</lastmod><changefreq>hourly</changefreq><priority>0.5</priority></url>
   <url><loc>https://orbstudio.org/tools/fuel</loc><lastmod>2026-11-27</lastmod><changefreq>hourly</changefreq><priority>0.6</priority></url>
   <url><loc>https://orbstudio.org/de/tools/fuel</loc><lastmod>2026-11-27</lastmod><changefreq>hourly</changefreq><priority>0.5</priority></url>
   <url><loc>https://orbstudio.org/en/tools/fuel</loc><lastmod>2026-11-27</lastmod><changefreq>hourly</changefreq><priority>0.5</priority></url>
