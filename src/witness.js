@@ -71,7 +71,7 @@ export function cryptoBrief(cp, sensors) {
     new_trade_size_pct_of_plan: cp ? cp.new_trade_size_pct_of_plan : null, max_risk_per_trade_pct_of_capital: cp ? cp.max_risk_per_trade_pct_of_capital : null, order: cp ? cp.order : null,
     ecb_eurusd: ecb.eurusd ? { value: num(ecb.eurusd.value), date: ecb.eurusd.date || null } : null,
     ecb_deposit_rate_pct: ecb.deposit_rate_pct ? { value: num(ecb.deposit_rate_pct.value), date: ecb.deposit_rate_pct.date || null } : null,
-    checks_applied: ["crypto passport: six sensor checks, worst one sets the regime", "ECB reference data as stored by the sensors"] };
+    checks_applied: ["crypto passport: six sensor checks plus the n8n event scan, worst one sets the regime", "ECB reference data as stored by the sensors"] };
 }
 
 // Собирает тело брифа и выдаёт ему номер: orb-wit-ГГГГММДД-ЧЧММ-шесть знаков хэша содержимого

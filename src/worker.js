@@ -192,6 +192,7 @@ import { extractNames, extractNamesRu, ruNominative, namesakes, fregeReport } fr
 import { levelVs30d, PARDUCCI_NOTE } from "./parducci.js";
 import { runsVs30d, NELSON_NOTE } from "./nelson.js";
 import { cryptoPassport, regimeHistory, longestDownStreak } from "./crypto-passport.js";
+import { cleanScan, paperOutcome, paperReport, PAPER_HORIZON_H } from "./crypto-risk-scan.js";
 import { alarmSnapshot, alarmFactorSignals, alarmHistoryAdd } from "./alarm-factor.js"; // «тревожная группа слов проснулась» (06.12.2026)
 import { ADSB_BASE, GPSJAM_CIRCLES, GPSJAM_REGIONS, parseGpsAircraft, mergeAircraft, sampleOf, appendSample, gpsJamReport } from "./gps-jam.js"; // датчик «Помехи GPS над Балтикой» (в честь Пола Фиттса)
 import { marketStress, parseFredCsv, parseEcbJson, parseStooqCsv, MARKET_SERIES, MARKET_LIVE } from "./markets.js"; // датчик «Биржи»: дошёл ли шторм до акций и кредита (05.12.2026)
@@ -2313,7 +2314,8 @@ async function cryptoPassportNow(env, ctx, fresh = false) { // паспорт к
       try { const j = await sensorsFetchJson(`https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=1440`); const k = Object.keys(j.result || {}).find((x) => x !== "last");
         streaks[c] = longestDownStreak((j.result[k] || []).map((r) => +r[4])); } catch { streaks[c] = null; } }));
     if (Object.values(streaks).some((x) => x != null)) await sharedPut(env, "down-streaks-v1", streaks).catch(() => {}); }
-  const p = cryptoPassport({ radar: (radars || []).find((r) => r.id === "crypto"), sensors, anomalies, noise: track && track.radar_noise, radarHist: hist, streaks });
+  let scan = null; try { const r = await env.DB.prepare("SELECT body FROM crypto_risk_scan ORDER BY ts DESC LIMIT 1").first(); if (r) scan = JSON.parse(r.body); } catch {}
+  const p = cryptoPassport({ radar: (radars || []).find((r) => r.id === "crypto"), sensors, anomalies, noise: track && track.radar_noise, radarHist: hist, streaks, scan, scanConfigured: expClean(env.CRYPTO_SCAN_TOKEN).length >= 24 });
   let rows = []; try { rows = (await env.DB.prepare("SELECT ts, regime FROM crypto_passport WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 7 * 864e5).all()).results || []; } catch {}
   p.history = regimeHistory([...rows, { ts: Date.now(), regime: p.regime }]);
   await sharedPut(env, "crypto-passport-v2", p).catch(() => {});
@@ -2384,10 +2386,26 @@ async function gpsJamAll(env) { // все районы сразу: из кэша
   const out = {}; for (const id of Object.keys(GPSJAM_REGIONS)) out[id] = await gpsJamRead(env, id).catch(() => null);
   return out;
 }
+// Сканер рисков крипторынка (n8n, с 22.12.2026): цена BTC/EUR по открытому тикеру Kraken для бумажных прогнозов
+async function krakenBtcEur() {
+  const j = await sensorsFetchJson("https://api.kraken.com/0/public/Ticker?pair=XBTEUR"); const k = Object.keys((j && j.result) || {})[0];
+  const v = k && j.result[k].c ? +j.result[k].c[0] : NaN; return v > 0 ? v : null;
+}
+const PAPER_DDL = "CREATE TABLE IF NOT EXISTS paper_signals (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, asset TEXT, direction TEXT, confidence REAL, by_model TEXT, reason TEXT, run_id TEXT, price_at REAL, resolved_ts INTEGER, price_after REAL, change_pct REAL, actual TEXT)";
+async function paperResolve(env) { // через 24 ч сверяем бумажный прогноз с ценой; в торговлю он не идёт
+  let due = []; try { due = (await env.DB.prepare("SELECT id, price_at FROM paper_signals WHERE actual IS NULL AND ts <= ?1 ORDER BY ts LIMIT 10").bind(Date.now() - PAPER_HORIZON_H * 3600e3).all()).results || []; } catch { return; }
+  if (!due.length) return; const now = await krakenBtcEur().catch(() => null); if (!now) return;
+  for (const r of due) { const o = paperOutcome(r.price_at, now); if (o) await env.DB.prepare("UPDATE paper_signals SET resolved_ts = ?1, price_after = ?2, change_pct = ?3, actual = ?4 WHERE id = ?5").bind(Date.now(), now, o.change_pct, o.actual, r.id).run(); }
+}
+async function paperSignalsNow(env) {
+  let rows = []; try { rows = (await env.DB.prepare("SELECT ts, direction, confidence, by_model AS by, price_at, price_after, change_pct, actual FROM paper_signals ORDER BY ts").all()).results || []; } catch {}
+  return paperReport(rows);
+}
 async function cryptoPassportRecord(env, ctx) { // сохраняем паспорт на сервере (D1) раз в получас — история режимов для журнала
   const p = await cryptoPassportNow(env, ctx, true);
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS crypto_passport (slot INTEGER PRIMARY KEY, ts INTEGER NOT NULL, regime TEXT, size INTEGER, body TEXT)").run();
   await env.DB.prepare("INSERT OR REPLACE INTO crypto_passport (slot, ts, regime, size, body) VALUES (?1, ?2, ?3, ?4, ?5)").bind(Math.floor(Date.now() / 18e5), Date.now(), p.regime, p.new_trade_size_pct_of_plan, JSON.stringify({ ...p, history: undefined })).run();
+  await paperResolve(env).catch(() => null);
 }
 async function bradfordNow(env) { // «Ядро и хвост изданий» (Брэдфорд + Лотка): сколько изданий дают заголовки радаров и что нёс только хвост
   const c = await sharedGet(env, "bradford-v1", 30 * 60e3).catch(() => null); if (c) return c;
@@ -5577,6 +5595,25 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/kraken-candles") { const kc = await krbCandles(); return json(kc, { "Cache-Control": kc.status === "ok" ? "public, max-age=3600" : "public, max-age=300", "Access-Control-Allow-Origin": "*" }); }
   if (p === "/api/v1/markets") return json(await marketsNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/crypto-passport") return json(await cryptoPassportNow(env, ctx), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
+  if (p === "/api/v1/crypto-risk-scan") { // n8n «Сканер рисков крипторынка» присылает уровень риска (седьмая проверка паспорта) и бумажный прогноз BTC
+    const H = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
+    if (request.method !== "POST") { let last = null; try { const r = await env.DB.prepare("SELECT body FROM crypto_risk_scan ORDER BY ts DESC LIMIT 1").first(); if (r) last = JSON.parse(r.body); } catch {}
+      return json({ configured: expClean(env.CRYPTO_SCAN_TOKEN).length >= 24, last_scan: last && { ...last, at: new Date(+last.at).toISOString(), until: last.until ? new Date(+last.until).toISOString() : null }, how: "POST JSON {level: calm|nervous|storm, reason_ru, reason_en?, until?, events[], test?, paper?: {direction: up|down|flat, confidence, reason_ru, by}} with header Authorization: Bearer <CRYPTO_SCAN_TOKEN>", passport: "https://orbstudio.org/api/v1/crypto-passport", paper_signals: "https://orbstudio.org/api/v1/paper-signals" }, H); }
+    const tok = expClean(env.CRYPTO_SCAN_TOKEN), got = String(request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+    if (!tok || tok.length < 24) return json({ error: "receiving is not configured on the site yet" }, H, 503);
+    const enc = new TextEncoder(), a = enc.encode(got), b = enc.encode(tok);
+    if (a.length !== b.length || !crypto.subtle.timingSafeEqual(a, b)) return json({ error: "unauthorized" }, H, 401);
+    let body; try { body = await request.json(); } catch (e) { return json({ error: "body must be JSON" }, H, 400); }
+    const r = cleanScan(body); if (r.error) return json({ error: r.error }, H, 400);
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS crypto_risk_scan (ts INTEGER PRIMARY KEY, level TEXT, test INTEGER, body TEXT)").run();
+    await env.DB.prepare("INSERT OR REPLACE INTO crypto_risk_scan (ts, level, test, body) VALUES (?1, ?2, ?3, ?4)").bind(r.scan.at, r.scan.level, r.scan.test ? 1 : 0, JSON.stringify(r.scan)).run();
+    let paper = null;
+    if (r.paper && !r.scan.test) { const price = await krakenBtcEur().catch(() => null);
+      if (price) { await env.DB.prepare(PAPER_DDL).run(); await env.DB.prepare("INSERT INTO paper_signals (ts, asset, direction, confidence, by_model, reason, run_id, price_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)").bind(r.scan.at, "BTC", r.paper.direction, r.paper.confidence, r.paper.by, r.paper.reason_ru, r.scan.run_id, price).run(); paper = { direction: r.paper.direction, price_at: price }; } }
+    const pp = await cryptoPassportNow(env, ctx, true).catch(() => null);
+    return json({ ok: true, level: r.scan.level, test: r.scan.test, until: r.scan.until ? new Date(r.scan.until).toISOString() : null, paper, passport_regime: pp && pp.regime, passport_size_pct: pp && pp.new_trade_size_pct_of_plan }, H);
+  }
+  if (p === "/api/v1/paper-signals") return json(await paperSignalsNow(env), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/frege") return json(await fregeNow(env, { name: url.searchParams.get("name") }), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/harman") return json(await harmanNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/cohen") return json(await cohenNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
@@ -10605,7 +10642,7 @@ const MCP_TOOLS = [
     description: "Daily closes from FRED: S&P 500 and Nasdaq Composite (day move and distance from the 20-day high), VIX, US and euro-area high-yield bond spreads and the US 10-year yield (change over 5 trading days). Regime calm / nervous / storm by the worst check that could be read; a stale or missing series is unread and not counted (no_signal if nothing read). spillover compares it with the crypto passport: spreading (crypto and markets both unsettled), crypto_only, markets_only or none. Plus intraday quotes delayed about 15 minutes (Stooq) for DAX, Nikkei 225, S&P 500 and Nasdaq 100: move against the previous close, so a fall is seen the same day. Thresholds are working assumptions. Not a forecast, not a buy or sell signal.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: "get_crypto_passport", title: "Crypto market passport: calm, nervous or storm right now — how much and how to trade, never which direction",
-    description: "One record for a crypto trader on Kraken: six checks of the Orb Studio sensors (BTC/ETH/XRP volatility vs 30 days and spikes, crypto radar move vs its usual noise, hacks and regulators factors with confirmed grave headlines, Kraken Futures open interest and funding, USDC peg, sharp sensor shifts) give the regime calm / nervous / storm by the worst check (an unread check counts as nervous), the share of a planned trade to open (100 / 50 / 0%), the maximum risk per trade and the order type, plus the history of regime changes (saved every 30 minutes). Not a buy or sell signal, not a forecast, not financial advice. Read-only, no AI.",
+    description: "One record for a crypto trader on Kraken: six checks of the Orb Studio sensors (BTC/ETH/XRP volatility vs 30 days and spikes, crypto radar move vs its usual noise, hacks and regulators factors with confirmed grave headlines, Kraken Futures open interest and funding, USDC peg, sharp sensor shifts), plus an event scan set twice a day by fixed rules in n8n (Kraken status incidents, central bank decisions and major macro releases within 12 h, confirmed large hacks; facts partly gathered by Grok web search, each with a source link; it can only lower the size), give the regime calm / nervous / storm by the worst check (an unread check counts as nervous), the share of a planned trade to open (100 / 50 / 0%), the maximum risk per trade and the order type, plus the history of regime changes (saved every 30 minutes). Not a buy or sell signal, not a forecast, not financial advice. Read-only; the six sensor checks use no AI.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: "get_zipf", title: "Words that climbed their own rank: which words in today's Orb Studio radar headlines rose far above their usual share, and do they keep new company",
     description: "Radar headlines of the last 24 h against the 29 days before: words in at least 3 headlines today whose share is at least 3x their own usual share (add-half smoothing), their rank today and usually, neighbours today vs usually (new_word / new_company / usual_company), climbing words grouped into stories, and the background words that lead both today and usually. Verdict agenda_shifting / agenda_steady / collecting (from 7 days of history). Counts words only; headlines are third-party text. No AI. Crystal Library bridge: George K. Zipf + John R. Firth + H. P. Luhn + S. C. Bradford.",
