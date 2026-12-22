@@ -2662,7 +2662,7 @@ for k in ["savitch"]: NEEDS[k] = ("covered", "the Bertsekas and Trevisan sensors
 for k in ["mellor"]: NEEDS[k] = ("covered", "the Cox and Howard sensors already separate how long stories live from how often they get confirmed", None, "howard")
 for k in ["giere"]: NEEDS[k] = ("covered", "the Lyberg sensor already says from which languages and regions the radars see the world", None, "lyberg")
 
-NEEDS["rinne"] = ("needs_history", "Orb Studio records first and later values of every sensor number since 23.11.2026; how often and how much they are revised (similar idea for macro data: ALFRED vintages of the St. Louis Fed)", "2026-12-21")
+NEEDS["rinne"] = ("covered", "sensor rinne keeps the first and the latest value of each USGS earthquake magnitude since 22.12.2026 and counts revisions; more sources (gas storage, apprenticeship market) can be added", None, "rinne")
 for k in ["rueger"]: NEEDS[k] = ("covered", "the Duckworth sensor already compares with the same time of day", None, "duckworth")
 for k in ["schloegl"]: NEEDS[k] = ("covered", "the Lyberg sensor already compares what the feeds cover", None, "lyberg")
 for k in ["bunke"]: NEEDS[k] = ("covered", "the Leamer sensor already reports bounds over model choices", None, "leamer")
@@ -2684,7 +2684,7 @@ for k in ["lolli"]: NEEDS[k] = ("covered", "the Leamer sensor already reports bo
 for k in ["alsina"]: NEEDS[k] = ("covered", "the Hagenauer sensor already keeps the degree of each label instead of yes or no", None, "hagenauer")
 for k in ["gambarelli"]: NEEDS[k] = ("covered", "the Howard sensor already weighs when more information pays off", None, "howard")
 
-NEEDS["elmasri"] = ("needs_history", "the same version history as Rinne: Orb Studio keeps first and later values of each sensor number since 23.11.2026", "2026-12-21")
+NEEDS["elmasri"] = ("covered", "sensor rinne keeps the first and the latest value of each USGS earthquake magnitude since 22.12.2026 and counts revisions; more sources (gas storage, apprenticeship market) can be added", None, "rinne")
 for k in ["wang_peizhuang"]: NEEDS[k] = ("covered", "the Hagenauer sensor already keeps the degree of each label instead of yes or no", None, "hagenauer")
 for k in ["al_hasadi"]: NEEDS[k] = ("covered", "the Frankfurt and Park sensors already work as 'sensors of critical thinking' on the headlines", None, "frankfurt")
 for k in ["ning_jinsheng"]: NEEDS[k] = ("covered", "the Baird sensor already gives every number its reference: source, time and unit", None, "baird")

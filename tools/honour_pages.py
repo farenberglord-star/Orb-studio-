@@ -301,6 +301,8 @@ PORTAL_RENDER = """if(!d||!Array.isArray(d.sensors))return;for(const s of d.sens
   el.textContent=P.now+": "+t;}"""
 # Датчики в честь учёных без собственной страницы (работают для агентов через API и MCP) — строки на портале, чтобы ни один не потерялся.
 AGENT_ONLY = [
+  ("rinne", "/api/v1/rinne", "Horst Rinne (1939–2023) · Ramez Elmasri (1950–2022)", "https://de.wikipedia.org/wiki/Horst_Rinne",
+   {"ru": "Как часто и насколько опубликованное число потом пересматривают (магнитуды землетрясений USGS)?", "de": "Wie oft und um wie viel wird eine veröffentlichte Zahl später korrigiert (Magnituden der USGS-Erdbeben)?", "en": "How often and by how much is a published number revised later (USGS earthquake magnitudes)?"}),
   ("parfit", "/api/v1/parfit", "Derek Parfit (1942–2017)", "https://en.wikipedia.org/wiki/Derek_Parfit",
    {"ru": "Сдвиг радара за сутки набрался мелкими шагами или одним скачком?", "de": "Hat sich die Tagesbewegung eines Radars aus kleinen Schritten oder aus einem Sprung ergeben?", "en": "Was a radar's daily move made of small steps or of one jump?"}),
   ("bartlett", "/api/v1/reading-lifetime", "Maurice S. Bartlett (1910–2002)", "https://en.wikipedia.org/wiki/M._S._Bartlett",

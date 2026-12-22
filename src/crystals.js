@@ -2862,9 +2862,9 @@ export const CRYSTALS = [
 },
 "rule": "Treat a first release of a statistic as provisional; say whether the number has been revised.",
 "needs": {
-"code": "needs_history",
-"note": "Orb Studio records first and later values of every sensor number since 23.11.2026; how often and how much they are revised (similar idea for macro data: ALFRED vintages of the St. Louis Fed)",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "sensor rinne keeps the first and the latest value of each USGS earthquake magnitude since 22.12.2026 and counts revisions; more sources (gas storage, apprenticeship market) can be added",
+"covered_by": "rinne"
 }
 },
 {
@@ -3237,9 +3237,9 @@ export const CRYSTALS = [
 },
 "rule": "Keep the version and time of the data you quote; yesterday's record and today's may both be 'the record'.",
 "needs": {
-"code": "needs_history",
-"note": "the same version history as Rinne: Orb Studio keeps first and later values of each sensor number since 23.11.2026",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "sensor rinne keeps the first and the latest value of each USGS earthquake magnitude since 22.12.2026 and counts revisions; more sources (gas storage, apprenticeship market) can be added",
+"covered_by": "rinne"
 }
 },
 {
