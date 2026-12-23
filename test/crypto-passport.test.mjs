@@ -7,8 +7,8 @@ const NOW = Date.parse("2026-11-24T13:00:00Z");
 const base = () => ({
   radar: { lvl: 66, prev: 64, fac: [["Регуляторы", 40], ["Взломы", 30], ["Волатильность", 27]], feed: [["12:00", "Bitcoin steady", "coindesk.com", 50, "x", NOW - 3600e3]], verify: [4] },
   sensors: { volatility: { coins: { BTC: { volatility_24h_vs_30d: 1.0 }, ETH: { volatility_24h_vs_30d: 1.1 }, XRP: { volatility_24h_vs_30d: 0.9 } }, spikes_24h: [] },
-    derivatives: { change_24h_pct: 1, funding_relative_pct: 0.0003 }, usdc: { peg_deviation_pct: -0.02 } },
-  anomalies: { enabled: true, signals: [] }, noise: { typical_24h_change: 4, large_24h_change_p90: 8 }, radarHist: [], now: NOW,
+    derivatives: { change_24h_pct: 1, open_interest_btc: 2300, funding_relative_pct: 0.0003 }, usdc: { peg_deviation_pct: -0.02 } },
+  anomalies: { enabled: true, signals: [] }, noise: { typical_24h_change: 4, large_24h_change_p90: 8 }, radarHist: [], oiPast: { oi_btc: 2290, ts: NOW - 24 * 3600e3 }, now: NOW,
 });
 test("all checks calm → calm, full size, never a direction", () => {
   const p = cryptoPassport(base());
@@ -94,4 +94,15 @@ test("a falling crypto radar is calm, even a large drop held for two hours", () 
   a.radarHist = [{ ts: NOW - 25 * 3600e3, k: 71 }, ...[4, 3, 2, 1].map((h) => ({ ts: NOW - h * 18e5, k: 59 }))];
   const r = cryptoPassport(a).checks.find((x) => x.id === "radar");
   assert.equal(r.level, "calm"); assert.equal(r.value.change_24h, -12); assert.equal(r.value.large_move_held_2h, false);
+});
+test("derivatives check uses real open interest change, not the price change (Grokbot report 23.12.2026)", () => {
+  const a = base(); a.oiPast = null; a.sensors.derivatives = { change_24h_pct: 1, open_interest_btc: 2300, funding_relative_pct: 0.0003 };
+  const c0 = cryptoPassport(a).checks.find((x) => x.id === "derivatives");
+  assert.equal(c0.level, "nervous"); assert.equal(c0.value.open_interest_24h_ago_btc, null); assert.equal(c0.value.price_change_24h_pct, 1);
+  a.oiPast = { oi_btc: 2000, ts: NOW - 24 * 3600e3 }; const c1 = cryptoPassport(a).checks.find((x) => x.id === "derivatives");
+  assert.equal(c1.value.open_interest_change_24h_pct, 15); assert.equal(c1.level, "nervous");
+  a.oiPast = { oi_btc: 2280, ts: NOW - 23 * 3600e3 }; const p = cryptoPassport(a);
+  assert.equal(p.checks.find((x) => x.id === "derivatives").level, "calm"); assert.equal(p.oi_btc, 2300);
+  a.oiPast = { oi_btc: 2280, ts: NOW - 30 * 3600e3 }; assert.equal(cryptoPassport(a).checks.find((x) => x.id === "derivatives").level, "nervous");
+  a.sensors.derivatives.stale = true; assert.equal(cryptoPassport(a).oi_btc, null);
 });

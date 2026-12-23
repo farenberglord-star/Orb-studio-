@@ -2319,7 +2319,9 @@ async function cryptoPassportNow(env, ctx, fresh = false) { // паспорт к
         streaks[c] = longestDownStreak((j.result[k] || []).map((r) => +r[4])); } catch { streaks[c] = null; } }));
     if (Object.values(streaks).some((x) => x != null)) await sharedPut(env, "down-streaks-v1", streaks).catch(() => {}); }
   let scan = null; try { const r = await env.DB.prepare("SELECT body FROM crypto_risk_scan ORDER BY ts DESC LIMIT 1").first(); if (r) scan = JSON.parse(r.body); } catch {}
-  const p = cryptoPassport({ radar: (radars || []).find((r) => r.id === "crypto"), sensors, anomalies, noise: track && track.radar_noise, radarHist: hist, streaks, scan, scanConfigured: expClean(env.CRYPTO_SCAN_TOKEN).length >= 24 });
+  let oiPast = null; try { const t0 = Date.now() - 24 * 3600e3; // открытый интерес BTC ~24 ч назад из истории паспорта (с 23.12.2026)
+    oiPast = await env.DB.prepare("SELECT ts, json_extract(body, '$.oi_btc') AS oi_btc FROM crypto_passport WHERE ts BETWEEN ?1 AND ?2 AND json_extract(body, '$.oi_btc') IS NOT NULL ORDER BY ABS(ts - ?3) LIMIT 1").bind(t0 - 2 * 3600e3, t0 + 2 * 3600e3, t0).first(); } catch {}
+  const p = cryptoPassport({ radar: (radars || []).find((r) => r.id === "crypto"), sensors, anomalies, noise: track && track.radar_noise, radarHist: hist, streaks, scan, scanConfigured: expClean(env.CRYPTO_SCAN_TOKEN).length >= 24, oiPast });
   let rows = []; try { rows = (await env.DB.prepare("SELECT ts, regime FROM crypto_passport WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 7 * 864e5).all()).results || []; } catch {}
   p.history = regimeHistory([...rows, { ts: Date.now(), regime: p.regime }]);
   await sharedPut(env, "crypto-passport-v2", p).catch(() => {});
@@ -7811,7 +7813,8 @@ async function sensorsCompute(prev, env) {
         ...(via ? { via, via_url: "https://www.coingecko.com/en/exchanges/kraken_futures", via_note: "Funding rounded by CoinGecko to 0.001 %; next funding not available (null); mark = last price." } : {}),
         mark_usd: t.markPrice, funding_relative_pct: fin(t.relativeFundingRate * 100), funding_relative_next_pct: fin(t.relativeFundingRatePrediction * 100),
         funding_note: "Relative funding rate per funding period as reported by Kraken. Positive: long positions pay shorts.",
-        open_interest_btc: t.openInterest, open_interest_usd: Math.round(t.openInterest * t.markPrice), change_24h_pct: t.change24h, at: t.lastTime,
+        open_interest_btc: t.openInterest, open_interest_usd: Math.round(t.openInterest * t.markPrice), change_24h_pct: t.change24h, price_change_24h_pct: t.change24h,
+        change_24h_note: "change_24h_pct is the 24 h PRICE change of the BTC perpetual (as Kraken reports it), not the open interest change; kept under this name for old readers", at: t.lastTime,
         coins, coins_note: "ETH and XRP perpetuals on Kraken Futures (PF_ETHUSD, PF_XRPUSD): funding per funding period, open interest in coins and USD, 24 h price change. A coin that could not be read has status not_read, never zero." };
     },
     bitcoin: async () => {
@@ -9748,7 +9751,7 @@ function emoSensorRules(S, geo) {
   if (geo) { const l = n(geo.lvl); add("geo", "Гео-радар", "Geo radar", l + "/100", l >= 70 ? "angry" : l >= 50 ? "scared" : "happy", l >= 70 ? "шторм" : l >= 50 ? "напряжённо" : "спокойно", l >= 70 ? "storm" : l >= 50 ? "tense" : "calm"); }
   const v = S.volatility || {}, btc = ((v.coins || {}).BTC) || {};
   if (v.coins) { const m = n(btc.move_24h_pct); add("volatility", "Волатильность крипты", "Crypto volatility", (v.spike_now ? "всплеск, " : "") + "BTC " + m + "% за сутки", v.spike_now ? "excited" : m <= -3 ? "sad" : m >= 3 ? "happy" : "hi", v.spike_now ? "всплеск прямо сейчас" : m <= -3 ? "биткоин падает" : m >= 3 ? "биткоин растёт" : "ровно", v.spike_now ? "spike right now" : m <= -3 ? "bitcoin falling" : m >= 3 ? "bitcoin rising" : "flat"); }
-  const d = S.derivatives || {}; if (n(d.change_24h_pct) !== null) { const c = d.change_24h_pct; add("derivatives", "Фьючерсы Kraken (открытый интерес)", "Kraken futures open interest", c.toFixed(1) + "% за сутки", c <= -5 ? "scared" : c >= 5 ? "excited" : "hi", c <= -5 ? "ставки уходят с рынка" : c >= 5 ? "ставки растут" : "спокойно", c <= -5 ? "positions leaving" : c >= 5 ? "positions piling up" : "calm"); }
+  const d = S.derivatives || {}; if (n(d.change_24h_pct) !== null) { const c = d.change_24h_pct; add("derivatives", "Фьючерс BTC Kraken (цена за сутки)", "Kraken BTC futures (24 h price)", c.toFixed(1) + "% за сутки", c <= -5 ? "scared" : c >= 5 ? "excited" : "hi", c <= -5 ? "фьючерс дешевеет" : c >= 5 ? "фьючерс дорожает" : "спокойно", c <= -5 ? "futures price falling" : c >= 5 ? "futures price rising" : "calm"); }
   const p = S.power || {}; if (n(p.now_ct_kwh) !== null) { const c = p.now_ct_kwh; add("power", "Электричество (биржа DE)", "Power price DE", c.toFixed(1) + " ct/kWh", c < 0 ? "excited" : c >= 40 ? "angry" : c >= 25 ? "upset" : c <= 10 ? "happy" : "hi", c < 0 ? "отрицательная цена" : c >= 40 ? "очень дорого" : c >= 25 ? "дорого" : c <= 10 ? "дёшево" : "обычно", c < 0 ? "negative price" : c >= 40 ? "very expensive" : c >= 25 ? "expensive" : c <= 10 ? "cheap" : "normal"); }
   const e = S.ecb || {}; if (e.deposit_rate_pct) add("ecb", "Ставка ЕЦБ", "ECB rate", e.deposit_rate_pct.value + "%", "hi", "без изменений — машет «привет»", "unchanged — waves hi");
   const i = S.inflation || {}; if (n(i.hicp_annual_pct) !== null) { const h = i.hicp_annual_pct; add("inflation", "Инфляция еврозоны", "Euro area inflation", h + "%", h >= 3 ? "sad" : h <= 2 ? "happy" : "hi", h >= 3 ? "выше цели ЕЦБ" : h <= 2 ? "в цели" : "около цели", h >= 3 ? "above the ECB target" : h <= 2 ? "on target" : "near target"); }

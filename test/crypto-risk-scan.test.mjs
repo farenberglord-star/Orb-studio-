@@ -7,8 +7,8 @@ import { cryptoPassport } from "../src/crypto-passport.js";
 const NOW = Date.parse("2026-12-22T18:00:00Z");
 const base = () => ({
   radar: { lvl: 66, prev: 64, fac: [["Регуляторы", 40], ["Взломы", 30]], feed: [], verify: [] },
-  sensors: { volatility: { coins: { BTC: { volatility_24h_vs_30d: 1.0 } }, spikes_24h: [] }, derivatives: { change_24h_pct: 1, funding_relative_pct: 0.0003 }, usdc: { peg_deviation_pct: -0.02 } },
-  anomalies: { enabled: true, signals: [] }, noise: { typical_24h_change: 4, large_24h_change_p90: 8 }, radarHist: [], now: NOW,
+  sensors: { volatility: { coins: { BTC: { volatility_24h_vs_30d: 1.0 } }, spikes_24h: [] }, derivatives: { change_24h_pct: 1, open_interest_btc: 2300, funding_relative_pct: 0.0003 }, usdc: { peg_deviation_pct: -0.02 } },
+  anomalies: { enabled: true, signals: [] }, noise: { typical_24h_change: 4, large_24h_change_p90: 8 }, radarHist: [], oiPast: { oi_btc: 2290, ts: NOW - 24 * 3600e3 }, now: NOW,
 });
 
 test("scan input is validated; paper forecast is kept apart", () => {
