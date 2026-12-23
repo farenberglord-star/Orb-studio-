@@ -174,6 +174,8 @@
     "internet_routing": "https://orbstudio.org/api/v1/internet-routing",
     "brandenburg": "https://orbstudio.org/api/v1/brandenburg",
     "kleinrock": "https://orbstudio.org/api/v1/kleinrock",
+    "schon": "https://orbstudio.org/api/v1/schon",
+    "trust_passport": "https://orbstudio.org/api/v1/trust-passport",
     "viterbi": "https://orbstudio.org/api/v1/viterbi",
     "pinsker": "https://orbstudio.org/api/v1/pinsker",
     "dwork": "https://orbstudio.org/api/v1/dwork",

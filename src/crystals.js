@@ -11989,9 +11989,9 @@ export const CRYSTALS = [
 },
 "rule": "When the case does not fit the model, say so and rebuild the approach in the open.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'learning loops' (Schön + Argyris + March + Weick): share of stories whose passport lines at last sight differ from first sight; stored from 25.11 (radar_life.fired_l)",
-"not_before": "2026-12-02"
+"code": "covered",
+"note": "the Schön sensor (/api/v1/schon) measures how often the first passport look at a story is revised later, apart from ageing (radar_life.fired vs fired_l)",
+"covered_by": "schon"
 }
 },
 {
@@ -13689,8 +13689,9 @@ export const CRYSTALS = [
 },
 "rule": "Do not read a delay or a dropped request as a fact about the world; first ask how close the channel was to full load at that moment.",
 "needs": {
-"code": "needs_history",
-"note": "share of cron slots where the fetch budget (30) or the 7 s timeout was hit; the journal feed_log (/api/v1/feed-health) runs since 25.11.2026, a week of data is needed"
+"code": "covered",
+"note": "the Kleinrock sensor (/api/v1/kleinrock) already measures load against the fetch budget of 30 and the share skipped by the budget from feed_log; bridge load_makes_waiting",
+"covered_by": "kleinrock"
 }
 },
 {
