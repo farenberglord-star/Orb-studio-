@@ -1115,3 +1115,4 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 
 ## 23.12.2026 — паспорт крипторынка: проверка «аномалии» только по крипте
 Проверка аномалий 15:17 показала «шторм» в паспорте при спокойной крипте: сработали value_power_swing (завтра электричество −44 %) и value_radar_jump крипто-радара 71→59 (тревога упала). Владелец сказал «да» на правку: `cryptoRelevant` в `src/crypto-passport.js` считает только value_crypto_spike, value_stablecoin_depeg, value_market_stress, value_alarm_factor и value_radar_jump вверх (оба — у крипто-радара). Тест в test/crypto-passport.test.mjs.
+Следом (то же «да» владельца): проверка «радар» в паспорте считает только рост тревоги; падение крипто-радара — «спокойно», и «шторм» по радару — только при удержанном 2 ч росте > p90.

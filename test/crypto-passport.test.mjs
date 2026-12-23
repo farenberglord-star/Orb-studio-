@@ -88,3 +88,10 @@ test("anomalies check counts only crypto-related signals; a falling radar or pow
   const c = base(); c.anomalies.signals = [{ type: "value_alarm_factor", radar: "crypto", factor: "Взломы" }, { type: "value_alarm_factor", radar: "web", factor: "x" }];
   assert.equal(cryptoPassport(c).checks.find((x) => x.id === "anomalies").level, "nervous");
 });
+
+test("a falling crypto radar is calm, even a large drop held for two hours", () => {
+  const a = base(); a.radar.lvl = 59; a.radar.prev = 71;
+  a.radarHist = [{ ts: NOW - 25 * 3600e3, k: 71 }, ...[4, 3, 2, 1].map((h) => ({ ts: NOW - h * 18e5, k: 59 }))];
+  const r = cryptoPassport(a).checks.find((x) => x.id === "radar");
+  assert.equal(r.level, "calm"); assert.equal(r.value.change_24h, -12); assert.equal(r.value.large_move_held_2h, false);
+});
