@@ -75,3 +75,16 @@ test("minker: withdrawal lag is reported next to the correction count", () => {
   if (r.stories_with_correction) assert.equal(r.minker.median_hours_until_withdrawn, 10);
   assert.equal(afterCorrectionReport([], [], now).minker.median_hours_until_withdrawn, null);
 });
+
+test("anomalies check counts only crypto-related signals; a falling radar or power swing is not a storm", () => {
+  const a = base(); a.anomalies.signals = [
+    { type: "value_power_swing", change_pct: -44 },
+    { type: "value_radar_jump", radar: "crypto", from: 71, to: 59 },
+    { type: "value_radar_jump", radar: "geo", from: 50, to: 70 },
+    { type: "value_gas_withdrawal" }];
+  assert.equal(cryptoPassport(a).checks.find((x) => x.id === "anomalies").level, "calm");
+  const b = base(); b.anomalies.signals = [{ type: "value_radar_jump", radar: "crypto", from: 60, to: 72 }, { type: "value_crypto_spike", coin: "BTC" }];
+  assert.equal(cryptoPassport(b).checks.find((x) => x.id === "anomalies").level, "storm");
+  const c = base(); c.anomalies.signals = [{ type: "value_alarm_factor", radar: "crypto", factor: "Взломы" }, { type: "value_alarm_factor", radar: "web", factor: "x" }];
+  assert.equal(cryptoPassport(c).checks.find((x) => x.id === "anomalies").level, "nervous");
+});

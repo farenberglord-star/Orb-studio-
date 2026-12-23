@@ -1112,3 +1112,6 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Паспорт доверия сайта (/api/v1/trust-passport, get_trust_passport, src/trust-passport.js): худшая из проверок Кодд / Бэрд / Клейнрок / Либерг / Гамильтон, непрочитанная = yellow; Шён — справка. На живых данных 23.12 — yellow (2 из 38 источников молчат, 11 сменили формат за 7 дней), ответ ≈1,4 КБ.
 - Ежедневно (крон 07:10 UTC) сверки Бэрда пишутся в D1 `baird_cross_log` (знаковая разница в %) — история для «Юдена», выводы не раньше ~22.01.2027.
 - Форма запросов в `hits`: страница `q:<путь>`, kind `q`, name — параметры из белого списка (src/query-shape.js), свободный текст не пишется. Через 2–4 недели смотреть, какие срезы ищут агенты.
+
+## 23.12.2026 — паспорт крипторынка: проверка «аномалии» только по крипте
+Проверка аномалий 15:17 показала «шторм» в паспорте при спокойной крипте: сработали value_power_swing (завтра электричество −44 %) и value_radar_jump крипто-радара 71→59 (тревога упала). Владелец сказал «да» на правку: `cryptoRelevant` в `src/crypto-passport.js` считает только value_crypto_spike, value_stablecoin_depeg, value_market_stress, value_alarm_factor и value_radar_jump вверх (оба — у крипто-радара). Тест в test/crypto-passport.test.mjs.
