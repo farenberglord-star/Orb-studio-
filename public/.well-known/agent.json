@@ -175,6 +175,7 @@
     "brandenburg": "https://orbstudio.org/api/v1/brandenburg",
     "kleinrock": "https://orbstudio.org/api/v1/kleinrock",
     "schon": "https://orbstudio.org/api/v1/schon",
+    "austin": "https://orbstudio.org/api/v1/austin",
     "trust_passport": "https://orbstudio.org/api/v1/trust-passport",
     "viterbi": "https://orbstudio.org/api/v1/viterbi",
     "pinsker": "https://orbstudio.org/api/v1/pinsker",

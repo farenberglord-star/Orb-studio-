@@ -11657,8 +11657,8 @@ export const CRYSTALS = [
 "rule": "Separate a statement that describes from a statement that is itself the act (a ruling, a ban, a promise); say which one the headline is.",
 "needs": {
 "code": "covered",
-"note": "the Searle sensor already separates claims, promises, threats and events (speech acts)",
-"covered_by": "searle"
+"note": "the Austin sensor (/api/v1/austin) counts promises in radar headlines that gave no date and, after 14 days, still have no report that anything happened; the Searle sensor separates the speech acts",
+"covered_by": "austin"
 }
 },
 {
