@@ -39,6 +39,8 @@ test("stamp: one plain line, link to the record within the first 200 characters,
     assert.ok(!/\n/.test(t));
   }
   assert.match(stampHtml(b, "en"), /id="orb-stamp"/);
+  const h = stampHtml(b, "ru"); // внизу страницы, свёрнуто, номер записи — ссылкой
+  assert.match(h, /^<details id="orb-stamp"/); assert.ok(!/<details[^>]* open/.test(h)); assert.ok(h.includes(`href="/api/v1/agents/witness/${b.passport_id}"`)); assert.match(h, /Подписанная запись данных/);
 });
 test("datasetLd: standard schema.org Dataset, no custom orb: keys, parses as JSON", async () => {
   const b = await assembleBrief("news", newsBrief(items, radars, NOW), NOW);

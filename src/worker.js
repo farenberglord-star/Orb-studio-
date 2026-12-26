@@ -12570,7 +12570,7 @@ async function handleRequest(request, env, ctx) {
     if (studioLang && asset.ok && (asset.headers.get("content-type") || "").includes("text/html")) {
       asset = new HTMLRewriter().on("html", { element(e) { e.setAttribute("data-al", studioLang); e.setAttribute("lang", studioLang); } }).transform(asset);
       // радио: текст текущего эфира прямо в странице — для поисковиков и агентов без JavaScript (только чтение сохранённых выпусков, без моделей и озвучки)
-      if (studioKind === "studio" || studioKind === "roundtable") { try { const st2 = await briefStamp(env, ctx, url.origin, studioLang); if (st2) asset = new HTMLRewriter().on("head", { element(e) { e.append(st2.ld, { html: true }); } }).on("body", { element(e) { e.prepend(st2.stamp, { html: true }); } }).transform(asset); } catch {} }
+      if (studioKind === "studio" || studioKind === "roundtable") { try { const st2 = await briefStamp(env, ctx, url.origin, studioLang); if (st2) asset = new HTMLRewriter().on("head", { element(e) { e.append(st2.ld, { html: true }); } }).on("p.foot", { element(e) { e.after(st2.stamp, { html: true }); } }).transform(asset); } catch {} }
       if (radioPage) { try { const tx = await Promise.race([radioPageText(env, request, studioLang), new Promise((r) => setTimeout(() => r(null), 1500))]);
         if (tx) asset = new HTMLRewriter().on("#radio-text", { element(e) { e.setInnerContent(tx.html, { html: true }); } }).on("head", { element(e) { e.append('<script type="application/ld+json">' + tx.ld + "</script>", { html: true }); } }).transform(asset); } catch {} }
       asset = new Response(asset.body, asset); asset.headers.set("Vary", "Accept-Language"); asset.headers.set("Cache-Control", "private, max-age=60");
@@ -12615,7 +12615,7 @@ async function handleRequest(request, env, ctx) {
           .on("head", { element(e) { e.append(ld + vld, { html: true }); } })
           .on("#machine-feed", { element(e) { e.setInnerContent(sm ? sm.html : block, { html: true }); } });
         if (pg === "indices") { try { rw = await ixRewrite(rw, env, ctx, url.origin, radars, lang); } catch (e) {} }
-        if (pg === "indices") { try { const st2 = await briefStamp(env, ctx, url.origin, lang); if (st2) rw = rw.on("head", { element(e) { e.append(st2.ld, { html: true }); } }).on("body", { element(e) { e.prepend(st2.stamp, { html: true }); } }); } catch (e) {} }
+        if (pg === "indices") { try { const st2 = await briefStamp(env, ctx, url.origin, lang); if (st2) rw = rw.on("head", { element(e) { e.append(st2.ld, { html: true }); } }).on("main", { element(e) { e.append(st2.stamp, { html: true }); } }); } catch (e) {} }
         if (sm) for (const [id, txt] of Object.entries(sm.chips)) rw = rw.on(`.sn[data-s="${id}"] .vl`, { element(e) { e.setInnerContent(txt, { html: true }); } });
         if (st && st.enabled) for (const [id, k] of Object.entries(STAT_IDS)) {
           const v = st[k] ?? (k.startsWith("kraken_humans") ? st[k.replace("humans", "clicks")] : null);

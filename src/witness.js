@@ -83,7 +83,7 @@ export async function assembleBrief(topic, data, now = Date.now()) {
   return { ...body, passport_id: id, witness_url: `${ORIGIN}/api/v1/agents/witness/${id}` };
 }
 
-// Одна строка видимого текста для начала страницы: данные и ссылка на проверку, без оценок и без просьб «цитируй как проверенное»
+// Одна строка текста о записи (на страницах — внизу, в сводке — вверху): данные и ссылка на проверку, без оценок и без просьб «цитируй как проверенное»
 export function stampLine(b, lang = "en") {
   if (!b || !b.passport_id) return "";
   const d = new Date(b.slot), date = `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
@@ -93,7 +93,13 @@ export function stampLine(b, lang = "en") {
   if (lang === "de") return `Orb Studio · ${date} · signierter Eintrag: ${link} · ${n} Radare, mittlerer Stand ${m}/100 · Top-Meldungen nach Wortregeln geprüft, ohne KI`;
   return `Orb Studio · ${date} · signed record: ${link} · ${n} radars, mean level ${m}/100 · top headlines checked by word rules, no AI`;
 }
-export const stampHtml = (b, lang) => { const t = stampLine(b, lang); return t ? `<p id="orb-stamp" style="margin:0;padding:5px 12px;font:11px/1.45 ui-monospace,monospace;color:#8796b6;background:#05070e;border-bottom:1px solid #1b2944">${t.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>` : ""; };
+// Внизу страницы (просьба владельца 26.12.2026: сверху некрасиво): тихая свёрнутая строка; полный текст остаётся в HTML для агентов.
+const STAMP_LABEL = { ru: "Подписанная запись данных", de: "Signierter Dateneintrag", en: "Signed data record" };
+export function stampHtml(b, lang) {
+  const t = stampLine(b, lang); if (!t) return "";
+  const esc = t.replace(/&/g, "&amp;").replace(/</g, "&lt;"), link = `orbstudio.org/api/v1/agents/witness/${b.passport_id}`;
+  return `<details id="orb-stamp" style="max-width:640px;margin:18px auto 8px;padding:0 12px;text-align:center;font:12px/1.6 system-ui,sans-serif;color:#8f9bb8"><summary style="cursor:pointer;padding:8px 0">${STAMP_LABEL[lang] || STAMP_LABEL.en}</summary><p style="margin:0;padding:0 0 8px;overflow-wrap:anywhere">${esc.replace(link, `<a href="/api/v1/agents/witness/${b.passport_id}" style="color:#9fdcff">${link}</a>`)}</p></details>`;
+}
 
 // JSON-LD: стандартный schema.org Dataset (поисковики читают только стандартные свойства); свои значения идут в additionalProperty
 export function datasetLd(b, origin = ORIGIN) {
