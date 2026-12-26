@@ -7,15 +7,15 @@ PUB = ROOT / "public"
 
 META = {
  "ru": dict(title="Что ищут ИИ-агенты прямо сейчас? · Сканер слепых зон · Orb Studio",
-            desc="Живая схема эстафеты ИИ-агентов в n8n: DeepSeek пишет запросы, Gemini ищет, DeepSeek фильтрует, сайт проверяет ссылки, Claude выносит вердикт. Видно каждый запуск, его итоги и самодиагностику.",
+            desc="Живая схема эстафеты ИИ-агентов в n8n: Gemini или Grok пишет запросы, Exa ищет, DeepSeek фильтрует, сайт проверяет ссылки, Claude выносит вердикт. Видно каждый запуск, его итоги и самодиагностику.",
             eyebrow="Orb Studio · инструменты · сканер", h1="Сканер слепых зон",
             lead="Команда ИИ-агентов ищет, чего не видят наши радары. Схема ниже живая: когда эстафета идёт, этапы загораются по очереди, а по стрелкам бегут данные."),
  "de": dict(title="Was suchen die KI-Agenten gerade? · Scanner für blinde Flecken · Orb Studio",
-            desc="Live-Schema der KI-Agenten-Staffel in n8n: DeepSeek schreibt Suchanfragen, Gemini sucht, DeepSeek filtert, die Seite prüft Links, Claude entscheidet. Jeder Lauf mit Ergebnis und Selbstdiagnose.",
+            desc="Live-Schema der KI-Agenten-Staffel in n8n: Gemini oder Grok schreibt Suchanfragen, Exa sucht, DeepSeek filtert, die Seite prüft Links, Claude entscheidet. Jeder Lauf mit Ergebnis und Selbstdiagnose.",
             eyebrow="Orb Studio · Werkzeuge · Scanner", h1="Scanner für blinde Flecken",
             lead="Ein Team von KI-Agenten sucht, was unsere Radare nicht sehen. Das Schema ist live: Läuft die Staffel, leuchten die Etappen nacheinander auf und Daten fließen über die Pfeile."),
  "en": dict(title="What are the AI agents searching for right now? · Blind-spot scanner · Orb Studio",
-            desc="Live diagram of the AI-agent relay in n8n: DeepSeek writes search queries, Gemini searches, DeepSeek filters, the site checks links, Claude gives the verdict. Every run with its results and self-diagnosis.",
+            desc="Live diagram of the AI-agent relay in n8n: Gemini or Grok writes search queries, Exa searches, DeepSeek filters, the site checks links, Claude gives the verdict. Every run with its results and self-diagnosis.",
             eyebrow="Orb Studio · tools · scanner", h1="Blind-spot scanner",
             lead="A team of AI agents looks for what our radars cannot see. The diagram is live: while the relay runs, stages light up one by one and data flows along the arrows."),
 }
@@ -99,7 +99,7 @@ button.rp:disabled{{opacity:.5;cursor:default}}button.rp:focus-visible{{outline:
 </div>
 <p class="ag" id="ag"></p>
 <div class="orb-partners" data-from="flow"><p class="pstrip"><a href="/go/kraken?from=flow" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=flow" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
-<div class="foot"><span id="src"></span><span id="vcl"><b id="vc">—</b></span><a class="share" href="https://x.com/intent/post?text=Orb%20Studio%27s%20AI%20agents%20relay%2C%20live%3A%20DeepSeek%20writes%20queries%2C%20Gemini%20searches%2C%20DeepSeek%20filters%2C%20Claude%20decides%20-%20Blind-spot%20scanner&url=https://orbstudio.org/en/tools/flow" target="_blank" rel="noopener" id="shareX">X</a></div>
+<div class="foot"><span id="src"></span><span id="vcl"><b id="vc">—</b></span><a class="share" href="https://x.com/intent/post?text=Orb%20Studio%27s%20AI%20agents%20relay%2C%20live%3A%20Gemini%20or%20Grok%20writes%20queries%2C%20Exa%20searches%2C%20DeepSeek%20filters%2C%20Claude%20decides%20-%20Blind-spot%20scanner&url=https://orbstudio.org/en/tools/flow" target="_blank" rel="noopener" id="shareX">X</a></div>
 </main>
 <script src="/flow.js" defer></script>
 <script src="/backnav.js" defer></script>

@@ -1,4 +1,4 @@
-// Живой датчик «Сканер слепых зон»: эстафета агентов в n8n (DeepSeek → Gemini → DeepSeek → проверка ссылок → Claude).
+// Живой датчик «Сканер слепых зон»: эстафета агентов в n8n (Gemini или Grok пишет запросы → Exa ищет → DeepSeek → проверка ссылок → Claude).
 // Просьба владельца 17.12.2026. Воркер читает открытый API n8n (ключ N8N_API_KEY и адрес N8N_BASE_URL — только в секретах
 // Cloudflare) и отдаёт наружу только сводку: статус цепочки, какие этапы пройдены и счётчики итогов.
 // Никаких текстов промптов, ссылок кандидатов, учётных данных и сырых данных узлов в ответ не попадает.
@@ -10,7 +10,7 @@ export const N8N_FLOW_TTL_RUN_MS = 8e3;     // идёт запуск: чаще, 
 
 // Этапы датчика ↔ узлы n8n (имена узлов как в цепочке).
 export const N8N_STAGES = [
-  ["trg", ["1. Cron (12 ч)", "1. Cron (20 мин)"]],
+  ["trg", ["1. Cron (00:00)", "Запуск по слову", "1. Cron (12 ч)", "1. Cron (20 мин)"]],
   ["mem", ["База: seen_sources", "База: seen_queries", "Слияние баз", "1b. Собрать seen_sources"]],
   ["q", ["2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "2b. Разбор запросов"]],
   ["g", ["2h. Exa: запросы", "2i. Exa поиск", "2j. Итоги Exa", "3. Gemini + Поиск", "3a. Был поиск?", "3r. Gemini: повтор", "3b. Разбор Gemini + дедуп"]],
@@ -24,7 +24,9 @@ export const N8N_STAGES = [
 ];
 const SUMMARY_NODE = "7c. Сводка отчёта";
 // Необязательные узлы: этап готов и без них (повтор Gemini идёт только без поиска, старое имя таймера — для прошлых запусков).
-const OPTIONAL = new Set(["2h. Exa: запросы", "2i. Exa поиск", "2j. Итоги Exa", "7a. Публикация", "7a. Публикация (выкл. в тесте)", "2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
+// «3. Gemini + Поиск» с 24.12.2026 выключен намеренно: ищет Exa, Gemini только пишет запросы.
+const GEMINI_SEARCH = "3. Gemini + Поиск";
+const OPTIONAL = new Set([GEMINI_SEARCH, "1. Cron (00:00)", "Запуск по слову", "2h. Exa: запросы", "2i. Exa поиск", "2j. Итоги Exa", "7a. Публикация", "7a. Публикация (выкл. в тесте)", "2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
 const STAT_KEYS = ["queries", "gemini_found", "grounded", "search_retried", "memory_only", "dup_seen", "fresh", "deepseek_passed", "deepseek_rejected", "url_verified", "url_failed", "claude_ok", "claude_maybe", "claude_no", "exa_found", "exa_fresh"];
 
 const num = (x) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.round(x)) : null);
@@ -62,6 +64,8 @@ export function flowStats(runData) {
     const s = (it.summary && it.summary.stats) || {};
     const o = {};
     for (const k of STAT_KEYS) o[k] = k === "grounded" || k === "search_retried" ? (typeof s[k] === "boolean" ? s[k] : null) : num(s[k]);
+    // Gemini в этом запуске не искал вовсе (узел выключен) — «без Google» и «0 находок» к нему не относятся.
+    if (!Array.isArray(runData[GEMINI_SEARCH])) { o.grounded = null; o.gemini_found = null; o.memory_only = null; }
     o.approved = Array.isArray(it.summary.approved) ? it.summary.approved.length : null;
     return o;
   } catch { return null; }
@@ -73,6 +77,7 @@ export function flowDiagnosis(stats, status) {
   if (status === "error" || status === "crashed") d.push({ level: "bad", id: "run_error" });
   if (!stats) return d;
   if (stats.grounded === false) d.push({ level: "bad", id: "no_google" });
+  if (stats.grounded === null && !stats.exa_found) d.push({ level: "bad", id: "no_finds" }); // единственный поисковик ничего не принёс
   if (stats.deepseek_passed > 0 && stats.url_verified != null && stats.url_verified / stats.deepseek_passed < 0.3) d.push({ level: "warn", id: "few_live_links" });
   if (status === "success") d.push({ level: "ok", id: "finished" });
   return d;
@@ -96,6 +101,11 @@ export function nextRunAt(execs, at, hours = 12) {
   return new Date(t).toISOString();
 }
 
+// Шаг таймера по имени узла в цепочке: «1. Cron (00:00)» — раз в сутки, иначе прежние 12 ч.
+export function scheduleHours(wf) {
+  return wf && Array.isArray(wf.nodes) && wf.nodes.some((n) => n && n.name === "1. Cron (00:00)" && !n.disabled) ? 24 : 12;
+}
+
 export function flowReport(wf, execs, detail, at) {
   const list = Array.isArray(execs) ? execs : [];
   const last = list[0] || null;
@@ -105,16 +115,17 @@ export function flowReport(wf, execs, detail, at) {
   const stats = rd ? flowStats(rd) : null;
   const pubNode = wf && Array.isArray(wf.nodes) ? wf.nodes.find((n) => n && typeof n.name === "string" && n.name.startsWith("7a.")) : null;
   const publishOn = !!(pubNode && !pubNode.disabled);
+  const hours = scheduleHours(wf);
   return {
     status: "ok", sensor: "blind-spot scanner (n8n relay of AI agents)", fetched_at: new Date(at).toISOString(),
-    workflow: { active: !!(wf && wf.active), schedule_hours: 12, next_run_at: wf && wf.active ? nextRunAt(list, at) : null, publish: publishOn ? "on" : "off" },
+    workflow: { active: !!(wf && wf.active), schedule_hours: hours, next_run_at: wf && wf.active ? nextRunAt(list, at, hours) : null, publish: publishOn ? "on" : "off" },
     run: last ? { id: String(last.id).slice(0, 20), status, mode: last.mode === "manual" ? "manual" : last.mode === "trigger" ? "schedule" : "other", running, started_at: iso(last.startedAt), stopped_at: iso(last.stoppedAt),
       seconds: last.startedAt && last.stoppedAt ? Math.round((Date.parse(last.stoppedAt) - Date.parse(last.startedAt)) / 1000) : null } : null,
     stages: rd ? flowStages(rd, !running, publishOn) : null,
     planner: rd ? (rd["2. Запросы: Grok"] ? "grok" : rd["2. Запросы: Gemini"] ? "gemini" : rd["2. DeepSeek: Запросы"] ? "deepseek" : null) : null,
     stats, diagnosis: flowDiagnosis(stats, status),
     recent: list.slice(0, 10).map((e) => ({ status: STATUS.has(e.status) ? e.status : null, started_at: iso(e.startedAt), stopped_at: iso(e.stoppedAt) })),
-    note: "Read-only summary of the n8n relay: DeepSeek writes search queries, Gemini searches, DeepSeek filters, the worker checks links, Claude gives the verdict. No prompts, candidate links or node data are exposed. Publication node creates a GitHub issue \"new bridge\" for each approved find (proposal only; nothing goes on the site without the owner).",
+    note: "Read-only summary of the n8n relay: Gemini or Grok writes search queries, Exa searches the web, DeepSeek filters, Grok looks for direct links, the relay checks links, Claude gives the verdict. No prompts, candidate links or node data are exposed. Publication node creates a GitHub issue \"new bridge\" for each approved find (proposal only; nothing goes on the site without the owner).",
   };
 }
 

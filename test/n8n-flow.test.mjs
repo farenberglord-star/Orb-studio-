@@ -66,3 +66,19 @@ test("n8n flow: publish node — off, nothing to publish, issue created; old dis
   const r = flowReport({ active: true, nodes: [{ name: "7a. Публикация", disabled: false }] }, [], null, Date.now());
   assert.equal(r.workflow.publish, "on");
 });
+
+import { scheduleHours, flowDiagnosis } from "../src/n8n-flow.js";
+test("n8n flow: Gemini search node switched off, Exa searches — no false «no Google» alarm", () => {
+  const rd = fullRun(); delete rd["3. Gemini + Поиск"];
+  Object.assign(rd["7c. Сводка отчёта"][0].data.main[0][0].json.summary.stats, { gemini_found: 0, grounded: false, exa_found: 32, url_verified: 7, deepseek_passed: 8 });
+  const wf = { active: true, nodes: [{ name: "1. Cron (00:00)" }] };
+  const ex = [{ id: "102", status: "success", mode: "trigger", startedAt: "2026-12-25T23:00:53.182Z", stoppedAt: "2026-12-25T23:02:38.110Z" }];
+  for (const data of [rd, slimRunData(rd)]) { // свежий запуск и запуск из кэша
+    const r = flowReport(wf, ex, { data: { resultData: { runData: data } } }, Date.parse("2026-12-26T08:43:00Z"));
+    assert.deepEqual(r.diagnosis.map((d) => d.id), ["finished"]);
+    assert.equal(r.stats.gemini_found, null); assert.equal(r.stats.exa_found, 32); assert.equal(r.stages.g, "done");
+    assert.equal(r.workflow.schedule_hours, 24); assert.equal(r.workflow.next_run_at, "2026-12-26T23:00:00.000Z");
+  }
+  assert.equal(scheduleHours({ nodes: [] }), 12);
+  assert.ok(flowDiagnosis({ grounded: null, exa_found: 0 }, "success").some((d) => d.id === "no_finds"));
+});
