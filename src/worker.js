@@ -71,7 +71,7 @@ import { FEEDS as CYBER_FEEDS, nvdUrl as cyberNvdUrl, summarize as cyberSummariz
 import { bdmUrl as inseeUrl, summarize as inseeSummarize, ATTRIBUTION as INSEE_ATTR } from "./insee-macro.js"; // макроиндикаторы Франции, INSEE BDM без ключа (16.12.2026, задача №19)
 import { urls as lombUrls, summarize as lombSummarize, ATTRIBUTION as LOMB_ATTR } from "./lombardy-air.js"; // воздух Ломбардии, ARPA (CC0), NO2 по часам и PM по суткам («да» владельца 16.12.2026)
 import { PORTS_URL as FI_PORTS_URL, RAIL_URL as FI_RAIL_URL, summarizePorts as fiPorts, summarizeRail as fiRail, combine as fiCombine, ATTRIBUTION as FI_ATTR } from "./digitraffic-fi.js"; // Финляндия: Digitraffic, порты и поезда (16.12.2026, задача №19, прогон 43)
-import { presUrl as fedRegPresUrl, countUrl as fedRegCountUrl, summarize as fedRegSummarize, ATTRIBUTION as FEDREG_ATTR } from "./fedreg.js"; // Federal Register США (10.12.2026, задача №17)
+import { newestUrl as fedRegNewestUrl, presUrl as fedRegPresUrl, countUrl as fedRegCountUrl, summarize as fedRegSummarize, ATTRIBUTION as FEDREG_ATTR } from "./fedreg.js"; // Federal Register США (10.12.2026, задача №17)
 import { COUNTRIES as RIPE_COUNTRIES, url as ripeUrl, country as ripeCountry, summarize as ripeSummarize, ATTRIBUTION as RIPE_ATTR, DROP_PCT as RIPE_DROP } from "./ripe-routing.js"; // маршруты интернета RIPEstat (10.12.2026, задача №17)
 import { HDX_CSV as CP_CSV, collect as cpCollect, summarize as cpSummarize, ATTRIBUTION as CP_ATTR, arcgisUrl as cpArcgisUrl, fromArcgis as cpFromArcgis, ARCGIS_ATTRIBUTION as CP_ARCGIS_ATTR } from "./chokepoints.js"; // морские узкие места (IMF PortWatch: ежедневно из ArcGIS, запасной путь — HDX)
 import { urls as prUrls, parseSeries as prParse, summarize as prSummarize, ATTRIBUTION as PR_ATTR } from "./entsoe-power.js"; // энергетический радар ENTSO-E (задача #21, 15.12.2026)
@@ -3310,13 +3310,13 @@ async function displacementData() {
 }
 // ================= Federal Register США: /api/v1/us-federal-register, MCP get_us_federal_register =================
 async function fedRegData() {
-  const d = await cachedSensor("fedreg-v1", 3 * 3600, 14 * 86400, async () => {
+  const d = await cachedSensor("fedreg-v2", 3 * 3600, 14 * 86400, async () => {
     const get = (u) => fetch(u, { signal: AbortSignal.timeout(15000), headers: SENSOR_UA }).then(async (r) => { if (!r.ok) throw new Error("Federal Register " + r.status + " " + (await r.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 100)); return r.json(); });
-    const [pres, rule, pro] = await Promise.all([get(fedRegPresUrl()).catch(() => get(fedRegPresUrl(Date.now(), 14, true))), get(fedRegCountUrl("RULE")).catch(() => null), get(fedRegCountUrl("PRORULE")).catch(() => null)]);
-    return fedRegSummarize(pres, { RULE: rule, PRORULE: pro });
+    const [pres, rule, pro, newest] = await Promise.all([get(fedRegPresUrl()).catch(() => get(fedRegPresUrl(Date.now(), 14, true))), get(fedRegCountUrl("RULE")).catch(() => null), get(fedRegCountUrl("PRORULE")).catch(() => null), get(fedRegNewestUrl()).catch(() => null)]);
+    return fedRegSummarize(pres, { RULE: rule, PRORULE: pro }, Date.now(), newest);
   }, "The Federal Register did not answer and there is no recent copy. Nothing is estimated.");
   return { ...d, source: FEDREG_ATTR, source_url: "https://www.federalregister.gov",
-    scope_note: "Official US executive publications: presidential documents (executive orders, proclamations, memoranda, notices) published in the last 14 days, newest first, and how many final and proposed agency rules were published in the last 7 days. Title, kind, dates and link only; the content and consequences of a document are not interpreted here. The Federal Register publishes on US business days, so weekends show no new items. A null count means the source did not answer, not zero.",
+    scope_note: "Official US executive publications: presidential documents (executive orders, proclamations, memoranda, notices) published in the last 14 days, newest first, and how many final and proposed agency rules were published in the last 7 days. Title, kind, dates and link only; the content and consequences of a document are not interpreted here. The Federal Register publishes on US business days, so weekends and federal holidays show no new items. register_latest is the newest publication date of any document, so days without a new presidential document are not an outage. A null count means the source did not answer, not zero.",
     agent_rule: "Quote the document title and its Federal Register link; a news report about an executive order is not the order itself. Signing date and publication date can differ by several days.",
     page: "https://orbstudio.org/api/v1/us-federal-register" };
 }

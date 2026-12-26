@@ -25,6 +25,10 @@ test("Federal Register: summary keeps titles and kinds, missing count is null no
   assert.deepEqual(s.by_kind, { "executive order": 1, proclamation: 1 });
   assert.deepEqual(s.agency_rules_7d, { final_rules: 57, proposed_rules: null });
   assert.equal(fr(null).ok, false);
+  assert.ok(!presUrl(NOW).includes("presidential_document_type")); // API отвечает на это поле 400
+  assert.equal(fr({ results: [{ title: "T", subtype: "Executive Order", publication_date: "2026-12-09" }] }, {}, NOW).latest[0].kind, "executive order");
+  const quiet = fr({ results: [] }, {}, NOW, { results: [{ publication_date: "2026-12-10" }] }); // указов нет, реестр выходит
+  assert.equal(quiet.ok, true); assert.equal(quiet.register_latest, "2026-12-10");
 });
 
 const day = (d, v4, asns) => ({ timeline: [{ starttime: `2026-12-${d}T00:00:00`, endtime: `2026-12-${d}T23:59:59` }], v4_prefixes_ris: v4, asns_ris: asns, v6_prefixes_ris: 10 });

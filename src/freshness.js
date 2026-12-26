@@ -65,8 +65,8 @@ export const CATALOG = [
     name: { ru: "Финляндия: порты и поезда (Digitraffic)", de: "Finnland: Häfen und Züge (Digitraffic)", en: "Finland: ports and trains (Digitraffic)" }, get: (d) => d && d.ok !== false && d.as_of },
   { id: "cyber_advisories", src: "cyber", endpoint: "/api/v1/cyber-advisories", expect_h: 3 * 24, kind: "event", source: "CERT-EU, BSI CERT-Bund, NIST NVD",
     name: { ru: "Киберпредупреждения (CERT-EU, BSI, NVD)", de: "Cyber-Warnungen (CERT-EU, BSI, NVD)", en: "Cyber advisories (CERT-EU, BSI, NVD)" }, get: (d) => d && d.ok !== false && d.newest_advisory },
-  { id: "us_federal_register", src: "fedreg", endpoint: "/api/v1/us-federal-register", expect_h: 4 * 24, kind: "event", source: "US Federal Register",
-    name: { ru: "Федеральный реестр США (указы)", de: "US Federal Register (Erlasse)", en: "US Federal Register (orders)" }, get: (d) => d && d.ok !== false && d.latest && d.latest[0] && d.latest[0].published },
+  { id: "us_federal_register", src: "fedreg", endpoint: "/api/v1/us-federal-register", expect_h: 5 * 24, kind: "measure", source: "US Federal Register",
+    name: { ru: "Федеральный реестр США (указы)", de: "US Federal Register (Erlasse)", en: "US Federal Register (orders)" }, get: (d) => d && d.ok !== false && d.register_latest },
   { id: "internet_routing", src: "routing", endpoint: "/api/v1/internet-routing", expect_h: 48, kind: "measure", source: "RIPEstat (RIPE NCC RIS)",
     name: { ru: "Маршруты интернета по странам", de: "Internet-Routen nach Ländern", en: "Internet routes by country" }, get: (d) => d && d.ok !== false && d.countries && (d.countries.find((c) => c.as_of_utc) || {}).as_of_utc },
   { id: "chokepoints", src: "chokepoints", endpoint: "/api/v1/chokepoints", expect_h: 10 * 24, // с 12.12.2026 ArcGIS PortWatch каждый день, опоздание данных ~5–7 дней; запасной путь HDX раз в неделю
