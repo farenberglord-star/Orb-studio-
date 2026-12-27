@@ -47,7 +47,7 @@ object Laser {
     }
 
     private fun glow(c: Canvas, p: Path, w: Float, color: Int) {
-        for ((k, al) in listOf(3.4f to .10f, 2.1f to .20f, 1f to 1f)) { stroke.strokeWidth = w * k; stroke.color = a(color, al); c.drawPath(p, stroke) }
+        for ((k, al) in listOf(3.0f to .11f, 2.1f to .20f, 1f to 1f)) { stroke.strokeWidth = w * k; stroke.color = a(color, al); c.drawPath(p, stroke) }
         stroke.strokeWidth = w * .32f; stroke.color = a(Color.WHITE, .85f); c.drawPath(p, stroke)
     }
 
@@ -70,7 +70,7 @@ object Laser {
         }
         val s = radar.level?.let { (it * grow).toInt().toString() } ?: "—"
         fit(c, s, cx, cy + r * .25f, r * .72f, r * 1.2f, if (radar.storm) STORM else Color.WHITE, Paint.Align.CENTER)
-        if (radar.storm) warn(c, cx + r * .74f, cy - r * .70f, r * .27f)
+        if (radar.storm) warn(c, cx + r * .68f, cy - r * .66f, r * .25f)
     }
 
     private fun warn(c: Canvas, cx: Float, cy: Float, r: Float) {

@@ -61,6 +61,7 @@ object Widgets {
         m.updateAppWidget(id, build(c, Store.load(c), kind, w, h))
     }
 
+    @android.annotation.SuppressLint("WrongConstant") // vis() returns only VISIBLE or GONE
     fun build(c: Context, s: Snapshot, kind: Kind, wDp: Int, hDp: Int): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget)
         val d = c.resources.displayMetrics.density
