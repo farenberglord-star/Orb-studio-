@@ -53,6 +53,8 @@ export const CATALOG = [
     name: { ru: "Решения судов ФРГ и Суда ЕС", de: "Gerichtsentscheidungen (Bund, EuGH)", en: "Court decisions (German federal courts, EU Court)" }, get: (d) => d && d.ok !== false && d.germany_federal_courts && d.germany_federal_courts.newest_decision_date },
   { id: "law_gazette", src: "laws", endpoint: "/api/v1/laws-de", expect_h: 14 * 24, kind: "event", source: "Bundesgesetzblatt Teil I (recht.bund.de)",
     name: { ru: "Новые законы ФРГ (вестник законов)", de: "Neue Gesetze (Bundesgesetzblatt)", en: "New German laws (Federal Law Gazette)" }, get: (d) => d && d.ok !== false && d.newest },
+  { id: "eu_decisions", src: "eu_decisions", endpoint: "/api/v1/eu-decisions", expect_h: 21 * 24, kind: "event", source: "Publications Office of the EU (Cellar, Official Journal)",
+    name: { ru: "Решения ЕС (Официальный журнал)", de: "EU-Beschlüsse (Amtsblatt der EU)", en: "EU decisions (Official Journal)" }, get: (d) => d && d.ok !== false && d.newest },
   { id: "un_sanctions", src: "un_sanctions", endpoint: "/api/v1/un-sanctions", expect_h: 7 * 24, kind: "event", source: "UN Security Council Consolidated List",
     name: { ru: "Санкционный список СБ ООН", de: "UN-Sanktionsliste (Sicherheitsrat)", en: "UN Security Council sanctions list" }, get: (d) => d && d.ok !== false && d.list_generated },
   { id: "apprenticeship_market", src: "apprenticeship", endpoint: "/api/v1/apprenticeship-market", expect_h: 45 * 24, kind: "measure", source: "Bundesagentur für Arbeit, Ausbildungsmarkt",
