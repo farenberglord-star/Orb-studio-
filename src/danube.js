@@ -42,13 +42,13 @@ export function parseAfdj(xml) {
   for (const b of String(xml || "").match(/<item[\s>][\s\S]*?<\/item>/gi) || []) {
     const f = fields(b), name = pick(f, /localitat|statie|station|post/) || "";
     const level = num(pick(f, /^field_cota$|cota$/)), id = slug(name);
-    if (!id || seen.has(id) || level === null || Math.abs(level) > 2000) continue; // уровень в см; больше 20 м от нуля поста — не уровень
+    if (!id || seen.has(id) || level === null || Math.abs(level) > 5000) continue; // см; в Оршове (озеро Железных Ворот) около 2500 — это норма, больше 50 м — не уровень
     seen.add(id);
     const forecast = {};
     for (const [k, v] of Object.entries(f)) { const h = k.match(/(?:^|[^0-9])(24|48|72|96|120|144|168)(?:h|_?ore)?$/); const n = num(v); if (h && n !== null && /prog|tend|prev/.test(k)) forecast[h[1] + "h"] = n; }
     out.push({ id, station: name, river_km: num(pick(f, /(^|_)km$/)), level_cm: level, change_24h_cm: num(pick(f, /variati/)),
       water_temp_c: num(pick(f, /temp/)), measured_at: parseTime(pick(f, /actualiz.*cot|data_cot/)),
-      forecast_cm: Object.keys(forecast).length ? forecast : null, forecast_issued: parseTime(pick(f, /actualiz.*progn|data_progn/)) });
+      forecast_cm: Object.values(forecast).some((v) => v !== 0) ? Object.fromEntries(Object.entries(forecast).sort((a, b) => parseInt(a[0]) - parseInt(b[0]))) : null, forecast_issued: parseTime(pick(f, /actualiz.*progn|data_progn/)) });
   }
   return out.sort((a, b) => (a.river_km ?? 1e9) - (b.river_km ?? 1e9));
 }
@@ -66,4 +66,4 @@ export function select(d, station) {
   const s = slug(station), hit = (d.stations || []).filter((x) => x.id === s || x.id.startsWith(s));
   return hit.length ? { ...d, stations: hit, stations_count: hit.length } : { ...d, stations: [], stations_count: 0, note: `No station '${String(station).slice(0, 40)}' in the AFDJ table. Known: ${(d.stations || []).map((x) => x.id).join(", ")}.` };
 }
-export const AGENT_RULE = "level_cm is centimetres above the zero of that gauge, which is different at every station: it is not depth, not metres above sea level, and two stations cannot be compared by it. Compare a station only with itself (change_24h_cm, earlier days). Negative values are possible and normal at low water. The table is published about once a day; say the time of measured_at. Not a navigation clearance, not a ferry timetable and not a flood warning.";
+export const AGENT_RULE = "level_cm is centimetres above the zero of that gauge, which is different at every station: it is not depth, not metres above sea level, and two stations cannot be compared by it. Compare a station only with itself (change_24h_cm, earlier days). Negative values are possible and normal at low water. forecast_cm is AFDJ's own forecast, its hours counted from forecast_issued, not from now: if that date is old, say so or leave the forecast out. The table is published about once a day; say the time of measured_at. Not a navigation clearance, not a ferry timetable and not a flood warning.";

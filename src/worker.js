@@ -778,7 +778,7 @@ const FR_LOADERS = {
   radars: (env, ctx, origin) => allRadars(env, ctx, origin),
   sensors: (env) => sharedGet(env, "sensors-v8", 2 * 86400e3),   // только сохранённая копия: пересчёт всех датчиков здесь слишком тяжёл
   fires: (env) => firmsData(env).then((x) => x.out),
-  quakes: () => quakesData(), disasters: () => disastersData(), food: () => foodPricesData(), chokepoints: (env, ctx) => chokepointsData(env, null), outbreaks: () => outbreaksData(), displacement: () => displacementData(), fedreg: () => fedRegData(), cyber: () => cyberData(), insee: () => inseeData(), lombardy: () => lombardyAirData(), finland: () => finlandData(), apprenticeship: () => apprenticeshipData(), un_sanctions: () => unSanctionsData(), icu: () => icuData(), courts: () => courtsData(), laws: () => lawsData(), danube: () => danubeData(), eu_decisions: () => euDecisionsData(), gridflows: (env) => gridFlowsData(env), power_radar: (env) => powerRadarData(env), cems: () => cemsData(), routing: () => routingData(), space: () => spaceData(), radiation: (env) => radiationData(undefined, undefined, env), flood: () => lhpData(), elbe: () => hydroData(), weather_at: () => weatherAtData(),
+  quakes: () => quakesData(), disasters: () => disastersData(), food: () => foodPricesData(), chokepoints: (env, ctx) => chokepointsData(env, null), outbreaks: () => outbreaksData(), displacement: () => displacementData(), fedreg: () => fedRegData(), cyber: () => cyberData(), insee: () => inseeData(), lombardy: () => lombardyAirData(), finland: () => finlandData(), apprenticeship: () => apprenticeshipData(), un_sanctions: () => unSanctionsData(), icu: () => icuData(), courts: () => courtsData(), laws: () => lawsData(), danube: (env) => danubeData(env), eu_decisions: () => euDecisionsData(), gridflows: (env) => gridFlowsData(env), power_radar: (env) => powerRadarData(env), cems: () => cemsData(), routing: () => routingData(), space: () => spaceData(), radiation: (env) => radiationData(undefined, undefined, env), flood: () => lhpData(), elbe: () => hydroData(), weather_at: () => weatherAtData(),
   gas: (env) => gasData(env), polls: () => pollsData(), parties: () => partyPollsData(), party: () => partyAttentionData(), roads: (env) => roadsData(env), parking: () => parkingData(),
   aviation: (env, ctx) => aviationData(env, ctx), bafin: () => bafinData(), prices: (env) => pricesRadar(env, "hamburg"), tariffs: (env, ctx, origin) => tariffsData(env, origin),
   safeworld: async (env, ctx, origin) => { const r = await env.ASSETS.fetch(new Request(origin + "/safeworld-data.json")); return r.ok ? r.json() : null; },
@@ -3374,13 +3374,25 @@ async function lawsData(q) {
     page: "https://orbstudio.org/tools/laws", json: "https://orbstudio.org/api/v1/laws-de" };
 }
 // ================= Уровень Дуная, румынские посты AFDJ: /api/v1/hydro/danube?station=, MCP get_danube_water_level («да» владельца 27.12.2026) =================
-async function danubeData(station) {
-  const d = await cachedSensor("danube-afdj-v1", 3 * 3600, 4 * 86400, async () => {
+// afdj.ro отвечает серверам Cloudflare 403 (27.12.2026), поэтому таблицу присылает n8n («Orb Studio — Дунай AFDJ → сайт», раз в 3 ч):
+// POST /api/v1/danube-feed с Authorization: Bearer <DANUBE_FEED_TOKEN>. Сначала свежая присланная копия (до 8 ч), потом прямой запрос, потом старая копия до 4 суток.
+const DANUBE_FEED_KEY = "danube-feed-v1";
+async function danubeData(env, station) {
+  const fed = await sharedGet(env, DANUBE_FEED_KEY, 4 * 86400e3);
+  const fedAge = fed && fed.fed_at ? Date.now() - Date.parse(fed.fed_at) : Infinity;
+  const fresh = fed && fed.stations ? { fed_at: fed.fed_at, ...danubeSummarize(fed.stations) } : null; // возраст замера пересчитываем при чтении
+  const d = fresh && fresh.ok && fedAge < 8 * 3600e3 ? { status: "ok", via: "n8n", ...fresh } : await danubeDirect().then((x) => x.ok === false && fresh && fresh.ok ? { ...fresh, status: "degraded", via: "n8n", error: x.error } : { via: "direct", ...x });
+  const sel = d.ok === false ? d : danubeSelect(d, station);
+  return danubeWrap(sel);
+}
+async function danubeDirect() {
+  return cachedSensor("danube-afdj-v1", 3 * 3600, 4 * 86400, async () => {
     const r = await fetch(AFDJ_XML, { signal: AbortSignal.timeout(15000), headers: { ...SENSOR_UA, Accept: "application/xml, text/xml" } });
     if (!r.ok) throw new Error("afdj.ro HTTP " + r.status);
     return danubeSummarize(parseAfdj(await r.text()));
   }, "The AFDJ Danube table did not answer and there is no recent copy. Nothing is estimated.");
-  const sel = d.ok === false ? d : danubeSelect(d, station);
+}
+function danubeWrap(sel) {
   return { ...sel, area: "Lower Danube, Romanian gauges from the Iron Gates (Orsova) to Sulina", free: true, source: DANUBE_ATTR, source_url: "https://afdj.ro",
     scope_note: "Water level at each Romanian Danube gauge of AFDJ Galați in cm above that gauge's zero, change over 24 hours, water temperature where published, river km from Sulina, and the forecast values AFDJ publishes where present; about once a day. Not a forecast by Orb Studio, not a navigation clearance and not a flood warning.",
     agent_rule: DANUBE_RULE, page: "https://orbstudio.org/api/v1/hydro/danube" };
@@ -5711,6 +5723,18 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/kraken-candles") { const kc = await krbCandles(); return json(kc, { "Cache-Control": kc.status === "ok" ? "public, max-age=3600" : "public, max-age=300", "Access-Control-Allow-Origin": "*" }); }
   if (p === "/api/v1/markets") return json(await marketsNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/crypto-passport") return json(await cryptoPassportNow(env, ctx), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
+  if (p === "/api/v1/danube-feed") { // n8n присылает XML-таблицу AFDJ «Cotele Dunării» (сайт AFDJ закрыт для Cloudflare)
+    const H = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" }, tok = expClean(env.DANUBE_FEED_TOKEN);
+    if (request.method !== "POST") { const last = await sharedGet(env, DANUBE_FEED_KEY, 30 * 86400e3);
+      return json({ configured: tok.length >= 24, last_fed: last ? last.fed_at : null, measured_at: last ? last.measured_at : null, stations: last ? last.stations_count : 0, how: "POST the AFDJ XML (https://afdj.ro/ro/tabel_cotele_dunarii/xml) as the body, header Authorization: Bearer <DANUBE_FEED_TOKEN>" }, H); }
+    if (tok.length < 24) return json({ error: "receiving is not configured on the site yet" }, H, 503);
+    const got = String(request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim(), enc = new TextEncoder(), a = enc.encode(got), b = enc.encode(tok);
+    if (a.length !== b.length || !crypto.subtle.timingSafeEqual(a, b)) return json({ error: "unauthorized" }, H, 401);
+    const xml = (await request.text()).slice(0, 2e6), d = danubeSummarize(parseAfdj(xml));
+    if (!d.ok) return json({ ok: false, error: d.reason, received_bytes: xml.length }, H, 422);
+    await sharedPut(env, DANUBE_FEED_KEY, { ...d, fed_at: new Date().toISOString() });
+    return json({ ok: true, stations: d.stations_count, measured_at: d.measured_at, stale: d.stale }, H);
+  }
   if (p === "/api/v1/crypto-risk-scan") { // n8n «Сканер рисков крипторынка» присылает уровень риска (седьмая проверка паспорта) и бумажный прогноз BTC
     const H = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
     if (request.method !== "POST") { let last = null; try { const r = await env.DB.prepare("SELECT body FROM crypto_risk_scan ORDER BY ts DESC LIMIT 1").first(); if (r) last = JSON.parse(r.body); } catch {}
@@ -11405,7 +11429,7 @@ async function mcpTool(name, args, env, ctx, origin, request) {
   if (name === "get_displacement") return { ...(await displacementData()), referral: ref };
   if (name === "get_emergency_mapping") return { ...(await cemsData()), referral: ref };
   if (name === "get_icu_capacity") return { ...(await icuData()), referral: ref };
-  if (name === "get_danube_water_level") return { ...(await danubeData(args && args.station)), referral: ref };
+  if (name === "get_danube_water_level") return { ...(await danubeData(env, args && args.station)), referral: ref };
   if (name === "check_eu_decision") return { ...(await euDecisionsData(args && args.q)), referral: ref };
   if (name === "check_law_published") return { ...(await lawsData(args && args.q)), referral: ref };
   if (name === "get_court_decisions") return { ...(await courtsData()), referral: ref };
@@ -12324,7 +12348,7 @@ async function handleRequest(request, env, ctx) {
     if (url.pathname === "/api/v1/emergency-mapping") { const d = await cemsData(); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/power-radar") { const d = await powerRadarData(env); return json(d, { "Cache-Control": "public, max-age=900", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/grid-flows") { const d = await gridFlowsData(env); return json(d, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
-    if (url.pathname === "/api/v1/hydro/danube") { const d = await danubeData(url.searchParams.get("station")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
+    if (url.pathname === "/api/v1/hydro/danube") { const d = await danubeData(env, url.searchParams.get("station")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/eu-decisions") { const d = await euDecisionsData(url.searchParams.get("q")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/laws-de") { const d = await lawsData(url.searchParams.get("q")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/rulings") { const d = await courtsData(); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
