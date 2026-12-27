@@ -205,6 +205,7 @@ import { extractNames, extractNamesRu, ruNominative, namesakes, fregeReport } fr
 import { levelVs30d, PARDUCCI_NOTE } from "./parducci.js";
 import { runsVs30d, NELSON_NOTE } from "./nelson.js";
 import { cryptoPassport, regimeHistory, longestDownStreak } from "./crypto-passport.js";
+import { parseKrakenStatus } from "./market-events.js";
 import { cleanScan, paperOutcome, paperReport, PAPER_HORIZON_H } from "./crypto-risk-scan.js";
 import { alarmSnapshot, alarmFactorSignals, alarmHistoryAdd } from "./alarm-factor.js"; // «тревожная группа слов проснулась» (06.12.2026)
 import { ADSB_BASE, GPSJAM_CIRCLES, GPSJAM_REGIONS, parseGpsAircraft, mergeAircraft, sampleOf, appendSample, gpsJamReport } from "./gps-jam.js"; // датчик «Помехи GPS над Балтикой» (в честь Пола Фиттса)
@@ -2329,9 +2330,12 @@ async function cryptoPassportNow(env, ctx, fresh = false) { // паспорт к
         streaks[c] = longestDownStreak((j.result[k] || []).map((r) => +r[4])); } catch { streaks[c] = null; } }));
     if (Object.values(streaks).some((x) => x != null)) await sharedPut(env, "down-streaks-v1", streaks).catch(() => {}); }
   let scan = null; try { const r = await env.DB.prepare("SELECT body FROM crypto_risk_scan ORDER BY ts DESC LIMIT 1").first(); if (r) scan = JSON.parse(r.body); } catch {}
+  let krakenStatus = null; // статус биржи: открытый API Kraken, одна повторная попытка, копия последнего удачного чтения
+  for (let i = 0; i < 2 && !krakenStatus; i++) { try { const st = parseKrakenStatus(await sensorsFetchJson("https://api.kraken.com/0/public/SystemStatus")); if (st) krakenStatus = { status: st, at: Date.now() }; } catch {} }
+  if (krakenStatus) await sharedPut(env, "kraken-status-v1", krakenStatus).catch(() => {}); else krakenStatus = await sharedGet(env, "kraken-status-v1", 7 * 864e5).catch(() => null);
   let oiPast = null; try { const t0 = Date.now() - 24 * 3600e3; // открытый интерес BTC ~24 ч назад из истории паспорта (с 23.12.2026)
     oiPast = await env.DB.prepare("SELECT ts, json_extract(body, '$.oi_btc') AS oi_btc FROM crypto_passport WHERE ts BETWEEN ?1 AND ?2 AND json_extract(body, '$.oi_btc') IS NOT NULL ORDER BY ABS(ts - ?3) LIMIT 1").bind(t0 - 2 * 3600e3, t0 + 2 * 3600e3, t0).first(); } catch {}
-  const p = cryptoPassport({ radar: (radars || []).find((r) => r.id === "crypto"), sensors, anomalies, noise: track && track.radar_noise, radarHist: hist, streaks, scan, scanConfigured: expClean(env.CRYPTO_SCAN_TOKEN).length >= 24, oiPast });
+  const p = cryptoPassport({ radar: (radars || []).find((r) => r.id === "crypto"), sensors, anomalies, noise: track && track.radar_noise, radarHist: hist, streaks, scan, scanConfigured: expClean(env.CRYPTO_SCAN_TOKEN).length >= 24, oiPast, krakenStatus });
   let rows = []; try { rows = (await env.DB.prepare("SELECT ts, regime FROM crypto_passport WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 7 * 864e5).all()).results || []; } catch {}
   p.history = regimeHistory([...rows, { ts: Date.now(), regime: p.regime }]);
   await sharedPut(env, "crypto-passport-v2", p).catch(() => {});

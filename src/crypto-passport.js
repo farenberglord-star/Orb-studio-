@@ -5,6 +5,7 @@
 // пороги факторов, деривативов и стейблкоинов — рабочие допущения, их проверяют по журналу сделок.
 // Это не сигнал купить или продать: паспорт меняет только размер новой сделки и тип ордера.
 import { scanCheck } from "./crypto-risk-scan.js";
+import { marketEventCheck } from "./market-events.js";
 export const REGIMES = ["calm", "nervous", "storm"];
 const RANK = { calm: 0, nervous: 1, storm: 2 };
 export const SIZE_PCT = { calm: 100, nervous: 50, storm: 0 };
@@ -28,7 +29,7 @@ export function cryptoRelevant(x) {
   return false;
 }
 
-export function cryptoPassport({ radar, sensors, anomalies, noise, radarHist, streaks, scan, scanConfigured = false, oiPast = null, now = Date.now() } = {}) {
+export function cryptoPassport({ radar, sensors, anomalies, noise, radarHist, streaks, scan, scanConfigured = false, oiPast = null, krakenStatus, now = Date.now() } = {}) {
   const checks = [], add = (id, level, value, ru, en) => checks.push({ id, level, value, say_ru: ru, say_en: en });
   const s = sensors || {};
   // 1. волатильность BTC/ETH/XRP за 24 ч против 30 дней и всплески за 6 ч
@@ -82,7 +83,9 @@ export function cryptoPassport({ radar, sensors, anomalies, noise, radarHist, st
   if (!anomalies || anomalies.enabled === false) add("anomalies", "nervous", null, "детектор аномалий не прочитан — считаем «нервно»", "anomaly detector not read — counted as nervous");
   else { const lv = sig.length >= 2 ? "storm" : sig.length === 1 ? "nervous" : "calm"; add("anomalies", lv, { value_signals: sig.length, types: sig.map((x) => x.type) }, sig.length ? `резких сдвигов датчиков: ${sig.length}` : "резких сдвигов датчиков нет", sig.length ? `sharp sensor shifts: ${sig.length}` : "no sharp sensor shifts"); }
 
-  // 7. сканер событий из n8n (с 22.12.2026): сбои Kraken, центробанки, макрособытия, крупные взломы; только ограничивает
+  // 7. биржа и ставки без ИИ (с 27.12.2026, «да» владельца): статус Kraken и решения ФРС / ЕЦБ; только ограничивает. undefined — вызов без этой проверки (тесты, учения)
+  if (krakenStatus !== undefined) checks.push(marketEventCheck(krakenStatus, now));
+  // 8. сканер событий из n8n (с 22.12.2026): сбои Kraken, центробанки, макрособытия, крупные взломы; только ограничивает
   const sc = scanCheck(scan, now, scanConfigured); if (sc) checks.push(sc);
 
   const regime = worst(checks.map((c) => c.level)), drivers = checks.filter((c) => c.level === regime && regime !== "calm").map((c) => c.id);
@@ -92,9 +95,9 @@ export function cryptoPassport({ radar, sensors, anomalies, noise, radarHist, st
     regime, regime_ru: RU[regime], drivers, oi_btc: oiNow,
     new_trade_size_pct_of_plan: SIZE_PCT[regime], max_risk_per_trade_pct_of_capital: RISK_PCT[regime], order: ORDER[regime],
     checks, top_crypto_headlines: top, ruin: ruinTable(streaks || {}),
-    rule: "Regime = the worst of the checks (six sensor checks, plus the event scan from n8n once it is configured); an unread check counts as nervous (the more cautious rule wins). The passport changes only the size of a new trade and the order type, never the direction.",
+    rule: "Regime = the worst of the checks (six sensor checks, the exchange status with the rate-decision calendar, plus the event scan from n8n if it is configured); an unread check counts as nervous (the more cautious rule wins). The passport changes only the size of a new trade and the order type, never the direction.",
     not_a_signal: "Not a buy or sell signal and not a forecast. Whether the crypto radar leads prices is not yet measurable (see /api/v1/cohen, /api/v1/trackrecord). Not financial advice.",
-    thresholds: { volatility: "calm < 1.3× the 30-day level, nervous 1.3–2×, storm > 2× or a spike (z ≥ 4) in the last 6 h", radar: `only a rise counts (a falling radar is calm): calm within the usual 24-h rise, nervous above it, storm only if a large rise (> p90) held for the last 2 hours`, hacks_regulators: "calm < 60, nervous 60–80 or above, storm > 80 with a grave headline confirmed by 3+ outlets in 6 h", derivatives: "BTC open interest now against the passport record 22–26 h ago (not the price change): calm < +5%/24 h, nervous +5–10%, storm > +10% with |funding| ≥ 0.01; no reading from a day ago counts as nervous", stablecoin_peg: "calm ≤ 0.1%, nervous 0.1–0.5%, storm > 0.5%", anomalies: "only crypto-related value_* signals count (crypto spike, stablecoin depeg, market stress, crypto radar rising, crypto radar alarm factor): calm none, nervous one, storm two or more", event_scan: "level set twice a day by the n8n risk scanner by fixed rules (Kraken status incident, central bank decision or major macro release within 12 h, confirmed large hack); it holds until its own end time; a scan older than 14 h counts as nervous; it can only lower the size, never raise it", assumption: "Factor, derivatives and stablecoin thresholds are working assumptions, to be reviewed against the trade journal after four weeks." },
+    thresholds: { volatility: "calm < 1.3× the 30-day level, nervous 1.3–2×, storm > 2× or a spike (z ≥ 4) in the last 6 h", radar: `only a rise counts (a falling radar is calm): calm within the usual 24-h rise, nervous above it, storm only if a large rise (> p90) held for the last 2 hours`, hacks_regulators: "calm < 60, nervous 60–80 or above, storm > 80 with a grave headline confirmed by 3+ outlets in 6 h", derivatives: "BTC open interest now against the passport record 22–26 h ago (not the price change): calm < +5%/24 h, nervous +5–10%, storm > +10% with |funding| ≥ 0.01; no reading from a day ago counts as nervous", stablecoin_peg: "calm ≤ 0.1%, nervous 0.1–0.5%, storm > 0.5%", anomalies: "only crypto-related value_* signals count (crypto spike, stablecoin depeg, market stress, crypto radar rising, crypto radar alarm factor): calm none, nervous one, storm two or more", exchange_and_rates: "Kraken SystemStatus: online calm, post_only nervous, cancel_only or maintenance storm, not read for an hour nervous; a Fed or ECB rate decision is nervous from 12 h before to 2 h after; it can only lower the size", event_scan: "level set twice a day by the n8n risk scanner by fixed rules (Kraken status incident, central bank decision or major macro release within 12 h, confirmed large hack); it holds until its own end time; a scan older than 14 h counts as nervous; it can only lower the size, never raise it", assumption: "Factor, derivatives and stablecoin thresholds are working assumptions, to be reviewed against the trade journal after four weeks." },
     sources: { radar: "https://orbstudio.org/api/v1/radar/crypto", sensors: "https://orbstudio.org/api/v1/sensors", anomalies: "https://orbstudio.org/api/v1/anomalies", noise: "https://orbstudio.org/api/v1/trackrecord" },
   };
 }
