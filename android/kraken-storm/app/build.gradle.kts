@@ -15,7 +15,13 @@ android {
     buildFeatures { buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
-    testOptions { unitTests { isIncludeAndroidResources = true } }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            // Google's mirror of Maven Central: Central itself answers 429 to shared CI addresses.
+            all { it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2") }
+        }
+    }
 }
 dependencies {
     implementation("androidx.work:work-runtime:2.10.1")

@@ -23,7 +23,7 @@ jobs:
         working-directory: android/kraken-storm
         run: |
           mkdir -p out
-          gradle --no-daemon testDebugUnitTest assembleDebug lintDebug 2>&1 | tee out/build.log
+          gradle --no-daemon --continue testDebugUnitTest assembleDebug lintDebug 2>&1 | tee out/build.log
           test ${PIPESTATUS[0]} -eq 0
       - name: KVM
         run: |
