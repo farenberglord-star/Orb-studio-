@@ -36,8 +36,9 @@ class BtcWidget : BaseWidget(Kind.BTC)
 class AltsWidget : BaseWidget(Kind.ALTS)
 
 fun statusLine(c: Context, s: Snapshot): String {
-    if (s.at == 0L) return c.getString(R.string.loading)
-    val time = DateFormat.getTimeFormat(c).format(Date(s.at))
+    if (s.at == 0L) return c.getString(if (s.failed) R.string.no_net else R.string.loading)
+    var time = DateFormat.getTimeFormat(c).format(Date(s.at))
+    if (System.currentTimeMillis() - s.at > 12 * 3600_000L) time = DateFormat.getDateFormat(c).format(Date(s.at)) + " " + time
     return c.getString(if (s.failed) R.string.offline else R.string.updated, time)
 }
 

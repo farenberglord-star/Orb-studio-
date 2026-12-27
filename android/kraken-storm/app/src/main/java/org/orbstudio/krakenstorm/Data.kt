@@ -59,7 +59,7 @@ object Parse {
 }
 
 object Store {
-    private fun p(c: Context) = c.getSharedPreferences("data", Context.MODE_PRIVATE)
+    fun p(c: Context) = c.getSharedPreferences("data", Context.MODE_PRIVATE)
 
     private fun get(url: String): String {
         val h = URL(url).openConnection() as HttpURLConnection
@@ -84,7 +84,7 @@ object Store {
             if (before != null) Parse.entered(before, radars).forEach { Alerts.storm(c, it) }
             e.putStringSet("storm", Parse.stormSet(before ?: emptySet(), radars))
             e.putString("radars", body).putLong("radarsAt", now)
-        } catch (x: Exception) { android.util.Log.w("KrakenStorm", "radars", x); ok = false }
+        } catch (x: Exception) { android.util.Log.w("KrakenStorm", "radars: $x"); ok = false }
         try {
             val sec = now / 1000
             val bodies = Parse.COINS.map { (id, pair) ->
@@ -92,7 +92,7 @@ object Store {
             }
             bodies.forEach { (id, b) -> e.putString("coin_$id", b) }
             e.putLong("coinsAt", now)
-        } catch (x: Exception) { android.util.Log.w("KrakenStorm", "kraken", x); ok = false }
+        } catch (x: Exception) { android.util.Log.w("KrakenStorm", "kraken: $x"); ok = false }
         e.putBoolean("failed", !ok).commit()
         return ok
     }

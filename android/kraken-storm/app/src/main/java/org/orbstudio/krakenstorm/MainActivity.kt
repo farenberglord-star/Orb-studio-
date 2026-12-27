@@ -6,6 +6,7 @@ import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Canvas
 import android.graphics.Color
@@ -57,14 +58,21 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
     }
 
-    override fun onStart() { super.onStart(); load() }
+    // The background update may finish while the screen is open: show its data at once.
+    private val changed = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "radarsAt" || key == "coinsAt" || key == "failed") runOnUiThread { storm.data = Store.load(this) }
+    }
+
+    override fun onStart() { super.onStart(); Store.p(this).registerOnSharedPreferenceChangeListener(changed); load() }
+    override fun onStop() { Store.p(this).unregisterOnSharedPreferenceChangeListener(changed); super.onStop() }
 
     private fun load() {
         if (busy) return
         busy = true
         val c = applicationContext
         thread {
-            Store.refresh(c); Widgets.updateAll(c); val s = Store.load(c)
+            val ok = Store.refresh(c); Widgets.updateAll(c); val s = Store.load(c)
+            if (!ok) Sync.now(c) // tries again by itself as soon as there is a connection
             runOnUiThread { busy = false; storm.data = s; storm.restart() }
         }
     }

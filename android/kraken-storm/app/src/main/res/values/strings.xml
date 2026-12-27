@@ -13,6 +13,7 @@
     <string name="per_24h">24 h</string>
     <string name="updated">updated %1$s</string>
     <string name="offline">no connection · data from %1$s</string>
+    <string name="no_net">no connection, trying again…</string>
     <string name="loading">loading…</string>
     <string name="storm_now">Storm: %1$s</string>
     <string name="calm_now">No storm on the radars</string>
