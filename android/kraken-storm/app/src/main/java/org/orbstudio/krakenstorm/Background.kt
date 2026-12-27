@@ -48,7 +48,15 @@ object Alerts {
         return m.areNotificationsEnabled() && m.getNotificationChannel(CH)?.importance != NotificationManager.IMPORTANCE_NONE
     }
     fun storm(c: Context, r: Radar) = post(c, r.id.hashCode(), radarName(c, r.id), c.getString(R.string.n_text, r.level ?: 0))
-    fun test(c: Context) = post(c, 1, radarName(c, "crypto"), c.getString(R.string.n_test))
+    /** A paired watch stays silent while the phone is unlocked, so the test waits until the user has locked it. */
+    const val TEST_DELAY = 8000L
+    fun test(c: Context) {
+        val app = c.applicationContext
+        app.getSystemService(NotificationManager::class.java).cancel(1)
+        app.getSystemService(android.os.PowerManager::class.java)
+            .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "KrakenStorm:test").acquire(TEST_DELAY + 3000)
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ post(app, 1, radarName(app, "crypto"), app.getString(R.string.n_test)) }, TEST_DELAY)
+    }
 
     private fun post(c: Context, id: Int, name: String, text: String) {
         val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)

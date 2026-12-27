@@ -24,7 +24,7 @@ PY
 )
   echo "tap $1: $XY" >> out/taps.txt; [ -n "$XY" ] && adb shell input tap $XY; }
 for i in 1 2 3; do adb shell input swipe 500 1900 500 300 300; sleep 1; done
-tap test 'Проверить сигнал'; sleep 1.5; adb exec-out screencap -p > out/app_alert.png
+tap test 'Проверить сигнал'; sleep 1; adb shell input keyevent SLEEP; sleep 11; adb shell dumpsys power | grep -m1 mWakefulness= > out/locked.txt; adb shell dumpsys notification --noredact | grep -A25 "pkg=$P" | head -80 > out/notification_locked.txt; adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 2; adb exec-out screencap -p > out/app_alert.png
 adb shell dumpsys notification --noredact | grep -A25 "pkg=$P" | head -80 > out/notification.txt
 adb shell dumpsys vibrator_manager | grep -B2 -A4 "$P" | head -40 > out/vibration.txt
 sleep 6

@@ -25,6 +25,7 @@
     <string name="btn_add_radars">Добавить виджет радаров</string>
     <string name="btn_test">Проверить сигнал шторма</string>
     <string name="pin_unsupported">Задержите палец на рабочем столе, откройте «Виджеты» и выберите Kraken Storm</string>
+    <string name="test_wait">Заблокируйте телефон. Сигнал придёт через 8 секунд</string>
     <string name="n_blocked">Уведомления выключены. Разрешите их в настройках приложения</string>
     <string name="disclaimer">Не является финансовым советом. Не связано с Kraken. Открытые данные: Kraken, orbstudio.org</string>
 </resources>

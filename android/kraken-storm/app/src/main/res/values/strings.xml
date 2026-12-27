@@ -26,6 +26,7 @@
     <string name="btn_add_radars">Add the radars widget</string>
     <string name="btn_test">Test the storm alert</string>
     <string name="pin_unsupported">Long-press the home screen, open Widgets and choose Kraken Storm</string>
+    <string name="test_wait">Lock the phone now. The alert comes in 8 seconds</string>
     <string name="n_blocked">Notifications are off. Allow them in the app settings</string>
     <string name="disclaimer">Not financial advice. Not affiliated with Kraken. Open data: Kraken, orbstudio.org</string>
 </resources>

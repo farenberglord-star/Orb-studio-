@@ -44,7 +44,7 @@ jobs:
         working-directory: android/kraken-storm
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/kraken-storm-0.1-test.apk || true
+          cp app/build/outputs/apk/debug/app-debug.apk out/kraken-storm-0.2-test.apk || true
           cp -r app/build/shots out/ || true
           cp app/build/reports/lint-results-debug.txt out/ || true
           cp -r app/build/test-results/testDebugUnitTest out/tests || true

@@ -37,7 +37,7 @@ class MainActivity : Activity() {
         col.addView(button(R.string.btn_add_all) { pin(AllWidget::class.java) })
         col.addView(button(R.string.btn_add_radars) { pin(RadarsWidget::class.java) })
         col.addView(button(R.string.btn_test) {
-            if (Alerts.allowed(this)) Alerts.test(this) else toast(R.string.n_blocked)
+            if (Alerts.allowed(this)) { Alerts.test(this); toast(R.string.test_wait) } else toast(R.string.n_blocked)
             storm.flashNow()
         })
         col.addView(TextView(this).apply {
