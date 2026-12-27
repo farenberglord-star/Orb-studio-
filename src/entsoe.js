@@ -76,3 +76,17 @@ export function summarize(flows, now = Date.now()) {
     latest_at: live.map((b) => b.latest_at).sort().pop(), requests_failed: borders.reduce((s, b) => s + (b.incomplete ? b.incomplete.length : 0), 0),
     borders: [...live, ...borders.filter((b) => b.no_signal)] };
 }
+
+// ---- Копилка (27.12.2026): ENTSO-E бывает медленной, и 22 запроса разом срываются. Крон берёт по несколько направлений за тик, удачные хранятся в D1,
+// страница отдаёт собранное сразу. leg: { at: когда получено, p: [[t, mw]…], reason? } — ключ «FR:imp» / «FR:exp».
+export const LEG_FRESH = 2 * HOUR, LEG_MAX = 6 * HOUR;
+export const LEGS = NEIGHBOURS.flatMap((n) => [{ id: n.key + ":imp", in: DE_LU, out: n.eic }, { id: n.key + ":exp", in: n.eic, out: DE_LU }]);
+// Кого спросить сейчас: устаревшие, дольше всех не пробованные — первыми (сорвавшийся запрос не занимает очередь).
+export function dueLegs(st, now = Date.now(), max = 8) {
+  const legs = (st && st.legs) || {}, tried = (st && st.tried) || {};
+  return LEGS.filter((l) => !legs[l.id] || now - legs[l.id].at > LEG_FRESH).sort((a, b) => (tried[a.id] || 0) - (tried[b.id] || 0)).slice(0, max);
+}
+export function legsToFlows(st, now = Date.now()) {
+  const legs = (st && st.legs) || {}, get = (id) => { const l = legs[id]; if (!l || now - l.at > LEG_MAX) return null; const points = l.p.map(([t, mw]) => ({ t, mw })); return { points, empty: !points.length, reason: l.reason }; };
+  return Object.fromEntries(NEIGHBOURS.map((n) => [n.key, { imp: get(n.key + ":imp"), exp: get(n.key + ":exp") }]));
+}

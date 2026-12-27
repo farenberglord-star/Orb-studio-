@@ -50,3 +50,11 @@ test("entsoe: a failed request is not a zero flow", () => {
   assert.equal(fr.reason, "request_failed"); assert.equal(s.germany_net_import_mw_24h, -200); assert.equal(s.borders_in_total, 1); assert.equal(s.requests_failed, 3);
   const none = summarize({ AT: { imp: null, exp: f(1800) } }, NOW); assert.equal(none.germany_net_import_mw_24h, null); assert.equal(none.direction, null);
 });
+test("entsoe: legs are collected in turns, old ones expire, a failed one does not block the queue", async () => {
+  const { dueLegs, legsToFlows, LEGS } = await import("../src/entsoe.js");
+  assert.equal(LEGS.length, 22); assert.equal(dueLegs(null, NOW).length, 8);
+  const st = { legs: { "FR:imp": { at: NOW - 60e3, p: [[NOW - 3600e3, 500]] }, "FR:exp": { at: NOW - 7 * 3600e3, p: [[NOW - 8 * 3600e3, 5]] } }, tried: { "NL:imp": NOW - 60e3 } };
+  const due = dueLegs(st, NOW, 22).map((l) => l.id); assert.ok(!due.includes("FR:imp")); assert.ok(due.includes("FR:exp")); assert.equal(due[due.length - 1], "NL:imp");
+  const f = legsToFlows(st, NOW); assert.equal(f.FR.imp.points[0].mw, 500); assert.equal(f.FR.exp, null); assert.equal(f.NL.imp, null);
+  assert.deepEqual(summarize(f, NOW).borders.find((b) => b.key === "FR").incomplete, ["export"]);
+});

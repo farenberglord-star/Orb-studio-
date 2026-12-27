@@ -75,7 +75,7 @@ import { newestUrl as fedRegNewestUrl, presUrl as fedRegPresUrl, countUrl as fed
 import { COUNTRIES as RIPE_COUNTRIES, url as ripeUrl, country as ripeCountry, summarize as ripeSummarize, ATTRIBUTION as RIPE_ATTR, DROP_PCT as RIPE_DROP } from "./ripe-routing.js"; // маршруты интернета RIPEstat (10.12.2026, задача №17)
 import { HDX_CSV as CP_CSV, collect as cpCollect, summarize as cpSummarize, ATTRIBUTION as CP_ATTR, arcgisUrl as cpArcgisUrl, fromArcgis as cpFromArcgis, ARCGIS_ATTRIBUTION as CP_ARCGIS_ATTR } from "./chokepoints.js"; // морские узкие места (IMF PortWatch: ежедневно из ArcGIS, запасной путь — HDX)
 import { urls as prUrls, parseSeries as prParse, summarize as prSummarize, ATTRIBUTION as PR_ATTR } from "./entsoe-power.js"; // энергетический радар ENTSO-E (задача #21, 15.12.2026)
-import { NEIGHBOURS as GF_NEIGHBOURS, DE_LU as GF_DE_LU, flowUrl as gfFlowUrl, parseFlows as gfParse, summarize as gfSummarize, ATTRIBUTION as GF_ATTR } from "./entsoe.js"; // перетоки через границы Германии (ENTSO-E, ключ ENTSOE_TOKEN, 12.12.2026)
+import { flowUrl as gfFlowUrl, parseFlows as gfParse, summarize as gfSummarize, dueLegs as gfDueLegs, legsToFlows as gfLegsToFlows, ATTRIBUTION as GF_ATTR } from "./entsoe.js"; // перетоки через границы Германии (ENTSO-E, ключ ENTSOE_TOKEN, 12.12.2026)
 import { CELLAR, cellarQuery, countQuery, expectedCount, isComplete, mergeActs, parseCellar, summarize as euSummarize, searchActs, lists as euLists, WINDOW_DAYS as EU_WINDOW, ATTRIBUTION as EU_ACTS_ATTR } from "./eu-decisions.js"; // решения ЕС (Cellar, вместо задачи #34, 27.12.2026)
 import { BGBL_FEED, parseBgbl, summarize as bgblSummarize, searchLaws, ATTRIBUTION as BGBL_ATTR } from "./law-gazette.js"; // новые законы ФРГ (n8n, задача #31, 26.12.2026)
 import { RIS_URL as COURT_RIS_URL, CURIA_RSS as COURT_CURIA_RSS, parseRis as courtParseRis, parseCuria as courtParseCuria, summarize as courtSummarize, ATTRIBUTION as COURT_ATTR } from "./courts.js"; // решения судов ФРГ и Суда ЕС (эстафета открытий #19, 12.12.2026)
@@ -3401,28 +3401,33 @@ const GF_NOTE = { source: GF_ATTR, source_url: "https://transparency.entsoe.eu",
   scope_note: "Cross-border physical electricity flows between Germany (DE-LU bidding zone) and its 11 neighbouring zones (FR, NL, BE, CH, AT, CZ, PL, DK1, DK2, SE4, NO2) from the ENTSO-E Transparency Platform: mean flow into and out of Germany over the last 24 full hours, net import per border (positive = Germany imports), the latest published value and Germany's total net import. Physical flows, not commercial trade or prices. Published with about an hour's delay; null = no data, not zero. A border with 'incomplete' had one direction missing because the request failed: it has no net value and is left out of the total (borders_in_total says how many are in it).",
   agent_rule: "Imports are not a sign of shortage and exports are not a sign of surplus by themselves: flows follow prices, wind and sun across Europe. Name the time window and say MW (average power), not MWh. Not a forecast and not a grid-stability rating.",
   page: "https://orbstudio.org/api/v1/grid-flows" };
+const GF_KEY = "grid-flows-legs-v1";
+// Крон: до 8 устаревших направлений за тик, не больше 3 сразу; неудачный запрос оставляет прежнее значение и причину в last_errors.
+async function gridFlowsRefresh(env) {
+  const token = env && (env.ENTSOE_TOKEN || env.ENTSOE_API_KEY || env.ENTSOE_KEY); if (!token) return;
+  const st = (await sharedGet(env, GF_KEY, 1e13)) || { legs: {}, tried: {} }, due = gfDueLegs(st); if (!due.length) return;
+  const errors = {}, fail = (e) => { errors[e] = (errors[e] || 0) + 1; };
+  for (let i = 0; i < due.length; i += 3) await Promise.all(due.slice(i, i + 3).map(async (l) => {
+    st.tried[l.id] = Date.now();
+    try {
+      const r = await fetch(gfFlowUrl(token, l.in, l.out), { signal: AbortSignal.timeout(20000), headers: { ...SENSOR_UA, Accept: "application/xml, text/xml" } });
+      const x = await r.text(), ack = /Acknowledgement_MarketDocument/.test(x);
+      if (!r.ok && !(r.status === 400 && ack)) return fail("http_" + r.status);
+      const f = gfParse(x); if (!ack && f.empty) return fail("unreadable");
+      st.legs[l.id] = { at: Date.now(), p: f.points.map((q) => [q.t, q.mw]), ...(f.reason ? { reason: f.reason } : {}) }; st.at = Date.now();
+    } catch (e) { fail(e && e.name === "TimeoutError" ? "timeout" : "network"); } // текст ошибки не храним: в нём может быть адрес с ключом
+  }));
+  st.errors = errors;
+  await sharedPut(env, GF_KEY, st);
+}
 async function gridFlowsData(env) {
   const token = env && (env.ENTSOE_TOKEN || env.ENTSOE_API_KEY || env.ENTSOE_KEY);
   if (!token) return { ok: false, status: "not_configured", note: "The ENTSO-E security token is not set yet (worker secret ENTSOE_TOKEN). Nothing is estimated.", ...GF_NOTE };
-  // Копия общая для всех дата-центров (D1): 22 запроса идут раз в ~2 часа, а не в каждом центре заново. Неполный ответ живёт 20 минут — потом пробуем снова.
-  const GF_KEY = "grid-flows-shared-v3";
-  let d = await cachedSensor("grid-flows-v3", 15 * 60, 2 * 86400, async () => {
-    const kept = await sharedGet(env, GF_KEY, 2 * 3600e3);
-    if (kept && kept.ok && (!kept.requests_failed || Date.now() - Date.parse(kept.fetched_at) < 20 * 60e3)) return kept;
-    let unauthorized = false;
-    const get = (inE, outE) => fetch(gfFlowUrl(token, inE, outE), { signal: AbortSignal.timeout(12000), headers: { ...SENSOR_UA, Accept: "application/xml, text/xml" } })
-      .then((r) => { if (r.status === 401 || r.status === 403) unauthorized = true; return r.ok || r.status === 400 ? r.text() : null; }).then((x) => (x == null ? null : gfParse(x))).catch(() => null);
-    // не больше 3 запросов сразу и два повтора: 22 запроса разом обрывались (15.12.2026 пришли 4 границы из 11 и ни одного оттока)
-    const jobs = GF_NEIGHBOURS.flatMap((n) => [[n.key, "imp", GF_DE_LU, n.eic], [n.key, "exp", n.eic, GF_DE_LU]]), res = {};
-    const run = async (list) => { const miss = []; for (let i = 0; i < list.length; i += 3) await Promise.all(list.slice(i, i + 3).map(async (j) => { const r = await get(j[2], j[3]); if (r == null) miss.push(j); else (res[j[0]] = res[j[0]] || {})[j[1]] = r; })); return miss; };
-    let again = await run(jobs); for (const wait of [1500, 4000]) { if (!again.length || again.length === jobs.length || unauthorized) break; await new Promise((r) => setTimeout(r, wait)); again = await run(again); }
-    const pairs = GF_NEIGHBOURS.map((n) => [n.key, { imp: (res[n.key] || {}).imp || null, exp: (res[n.key] || {}).exp || null }]);
-    if (unauthorized) throw new Error("ENTSO-E rejected the token (401/403)");
-    const out = { ...gfSummarize(Object.fromEntries(pairs)), fetched_at: new Date().toISOString() };
-    if (out.ok) await sharedPut(env, GF_KEY, out);
-    return out;
-  }, "ENTSO-E did not answer and there is no recent copy. Nothing is estimated.");
-  if (!d.ok) { const old = await sharedGet(env, GF_KEY, 2 * 86400e3); if (old) d = { status: "degraded", error: d.error, ...old }; }
+  // Посетитель не ждёт источник: собранное крон держит в D1 (gridFlowsRefresh), здесь только сводка.
+  const st = await sharedGet(env, GF_KEY, 2 * 86400e3), out = st ? gfSummarize(gfLegsToFlows(st)) : null;
+  const src = st ? { fetched_at: st.at ? new Date(st.at).toISOString() : null, last_errors: st.errors || {} } : {};
+  const d = out && out.ok ? { status: out.requests_failed ? "partial" : "ok", ...out, ...src }
+    : { ok: false, status: "unavailable", error: st ? "ENTSO-E requests are failing" : "not collected yet", ...src, note: "ENTSO-E did not answer and there is no recent copy. Nothing is estimated." };
   return { ...d, ...GF_NOTE };
 }
 // ================= Энергетический радар ENTSO-E: /api/v1/power-radar, MCP get_power_radar (задача #21, «выкладывай» владельца 15.12.2026) =================
@@ -12040,6 +12045,7 @@ export default {
       ctx.waitUntil(blindspotRun(env).catch(() => null)); // разговор о слепых зонах ИИ-агентов (Grok↔Gemini↔DeepSeek), раз в сутки
       ctx.waitUntil(cyberData().catch(() => null)); // снимок киберпредупреждений для паспорта (копия 3 ч, наружу редко)
       ctx.waitUntil((async () => { const b = await gpsJamNow(env).catch(() => null); if (!b || b.circles_read !== GPSJAM_CIRCLES.length) return; for (const gid of Object.keys(GPSJAM_EXTRA)) if (gpsExtraTick(gid)) await gpsJamNow(env, true, gid).catch(() => null); })()); // помехи GPS по очереди: Балтика кэш 30 минут, Чёрное и восточное Средиземное — 50 минут (adsb.lol не чаще раза в час); история раз в час
+      ctx.waitUntil(gridFlowsRefresh(env).catch(() => null)); // перетоки ENTSO-E: по 8 направлений за тик
       ctx.waitUntil(freshnessData(env, ctx, "https://orbstudio.org").catch(() => null)); // карта задержек: перепроверка по очереди и без заходов на страницу
       ctx.waitUntil(ixRecord(env, ctx).catch(() => null)); ctx.waitUntil(radiationData(undefined, undefined, env).catch(() => null)); ctx.waitUntil(schelerTick(env).catch(() => null)); ctx.waitUntil(cryptoPassportRecord(env, ctx).catch(() => null)); ctx.waitUntil(sensorBridgeTick(env).catch(() => null)); ctx.waitUntil(firmsTick(env).catch(() => null)); ctx.waitUntil(roadsSnapshot(env).catch(() => null)); ctx.waitUntil(pulseRefresh(env, false).catch(() => null)); if (Math.floor(new Date().getUTCMinutes() / 6) % 2 === 0) ctx.waitUntil(aviationPoll(env, ctx).catch(() => null)); if (Math.floor(new Date().getUTCMinutes() / 6) % 5 === 0) ctx.waitUntil(usgsVersionsTick(env).catch(() => null)); /* Финкенвердер раз в 12 минут: 15.12 adsb.lol отвечал 429 (решение владельца) */ ctx.waitUntil(duoWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRegionWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioSensorsWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioRadarWarm(env, ctx).catch(() => null)); ctx.waitUntil(radioHealthTick(env, ctx).catch(() => null)); ctx.waitUntil(parkWarm(env, ctx).catch(() => null)); ctx.waitUntil(zivTick(env, ctx).catch(() => null)); ctx.waitUntil(coxTick(env, ctx).catch(() => null)); ctx.waitUntil(rabinTick(env, ctx).catch(() => null)); ctx.waitUntil(rinneTick(env, ctx).catch(() => null)); ctx.waitUntil(rtWarm(env, ctx, rtDeps("https://" + (env.MAIN_HOST || "orbstudio.org"))).catch(() => null)); ctx.waitUntil(rqTick(env, rqDeps(env)).catch(() => null)); ctx.waitUntil(usdcPoll(env).catch(() => null)); ctx.waitUntil(purgeInbox(env).catch(() => null)); ctx.waitUntil(voiceWarm(env, ctx).catch((e) => sharedPut(env, "voice-last-error", { at: new Date().toISOString(), error: "warm: " + String(e && e.message || e).slice(0, 300) }))); if (!EMO_RETIRED) ctx.waitUntil(emoDiagnostic(env).catch(() => null)); return; }
     if (event.cron === EMO_RADAR_CRON) {
@@ -12298,7 +12304,7 @@ async function handleRequest(request, env, ctx) {
     }
     if (url.pathname === "/api/v1/emergency-mapping") { const d = await cemsData(); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/power-radar") { const d = await powerRadarData(env); return json(d, { "Cache-Control": "public, max-age=900", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
-    if (url.pathname === "/api/v1/grid-flows") { const d = await gridFlowsData(env); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
+    if (url.pathname === "/api/v1/grid-flows") { const d = await gridFlowsData(env); return json(d, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/eu-decisions") { const d = await euDecisionsData(url.searchParams.get("q")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/laws-de") { const d = await lawsData(url.searchParams.get("q")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/rulings") { const d = await courtsData(); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
