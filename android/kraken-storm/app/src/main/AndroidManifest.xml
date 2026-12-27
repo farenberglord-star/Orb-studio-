@@ -7,7 +7,7 @@
     <application
         android:name=".App"
         android:allowBackup="false"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:theme="@style/Theme.Storm">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">

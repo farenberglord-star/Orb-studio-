@@ -23,6 +23,7 @@ for n in re.findall(r'<node [^>]*>',s):
 PY
 )
   echo "tap $1: $XY" >> out/taps.txt; [ -n "$XY" ] && adb shell input tap $XY; }
+for i in 1 2 3; do adb shell input swipe 500 1900 500 300 300; sleep 1; done
 tap test 'Проверить сигнал'; sleep 1.5; adb exec-out screencap -p > out/app_alert.png
 adb shell dumpsys notification --noredact | grep -A25 "pkg=$P" | head -80 > out/notification.txt
 adb shell dumpsys vibrator_manager | grep -B2 -A4 "$P" | head -40 > out/vibration.txt
@@ -31,5 +32,5 @@ tap pin 'Добавить большой'; sleep 4; adb exec-out screencap -p > 
 tap pin2 'add to home|add automatically|добавить'; sleep 4
 adb shell input keyevent HOME; sleep 5
 for i in 1 2 3; do adb exec-out screencap -p > out/home_$i.png; sleep 1; done
-adb logcat -d | grep -E "KrakenStorm|FATAL|krakenstorm|E AndroidRuntime" > out/logcat.txt
+adb logcat -d | grep -E "KrakenStorm:|FATAL|E AndroidRuntime|WidgetHostView" > out/logcat.txt
 true
