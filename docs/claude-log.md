@@ -1154,3 +1154,8 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Заодно: английское record в значении «запись» больше не считается «рекордом» (`RECORD_DOC`, только в аудите; паспорт новости не тронут).
 - Дунай: afdj.ro отвечает Cloudflare 403, поэтому таблицу присылает n8n «Orb Studio — Дунай AFDJ → сайт» (osCvjcE2vP1Hn6LT, раз в 3 ч) на POST /api/v1/danube-feed (Bearer DANUBE_FEED_TOKEN, D1 shared danube-feed-v1); датчик берёт присланную копию до 8 ч, потом прямой запрос, потом копию до 4 суток. Настоящие поля AFDJ: field_cota, field_variatia, field_tendinta_24h…168h (прогноз от field_data_actualizare_prognoze; одни нули = прогноза нет), Оршова ~2500 см (озеро) — норма.
 - Дунай подключён 27.12.2026 ~16:36 (Grokbot завёл DANUBE_FEED_TOKEN в Cloudflare и n8n, workflow активен): 23 поста, via n8n; Галац 132 см, +9.
+
+## 27.12.2026 — общая диагностика сайта и правка для телефона
+- По просьбе владельца: 273 страницы из sitemap отвечают 200, 1068 тестов зелёные, открытые API без ошибок сервера, tools/list отвечает, 3D на 9 страницах работает.
+- Исправлено («да» владельца): на телефоне (390 px) таблицы датчиков и несколько страниц были шире экрана. `.hm-list .s` больше не nowrap (шаблон `tools/honour_pages.py` и страницы датчиков), плюс clips, route-weather, apprenticeship, luft-pollen-heute.
+- Не поломка: киберпредупреждения «late» — с 24.12 новых бюллетеней нет; /api/v1/robot отвечает 410 намеренно. Известное: adsb.lol периодически отвечает 429, «Небо над Гамбургом» идёт с перерывами.

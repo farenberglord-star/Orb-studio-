@@ -9,7 +9,7 @@ STRIP = {"ru": ("Партнёры Orb Studio", "Kraken — криптобирж�
          "de": ("Partner von Orb Studio", "Kraken — Kryptobörse", "Starlink — Internet überall", "Empfehlungslinks"),
          "en": ("Orb Studio partners", "Kraken — crypto exchange", "Starlink — internet anywhere", "referral links")}
 CSS = (".hm-list{list-style:none;padding:0;margin:0}.hm-list li{display:grid;grid-template-columns:1.6rem 1fr auto;gap:.15rem .6rem;padding:.6rem 0;border-bottom:1px solid rgba(255,255,255,.12)}"
-       ".hm-list .n{opacity:.6}.hm-list .s{white-space:nowrap}.hm-list .w{grid-column:2/4;font-size:.92rem;opacity:.85}.hm-list .u{grid-column:2/4;font-size:.8rem;opacity:.6}.hm-st{font-size:1.15rem;margin:.2rem 0 .8rem}"
+       ".hm-list .n{opacity:.6}.hm-list .s{max-width:min(45vw,26rem);text-align:right;overflow-wrap:break-word}.hm-list .w{grid-column:2/4;font-size:.92rem;opacity:.85}.hm-list .u{grid-column:2/4;font-size:.8rem;opacity:.6}.hm-st{font-size:1.15rem;margin:.2rem 0 .8rem}"
        ".pstrip{display:flex;flex-wrap:wrap;gap:.35rem .9rem;align-items:center;justify-content:center;margin:1.2rem 0 4.5rem;padding:.45rem .8rem;border:1px solid rgba(155,140,255,.35);border-radius:999px;font-size:.8rem;opacity:.85}"
        ".pstrip a{text-decoration:none}.pstrip small{opacity:.6}")
 def page(sid, lg, c, wiki, render_js, cfg, person):

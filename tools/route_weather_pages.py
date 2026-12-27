@@ -118,7 +118,7 @@ def page(k):
 </form><p class="msg" id="msg" role="status"></p></section>
 <section class="card res" id="res" aria-live="polite"></section>
 <section class="card"><h2>{e(t['lim_h'])}</h2><ul>{lim}</ul></section>
-<section class="card"><h2>{e(t['ag_h'])}</h2><p>{e(t['ag'])}</p><p><code>https://orbstudio.org/api/v1/route?from=harburg&amp;to=center&amp;mode=bike&amp;conditions=true&amp;time=16:30</code></p></section>
+<section class="card"><h2>{e(t['ag_h'])}</h2><p>{e(t['ag'])}</p><p><code style="overflow-wrap:anywhere">https://orbstudio.org/api/v1/route?from=harburg&amp;to=center&amp;mode=bike&amp;conditions=true&amp;time=16:30</code></p></section>
 <section class="card"><h2>{e(t['more'])}</h2><div class="more"><a href="{t['pre']}/tools/maps">{e(t['m1'])}</a><a href="{t['pre']}/tools/crystals">{e(t['m2'])}</a></div></section>
 </main>
 <script>{JS % tj}</script>
