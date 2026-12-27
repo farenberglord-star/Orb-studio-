@@ -5,7 +5,8 @@ export const CELLAR = "https://publications.europa.eu/webapi/rdf/sparql";
 export const ATTRIBUTION = "Publications Office of the European Union, Cellar / EUR-Lex (© European Union, eur-lex.europa.eu). Metadata and links only.";
 export const WINDOW_DAYS = 180;
 const DAY = 864e5, iso = (t) => new Date(t).toISOString().slice(0, 10);
-// Даты сравниваем как текст: при сравнении ^^xsd:date вместе с OPTIONAL база молча теряла записи (27.12.2026: 377 актов вместо 402, из пяти известных — два).
+// Один и тот же запрос к базе даёт то полный, то неполный список (27.12.2026: 416 или 431 акт, не хватало самых свежих) — похоже, за адресом несколько серверов и часть отстаёт.
+// Поэтому спрашиваем до четырёх раз, складываем ответы (вместе с прошлой копией) и сверяем с самым большим числом. Даты сравниваем как текст.
 const base = (since) => `?w cdm:work_created_by_agent <http://publications.europa.eu/resource/authority/corporate-body/CONSIL>; cdm:resource_legal_id_celex ?celex; cdm:official-journal-act_date_publication ?oj.
 FILTER(REGEX(STR(?celex),"^3[0-9]{4}[RLD][0-9]+$") && STR(?oj)>="${since}")`;
 const PFX = "PREFIX cdm:<http://publications.europa.eu/ontology/cdm#>";
@@ -17,7 +18,12 @@ OPTIONAL{?w cdm:work_date_document ?date} OPTIONAL{?w cdm:work_has_resource-type
 // Предохранитель: сколько актов должно быть. Пришло заметно меньше — «не найдено» говорить нельзя.
 export const countQuery = (since) => `${PFX} SELECT (COUNT(DISTINCT ?celex) AS ?n) WHERE { ${base(since)} }`;
 export const expectedCount = (j) => { const v = j && j.results && j.results.bindings && j.results.bindings[0] && j.results.bindings[0].n; return v && /^\d+$/.test(v.value) ? +v.value : null; };
-export const isComplete = (got, expected) => expected != null && expected > 0 && got >= expected * 0.98;
+export const isComplete = (got, expected) => expected != null && expected > 0 && got >= expected; // строго: пропадают именно свежие, о них и спрашивают
+// Складываем ответы: акт из более позднего списка заменяет прежний, старше окна — выпадает
+export function mergeActs(lists, since) {
+  const by = new Map(); for (const l of lists) for (const x of l || []) if (x && x.celex && x.published >= since) by.set(x.celex, x);
+  return [...by.values()].sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : a.celex < b.celex ? 1 : -1));
+}
 const KIND = { R: "regulation", L: "directive", D: "decision" };
 // заглушки базы (1001-01-01, 9999-12-31) — это «нет даты», а не дата
 const day = (s) => (/^20\d\d-\d\d-\d\d/.test(s || "") ? s.slice(0, 10) : null);

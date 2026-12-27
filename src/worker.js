@@ -76,7 +76,7 @@ import { COUNTRIES as RIPE_COUNTRIES, url as ripeUrl, country as ripeCountry, su
 import { HDX_CSV as CP_CSV, collect as cpCollect, summarize as cpSummarize, ATTRIBUTION as CP_ATTR, arcgisUrl as cpArcgisUrl, fromArcgis as cpFromArcgis, ARCGIS_ATTRIBUTION as CP_ARCGIS_ATTR } from "./chokepoints.js"; // морские узкие места (IMF PortWatch: ежедневно из ArcGIS, запасной путь — HDX)
 import { urls as prUrls, parseSeries as prParse, summarize as prSummarize, ATTRIBUTION as PR_ATTR } from "./entsoe-power.js"; // энергетический радар ENTSO-E (задача #21, 15.12.2026)
 import { NEIGHBOURS as GF_NEIGHBOURS, DE_LU as GF_DE_LU, flowUrl as gfFlowUrl, parseFlows as gfParse, summarize as gfSummarize, ATTRIBUTION as GF_ATTR } from "./entsoe.js"; // перетоки через границы Германии (ENTSO-E, ключ ENTSOE_TOKEN, 12.12.2026)
-import { CELLAR, cellarQuery, countQuery, expectedCount, isComplete, parseCellar, summarize as euSummarize, searchActs, lists as euLists, WINDOW_DAYS as EU_WINDOW, ATTRIBUTION as EU_ACTS_ATTR } from "./eu-decisions.js"; // решения ЕС (Cellar, вместо задачи #34, 27.12.2026)
+import { CELLAR, cellarQuery, countQuery, expectedCount, isComplete, mergeActs, parseCellar, summarize as euSummarize, searchActs, lists as euLists, WINDOW_DAYS as EU_WINDOW, ATTRIBUTION as EU_ACTS_ATTR } from "./eu-decisions.js"; // решения ЕС (Cellar, вместо задачи #34, 27.12.2026)
 import { BGBL_FEED, parseBgbl, summarize as bgblSummarize, searchLaws, ATTRIBUTION as BGBL_ATTR } from "./law-gazette.js"; // новые законы ФРГ (n8n, задача #31, 26.12.2026)
 import { RIS_URL as COURT_RIS_URL, CURIA_RSS as COURT_CURIA_RSS, parseRis as courtParseRis, parseCuria as courtParseCuria, summarize as courtSummarize, ATTRIBUTION as COURT_ATTR } from "./courts.js"; // решения судов ФРГ и Суда ЕС (эстафета открытий #19, 12.12.2026)
 import { GDACS_URL, summarize as gdacsSummarize, ATTRIBUTION as GDACS_ATTR } from "./gdacs.js"; // катастрофы по миру
@@ -3373,13 +3373,22 @@ async function lawsData(q) {
 }
 // ================= Решения ЕС (Cellar / Official Journal): /api/v1/eu-decisions?q=, MCP check_eu_decision («да» владельца 27.12.2026) =================
 async function euDecisionsData(q) {
-  const { all, ...d } = await cachedSensor("eu-decisions-v1", 3 * 3600, 14 * 86400, async () => {
+  const { all, ...d } = await cachedSensor("eu-decisions-v2", 3 * 3600, 14 * 86400, async () => {
     const since = new Date(Date.now() - EU_WINDOW * 864e5).toISOString().slice(0, 10);
     const ask = async (query) => { const r = await fetch(CELLAR + "?" + new URLSearchParams({ query, format: "application/sparql-results+json" }), { signal: AbortSignal.timeout(25000), headers: { ...SENSOR_UA, Accept: "application/sparql-results+json" } });
       if (!r.ok) throw new Error("publications.europa.eu HTTP " + r.status); return r.json(); };
-    const [j, c] = await Promise.all([ask(cellarQuery(since)), ask(countQuery(since)).catch(() => null)]);
-    const all = parseCellar(j), acts_expected = expectedCount(c); return { ...euSummarize(all), acts_expected, complete: isComplete(all.length, acts_expected), all };
+    const old = await caches.default.match(new Request("https://orbstudio.org/__cache/eu-decisions-v2-stale")), prev = old ? (await old.json()).all : [];
+    let all = mergeActs([prev], since), acts_expected = null, answered = 0, err = null;
+    for (let i = 0; i < 4 && !(i >= 2 && isComplete(all.length, acts_expected)); i++) { // номер попытки в запросе — чтобы не получить тот же ответ из чужого кэша
+      const n = `\n# ${Date.now()}-${i}`, [j, c] = await Promise.all([ask(cellarQuery(since) + n).catch((e) => { err = e; return null; }), ask(countQuery(since) + n).catch(() => null)]);
+      if (j) { answered++; all = mergeActs([all, parseCellar(j)], since); }
+      const x = expectedCount(c); if (x != null) acts_expected = Math.max(acts_expected || 0, x);
+    }
+    if (!answered) throw err || new Error("no answer");
+    return { ...euSummarize(all), acts_expected, complete: isComplete(all.length, acts_expected), all };
   }, "The EU Publications Office database did not answer and there is no recent copy. Nothing is estimated.");
+  // неполный список держим 10 минут, а не 3 часа
+  if (d.status === "ok" && d.complete === false) await caches.default.put(new Request("https://orbstudio.org/__cache/eu-decisions-v2"), new Response(JSON.stringify({ ...d, status: undefined, all }), { headers: { "Cache-Control": "max-age=600" } }));
   const found = q == null || q === "" ? {} : { search: all ? searchActs(all, q, Date.now(), d.complete) : { query: String(q).slice(0, 120), result: "no_signal", note: "The source did not answer; nothing can be said about this decision." } };
   return { ...d, ...(all ? euLists(all) : {}), ...found, source: EU_ACTS_ATTR, source_url: "https://eur-lex.europa.eu",
     scope_note: "Regulations, directives and decisions of the Council of the EU, alone or together with the European Parliament, published in the Official Journal in the last 180 days: title (English, German), CELEX number, date signed, date published, first entry-into-force date, link; counts for the last 30 days. Acts adopted by the Commission alone, press releases, speeches and political agreements are not covered.",

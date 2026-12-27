@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCellar, summarize, searchActs, lists, cellarQuery, countQuery, expectedCount, isComplete } from "../src/eu-decisions.js";
+import { parseCellar, summarize, searchActs, lists, cellarQuery, countQuery, expectedCount, isComplete, mergeActs } from "../src/eu-decisions.js";
 // настоящие записи Cellar от 27.12.2026 (метаданные); последние две строки — заведомо негодные
 const R = [
   ["32026D2862", "2026-12-21", "DEC", "2026-12-22", "2026-12-21", "Council Decision (CFSP) 2026/2862 of 21 December 2026 amending Decision (CFSP) 2017/2074 concerning restrictive measures in view of the situation in Venezuela", "Beschluss (GASP) 2026/2862 des Rates vom 21. Dezember 2026 zur Änderung des Beschlusses (GASP) 2017/2074 über restriktive Maßnahmen angesichts der Lage in Venezuela"],
@@ -36,6 +36,10 @@ test("eu acts: search in English, German and by everyday word 'sanctions' / «с
 test("eu acts: query asks for the window and both languages", () => { const q = cellarQuery("2026-07-01"); assert.match(q, /2026-07-01/); assert.match(q, /ENG/); assert.match(q, /DEU/); assert.doesNotMatch(q, /xsd:date/); });
 test("eu acts: an incomplete answer never says 'not found'", () => {
   assert.equal(expectedCount({ results: { bindings: [{ n: { value: "431" } }] } }), 431); assert.equal(expectedCount(null), null); assert.match(countQuery("2026-07-01"), /COUNT/);
-  assert.equal(isComplete(431, 431), true); assert.equal(isComplete(377, 431), false); assert.equal(isComplete(431, null), false);
+  assert.equal(isComplete(431, 431), true); assert.equal(isComplete(430, 431), false); assert.equal(isComplete(431, null), false);
   assert.equal(searchActs(all, "chat control", NOW, false).result, "no_signal"); assert.equal(searchActs(all, "packaging", NOW, false).result, "published");
+});
+test("eu acts: answers of lagging servers are merged, old acts leave the window", () => {
+  const lag = all.filter((x) => x.published < "2026-12-21"), m = mergeActs([all, lag], "2026-06-30"); assert.equal(lag.length < all.length, true); assert.deepEqual(m.map((x) => x.celex), all.map((x) => x.celex));
+  assert.equal(mergeActs([all], "2026-12-23").length, 1); assert.equal(mergeActs([null, []], "2026-01-01").length, 0);
 });
