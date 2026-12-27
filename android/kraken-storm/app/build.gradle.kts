@@ -9,9 +9,13 @@ android {
         applicationId = "org.orbstudio.krakenstorm"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2-test"
+        versionCode = 3
+        versionName = "0.3-test"
     }
+    signingConfigs { getByName("debug") { enableV1Signing = true; enableV2Signing = true; enableV3Signing = true } }
+    // Test builds have their own package name, so an older copy with another signature cannot block the installation,
+    // and they are not debuggable, because some phones refuse debuggable packages from the browser.
+    buildTypes { debug { applicationIdSuffix = ".beta"; isDebuggable = false } }
     buildFeatures { buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }

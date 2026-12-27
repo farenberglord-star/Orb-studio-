@@ -1,12 +1,12 @@
 #!/bin/bash
 # Installs the test APK on an emulator, opens it in Russian and English, takes screenshots, collects crashes.
-cd "$(dirname "$0")"; mkdir -p out; P=org.orbstudio.krakenstorm
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+cd "$(dirname "$0")"; mkdir -p out; P=org.orbstudio.krakenstorm.beta
+adb install -r app/build/outputs/apk/debug/app-debug.apk 2>&1 | tee out/install.txt
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb logcat -c
 for L in en-US ru-RU; do
   adb shell cmd locale set-app-locales $P --locales $L
-  adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 12
+  adb shell am force-stop $P; adb shell am start -W -n $P/org.orbstudio.krakenstorm.MainActivity; sleep 12
   adb exec-out screencap -p > out/app_$L.png
   adb shell input swipe 500 1900 500 300 300; sleep 3
   adb exec-out screencap -p > out/app_${L}_2.png
