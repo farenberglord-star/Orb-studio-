@@ -23,6 +23,8 @@ export function flowUrl(token, inEic, outEic, now = Date.now()) {
 }
 const tag = (s, n) => { const m = String(s).match(new RegExp(`<${n}>([^<]*)</${n}>`)); return m ? m[1].trim() : null; };
 const RES_MIN = { PT15M: 15, PT30M: 30, PT60M: 60, PT1H: 60 };
+// Все ответы платформы идут кривой A03: повторяющиеся значения пропущены, значение держится до следующей позиции — заполняем до конца периода (27.12.2026;
+// раньше пропуск читался как «нет данных»: средние считались неверно, а граница с ровным нулём выглядела замолчавшей).
 // XML → [{ t, mw }]. Ответ «нет данных» (Acknowledgement) → { empty: true, reason }.
 export function parseFlows(xml) {
   const s = String(xml || "");
@@ -30,36 +32,47 @@ export function parseFlows(xml) {
   const points = [];
   for (const ts of s.match(/<TimeSeries>[\s\S]*?<\/TimeSeries>/g) || []) {
     for (const p of ts.match(/<Period>[\s\S]*?<\/Period>/g) || []) {
-      const start = Date.parse(tag(p, "start") || ""), step = RES_MIN[tag(p, "resolution")] || null;
+      const start = Date.parse(tag(p, "start") || ""), end = Date.parse(tag(p, "end") || ""), step = RES_MIN[tag(p, "resolution")] || null;
       if (!Number.isFinite(start) || !step) continue;
+      const raw = [];
       for (const pt of p.match(/<Point>[\s\S]*?<\/Point>/g) || []) {
         const pos = +tag(pt, "position"), q = +tag(pt, "quantity");
-        if (Number.isFinite(pos) && Number.isFinite(q) && pos >= 1) points.push({ t: start + (pos - 1) * step * 60e3, mw: q });
+        if (Number.isFinite(pos) && Number.isFinite(q) && pos >= 1) raw.push({ pos, q });
       }
+      raw.sort((a, b) => a.pos - b.pos);
+      const nMax = Number.isFinite(end) ? Math.round((end - start) / (step * 60e3)) : 0;
+      raw.forEach((x, i) => { const last = i + 1 < raw.length ? raw[i + 1].pos - 1 : Math.max(x.pos, nMax);
+        for (let pos = x.pos; pos <= last; pos++) points.push({ t: start + (pos - 1) * step * 60e3, mw: x.q }); });
     }
   }
   points.sort((a, b) => a.t - b.t);
   return { points, empty: !points.length };
 }
+const r1 = (x) => Math.round(x * 10) / 10;
 const mean = (a) => (a.length ? Math.round(a.reduce((s, x) => s + x.mw, 0) / a.length) : null);
-// flows: { [key]: { imp: parsed, exp: parsed } } (imp — в Германию, exp — из Германии)
+// flows: { [key]: { imp: parsed, exp: parsed } } (imp — в Германию, exp — из Германии).
+// null вместо parsed — запрос не удался: сальдо этой границы не считаем (иначе оборванный запрос стал бы нулём) и в итог не берём.
+// { empty: true } — платформа ответила «данных нет» по этому направлению.
 export function summarize(flows, now = Date.now()) {
   const w = window24(now), borders = [];
   for (const n of NEIGHBOURS) {
     const f = flows && flows[n.key]; if (!f) continue;
+    const failed = [f.imp ? null : "import", f.exp ? null : "export"].filter(Boolean);
     const imp = ((f.imp && f.imp.points) || []).filter((x) => x.t >= w.start && x.t < w.end), exp = ((f.exp && f.exp.points) || []).filter((x) => x.t >= w.start && x.t < w.end);
-    if (!imp.length && !exp.length) { borders.push({ key: n.key, neighbour: n.name, import_mw_24h: null, export_mw_24h: null, net_import_mw_24h: null, latest_net_import_mw: null, latest_at: null, no_signal: true }); continue; }
+    if (!imp.length && !exp.length) { borders.push({ key: n.key, neighbour: n.name, import_mw_24h: null, export_mw_24h: null, net_import_mw_24h: null, latest_net_import_mw: null, latest_at: null, no_signal: true, reason: failed.length ? "request_failed" : (f.imp.reason || f.exp.reason || "no data in the window"), ...(failed.length ? { incomplete: failed } : {}) }); continue; }
     const mi = mean(imp), me = mean(exp), li = imp[imp.length - 1], le = exp[exp.length - 1];
-    const latestT = Math.max(li ? li.t : 0, le ? le.t : 0);
+    const latestT = li && le ? Math.min(li.t, le.t) : (li || le).t; // оба направления — на один и тот же момент
     const at = (arr) => { const x = arr.filter((p) => p.t === latestT); return x.length ? x[0].mw : 0; };
-    borders.push({ key: n.key, neighbour: n.name, import_mw_24h: mi, export_mw_24h: me, net_import_mw_24h: mi != null || me != null ? (mi || 0) - (me || 0) : null,
-      latest_net_import_mw: at(imp) - at(exp), latest_at: new Date(latestT).toISOString(), no_signal: false });
+    borders.push({ key: n.key, neighbour: n.name, import_mw_24h: mi, export_mw_24h: me, net_import_mw_24h: failed.length ? null : (mi || 0) - (me || 0),
+      latest_net_import_mw: failed.length ? null : r1(at(imp) - at(exp)), latest_at: new Date(latestT).toISOString(), no_signal: false, ...(failed.length ? { incomplete: failed } : {}) });
   }
   const live = borders.filter((b) => !b.no_signal);
   if (!live.length) return { ok: false, reason: "no flow data for any border" };
-  const net = live.reduce((s, b) => s + (b.net_import_mw_24h || 0), 0);
+  const counted = live.filter((b) => b.net_import_mw_24h != null);
+  const net = counted.length ? counted.reduce((s, b) => s + b.net_import_mw_24h, 0) : null;
   live.sort((a, b) => Math.abs(b.net_import_mw_24h || 0) - Math.abs(a.net_import_mw_24h || 0));
   return { ok: true, window: { from: new Date(w.start).toISOString(), to: new Date(w.end).toISOString() }, germany_net_import_mw_24h: net,
-    direction: net > 0 ? "net_import" : net < 0 ? "net_export" : "balanced", borders_with_data: live.length, borders_total: NEIGHBOURS.length,
+    direction: net == null ? null : net > 0 ? "net_import" : net < 0 ? "net_export" : "balanced", borders_with_data: live.length, borders_in_total: counted.length, borders_total: NEIGHBOURS.length,
+    latest_at: live.map((b) => b.latest_at).sort().pop(), requests_failed: borders.reduce((s, b) => s + (b.incomplete ? b.incomplete.length : 0), 0),
     borders: [...live, ...borders.filter((b) => b.no_signal)] };
 }

@@ -32,6 +32,8 @@ export function parseBdm(xml) {
   return out;
 }
 
+// Конец периода как «ГГГГ-ММ»: квартал сравниваем с месяцем по последнему месяцу (раньше «2026-Q3» как текст оказывался новее «2026-11»).
+export function periodEnd(p) { const q = /^(\d{4})-Q([1-4])$/.exec(p); return q ? `${q[1]}-${String(q[2] * 3).padStart(2, "0")}` : p; }
 export function summarize(xml, now = Date.now()) {
   if (xml == null) return { ok: false, reason: "no INSEE answer" };
   const parsed = parseBdm(xml);
@@ -43,6 +45,6 @@ export function summarize(xml, now = Date.now()) {
       change: p ? Math.round((l.value - p.value) * 100) / 100 : null, provisional: l.quality && l.quality !== "DEF" ? true : false };
   });
   if (!series.some((s) => s.status === "ok")) return { ok: false, reason: "INSEE answered but no series could be read" };
-  const newest = series.filter((s) => s.latest).map((s) => s.latest.period).sort().pop();
+  const newest = series.filter((s) => s.latest).map((s) => s.latest.period).sort((a, b) => periodEnd(a).localeCompare(periodEnd(b))).pop();
   return { ok: true, as_of: new Date(now).toISOString(), newest_period: newest, series };
 }

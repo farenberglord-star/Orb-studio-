@@ -79,3 +79,19 @@ test("buildFromObs gives a ready answer: use_now, check_age_first, do_not_rely_o
   assert.equal(new Set(all).size, C.length);
   assert.ok(out.answer.do_not_rely_on.length > 0); // пустые наблюдения = no_data
 });
+
+test("france: month or quarter label gives a time, no more 'unknown'", () => {
+  const now = Date.parse("2026-12-27T08:00:00Z"), f = (p) => row(c("france_macro"), { ok: true, newest_period: p }, now);
+  assert.equal(f("2026-11").status, "on_time"); assert.equal(f("2026-11").data_precision, "month");
+  assert.equal(f("2026-Q3").data_time, "2026-09-30T23:59:59.999Z"); assert.equal(f("2026-Q3").data_precision, "quarter"); assert.notEqual(f("2026-Q3").status, "unknown");
+});
+test("apprenticeship: September stays current until the March figure is due, then ages", () => {
+  const f = (m, now) => row(c("apprenticeship_market"), { ok: true, report_month: m }, Date.parse(now));
+  assert.equal(f("2026-09", "2026-12-27T08:00:00Z").status, "on_time"); assert.ok(f("2026-09", "2026-12-27T08:00:00Z").season_note);
+  assert.equal(f("2026-09", "2027-04-20T08:00:00Z").status, "late"); assert.equal(f("2026-09", "2027-07-01T08:00:00Z").status, "stale");
+  assert.equal(f("2026-06", "2026-12-27T08:00:00Z").status, "stale"); // летний месяц зимой — настоящее опоздание
+});
+test("grid flows: the newest border decides, a lagging one does not", () => {
+  const now = Date.parse("2026-12-27T08:00:00Z");
+  assert.equal(row(c("grid_flows"), { ok: true, borders: [{ latest_at: "2026-12-26T11:45:00.000Z" }, { latest_at: "2026-12-27T06:45:00.000Z" }, { latest_at: null }] }, now).status, "on_time");
+});

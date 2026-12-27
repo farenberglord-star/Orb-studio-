@@ -48,7 +48,7 @@ export const CATALOG = [
   { id: "icu_capacity", src: "icu", endpoint: "/api/v1/icu-capacity", expect_h: 2 * 24, kind: "measure", source: "Robert Koch-Institut, DIVI-Intensivregister",
     name: { ru: "Загрузка реанимаций по землям", de: "Intensivbetten-Auslastung nach Ländern", en: "Intensive-care load by German state" }, get: (d) => d && d.ok !== false && d.data_day },
   { id: "grid_flows", src: "gridflows", endpoint: "/api/v1/grid-flows", expect_h: 6, kind: "measure", source: "ENTSO-E Transparency Platform",
-    name: { ru: "Перетоки электричества через границы ФРГ", de: "Stromflüsse über Deutschlands Grenzen", en: "Electricity flows across Germany's borders" }, get: (d) => d && d.ok !== false && d.borders && d.borders.find((b) => b.latest_at) && d.borders.find((b) => b.latest_at).latest_at },
+    name: { ru: "Перетоки электричества через границы ФРГ", de: "Stromflüsse über Deutschlands Grenzen", en: "Electricity flows across Germany's borders" }, get: (d) => d && d.ok !== false && newest((d.borders || []).map((b) => b.latest_at)) },
   { id: "court_decisions", src: "courts", endpoint: "/api/v1/rulings", expect_h: 14 * 24, kind: "event", source: "Rechtsinformationsportal des Bundes, Court of Justice of the EU",
     name: { ru: "Решения судов ФРГ и Суда ЕС", de: "Gerichtsentscheidungen (Bund, EuGH)", en: "Court decisions (German federal courts, EU Court)" }, get: (d) => d && d.ok !== false && d.germany_federal_courts && d.germany_federal_courts.newest_decision_date },
   { id: "law_gazette", src: "laws", endpoint: "/api/v1/laws-de", expect_h: 14 * 24, kind: "event", source: "Bundesgesetzblatt Teil I (recht.bund.de)",
@@ -57,10 +57,10 @@ export const CATALOG = [
     name: { ru: "Решения ЕС (Официальный журнал)", de: "EU-Beschlüsse (Amtsblatt der EU)", en: "EU decisions (Official Journal)" }, get: (d) => d && d.ok !== false && d.newest },
   { id: "un_sanctions", src: "un_sanctions", endpoint: "/api/v1/un-sanctions", expect_h: 7 * 24, kind: "event", source: "UN Security Council Consolidated List",
     name: { ru: "Санкционный список СБ ООН", de: "UN-Sanktionsliste (Sicherheitsrat)", en: "UN Security Council sanctions list" }, get: (d) => d && d.ok !== false && d.list_generated },
-  { id: "apprenticeship_market", src: "apprenticeship", endpoint: "/api/v1/apprenticeship-market", expect_h: 45 * 24, kind: "measure", source: "Bundesagentur für Arbeit, Ausbildungsmarkt",
+  { id: "apprenticeship_market", src: "apprenticeship", endpoint: "/api/v1/apprenticeship-market", expect_h: 45 * 24, season: baSeason, kind: "measure", source: "Bundesagentur für Arbeit, Ausbildungsmarkt",
     name: { ru: "Рынок ученичества Германии (БА)", de: "Ausbildungsmarkt Deutschland (BA)", en: "Germany apprenticeship market (BA)" }, get: (d) => d && d.ok !== false && d.report_month && d.report_month + "-28T00:00:00Z" },
-  { id: "france_macro", src: "insee", endpoint: "/api/v1/france-macro", expect_h: 45 * 24, kind: "measure", source: "INSEE (BDM)",
-    name: { ru: "Макроданные Франции (INSEE)", de: "Makrodaten Frankreich (INSEE)", en: "France macro figures (INSEE)" }, get: (d) => d && d.ok !== false && d.newest_period && (String(d.newest_period).length === 7 ? d.newest_period + "-28T00:00:00Z" : null) },
+  { id: "france_macro", src: "insee", endpoint: "/api/v1/france-macro", expect_h: 50 * 24, kind: "measure", source: "INSEE (BDM)",
+    name: { ru: "Макроданные Франции (INSEE)", de: "Makrodaten Frankreich (INSEE)", en: "France macro figures (INSEE)" }, get: (d) => d && d.ok !== false && d.newest_period },
   { id: "lombardy_air", src: "lombardy", endpoint: "/api/v1/lombardy-air", expect_h: 4, kind: "measure", source: "ARPA Lombardia (dati.lombardia.it)",
     name: { ru: "Воздух Ломбардии (NO2, PM)", de: "Luft in der Lombardei (NO2, PM)", en: "Air quality in Lombardy (NO2, PM)" }, get: (d) => d && d.ok !== false && d.latest_measurement_at },
   { id: "finland_traffic", src: "finland", endpoint: "/api/v1/finland-traffic", expect_h: 1, kind: "measure", source: "Fintraffic Digitraffic",
@@ -111,6 +111,12 @@ export const CATALOG = [
     name: { ru: "Безопасный мир (внимание СМИ)", de: "Sichere Welt (Medienaufmerksamkeit)", en: "Safe World (media attention)" }, get: (d) => d && d.ok && d.week && d.week.to },
 ];
 
+// Рынок ученичества: БА публикует месяцы только с марта по сентябрь (statistik.arbeitsagentur.de, проверено 27.12.2026).
+// После сентября следующая цифра — мартовская, в конце марта; до 10 апреля сентябрь — самое новое, что существует, а не опоздание.
+function baSeason(t) {
+  const d = new Date(t), m = d.getUTCMonth() + 1; if (m >= 3 && m <= 8) return null;
+  return { until: Date.UTC(d.getUTCFullYear() + (m >= 9 ? 1 : 0), 3, 10), note: "The agency publishes report months March to September only; the next figure (March) is due at the end of March." };
+}
 function blk(d, k, f) { const b = d && d[k]; return b && typeof b === "object" ? b[f] : null; }
 function sub(d, k, s, f) { const b = d && d[k] && d[k][s]; return b && typeof b === "object" ? b[f] : null; }
 
@@ -121,6 +127,7 @@ export function toMs(v) {
   const s = String(v).trim();
   let m;
   if ((m = /^(\d{4})$/.exec(s))) return Date.UTC(+m[1] + 1, 0, 1) - 1;
+  if ((m = /^(\d{4})-Q([1-4])$/.exec(s))) return Date.UTC(+m[1], m[2] * 3, 1) - 1; // квартал — конец квартала
   if ((m = /^(\d{4})-(\d{2})$/.exec(s))) return Date.UTC(+m[1], +m[2], 1) - 1;
   if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s))) return Date.UTC(+m[1], +m[2] - 1, +m[3] + 1) - 1;
   if ((m = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/.exec(s)) && MON[m[2].toLowerCase()] != null) return Date.UTC(+m[3], MON[m[2].toLowerCase()], +m[1] + 1) - 1;
@@ -131,7 +138,7 @@ export function toMs(v) {
 // Точность метки источника: year, month, day или time — чтобы не показывать «01.01.2026, 00:59» вместо «2025».
 export function precision(v) {
   const s = String(v == null ? "" : v).trim();
-  return /^\d{4}$/.test(s) ? "year" : /^\d{4}-\d{2}$/.test(s) ? "month" : /^\d{4}-\d{2}-\d{2}$/.test(s) || /^\d{1,2}-[A-Za-z]{3}-\d{4}$/.test(s) ? "day" : "time";
+  return /^\d{4}$/.test(s) ? "year" : /^\d{4}-Q[1-4]$/.test(s) ? "quarter" : /^\d{4}-\d{2}$/.test(s) ? "month" : /^\d{4}-\d{2}-\d{2}$/.test(s) || /^\d{1,2}-[A-Za-z]{3}-\d{4}$/.test(s) ? "day" : "time";
 }
 function pick(a, better) { let best = null, bt = null; for (const v of a) { const t = toMs(v); if (t != null && (bt == null || better(t, bt))) { best = v; bt = t; } } return best; }
 function oldest(a) { return pick(a, (x, y) => x < y); }
@@ -159,8 +166,9 @@ export function rowFrom(c, o, now = Date.now()) {
   const t = toMs(raw);
   if (t == null) return { ...base, data_time: null, age_h: null, status: c.id === "safeworld_noise" ? "no_data" : "unknown" };
   const age_h = Math.max(0, Math.round(((at - t) / H) * 10) / 10);
-  const status = c.expect_h == null ? "event" : age_h <= c.expect_h ? "on_time" : age_h <= 2 * c.expect_h ? "late" : "stale";
-  return { ...base, data_time: new Date(t).toISOString(), data_precision: precision(raw), source_value: String(raw).slice(0, 40), checked_at: new Date(at).toISOString(), age_h, status };
+  const se = c.season ? c.season(t) : null, exp = se ? Math.round((se.until - t) / H) : c.expect_h; // пауза публикаций у источника — не опоздание
+  const status = c.expect_h == null ? "event" : age_h <= exp ? "on_time" : age_h <= exp + c.expect_h ? "late" : "stale";
+  return { ...base, ...(se ? { expect_h: exp, season_note: se.note } : {}), data_time: new Date(t).toISOString(), data_precision: precision(raw), source_value: String(raw).slice(0, 40), checked_at: new Date(at).toISOString(), age_h, status };
 }
 
 export const STATUSES = ["on_time", "late", "stale", "unknown", "no_data", "event"];

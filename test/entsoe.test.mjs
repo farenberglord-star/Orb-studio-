@@ -31,3 +31,22 @@ test("entsoe: net import per border and total, missing border is no_signal not z
   assert.equal(s.germany_net_import_mw_24h, 1033); assert.equal(s.direction, "net_import"); assert.equal(s.borders_with_data, 2);
   assert.equal(summarize({ NL: flows.NL }, NOW).ok, false);
 });
+
+// Кривая A03: пропущенные позиции — повтор прошлого значения, а не дыра
+const a03 = (start, end, res, pts) => `<Publication_MarketDocument><TimeSeries><curveType>A03</curveType><Period><timeInterval><start>${start}</start><end>${end}</end></timeInterval><resolution>${res}</resolution>${pts.map(([p, q]) => `<Point><position>${p}</position><quantity>${q}</quantity></Point>`).join("")}</Period></TimeSeries></Publication_MarketDocument>`;
+test("entsoe: A03 holds the value to the next position and to the end of the period", () => {
+  const p = parseFlows(a03("2026-12-12T00:00Z", "2026-12-12T03:00Z", "PT15M", [[1, 0], [9, 400]]));
+  assert.equal(p.points.length, 12); assert.equal(p.points[7].mw, 0); assert.equal(p.points[11].mw, 400);
+  assert.equal(p.points[11].t, Date.parse("2026-12-12T02:45Z"));
+  const flat = parseFlows(a03("2026-12-11T03:00Z", "2026-12-12T03:00Z", "PT60M", [[1, 0]])); assert.equal(flat.points.length, 24);
+  const b = summarize({ NO2: { imp: flat, exp: parseFlows(ack) } }, NOW).borders[0];
+  assert.equal(b.latest_at, "2026-12-12T02:00:00.000Z"); assert.equal(b.net_import_mw_24h, 0); // ровный ноль — свежий, а не «молчит с начала суток»
+});
+test("entsoe: a failed request is not a zero flow", () => {
+  const f = (q) => parseFlows(a03("2026-12-11T03:00Z", "2026-12-12T03:00Z", "PT60M", [[1, q]]));
+  const s = summarize({ AT: { imp: null, exp: f(1800) }, PL: { imp: f(100), exp: f(300) }, FR: { imp: null, exp: null } }, NOW);
+  const at = s.borders.find((b) => b.key === "AT"), fr = s.borders.find((b) => b.key === "FR");
+  assert.equal(at.net_import_mw_24h, null); assert.equal(at.latest_net_import_mw, null); assert.deepEqual(at.incomplete, ["import"]); assert.equal(at.export_mw_24h, 1800);
+  assert.equal(fr.reason, "request_failed"); assert.equal(s.germany_net_import_mw_24h, -200); assert.equal(s.borders_in_total, 1); assert.equal(s.requests_failed, 3);
+  const none = summarize({ AT: { imp: null, exp: f(1800) } }, NOW); assert.equal(none.germany_net_import_mw_24h, null); assert.equal(none.direction, null);
+});

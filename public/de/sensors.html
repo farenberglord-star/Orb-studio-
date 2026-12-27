@@ -1050,7 +1050,7 @@ let seen=false;try{seen=sessionStorage.getItem('orbCounted_sensors')==='1'}catch
     ['on_time','late','stale','unknown','no_data','event'].forEach(k=>{if(!d.summary[k])return;const s=el('span');s.append(el('b',null,String(d.summary[k])),' '+T.st[k]);sum.appendChild(s)});
     d.sensors.forEach(r=>{const row=el('div','fr-row');row.dataset.s=r.status;
       const n=el('div','n',(r.name&&(r.name[lg]||r.name.ru))||r.id);
-      const p=r.data_precision,dt=r.data_time?new Date(r.data_time):null,when=!dt?'':p==='year'?String(dt.getUTCFullYear()):p==='month'?String(dt.getUTCMonth()+1).padStart(2,'0')+'.'+dt.getUTCFullYear():p==='day'?dt.toLocaleDateString(T.loc,{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}):dt.toLocaleString(T.loc,{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      const p=r.data_precision,dt=r.data_time?new Date(r.data_time):null,when=!dt?'':p==='year'?String(dt.getUTCFullYear()):p==='quarter'?'Q'+(dt.getUTCMonth()+1)/3+' '+dt.getUTCFullYear():p==='month'?String(dt.getUTCMonth()+1).padStart(2,'0')+'.'+dt.getUTCFullYear():p==='day'?dt.toLocaleDateString(T.loc,{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}):dt.toLocaleString(T.loc,{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
       n.appendChild(el('small',null,r.source+' · '+T.st[r.status]+(when?' · '+when:'')+(r.expect_h?' · '+T.norm+' '+age(r.expect_h):'')));
       const bar=el('div','fr-bar');if(r.expect_h){const ok=el('i','ok');ok.style.width=pos(r.expect_h)+'%';bar.appendChild(ok)}
       if(r.age_h!=null){const dot=el('i','dot');dot.style.left=pos(r.age_h)+'%';bar.appendChild(dot)}

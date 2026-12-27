@@ -22,3 +22,6 @@ test("insee: summary, missing series is no_signal, unreadable is not ok", () => 
   assert.equal(summarize(null).ok, false); assert.equal(summarize("<html>login</html>").ok, false);
 });
 test("insee: url holds all series", () => { assert.equal(bdmUrl().split("+").length, SERIES.length); assert.match(bdmUrl(2), /lastNObservations=2$/); });
+test("insee: newest period compares months and quarters by their end", () => {
+  assert.equal(summarize(xml).newest_period, "2026-11"); // «2026-Q3» кончается в сентябре
+});

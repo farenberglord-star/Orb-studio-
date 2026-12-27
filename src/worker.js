@@ -790,7 +790,8 @@ async function freshnessData(env, ctx, origin) {
   const due = Object.keys(FR_LOADERS).filter((n) => !st[n] || now - st[n].checked > FR_RECHECK_MS).sort((a, b) => ((st[a] && st[a].checked) || 0) - ((st[b] && st[b].checked) || 0)).slice(0, FR_PER_CALL);
   let coddSt = null, coddDirty = false;
   for (const n of due) {
-    const d0 = await Promise.race([Promise.resolve().then(() => FR_LOADERS[n](env, ctx, origin)), new Promise((r) => setTimeout(() => r(CODD_TIMEOUT), 8000))]).catch(() => null);
+    const job = Promise.resolve().then(() => FR_LOADERS[n](env, ctx, origin)); ctx.waitUntil(job.catch(() => null)); // медленный датчик дочитает и положит копию, даже если карта его не дождалась (перетоки: 22 запроса)
+    const d0 = await Promise.race([job, new Promise((r) => setTimeout(() => r(CODD_TIMEOUT), 8000))]).catch(() => null);
     const d = d0 === CODD_TIMEOUT ? null : d0;
     try { coddSt = coddSt || (await sharedGet(env, CODD_KEY, 1e13)) || {}; coddSt[n] = coddUpdate(coddSt[n], d0, now); coddDirty = true; } catch (e) {}
     const obs = {};
@@ -3397,24 +3398,31 @@ async function euDecisionsData(q) {
 }
 // ================= Перетоки электричества через границы Германии: /api/v1/grid-flows, MCP get_grid_flows (ENTSO-E, эстафета открытий #19, «да» владельца 12.12.2026) =================
 const GF_NOTE = { source: GF_ATTR, source_url: "https://transparency.entsoe.eu",
-  scope_note: "Cross-border physical electricity flows between Germany (DE-LU bidding zone) and its 11 neighbouring zones (FR, NL, BE, CH, AT, CZ, PL, DK1, DK2, SE4, NO2) from the ENTSO-E Transparency Platform: mean flow into and out of Germany over the last 24 full hours, net import per border (positive = Germany imports), the latest published value and Germany's total net import. Physical flows, not commercial trade or prices. Published with about an hour's delay; null = no data, not zero.",
+  scope_note: "Cross-border physical electricity flows between Germany (DE-LU bidding zone) and its 11 neighbouring zones (FR, NL, BE, CH, AT, CZ, PL, DK1, DK2, SE4, NO2) from the ENTSO-E Transparency Platform: mean flow into and out of Germany over the last 24 full hours, net import per border (positive = Germany imports), the latest published value and Germany's total net import. Physical flows, not commercial trade or prices. Published with about an hour's delay; null = no data, not zero. A border with 'incomplete' had one direction missing because the request failed: it has no net value and is left out of the total (borders_in_total says how many are in it).",
   agent_rule: "Imports are not a sign of shortage and exports are not a sign of surplus by themselves: flows follow prices, wind and sun across Europe. Name the time window and say MW (average power), not MWh. Not a forecast and not a grid-stability rating.",
   page: "https://orbstudio.org/api/v1/grid-flows" };
 async function gridFlowsData(env) {
   const token = env && (env.ENTSOE_TOKEN || env.ENTSOE_API_KEY || env.ENTSOE_KEY);
   if (!token) return { ok: false, status: "not_configured", note: "The ENTSO-E security token is not set yet (worker secret ENTSOE_TOKEN). Nothing is estimated.", ...GF_NOTE };
-  const d = await cachedSensor("grid-flows-v2", 3 * 3600, 2 * 86400, async () => {
+  // Копия общая для всех дата-центров (D1): 22 запроса идут раз в ~2 часа, а не в каждом центре заново. Неполный ответ живёт 20 минут — потом пробуем снова.
+  const GF_KEY = "grid-flows-shared-v3";
+  let d = await cachedSensor("grid-flows-v3", 15 * 60, 2 * 86400, async () => {
+    const kept = await sharedGet(env, GF_KEY, 2 * 3600e3);
+    if (kept && kept.ok && (!kept.requests_failed || Date.now() - Date.parse(kept.fetched_at) < 20 * 60e3)) return kept;
     let unauthorized = false;
-    const get = (inE, outE) => fetch(gfFlowUrl(token, inE, outE), { signal: AbortSignal.timeout(20000), headers: { ...SENSOR_UA, Accept: "application/xml, text/xml" } })
+    const get = (inE, outE) => fetch(gfFlowUrl(token, inE, outE), { signal: AbortSignal.timeout(12000), headers: { ...SENSOR_UA, Accept: "application/xml, text/xml" } })
       .then((r) => { if (r.status === 401 || r.status === 403) unauthorized = true; return r.ok || r.status === 400 ? r.text() : null; }).then((x) => (x == null ? null : gfParse(x))).catch(() => null);
-    // не больше 3 запросов сразу и один повтор: 22 запроса разом обрывались (15.12.2026 пришли 4 границы из 11 и ни одного оттока)
+    // не больше 3 запросов сразу и два повтора: 22 запроса разом обрывались (15.12.2026 пришли 4 границы из 11 и ни одного оттока)
     const jobs = GF_NEIGHBOURS.flatMap((n) => [[n.key, "imp", GF_DE_LU, n.eic], [n.key, "exp", n.eic, GF_DE_LU]]), res = {};
     const run = async (list) => { const miss = []; for (let i = 0; i < list.length; i += 3) await Promise.all(list.slice(i, i + 3).map(async (j) => { const r = await get(j[2], j[3]); if (r == null) miss.push(j); else (res[j[0]] = res[j[0]] || {})[j[1]] = r; })); return miss; };
-    const again = await run(jobs); if (again.length && !unauthorized) { await new Promise((r) => setTimeout(r, 1500)); await run(again); }
+    let again = await run(jobs); for (const wait of [1500, 4000]) { if (!again.length || again.length === jobs.length || unauthorized) break; await new Promise((r) => setTimeout(r, wait)); again = await run(again); }
     const pairs = GF_NEIGHBOURS.map((n) => [n.key, { imp: (res[n.key] || {}).imp || null, exp: (res[n.key] || {}).exp || null }]);
     if (unauthorized) throw new Error("ENTSO-E rejected the token (401/403)");
-    return gfSummarize(Object.fromEntries(pairs));
+    const out = { ...gfSummarize(Object.fromEntries(pairs)), fetched_at: new Date().toISOString() };
+    if (out.ok) await sharedPut(env, GF_KEY, out);
+    return out;
   }, "ENTSO-E did not answer and there is no recent copy. Nothing is estimated.");
+  if (!d.ok) { const old = await sharedGet(env, GF_KEY, 2 * 86400e3); if (old) d = { status: "degraded", error: d.error, ...old }; }
   return { ...d, ...GF_NOTE };
 }
 // ================= Энергетический радар ENTSO-E: /api/v1/power-radar, MCP get_power_radar (задача #21, «выкладывай» владельца 15.12.2026) =================
@@ -3460,7 +3468,7 @@ async function apprenticeshipData() {
     return r;
   }, "The Bundesagentur für Arbeit table did not answer and there is no recent copy. Nothing is estimated.");
   return { ...d, source: APPR_ATTR, source_url: "https://statistik.arbeitsagentur.de",
-    scope_note: "Germany's apprenticeship market, monthly, official and keyless: applicants for a training place, how many of them are still unplaced, training places reported (and company places), how many are unfilled — each for the report month, the same month a year earlier and two years earlier, with the published change. The ratio applicants per reported place is computed here from those published numbers. Counts are rounded by the agency to multiples of ten; the report month trails today by about two months. null means the agency published nothing for it, not zero.",
+    scope_note: "Germany's apprenticeship market, monthly, official and keyless: applicants for a training place, how many of them are still unplaced, training places reported (and company places), how many are unfilled — each for the report month, the same month a year earlier and two years earlier, with the published change. The ratio applicants per reported place is computed here from those published numbers. Counts are rounded by the agency to multiples of ten; the agency publishes report months March to September only, so from October until the end of March the September figure (the full reporting year) is the newest that exists. null means the agency published nothing for it, not zero.",
     agent_rule: "Quote the report month and the agency; this is a registration count of those who used the agency, not the whole market, and unplaced applicants and unfilled places exist at the same time because of region, occupation and wishes. Do not call it a crisis or a forecast.",
     page: "https://orbstudio.org/tools/apprenticeship" };
 }
@@ -3482,7 +3490,7 @@ async function cyberData() {
 }
 // ================= Макроиндикаторы Франции (INSEE BDM): /api/v1/france-macro, MCP get_france_macro (эстафета открытий #19) =================
 async function inseeData() {
-  const d = await cachedSensor("insee-macro-v1", 6 * 3600, 14 * 86400, async () => {
+  const d = await cachedSensor("insee-macro-v2", 6 * 3600, 14 * 86400, async () => {
     const xml = await fetch(inseeUrl(3), { signal: AbortSignal.timeout(20000), headers: { ...SENSOR_UA, Accept: "application/xml, text/xml, */*" } }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
     const r = inseeSummarize(xml);
     if (!r.ok) throw new Error(r.reason);
