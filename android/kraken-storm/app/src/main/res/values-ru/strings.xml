@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_all">Kraken Storm: всё сразу</string>
+    <string name="w_radars">Kraken Storm: радары ORB</string>
+    <string name="w_btc">Kraken Storm: биткоин</string>
+    <string name="w_alts">Kraken Storm: ETH и XRP</string>
+    <string name="r_crypto">Крипто</string>
+    <string name="r_geo">Гео</string>
+    <string name="r_politics">Политика</string>
+    <string name="r_energy">Энергия</string>
+    <string name="radars_title">Радары ORB</string>
+    <string name="per_24h">24 ч</string>
+    <string name="updated">обновлено %1$s</string>
+    <string name="offline">нет связи · данные от %1$s</string>
+    <string name="loading">загрузка…</string>
+    <string name="storm_now">Шторм: %1$s</string>
+    <string name="calm_now">На радарах нет шторма</string>
+    <string name="channel">Шторм на радаре</string>
+    <string name="n_title">⚠ Шторм: %1$s</string>
+    <string name="n_text">Уровень радара: %1$d из 100</string>
+    <string name="n_test">Это проверочное уведомление</string>
+    <string name="btn_refresh">Обновить</string>
+    <string name="btn_add_all">Добавить большой виджет</string>
+    <string name="btn_add_radars">Добавить виджет радаров</string>
+    <string name="btn_test">Проверить сигнал шторма</string>
+    <string name="pin_unsupported">Задержите палец на рабочем столе, откройте «Виджеты» и выберите Kraken Storm</string>
+    <string name="n_blocked">Уведомления выключены. Разрешите их в настройках приложения</string>
+    <string name="disclaimer">Не является финансовым советом. Не связано с Kraken. Открытые данные: Kraken, orbstudio.org</string>
+</resources>

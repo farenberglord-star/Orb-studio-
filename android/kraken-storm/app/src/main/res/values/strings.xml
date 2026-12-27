@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kraken Storm</string>
+    <string name="w_all">Kraken Storm: everything</string>
+    <string name="w_radars">Kraken Storm: ORB radars</string>
+    <string name="w_btc">Kraken Storm: Bitcoin</string>
+    <string name="w_alts">Kraken Storm: ETH and XRP</string>
+    <string name="r_crypto">Crypto</string>
+    <string name="r_geo">Geo</string>
+    <string name="r_politics">Politics</string>
+    <string name="r_energy">Energy</string>
+    <string name="radars_title">ORB radars</string>
+    <string name="per_24h">24 h</string>
+    <string name="updated">updated %1$s</string>
+    <string name="offline">no connection · data from %1$s</string>
+    <string name="loading">loading…</string>
+    <string name="storm_now">Storm: %1$s</string>
+    <string name="calm_now">No storm on the radars</string>
+    <string name="channel">Storm on a radar</string>
+    <string name="n_title">⚠ Storm: %1$s</string>
+    <string name="n_text">Radar level: %1$d out of 100</string>
+    <string name="n_test">This is a test alert</string>
+    <string name="btn_refresh">Refresh</string>
+    <string name="btn_add_all">Add the big widget</string>
+    <string name="btn_add_radars">Add the radars widget</string>
+    <string name="btn_test">Test the storm alert</string>
+    <string name="pin_unsupported">Long-press the home screen, open Widgets and choose Kraken Storm</string>
+    <string name="n_blocked">Notifications are off. Allow them in the app settings</string>
+    <string name="disclaimer">Not financial advice. Not affiliated with Kraken. Open data: Kraken, orbstudio.org</string>
+</resources>

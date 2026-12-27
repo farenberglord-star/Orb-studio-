@@ -1,0 +1,53 @@
+name: Kraken Storm — тестовая сборка APK
+# Только ветка kraken-storm. Сайт не трогает. Результат (APK и снимки экрана) — в ветке kraken-storm-build.
+on:
+  push:
+    branches: [kraken-storm]
+    paths: ["android/**", ".github/workflows/kraken-storm.yml"]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.13" }
+      # Один и тот же отладочный ключ между сборками, чтобы новая версия ставилась поверх старой. В код не попадает.
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: kraken-storm-debug-keystore }
+      - name: Build and test
+        working-directory: android/kraken-storm
+        run: |
+          mkdir -p out
+          gradle --no-daemon testDebugUnitTest assembleDebug lintDebug 2>&1 | tee out/build.log
+          test ${PIPESTATUS[0]} -eq 0
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator check
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: bash android/kraken-storm/emulator.sh
+      - name: Publish result to kraken-storm-build
+        if: always()
+        working-directory: android/kraken-storm
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-debug.apk out/kraken-storm-0.1-test.apk || true
+          cp -r app/build/shots out/ || true
+          cp app/build/reports/lint-results-debug.txt out/ || true
+          cp -r app/build/test-results/testDebugUnitTest out/tests || true
+          cd out && git init -q -b kraken-storm-build && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Kraken Storm test build ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" kraken-storm-build

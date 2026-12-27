@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:background="@drawable/bg_widget" android:padding="8dp">
+    <ImageView android:id="@+id/btc" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.15"
+        android:background="@drawable/bg_glass" android:scaleType="fitCenter" android:contentDescription="@null"/>
+    <LinearLayout android:id="@+id/radars" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="6dp" android:background="@drawable/bg_glass" android:orientation="horizontal" android:gravity="center_vertical">
+            <LinearLayout android:id="@+id/cell0" style="@style/RingCell">
+                <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+                    <ImageView android:id="@+id/ring0" android:layout_width="64dp" android:layout_height="64dp" android:scaleType="fitCenter" android:contentDescription="@null"/>
+                    <ProgressBar android:id="@+id/comet0" android:layout_width="64dp" android:layout_height="64dp" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/comet" android:indeterminateDuration="4200" android:visibility="gone"/>
+                    <ProgressBar android:id="@+id/storm0" android:layout_width="64dp" android:layout_height="64dp" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/comet_storm" android:indeterminateDuration="1500" android:visibility="gone"/>
+                </FrameLayout>
+                <TextView android:id="@+id/label0" style="@style/RingLabel"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/cell1" style="@style/RingCell">
+                <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+                    <ImageView android:id="@+id/ring1" android:layout_width="64dp" android:layout_height="64dp" android:scaleType="fitCenter" android:contentDescription="@null"/>
+                    <ProgressBar android:id="@+id/comet1" android:layout_width="64dp" android:layout_height="64dp" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/comet" android:indeterminateDuration="4200" android:visibility="gone"/>
+                    <ProgressBar android:id="@+id/storm1" android:layout_width="64dp" android:layout_height="64dp" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/comet_storm" android:indeterminateDuration="1500" android:visibility="gone"/>
+                </FrameLayout>
+                <TextView android:id="@+id/label1" style="@style/RingLabel"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/cell2" style="@style/RingCell">
+                <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+                    <ImageView android:id="@+id/ring2" android:layout_width="64dp" android:layout_height="64dp" android:scaleType="fitCenter" android:contentDescription="@null"/>
+                    <ProgressBar android:id="@+id/comet2" android:layout_width="64dp" android:layout_height="64dp" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/comet" android:indeterminateDuration="4200" android:visibility="gone"/>
+                    <ProgressBar android:id="@+id/storm2" android:layout_width="64dp" android:layout_height="64dp" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/comet_storm" android:indeterminateDuration="1500" android:visibility="gone"/>
+                </FrameLayout>
+                <TextView android:id="@+id/label2" style="@style/RingLabel"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/cell3" style="@style/RingCell">
+                <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+                    <ImageView android:id="@+id/ring3" android:layout_width="64dp" android:layout_height="64dp" android:scaleType="fitCenter" android:contentDescription="@null"/>
+                    <ProgressBar android:id="@+id/comet3" android:layout_width="64dp" android:layout_height="64dp" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/comet" android:indeterminateDuration="4200" android:visibility="gone"/>
+                    <ProgressBar android:id="@+id/storm3" android:layout_width="64dp" android:layout_height="64dp" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/comet_storm" android:indeterminateDuration="1500" android:visibility="gone"/>
+                </FrameLayout>
+                <TextView android:id="@+id/label3" style="@style/RingLabel"/>
+            </LinearLayout>
+    </LinearLayout>
+    <ImageView android:id="@+id/alts" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="6dp" android:background="@drawable/bg_glass" android:scaleType="fitCenter" android:contentDescription="@null"/>
+    <TextView android:id="@+id/footer" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="center"
+        android:textColor="#E6FFFFFF" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>
