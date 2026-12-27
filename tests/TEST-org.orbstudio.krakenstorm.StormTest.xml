@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.orbstudio.krakenstorm.StormTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T17:01:08.579Z" hostname="runnervmee2he" time="11.038">
+  <properties/>
+  <testcase name="nullIsNotZero" classname="org.orbstudio.krakenstorm.StormTest" time="7.845"/>
+  <testcase name="numbersByLocale" classname="org.orbstudio.krakenstorm.StormTest" time="1.183"/>
+  <testcase name="changeIsAgainst24hAgo" classname="org.orbstudio.krakenstorm.StormTest" time="0.041"/>
+  <testcase name="widgetsEn" classname="org.orbstudio.krakenstorm.StormTest" time="1.331"/>
+  <testcase name="widgetsRu" classname="org.orbstudio.krakenstorm.StormTest" time="0.468"/>
+  <testcase name="alertsOnlyOnEntry" classname="org.orbstudio.krakenstorm.StormTest" time="0.023"/>
+  <testcase name="krakenError" classname="org.orbstudio.krakenstorm.StormTest" time="0.02"/>
+  <testcase name="emptyWidget" classname="org.orbstudio.krakenstorm.StormTest" time="0.106"/>
+  <testcase name="stormRule" classname="org.orbstudio.krakenstorm.StormTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

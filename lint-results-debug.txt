@@ -1,0 +1,180 @@
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/java/org/orbstudio/krakenstorm/Data.kt:96: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        e.putBoolean("failed", !ok).commit()
+                                    ~~~~~~~~
+
+   Explanation for issues of type "ApplySharedPref":
+   Consider using apply() instead of commit on shared preferences. Whereas
+   commit blocks and writes its data to persistent storage immediately, apply
+   will handle it in the background.
+
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/build.gradle.kts:11: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk = 35
+        ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdkVersion specifies that it has been tested with,
+   various compatibility modes kick in. This ensures that your application
+   continues to work, but it may look out of place. For example, if the
+   targetSdkVersion is less than 14, your app may get an option button in the
+   UI.
+
+   To fix this issue, set the targetSdkVersion to the highest available value.
+   Then test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/res/xml/w_all.xml:5: Warning: Attribute targetCellHeight is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="4" android:targetCellHeight="5"
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/res/xml/w_all.xml:5: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="4" android:targetCellHeight="5"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/res/xml/w_alts.xml:5: Warning: Attribute targetCellHeight is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="4" android:targetCellHeight="2"
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/res/xml/w_alts.xml:5: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="4" android:targetCellHeight="2"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/res/xml/w_btc.xml:5: Warning: Attribute targetCellHeight is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="4" android:targetCellHeight="2"
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/res/xml/w_btc.xml:5: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="4" android:targetCellHeight="2"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/res/xml/w_radars.xml:5: Warning: Attribute targetCellHeight is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="4" android:targetCellHeight="2"
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/res/xml/w_radars.xml:5: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 26) [UnusedAttribute]
+    android:targetCellWidth="4" android:targetCellHeight="2"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/build.gradle.kts:31: Warning: A newer version of androidx.work:work-runtime than 2.10.1 is available: 2.12.0 [GradleDependency]
+    implementation("androidx.work:work-runtime:2.10.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/build.gradle.kts:33: Warning: A newer version of org.robolectric:robolectric than 4.14.1 is available: 4.18.1 [NewerVersionAvailable]
+    testImplementation("org.robolectric:robolectric:4.14.1")
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/res/values/strings.xml:22: Warning: Formatting %d followed by words ("out"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="n_text">Radar level: %1$d out of 100</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "PluralsCandidate":
+   This lint check looks for potential errors in internationalization where
+   you have translated a message which involves a quantity and it looks like
+   other parts of the string may need grammatical changes.
+
+   For example, rather than something like this:
+     <string name="try_again">Try again in %d seconds.</string>
+   you should be using a plural:
+      <plurals name="try_again">
+           <item quantity="one">Try again in %d second</item>
+           <item quantity="other">Try again in %d seconds</item>
+       </plurals>
+   This will ensure that in other languages the right set of translations are
+   provided for the different quantity classes.
+
+   (This check depends on some heuristics, so it may not accurately determine
+   whether a string really should be a quantity. You can use tools:ignore to
+   filter out false positives.
+
+   https://developer.android.com/guide/topics/resources/string-resource.html#Plurals
+
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/AndroidManifest.xml:10: Warning: The attribute android:allowBackup is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute android:dataExtractionRules specifying an @xml resource which configures cloud backups and device transfers on Android 12 and higher. [DataExtractionRules]
+        android:allowBackup="false"
+                             ~~~~~
+
+   Explanation for issues of type "DataExtractionRules":
+   Before Android 12, the attributes android:allowBackup and
+   android:fullBackupContent were used to configure all forms of backup,
+   including cloud backups, device-to-device transfers and adb backup.
+
+   In Android 12 and higher, these attributes have been deprecated and will
+   only apply to cloud backups. You should instead use the attribute
+   android:dataExtractionRules, specifying an @xml resource that configures
+   which files to back up, for cloud backups and for device-to-device
+   transfers, separately. If your minSdkVersion supports older versions,
+   you'll still want to specify an android:fullBackupContent resource if the
+   default behavior is not right for your app.
+
+   https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   https://goo.gle/DataExtractionRules
+
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/java/org/orbstudio/krakenstorm/MainActivity.kt:134: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        val btc = RectF(m, y, w - m, y + 210 * d); card(c, btc); Laser.coin(context, c, btc, "BTC", s.coin("BTC"), d, beam, pulse); y = btc.bottom + 12 * d
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/java/org/orbstudio/krakenstorm/MainActivity.kt:136: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        val box = RectF(m, y, w - m, y + 40 * d + 2 * row); card(c, box)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/java/org/orbstudio/krakenstorm/MainActivity.kt:150: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            val b = RectF(m + i * (half + 10 * d), y, m + i * (half + 10 * d) + half, y + 150 * d); card(c, b)
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DrawAllocation":
+   You should avoid allocating objects during a drawing or layout operation.
+   These are called frequently, so a smooth UI can be interrupted by garbage
+   collection pauses caused by the object allocations.
+
+   The way this is generally handled is to allocate the needed objects up
+   front and to reuse them for each drawing operation.
+
+   Some methods allocate memory on your behalf (such as Bitmap.create), and
+   these should be handled in the same way.
+
+/home/runner/work/Orb-studio-/Orb-studio-/android/kraken-storm/app/src/main/res/mipmap-anydpi/ic_launcher.xml:2: Warning: The application adaptive icon is missing a monochrome tag [MonochromeLauncherIcon]
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+^
+
+   Explanation for issues of type "MonochromeLauncherIcon":
+   If android:roundIcon and android:icon are both in your manifest, you must
+   either remove the reference to android:roundIcon if it is not needed; or,
+   supply the monochrome icon in the drawable defined by the android:roundIcon
+   and android:icon attribute.
+
+   For example, if android:roundIcon and android:icon are both in the
+   manifest, a launcher might choose to use android:roundIcon over
+   android:icon to display the adaptive app icon. Therefore, your themed
+   application iconwill not show if your monochrome attribute is not also
+   specified in android:roundIcon.
+
+0 errors, 18 warnings

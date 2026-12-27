@@ -1,0 +1,5 @@
+
+  Previous vibrations for usage NOTIFICATION:
+    createTime: 12-27 17:04:02.036, startTime: 12-27 17:04:02.038, endTime: 12-27 17:04:02.539, durationMs: 502, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=1.0, frequencyHz=0.0, duration=180}, Step{amplitude=0.0, frequencyHz=0.0, duration=140}, Step{amplitude=1.0, frequencyHz=0.0, duration=180}], repeat=-1}}, originalEffect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=-1.0, frequencyHz=0.0, duration=180}, Step{amplitude=0.0, frequencyHz=0.0, duration=140}, Step{amplitude=-1.0, frequencyHz=0.0, duration=180}], repeat=-1}}, scale: 0.00, callerInfo: CallerInfo{ attrs=VibrationAttributes: Usage=NOTIFICATION Audio Usage= USAGE_NOTIFICATION Flags=0, uid=1000, displayId=0, opPkg=android, reason=Notification (org.orbstudio.krakenstorm.beta 10192) (Delayed)}
+
+  Previous external vibrations:

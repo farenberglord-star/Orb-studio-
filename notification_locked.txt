@@ -1,0 +1,29 @@
+    NotificationRecord(0x062d9190: pkg=org.orbstudio.krakenstorm.beta user=UserHandle{0} id=1 tag=null importance=4 key=0|org.orbstudio.krakenstorm.beta|1|null|10192: Notification(channel=storm shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xffffd23f vis=PRIVATE))
+      uid=10192 userId=0
+      opPkg=org.orbstudio.krakenstorm.beta
+      icon=Icon(typ=RESOURCE pkg=org.orbstudio.krakenstorm.beta id=0x7f05000c)
+      flags=0x10
+      originalFlags=0x10
+      pri=0
+      key=0|org.orbstudio.krakenstorm.beta|1|null|10192
+      seen=false
+      groupKey=0|org.orbstudio.krakenstorm.beta|1|null|10192
+      notification=
+            fullscreenIntent=null
+            contentIntent=PendingIntent{9210a89: PendingIntentRecord{ef9de0c org.orbstudio.krakenstorm.beta startActivity (allowlist: 7762a97:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            deleteIntent=null
+            number=0
+            groupAlertBehavior=0
+            when=1798391041333
+            tickerText=null
+            vis=0
+            contentView=null
+            bigContentView=null
+            headsUpContentView=null
+            color=0xffffd23f
+            timeout=unknown
+            extras={
+                android.title=String (⚠ Шторм: Крипто)
+                android.reduced.images=Boolean (true)
+                android.text=String (Это проверочное уведомление)
+                android.appInfo=ApplicationInfo (ApplicationInfo{33d6a8e org.orbstudio.krakenstorm.beta})
