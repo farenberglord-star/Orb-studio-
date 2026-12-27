@@ -20,6 +20,7 @@ jobs:
       - uses: actions/cache@v4
         with: { path: ~/.android/debug.keystore, key: kraken-storm-debug-keystore }
       - name: Build and test
+        env: { ANDROID_USER_HOME: /home/runner/.android }
         working-directory: android/kraken-storm
         run: |
           mkdir -p out
