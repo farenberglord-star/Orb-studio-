@@ -17024,7 +17024,7 @@ export const CRYSTALS = [
 "name": "Raja Parasuraman",
 "name_ru": "Раджа Парасураман",
 "years": "1950–2015",
-"wiki": "https://content.sitemasonry.gmu.edu/news/2015-03/memoriam-noted-researcher-and-scholar-raja-parasuraman",
+"wiki": "https://www.dignitymemorial.com/obituaries/falls-church-va/raja-parasuraman-6374900",
 "zone": "side_effects",
 "idea": {
 "en": "Humans and Automation: Use, Misuse, Disuse, Abuse (with Riley, 1997): people trust a reliable aid and stop watching it, so the rare failure is the one they miss.",
