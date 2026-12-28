@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cryptoPassport, regimeHistory } from "../src/crypto-passport.js";
+import { cryptoPassport, regimeHistory, hacksUsualOf, graveHeadlines } from "../src/crypto-passport.js";
 
 const NOW = Date.parse("2026-11-24T13:00:00Z");
 const base = () => ({
@@ -32,7 +32,7 @@ test("radar storm only when a large move held for two hours (as the anomaly dete
 });
 test("hacks factor > 80 is storm only with a confirmed grave headline in 6 h", () => {
   const a = base(); a.radar.fac = [["Взломы", 85], ["Регуляторы", 40]];
-  assert.equal(cryptoPassport(a).checks.find((x) => x.id === "hacks_regulators").level, "nervous");
+  assert.equal(cryptoPassport(a).checks.find((x) => x.id === "hacks_regulators").level, "calm"); // с 28.12.2026: один шум слов не даёт «нервно»
   a.radar.feed = [["12:00", "Exchange hacked, withdrawals suspended", "coindesk.com", 90, "x", NOW - 3600e3]]; a.radar.verify = [3];
   assert.equal(cryptoPassport(a).regime, "storm");
 });
@@ -105,4 +105,28 @@ test("derivatives check uses real open interest change, not the price change (Gr
   assert.equal(p.checks.find((x) => x.id === "derivatives").level, "calm"); assert.equal(p.oi_btc, 2300);
   a.oiPast = { oi_btc: 2280, ts: NOW - 30 * 3600e3 }; assert.equal(cryptoPassport(a).checks.find((x) => x.id === "derivatives").level, "nervous");
   a.sensors.derivatives.stale = true; assert.equal(cryptoPassport(a).oi_btc, null);
+});
+
+const HR = (a) => cryptoPassport(a).checks.find((x) => x.id === "hacks_regulators");
+test("hacks: word noise is calm, a confirmed grave headline is not, an unread confirmation is not calm either (#39)", () => {
+  const a = base(); a.radar.fac = [["Взломы", 100], ["Регуляторы", 46], ["Неплатёжеспособность", 20]];
+  assert.equal(HR(a).level, "calm");
+  a.radar.feed = [["10:20", "Lido moves $400 million in ether after contractor breach", "coindesk.com", 85, "x", NOW - 9 * 3600e3]]; a.radar.verify = [1];
+  a.hacksUsual = { median: 98, days: 20 }; assert.equal(HR(a).level, "calm"); assert.equal(HR(a).value.not_checked, 1); // обычный уровень и так высокий
+  a.hacksUsual = { median: 50, days: 20 }; assert.equal(HR(a).level, "nervous"); assert.equal(HR(a).value.above_usual, 50);
+  a.graveVoices = [{ title: a.radar.feed[0][1], n: 1 }]; assert.equal(HR(a).level, "calm"); // проверено: одно издание
+  a.graveVoices = [{ title: a.radar.feed[0][1], n: 6 }]; const h = HR(a); assert.equal(h.level, "nervous"); assert.equal(h.value.confirmed[0].outlets, 6);
+  a.graveVoices = null; a.hacksUsual = null; assert.equal(HR(a).level, "nervous"); // обычный уровень неизвестен
+});
+test("hacks: wide confirmation alone never makes a storm; roundups and old stories are not events", () => {
+  const a = base(); a.radar.fac = [["Взломы", 100]]; a.radar.feed = [["12:00", "Exchange hacked, withdrawals suspended", "coindesk.com", 90, "x", NOW - 3600e3]]; a.radar.verify = [1];
+  a.graveVoices = [{ title: a.radar.feed[0][1], n: 9 }]; assert.equal(HR(a).level, "nervous");
+  a.radar.feed = [["02:41", "Coinbase’s Christmas exploit, Bitcoin’s Santa rally: Hodler’s Digest", "cointelegraph.com", 85, "x", NOW - 3600e3], ["x", "Bridge drained", "a", 85, "x", NOW - 30 * 3600e3]];
+  assert.deepEqual(graveHeadlines(a.radar, NOW), []);
+});
+test("usual level: median without the last day; the reference block changes nothing", () => {
+  const rows = [...Array(20)].map((_, i) => ({ ts: NOW - (i + 1) * 864e5, v: i < 10 ? 100 : 40 })); rows.push({ ts: NOW - 3600e3, v: 0 });
+  assert.deepEqual(hacksUsualOf(rows, NOW), { median: 70, days: 20, readings: 20 }); assert.equal(hacksUsualOf([], NOW), null); assert.equal(hacksUsualOf([{ ts: NOW - 2 * 864e5, v: null }], NOW), null);
+  const p = cryptoPassport({ ...base(), reference: { macro: { status: "unavailable" } } }), q = cryptoPassport(base());
+  assert.equal(p.regime, q.regime); assert.deepEqual(p.checks, q.checks); assert.ok(p.reference); assert.equal(q.reference, undefined);
 });
