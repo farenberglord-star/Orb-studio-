@@ -100,3 +100,9 @@ test("order book: cost of an order, a book that ends early is a lower bound and 
   assert.equal(r.mid_eur, 2); assert.equal(r.spread_pct, 1); const c = r.market_order_cost_pct; assert.equal(c[0].order_eur, 500); assert.ok(c[0].buy > 0.5 && c[0].buy < 1); assert.equal(c[3].sell, null); assert.equal(r.within_1_pct.buy_side.complete, true); assert.equal(r.within_0_5_pct.buy_side.eur, 199);
   assert.equal(CM.depthReport({ error: ["x"] }).ok, false); assert.equal(CM.depthReport({ result: { a: { asks: [["1", "1"]], bids: [["2", "1"]] } } }).ok, false);
 });
+
+test("liquidations: one failed page in the middle is asked again and does not cut the day", async () => {
+  const rows = [...Array(250)].map((_, i) => ({ side: "sell", bkPx: "50000", sz: "2", ts: String(NOW - i * 6 * 60e3) })); let fails = 1;
+  const get = async (u) => { if (u.includes("/instruments")) return { data: [{ ctVal: "0.01", ctMult: "1" }] }; const a = +(u.match(/after=(\d+)/) || [])[1] || Infinity; if (a !== Infinity && fails-- > 0) throw new Error("429"); return { code: "0", data: [{ details: rows.filter((x) => +x.ts < a).slice(0, 100) }] }; };
+  assert.equal((await CM.liqCoin(get, "BTC", NOW, 0)).window_complete, true);
+});

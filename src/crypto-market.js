@@ -98,11 +98,11 @@ export function parseLiq(j) {
   // side sell закрывает лонг, side buy — шорт (верно и для режима net, где posSide пуст)
   return j.data.flatMap((g) => (g.details || []).map((x) => ({ ts: +x.ts, side: x.side === "sell" ? "long" : x.side === "buy" ? "short" : null, px: +x.bkPx, sz: +x.sz }))).filter((x) => x.side && x.ts > 0 && x.px > 0 && x.sz > 0);
 }
-export async function liqCoin(getJson, c, now = Date.now()) {
+export async function liqCoin(getJson, c, now = Date.now(), pause = 1200) {
   const ct = parseCtVal(await getJson(instUrl(c))); if (!ct) throw new Error(c + ": contract size not read");
   const from = now - DAY, seen = new Set(), rows = []; let after = null, full = false;
   for (let p = 0; p < (LIQ_PAGES[c] || 3); p++) {
-    let l = null; try { l = parseLiq(await getJson(liqUrl(c, after))); } catch (e) { if (!p) throw e; }
+    let l = null; for (let t = 0; t < 3 && !l; t++) { if (t) await new Promise((r) => setTimeout(r, pause * t)); try { l = parseLiq(await getJson(liqUrl(c, after))); } catch (e) { if (!p && t === 2) throw e; } } // один отказ посреди списка не обрывает сутки (28.12.2026: BTC остановился на 15-й странице)
     if (!l) { if (!p) throw new Error(c + ": no list"); break; }
     if (!l.length) { full = true; break; }
     for (const x of l) { const k = [x.ts, x.side, x.px, x.sz].join("|"); if (!seen.has(k)) { seen.add(k); rows.push(x); } }
