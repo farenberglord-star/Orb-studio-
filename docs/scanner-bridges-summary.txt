@@ -43,7 +43,7 @@ not_confirmed | covered | greimas,dunn,karpenko
 verb_aspect | covered | maslov,searle,grice
 index_not_living | covered | konus,baird,kuznets
 who_leads_whom | waiting | granger,salmon_w,reichenbach,pearson_k,mill,cournot,manne_hg,luce_rd
-forecast_horizon | waiting | lorenz,poincare,mandelbrot,hurst_he
+forecast_horizon | line | lorenz,poincare,mandelbrot,hurst_he
 spill_over | waiting | leontief,walras,kahn_r,quesnay
 radar_moves_market | waiting | rosenthal,keynes,von_neumann,wiener,phillips_w,campbell_dt
 revisions | waiting | rinne,elmasri,morgenstern_o,damerau_fj

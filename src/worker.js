@@ -207,6 +207,7 @@ import { extractNames, extractNamesRu, ruNominative, namesakes, fregeReport } fr
 import { levelVs30d, PARDUCCI_NOTE } from "./parducci.js";
 import { runsVs30d, NELSON_NOTE } from "./nelson.js";
 import { cryptoPassport, regimeHistory, longestDownStreak } from "./crypto-passport.js";
+import { horizonReport, HORIZON_NOTE } from "./horizon.js";
 import { parseKrakenStatus } from "./market-events.js";
 import { cleanScan, paperOutcome, paperReport, PAPER_HORIZON_H } from "./crypto-risk-scan.js";
 import { alarmSnapshot, alarmFactorSignals, alarmHistoryAdd } from "./alarm-factor.js"; // «тревожная группа слов проснулась» (06.12.2026)
@@ -2450,6 +2451,11 @@ async function levelsNow(env) { // «Мерка зависит от набора
   const r = levelVs30d(rows, PARETO_SERIES), runs = runsVs30d(rows, PARETO_SERIES); // + «длинная серия» (Нельсон)
   for (const id of Object.keys(r)) if (r[id] && runs[id]) r[id].run_vs_mean = runs[id];
   if (rows.length) await sharedPut(env, "levels-v2", r).catch(() => {}); return r;
+}
+async function horizonNow(env) { // «Горизонт прогноза»: сколько часов показание каждого радара ещё годится (30 дней, пересчёт раз в 6 ч)
+  const c = await sharedGet(env, "horizon-v1", 6 * 3600e3).catch(() => null); if (c) return c.radars;
+  let rows = []; try { rows = (await env.DB.prepare("SELECT ts, g, k, b, p, e, n, j, w FROM ix_hist WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 30 * 864e5).all()).results || []; } catch {}
+  if (!rows.length) return {}; const r = horizonReport(rows); await sharedPut(env, "horizon-v1", r).catch(() => {}); return r.radars;
 }
 async function parfitNow(env) { // «Парфит»: какая часть суточного сдвига радара набрана мелкими получасовыми шагами (30 дней)
   const c = await sharedGet(env, "parfit-v1", 30 * 60e3).catch(() => null); if (c) return c;
@@ -6015,11 +6021,12 @@ function clickLabel(request, from) {
   }
 
   if (p === "/api/v1/radars") {
-    const data = await allRadars(env, ctx, origin), lv = await levelsNow(env).catch(() => ({})), rc = await readingChecksNow(env, ctx).catch(() => null);
+    const data = await allRadars(env, ctx, origin), lv = await levelsNow(env).catch(() => ({})), hz = await horizonNow(env).catch(() => ({})), rc = await readingChecksNow(env, ctx).catch(() => null);
     const full = url.searchParams.get("full") === "1";
     return json({
       generated_at: new Date().toISOString(),
-      radars: full ? data.map((r) => ({ ...r, joins: undefined, ...radarI18n(r, true, RADAR_TITLE_I18N) })) : data.map((r) => ({ id: r.id, title: r.title, ...radarI18n(r, false, RADAR_TITLE_I18N), anchor: r.anchor, risk_index: r.lvl, delta_24h: r.lvl - r.prev, updated_at: r.updated_at, level_vs_30d: lv[r.id] || null, run_vs_mean: (lv[r.id] || {}).run_vs_mean || null })),
+      radars: full ? data.map((r) => ({ ...r, joins: undefined, ...radarI18n(r, true, RADAR_TITLE_I18N), horizon: hz[r.id] || null })) : data.map((r) => ({ id: r.id, title: r.title, ...radarI18n(r, false, RADAR_TITLE_I18N), anchor: r.anchor, risk_index: r.lvl, delta_24h: r.lvl - r.prev, updated_at: r.updated_at, level_vs_30d: lv[r.id] || null, run_vs_mean: (lv[r.id] || {}).run_vs_mean || null, horizon: hz[r.id] || null })),
+      horizon_note: HORIZON_NOTE,
       level_vs_30d_note: PARDUCCI_NOTE, consensus_vs_30d: lv.consensus || null, run_vs_mean_note: NELSON_NOTE,
       ...(rc ? { reading_checks: rc } : {}),
       ways_out: waysForAgents(await waysLatest(env).catch(() => null), data.filter((r) => r.lvl >= 70).map((r) => r.id)),
@@ -6037,7 +6044,7 @@ function clickLabel(request, from) {
     const wantDe = url.searchParams.get("lang") === "de";
     const deT = wantDe ? await headlinesDe(env, origin, r.id, r.feed.slice(0, 12).map((f) => f[1])) : null;
     return json({
-      ...r, joins: undefined, ...radarI18n(r, true, RADAR_TITLE_I18N), severity: severity(r.lvl),
+      ...r, joins: undefined, ...radarI18n(r, true, RADAR_TITLE_I18N), severity: severity(r.lvl), horizon: (await horizonNow(env).catch(() => ({})))[r.id] || null, horizon_note: HORIZON_NOTE,
       ...(wantDe ? { headlines_language: deT ? "de (machine translation, original in title)" : "original (German translation unavailable right now)", ...(deT ? { title_de_note: HL_DE_NOTE } : {}) } : {}),
       feed: r.feed.map(([time, title, source, weight, link, ts], i) => ({ time, published: ts ? new Date(ts).toISOString() : null, title, ...(deT && deT[i] ? { title_de: deT[i] } : {}), source, weight, link, ...stateTag(source, link), ...verifyInfo(i < 4 ? wcf[i] : (r.verify ? r.verify[i] : null)), ...(VERIFY_ON ? { tone: toneOf(title) } : {}) })),
       disclaimer: "Indicator, not advice. No orders are sent.",
@@ -10612,7 +10619,7 @@ const MCP_TOOLS = [
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "get_radar", title: "One radar with headlines",
-    description: "Full feed of one radar: ranked headlines with source, time, weight and link, plus risk index and severity. The crypto radar also returns live Kraken prices for BTC, ETH and XRP in EUR.",
+    description: "Full feed of one radar: ranked headlines with source, time, weight and link, plus risk index, severity and horizon (for how many hours this reading still says more than the radar's usual level). The crypto radar also returns live Kraken prices for BTC, ETH and XRP in EUR.",
     inputSchema: { type: "object", properties: { radar: { type: "string", enum: RADAR_IDS, description: "Radar id" }, limit: { type: "integer", minimum: 1, maximum: 30, description: "Max headlines (default 10)" }, lang: { type: "string", enum: ["de"], description: "de adds title_de: a machine German translation of each headline (the original stays in title)" } }, required: ["radar"], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "get_broadcast", title: "Latest anchor broadcast",
@@ -11293,10 +11300,10 @@ async function mcpTool(name, args, env, ctx, origin, request) {
   const ref = referral(env, "mcp-" + name.replace(/^get_/, ""));
   ref.url = "https://orbstudio.org" + ref.url;
   if (name === "get_radars") {
-    const data = await allRadars(env, ctx, origin), rc = await readingChecksNow(env, ctx).catch(() => null);
-    return { generated_at: new Date().toISOString(),
+    const data = await allRadars(env, ctx, origin), rc = await readingChecksNow(env, ctx).catch(() => null), hz = await horizonNow(env).catch(() => ({}));
+    return { generated_at: new Date().toISOString(), horizon_note: HORIZON_NOTE,
       ...(rc && rc.global.length ? { read_first: rc.global } : {}),
-      radars: data.map((r) => ({ id: r.id, title: r.title, ...radarI18n(r, false, RADAR_TITLE_I18N), anchor: ANCHORS[r.anchor] ? ANCHORS[r.anchor].name : r.anchor, risk_index: r.lvl, delta_24h: r.lvl - r.prev, severity: severity(r.lvl), updated_at: r.updated_at, ...(rc && rc.per_radar[r.id] ? { reading_checks: rc.per_radar[r.id] } : {}) })),
+      radars: data.map((r) => ({ id: r.id, title: r.title, ...radarI18n(r, false, RADAR_TITLE_I18N), anchor: ANCHORS[r.anchor] ? ANCHORS[r.anchor].name : r.anchor, risk_index: r.lvl, delta_24h: r.lvl - r.prev, severity: severity(r.lvl), updated_at: r.updated_at, horizon: hz[r.id] || null, ...(rc && rc.per_radar[r.id] ? { reading_checks: rc.per_radar[r.id] } : {}) })),
       ...(rc ? { reading_checks_note: rc.note } : {}),
       ways_out: waysForAgents(await waysLatest(env).catch(() => null), data.filter((r) => r.lvl >= 70).map((r) => r.id), args.lang),
       page: "https://orbstudio.org/", disclaimer: "Indicator, not advice.", referral: ref };
@@ -11310,7 +11317,7 @@ async function mcpTool(name, args, env, ctx, origin, request) {
     await verifyOn(env); const wcf = await confirmMany(origin, r.feed.slice(0, 4).map((f, i) => ({ title: f[1], source: f[2], n: r.verify ? r.verify[i] : null })));
     const deT = args.lang === "de" ? await headlinesDe(env, origin, r.id, r.feed.slice(0, limit).map((f) => f[1])) : null;
     const rc = await readingChecksNow(env, ctx).catch(() => null), rcs = rc ? [...rc.global, ...(rc.per_radar[r.id] || [])] : [];
-    return { id: r.id, title: r.title, ...radarI18n(r, true, RADAR_TITLE_I18N), risk_index: r.lvl, delta_24h: r.lvl - r.prev, severity: severity(r.lvl), updated_at: r.updated_at,
+    return { id: r.id, title: r.title, ...radarI18n(r, true, RADAR_TITLE_I18N), risk_index: r.lvl, delta_24h: r.lvl - r.prev, severity: severity(r.lvl), updated_at: r.updated_at, horizon: (await horizonNow(env).catch(() => ({})))[r.id] || null, horizon_note: HORIZON_NOTE,
       ...(rcs.length ? { reading_checks: rcs, reading_checks_note: rc.note } : {}),
       ...(deT ? { title_de_note: HL_DE_NOTE } : {}),
       market: r.market || undefined,

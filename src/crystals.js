@@ -7549,9 +7549,8 @@ export const CRYSTALS = [
 },
 "rule": "Where small changes in the input can swing the result, do not extend the trend far ahead.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'horizon and tails' (Lorenz + Mandelbrot + Poincaré): how far ahead the radar still tells anything",
-"not_before": "2026-12-14"
+"code": "covered",
+"note": "the horizon line on every radar already says for how many hours a reading holds (bridge 'forecast horizon': Lorenz + Poincaré + Mandelbrot + Hurst)"
 }
 },
 {
@@ -11599,9 +11598,8 @@ export const CRYSTALS = [
 },
 "rule": "Before treating each new value as independent of the past, check whether the series remembers: a long run on one side may be the normal behaviour of this series.",
 "needs": {
-"code": "needs_history",
-"note": "Hurst exponent over the radar index history, water level and grid frequency; needs long enough records; joins the bridge 'forecast horizon' (Lorenz, Poincare, Mandelbrot)",
-"not_before": "2026-12-14"
+"code": "covered",
+"note": "the horizon line on every radar already says for how many hours a reading holds (bridge 'forecast horizon': Lorenz + Poincaré + Mandelbrot + Hurst)"
 }
 },
 {
