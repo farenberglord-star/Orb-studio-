@@ -1,5 +1,5 @@
 // Датчики рынка криптовалют для паспорта (задача #39, 28.12.2026): ставка финансирования, ликвидации, притоки на биржи и стейблкоины, макро, биткоин-ETF, XRP.
-// Только открытые источники без ключей. Все шесть — справка: на режим паспорта не влияют и направления сделки не дают.
+// Только открытые источники без ключей. В режим паспорта входят только ОИ и фандинг BTC крупных бирж (проверка «деривативы»), остальное — справка; датчики и направления сделки не дают.
 // Непрочитанное — null / not_read, а не ноль. Пороги — рабочие допущения.
 export const COINS = ["BTC", "ETH", "XRP"];
 const H = 3600e3, DAY = 864e5;
@@ -7,7 +7,17 @@ const num = (v) => (v == null || v === "" || !Number.isFinite(+v) ? null : +v);
 const rd = (v, k = 2) => (v == null || !Number.isFinite(+v) ? null : +(+v).toFixed(k));
 export const median = (a) => { const s = a.filter((x) => Number.isFinite(x)).sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
 const iso = (t) => (Number.isFinite(+t) && +t > 0 ? new Date(+t).toISOString() : null);
-export const NOT_A_SIGNAL = "Background reading, not a buy or sell signal and not a forecast; it does not change the passport regime. Not financial advice.";
+export const NOT_A_SIGNAL = "Background reading, not a buy or sell signal and not a forecast; of all sections only BTC open interest and funding of the large venues enter the passport (its derivatives check). Not financial advice.";
+
+// ---------- 0. Условия источников (проверены 28.12.2026, решение владельца в задаче #39, пункт 7) ----------
+// На сайте есть реферальные баннеры и платные товары, поэтому источник «только для некоммерческого использования» или без разрешения не спрашиваем совсем.
+// Пришло письменное разрешение — поставить ok: true, ничего больше менять не нужно.
+export const LICENCE = {
+  coinmetrics: { ok: false, why: "Coin Metrics Community data is licensed CC BY-NC 4.0 (non-commercial). This site carries referral banners, so the data is not used without the provider's permission.", url: "https://gitbook-docs.coinmetrics.io/cm-api-spec" },
+  farside: { ok: false, why: "Farside Investors publishes the table with all rights reserved and no reuse licence. The data is not used without the provider's permission.", url: "https://farside.co.uk/btc/" },
+};
+export const licensed = (id) => !!(LICENCE[id] && LICENCE[id].ok);
+const held = (id) => ({ status: "not_connected", reason: LICENCE[id].why });
 
 // ---------- 1. Ставка финансирования и открытый интерес ----------
 // Периоды у бирж разные (Kraken Futures — 1 час, остальные обычно 8 часов, но бывает 4 или 1), поэтому сравниваем ставку, приведённую к 8 часам.
@@ -49,18 +59,33 @@ export function parseKrakenFut(sensors, coin) { // уже прочитанный
   const c = coin === "BTC" ? { p: num(d.funding_relative_pct), oi: num(d.open_interest_btc) } : (() => { const a = d.coins && d.coins[coin]; return a && a.status !== "not_read" ? { p: num(a.funding_relative_pct), oi: num(a.open_interest) } : null; })();
   return !c || (c.p == null && c.oi == null) ? null : { funding_pct: rd(c.p, 5), period_hours: 1, funding_8h_pct: per8(c.p, 1), open_interest: c.oi ? { value: c.oi, at: coin === "BTC" ? d.at || null : (d.coins[coin] || {}).at || null, change_24h_pct: null, unit: "coins" } : null, ...(d.via ? { via: d.via } : {}) };
 }
-export function fundingReport(per, now = Date.now()) {
+// ОИ в долларах содержит движение цены: пересчитываем в монеты; цена за сутки неизвестна — биржа в медиану ОИ не идёт
+export function coinChange(oi, price24) {
+  if (!oi || oi.change_24h_pct == null) return null; if (oi.unit !== "USD") return oi.change_24h_pct;
+  return num(price24) == null || +price24 <= -100 ? null : rd(((1 + oi.change_24h_pct / 100) / (1 + +price24 / 100) - 1) * 100);
+}
+export function fundingReport(per, now = Date.now(), price24 = {}) {
   const coins = {}; let read = 0;
   for (const c of COINS) {
     const v = Object.fromEntries(Object.entries((per && per[c]) || {}).filter(([, x]) => x)), f = Object.values(v).map((x) => x.funding_8h_pct).filter((x) => x != null), m = median(f); read += f.length;
-    const oi = Object.values(v).map((x) => x.open_interest && x.open_interest.change_24h_pct).filter((x) => x != null);
+    for (const x of Object.values(v)) if (x.open_interest) x.open_interest = { ...x.open_interest, coin_change_24h_pct: coinChange(x.open_interest, price24[c]) };
+    const oi = Object.values(v).map((x) => x.open_interest && x.open_interest.coin_change_24h_pct).filter((x) => x != null);
     coins[c] = { funding_8h_median_pct: rd(m, 5), venues_read: f.length,
       state: m == null ? "not_read" : m >= FUNDING_HOT ? "longs_overheated" : m <= -FUNDING_HOT ? "shorts_overheated" : "usual", who_pays: m == null ? null : m > 0 ? "longs pay shorts" : m < 0 ? "shorts pay longs" : "nobody",
       open_interest_24h_median_pct: rd(median(oi)), open_interest_venues: oi.length, venues: v };
   }
   if (!read) return { ok: false, reason: "no funding source answered" };
   return { ok: true, at: iso(now), coins, rule: `Funding converted to 8 hours, median of the venues that answered. Overheated: ${FUNDING_HOT} % or more per 8 h either way (working assumption; about 0.01 % is usual).`,
-    note: "Open interest is in coins on Binance and Bybit, in USD on OKX (there a price move is included), so venues are never added up: only the median 24 h change is given." };
+    note: "Open interest is in coins on Binance and Bybit, in USD on OKX, where the price move of the day is taken out (coin_change_24h_pct). Venues are never added up: only the median 24 h change is given." };
+}
+
+// Для проверки «деривативы» в паспорте: медиана крупных бирж без Kraken Futures (он мал и остаётся запасным). Копия старше 3 часов не годится.
+export const BIG = ["binance", "bybit", "okx"];
+export function bigVenues(d, coin = "BTC", now = Date.now()) {
+  const x = d && d.ok && d.coins && d.coins[coin]; if (!x || !x.venues || !(now - Date.parse(d.at) <= 3 * H)) return null;
+  const take = (f) => { const a = BIG.filter((id) => x.venues[id]).map((id) => [id, f(x.venues[id])]).filter(([, v]) => v != null); return { median: rd(median(a.map((y) => y[1])), 5), venues: Object.fromEntries(a) }; };
+  const oi = take((v) => (v.open_interest ? v.open_interest.coin_change_24h_pct : null)), f = take((v) => v.funding_8h_pct);
+  return { at: d.at, oi_change_24h_pct: rd(oi.median), oi_venues: oi.venues, funding_8h_pct: f.median, funding_venues: f.venues };
 }
 
 // ---------- 2. Ликвидации за 24 ч (OKX: единственная биржа, где список открыт обычным запросом) ----------
@@ -125,10 +150,10 @@ export function stableSupply(a) {
   return { total_usd: Math.round(now), change_7d_pct: ch(7), change_30d_pct: c30, day: iso(+a[a.length - 1].date * 1000)?.slice(0, 10) || null, supply: c30 == null ? null : c30 >= 0.5 ? "growing" : c30 <= -0.5 ? "shrinking" : "flat" };
 }
 export function flowsReport(cm, llama, now = Date.now()) {
-  const btc = btcFlow(parseFlows(cm)), st = stableSupply(llama); if (!btc && !st) return { ok: false, reason: "neither Coin Metrics nor DefiLlama answered" };
-  return { ok: true, at: iso(now), btc: btc || { status: "not_read" }, stablecoins_supply: st || { status: "not_read" },
-    stablecoins_to_exchanges: { status: "not_connected", reason: "No free keyless source gives stablecoin exchange flows (Coin Metrics Community has none for USDT and USDC)." },
-    note: "Exchange wallets are found by the source's own clustering; a day's first value is preliminary and is revised. A move between wallets of one exchange can look like a flow." };
+  const btc = btcFlow(parseFlows(cm)), st = stableSupply(llama); if (!btc && !st) return { ok: false, reason: "the stablecoin source did not answer" };
+  return { ok: true, at: iso(now), btc: btc || (licensed("coinmetrics") ? { status: "not_read" } : held("coinmetrics")), stablecoins_supply: st || { status: "not_read" },
+    stablecoins_to_exchanges: { status: "not_connected", reason: "No free keyless source gives stablecoin exchange flows." },
+    note: !btc ? "Stablecoin supply only. A growing supply is money that can buy crypto, not money that has bought it." : "Exchange wallets are found by the source's own clustering; a day's first value is preliminary and is revised. A move between wallets of one exchange can look like a flow." };
 }
 
 // ---------- 4. Макро: индекс доллара по формуле DXY из курсов ЕЦБ, 10 лет США, Nasdaq, связь BTC с ними ----------
@@ -199,18 +224,36 @@ export function xrpReport({ eur, usd, sensors, funding, news, chain }, now = Dat
   return { ok: true, at: iso(now), price: { eur: eur || { status: "not_read" }, usd: usd || { status: "not_read" }, change_24h_pct: vol ? vol.move_24h_pct ?? null : null, volatility_vs_30d: vol ? vol.volatility_24h_vs_30d ?? null : null, volume_vs_week_median: vol ? vol.volume_vs_week_median ?? null : null },
     derivatives: f ? { funding_8h_median_pct: f.funding_8h_median_pct, state: f.state, venues_read: f.venues_read, open_interest_24h_median_pct: f.open_interest_24h_median_pct, open_interest_venues: f.open_interest_venues } : { status: "not_read" },
     news: { window_days: 7, count: nw.length, about_sec: nw.filter((x) => x.about_sec).length, headlines: nw.slice(0, 8), note: "From Orb Studio's crypto radar feeds; no headline is not proof that nothing happened." },
-    network: c ? { day: c.day, transfers: c.n, usual_transfers: rd(u, 0), ratio: u ? rd(c.n / u) : null, active_addresses: c.a } : { status: "not_read" },
+    network: c ? { day: c.day, transfers: c.n, usual_transfers: rd(u, 0), ratio: u ? rd(c.n / u) : null, active_addresses: c.a } : licensed("coinmetrics") ? { status: "not_read" } : held("coinmetrics"),
     large_transfers: { status: "not_connected", reason: "No free keyless source lists large XRP transfers over 24 h; scanning the ledger needs more than 20,000 ledger reads a day." } };
+}
+
+// ---------- 7. Стакан XRP/EUR на Kraken: сколько стоит сделка данного размера ----------
+export const XRP_BOOK_URL = "https://api.kraken.com/0/public/Depth?pair=XRPEUR&count=500";
+export const ORDER_EUR = [500, 1000, 5000, 10000];
+export function depthReport(j, now = Date.now()) {
+  const k = Object.keys((j && j.result) || {})[0], b = k && j.result[k], side = (a, up) => ((a || []).map((x) => [+x[0], +x[1]]).filter((x) => x[0] > 0 && x[1] > 0).sort((p, q) => (up ? p[0] - q[0] : q[0] - p[0])));
+  const asks = side(b && b.asks, true), bids = side(b && b.bids, false); if (!asks.length || !bids.length || asks[0][0] <= bids[0][0]) return { ok: false, reason: "order book not readable" };
+  const mid = (asks[0][0] + bids[0][0]) / 2;
+  const within = (l, p) => { const far = Math.abs(l[l.length - 1][0] / mid - 1) * 100; return { eur: Math.round(l.filter((x) => Math.abs(x[0] / mid - 1) * 100 <= p + 1e-9).reduce((s, x) => s + x[0] * x[1], 0)), complete: far >= p }; };
+  // цена рыночного ордера: идём по уровням, пока не наберётся сумма; не хватило уровней — null, а не «бесплатно»
+  const cost = (l, eur) => { let left = eur, got = 0; for (const [p, v] of l) { const t = Math.min(left, p * v); got += t / p; left -= t; if (left <= 1e-9) return rd(Math.abs(eur / got / mid - 1) * 100, 3); } return null; };
+  return { ok: true, at: iso(now), pair: "XRP/EUR", mid_eur: rd(mid, 5), spread_pct: rd(((asks[0][0] - bids[0][0]) / mid) * 100, 3),
+    within_0_5_pct: { buy_side: within(bids, 0.5), sell_side: within(asks, 0.5) }, within_1_pct: { buy_side: within(bids, 1), sell_side: within(asks, 1) },
+    market_order_cost_pct: ORDER_EUR.map((e) => ({ order_eur: e, buy: cost(asks, e), sell: cost(bids, e) })),
+    note: "Distance from the mid price paid by a market order of this size, exchange fee not included. A snapshot: orders can be withdrawn at any second. complete=false means the list of 500 levels ended earlier and the sum is a lower bound; null means the listed orders do not fill the size." };
 }
 
 // Короткая справка в паспорт: только из сохранённых копий, без новых запросов
 export function referenceOf(s, now = Date.now()) {
   const st = (d) => (d && d.ok ? { status: "read", at: d.at, age_h: rd((now - Date.parse(d.at)) / H, 1) } : { status: "unavailable" }), g = (d, f) => (d && d.ok ? { ...st(d), ...f(d) } : st(d));
-  return { note: "For reading only: none of these fields changes the regime, the size or the order type, and none gives a direction.",
+  return { note: "For reading only: none of these fields changes the regime, the size or the order type, and none gives a direction. BTC open interest and funding are judged separately, in the derivatives check.",
     funding: g(s.funding, (d) => ({ url: "https://orbstudio.org/api/v1/crypto-funding", coins: Object.fromEntries(COINS.map((c) => [c, { funding_8h_pct: d.coins[c].funding_8h_median_pct, state: d.coins[c].state, open_interest_24h_pct: d.coins[c].open_interest_24h_median_pct, venues: d.coins[c].venues_read }])) })),
     liquidations: g(s.liq, (d) => ({ url: "https://orbstudio.org/api/v1/crypto-liquidations", venue: d.venue, coins: Object.fromEntries(COINS.map((c) => [c, d.coins[c].status ? { status: "not_read" } : { longs_usd: d.coins[c].longs_usd, shorts_usd: d.coins[c].shorts_usd, window_complete: d.coins[c].window_complete, ratio: d.coins[c].ratio, spike: d.coins[c].spike }])) })),
-    exchange_flows: g(s.flows, (d) => ({ url: "https://orbstudio.org/api/v1/crypto-flows", btc_day: d.btc.day ?? null, btc_net: d.btc.net_btc ?? null, btc_direction: d.btc.direction ?? null, btc_ratio: d.btc.ratio ?? null, stablecoins_30d_pct: d.stablecoins_supply.change_30d_pct ?? null })),
+    stablecoin_supply: g(s.flows, (d) => ({ url: "https://orbstudio.org/api/v1/crypto-flows", change_7d_pct: d.stablecoins_supply.change_7d_pct ?? null, change_30d_pct: d.stablecoins_supply.change_30d_pct ?? null, supply: d.stablecoins_supply.supply ?? null })),
+    ...(licensed("coinmetrics") ? { exchange_flows: g(s.flows, (d) => ({ btc_day: d.btc.day ?? null, btc_net: d.btc.net_btc ?? null, btc_direction: d.btc.direction ?? null, btc_ratio: d.btc.ratio ?? null })) } : {}),
     macro: g(s.macro, (d) => ({ url: "https://orbstudio.org/api/v1/crypto-macro", dollar_index: d.dollar_index.value ?? null, us_10y_pct: d.us_10y_yield_pct.value ?? null, nasdaq: d.nasdaq_composite.value ?? null, btc_correlation_30d: { dollar: d.btc_correlation_30d.dollar_index.value, us_10y: d.btc_correlation_30d.us_10y_yield.value, nasdaq: d.btc_correlation_30d.nasdaq.value } })),
-    bitcoin_etf: g(s.etf, (d) => ({ url: "https://orbstudio.org/api/v1/crypto-etf", day: d.day, net_flow_usd_m: d.net_flow_usd_m, sum_5d_usd_m: d.sum_5d_usd_m })),
+    ...(!licensed("farside") ? {} : { bitcoin_etf: g(s.etf, (d) => ({ url: "https://orbstudio.org/api/v1/crypto-etf", day: d.day, net_flow_usd_m: d.net_flow_usd_m, sum_5d_usd_m: d.sum_5d_usd_m })) }),
+    xrp_depth: g(s.book, (d) => ({ url: "https://orbstudio.org/api/v1/xrp-depth", spread_pct: d.spread_pct, market_order_cost_pct: d.market_order_cost_pct })),
     xrp: g(s.xrp, (d) => ({ url: "https://orbstudio.org/api/v1/xrp", change_24h_pct: d.price.change_24h_pct, funding_state: d.derivatives.state ?? null, news_7d: d.news.count, sec_news_7d: d.news.about_sec })) };
 }

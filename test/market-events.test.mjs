@@ -32,3 +32,11 @@ test("in the passport the check only restricts", () => {
   const s = cryptoPassport({ ...b, krakenStatus: ok(now, "maintenance") }); assert.equal(s.regime, "storm"); assert.equal(s.new_trade_size_pct_of_plan, 0); assert.deepEqual(s.drivers, ["exchange_and_rates"]);
   assert.equal(cryptoPassport({ ...b, radar: null, krakenStatus: ok(now) }).regime, "nervous");
 });
+
+test("US releases: 12 CPI and 12 jobs dates, Washington time in UTC, an ended list is not 'nothing planned'", async () => {
+  const { US_RELEASES, releaseCalendar } = await import("../src/market-events.js");
+  assert.equal(US_RELEASES.filter((x) => x.kind === "cpi").length, 12); assert.equal(US_RELEASES.filter((x) => x.kind === "jobs").length, 12);
+  for (const x of US_RELEASES) assert.equal(new Date(x.at).toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" }), "08:30");
+  const r = releaseCalendar(Date.parse("2026-12-28T20:00:00Z")); assert.equal(r.next_jobs.at, "2027-01-08T13:30:00.000Z"); assert.equal(r.next_cpi.at, "2027-01-13T13:30:00.000Z"); assert.equal(r.within_12h, false);
+  assert.equal(releaseCalendar(Date.parse("2027-01-08T10:00:00Z")).within_12h, true); assert.equal(releaseCalendar(Date.parse("2027-12-11T00:00:00Z")).status, "calendar_ended");
+});

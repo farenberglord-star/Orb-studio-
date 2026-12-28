@@ -78,3 +78,24 @@ class_name = "EmoRelay"
 [[migrations]]
 tag = "emo-v1"
 new_sqlite_classes = ["EmoRelay"]
+
+# ---------- Превью веток (задача #38, 28.12.2026) ----------
+# Cloudflare собирает каждую ветку, кроме main, командой `npx wrangler preview`; без этого блока она останавливается с ошибкой «missing a previews block».
+# Превью НЕ наследует боевые настройки: своя пустая база (в боевую не пишет), без секретов, без крона, без продаж x402 и кошелька агента.
+[previews.vars]
+PREVIEW = "1"
+KRAKEN_CODE = "ghqspfzq"
+MAIN_HOST = "orbstudio.org"
+STARLINK_URL = "https://starlink.com/?referral=RC-DF-8749102-31259-49&app_source=share"
+SCOUT_RELAY = "0"
+DISCOVERY_RELAY = "0"
+BLINDSPOT_DIALOGUE = "0"
+RADIO_TRACK_SALE = "0"
+ROBOT_PAID = "1"
+AGENT_LIMITS_ENABLED = "1"
+AGENT_AUTONOMOUS = "0"
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "orb-stats-preview"
+database_id = "d301c9e7-33be-4906-8081-55d7f4419160"

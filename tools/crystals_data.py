@@ -2186,7 +2186,7 @@ C = [
  'Закон Йоста (диссертация 1897, «Die Assoziationsfestigkeit in ihrer Abhängigkeit von der Verteilung der Wiederholungen»): из двух одинаково сильных на сегодня следов памяти старый угасает медленнее.',
  'Jostsches Gesetz (Dissertation 1897, „Die Assoziationsfestigkeit in ihrer Abhängigkeit von der Verteilung der Wiederholungen“): Von zwei jetzt gleich starken Gedächtnisspuren verblasst die ältere langsamer.',
  'A story that has been around for days fades more slowly than one that appeared an hour ago; compare their ages, not only their current counts.'),
-('damerau_fj', 'Fred J. Damerau', 'Фред Дж. Дамерау', '1931–2009', 'https://en.wikipedia.org/wiki/Fred_J._Damerau', 'stale_data',
+('damerau_fj', 'Fred J. Damerau', 'Фред Дж. Дамерау', '1931–2009', 'https://en.wikipedia.org/wiki/Frederick_J._Damerau', 'stale_data',
  "'A technique for computer detection and correction of spelling errors' (Communications of the ACM, 1964): most misspellings are one insertion, deletion, substitution or swap of two neighbouring letters away from the right word.",
  '«A technique for computer detection and correction of spelling errors» (Communications of the ACM, 1964): большинство опечаток отстоят от верного слова на одну вставку, удаление, замену или перестановку двух соседних букв.',
  '„A technique for computer detection and correction of spelling errors“ (Communications of the ACM, 1964): Die meisten Tippfehler liegen eine Einfügung, Löschung, Ersetzung oder Vertauschung zweier Nachbarbuchstaben vom richtigen Wort entfernt.',
@@ -2256,7 +2256,7 @@ C = [
  '«Проблемы поэтики Достоевского» (1929, переработано 1963): полифоническое произведение сохраняет рядом самостоятельные голоса; когда голос одного автора задаёт рамку всем остальным, оно монологично.',
  '„Probleme der Poetik Dostojewskijs“ (1929, überarbeitet 1963): Ein polyphones Werk lässt selbständige Stimmen nebeneinander bestehen; setzt die Stimme eines Autors den Rahmen für alle anderen, ist es monologisch.',
  'Many outlets are many voices only when each speaks for itself; a story whose outlets share one framing is one voice.'),
-('bogatyrev_pg', 'Pyotr Bogatyrev', 'Пётр Богатырёв', '1893–1971', 'https://en.wikipedia.org/wiki/Pyotr_Bogatyrev', 'stale_data',
+('bogatyrev_pg', 'Pyotr Bogatyrev', 'Пётр Богатырёв', '1893–1971', 'https://ru.wikipedia.org/wiki/%D0%91%D0%BE%D0%B3%D0%B0%D1%82%D1%8B%D1%80%D1%91%D0%B2,_%D0%9F%D1%91%D1%82%D1%80_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D1%8C%D0%B5%D0%B2%D0%B8%D1%87', 'stale_data',
  "'Folklore as a Special Form of Creation' (1929, with R. Jakobson): a work of folklore exists only after the community has adopted and sanctioned it, so each retelling is shaped by what the community accepts.",
  '«Фольклор как особая форма творчества» (1929, с Р. Якобсоном): произведение фольклора существует только после того, как община его приняла и санкционировала, поэтому каждый пересказ формируется тем, что община принимает.',
  '„Die Folklore als eine besondere Form des Schaffens“ (1929, mit R. Jakobson): Ein folkloristisches Werk existiert erst, nachdem die Gemeinschaft es angenommen und gebilligt hat; jede Nacherzählung wird von dem geformt, was die Gemeinschaft akzeptiert.',
@@ -2421,7 +2421,7 @@ C = [
  'A social limit stated in euros is only valid for its year; compare it with the average wage of that year and note when it was last updated.'),
 ('billings_ce', 'Charles E. Billings', 'Чарльз Э. Биллингс', '1929–2010', 'https://en.wikipedia.org/wiki/Aviation_Safety_Reporting_System', 'answer_cost', 'Aviation Automation: The Search for a Human-Centered Approach (1997): problems with automation come from complexity, coupling, autonomy and opacity; the person must stay in the loop and be told plainly what the system is doing.', 'Aviation Automation: The Search for a Human-Centered Approach (1997): проблемы автоматики растут из сложности, связанности, самостоятельности и непрозрачности; человек должен оставаться в контуре и ясно знать, что делает система.', 'Aviation Automation: The Search for a Human-Centered Approach (1997): Probleme der Automatisierung entstehen aus Komplexität, Kopplung, Autonomie und Undurchsichtigkeit; der Mensch muss im Regelkreis bleiben und klar erfahren, was das System tut.',
  'When a source is switched or a value is missing, say so; an unexplained switch leaves the reader out of the loop.'),
-('parasuraman_r', 'Raja Parasuraman', 'Раджа Парасураман', '1950–2015', 'https://en.wikipedia.org/wiki/Raja_Parasuraman', 'side_effects', 'Humans and Automation: Use, Misuse, Disuse, Abuse (with Riley, 1997): people trust a reliable aid and stop watching it, so the rare failure is the one they miss.', 'Humans and Automation: Use, Misuse, Disuse, Abuse (с Райли, 1997): люди доверяют надёжной подсказке и перестают за ней следить, поэтому редкий отказ они и пропускают.', 'Humans and Automation: Use, Misuse, Disuse, Abuse (mit Riley, 1997): Menschen vertrauen einer zuverlässigen Hilfe und hören auf, sie zu beobachten; der seltene Ausfall wird deshalb übersehen.',
+('parasuraman_r', 'Raja Parasuraman', 'Раджа Парасураман', '1950–2015', 'https://humanfactors.gmu.edu/articles/8945', 'side_effects', 'Humans and Automation: Use, Misuse, Disuse, Abuse (with Riley, 1997): people trust a reliable aid and stop watching it, so the rare failure is the one they miss.', 'Humans and Automation: Use, Misuse, Disuse, Abuse (с Райли, 1997): люди доверяют надёжной подсказке и перестают за ней следить, поэтому редкий отказ они и пропускают.', 'Humans and Automation: Use, Misuse, Disuse, Abuse (mit Riley, 1997): Menschen vertrauen einer zuverlässigen Hilfe und hören auf, sie zu beobachten; der seltene Ausfall wird deshalb übersehen.',
  'After a long run of stable values, a sudden jump is the likeliest to be missed; flag it.'),
 ('moray_n', 'Neville Moray', 'Невилл Морей', '1935–2017', 'https://en.wikipedia.org/wiki/Neville_Moray', 'answer_cost', 'Attention: Selective Processes in Vision and Hearing (1970): with many channels at once a listener follows the busy ones and misses a rare event on a quiet one.', 'Attention: Selective Processes in Vision and Hearing (1970): при многих каналах сразу слушатель следит за оживлёнными и пропускает редкое событие на тихом.', 'Attention: Selective Processes in Vision and Hearing (1970): Bei vielen Kanälen gleichzeitig folgt man den lebhaften und verpasst ein seltenes Ereignis auf einem ruhigen.',
  'In a busy stream a rare event on a quiet source is easy to miss; count it separately.'),
@@ -2592,6 +2592,7 @@ C = [
 ('bienayme_ij', 'Irénée-Jules Bienaymé', 'Ирене-Жюль Бьенеме', '1796–1878', 'https://en.wikipedia.org/wiki/Ir%C3%A9n%C3%A9e-Jules_Bienaym%C3%A9', 'own_limits', "Bienaymé's formula (1853): the variance of a sum of uncorrelated quantities is the sum of their variances; errors shrink as 1/√n only when the sources really are uncorrelated.", 'Формула Бьенеме (1853): дисперсия суммы некоррелированных величин равна сумме их дисперсий; ошибка падает как 1/√n, только если источники правда не связаны.', 'Bienaymé-Formel (1853): Die Varianz einer Summe unkorrelierter Größen ist die Summe der Varianzen.', "Do not count many outlets or radars as many independent witnesses; first check how correlated they are."),
 ('chauvenet_w', 'William Chauvenet', 'Уильям Шовене', '1820–1870', 'https://en.wikipedia.org/wiki/William_Chauvenet', 'measurement_error', "Chauvenet's criterion (Manual of Spherical and Practical Astronomy, 1863): a reading is rejected if the expected number of readings as extreme in a sample of N is below one half — the verdict depends on how many readings you have.", 'Критерий Шовене («Manual of Spherical and Practical Astronomy», 1863): значение отбрасывают, если ожидаемое число столь же крайних значений в выборке из N меньше половины — вердикт зависит от числа наблюдений.', 'Chauvenet-Kriterium (1863): Ein Wert wird verworfen, wenn die erwartete Zahl ebenso extremer Werte in N Messungen unter 0,5 liegt.', 'Before calling a reading an anomaly, say how many readings it was compared with.'),
 ('peirce_b', 'Benjamin Peirce', 'Бенджамин Пирс', '1809–1880', 'https://en.wikipedia.org/wiki/Benjamin_Peirce', 'measurement_error', "Peirce's criterion ('Criterion for the Rejection of Doubtful Observations', Astronomical Journal, 1852): doubtful observations are rejected by a rule fixed in advance from the number of observations and of suspects, not by eye.", 'Критерий Пирса («Criterion for the Rejection of Doubtful Observations», Astronomical Journal, 1852): сомнительные наблюдения отбрасывают по правилу, заданному заранее из числа наблюдений и числа подозрительных, а не на глаз.', 'Peirce-Kriterium (1852): Zweifelhafte Beobachtungen werden nach einer vorab festgelegten Regel verworfen, nicht nach Augenmaß.', 'Fix the rejection rule before looking at the data; never drop a reading because it spoils the picture.'),
+('vinge_v', 'Vernor Vinge', 'Вернор Виндж', '1944–2024', 'https://en.wikipedia.org/wiki/Vernor_Vinge', 'own_limits', "'The Coming Technological Singularity' (NASA VISION-21 symposium, 1993): there may be a point past which the old models have to be dropped, so extending the trend says nothing about the other side. He also keeps apart a machine that is intelligent by itself and people strengthened by networks and interfaces. His own time window (2005–2030) is a guess, not a result.", '«The Coming Technological Singularity» (симпозиум NASA VISION-21, 1993): возможна точка, за которой прежние модели приходится отбросить, и продолженный тренд ничего не говорит о том, что за ней. Он также различает машину, разумную саму по себе, и людей, усиленных сетями и интерфейсами. Названный им срок (2005–2030) — предположение, а не результат.', '„The Coming Technological Singularity“ (NASA-Symposium VISION-21, 1993): Hinter einem möglichen Umbruchpunkt gelten die alten Modelle nicht mehr; ein verlängerter Trend sagt dort nichts aus. Er trennt die von sich aus intelligente Maschine von Menschen, die durch Netze und Schnittstellen verstärkt werden. Sein Zeitfenster (2005–2030) ist eine Vermutung.', 'Do not carry a trend across a change of regime: say where the old model stops, and past that line say unknown instead of a number.'),
 ]
 
 # Что нужно, чтобы карточка ожила (код, пояснение на en, для needs_history — дата, раньше которой истории не хватит).
@@ -2798,7 +2799,7 @@ NEEDS["james_w"] = ("covered", "applied: check_headline merges headlines that di
 NEEDS["walras"] = ("needs_history", "bridge 'spill-over between radars' (Leontief + Walras + Quesnay): all eight radar levels are stored since 23.11.2026", "2026-12-21")
 NEEDS["sumner"] = ("needs_idea", "flag headlines that judge another country by local norms; no measurable form yet")
 NEEDS["dilthey"] = ("needs_idea", "tell explanation from interpretation in headlines ('because' vs 'signals'); no measurable form yet")
-NEEDS["poincare"] = ("needs_history", "bridge 'horizon and tails' (Lorenz + Mandelbrot + Poincaré): how far ahead the radar still tells anything", "2026-12-14")
+NEEDS["poincare"] = ("covered", "the horizon line on every radar already says for how many hours a reading holds (bridge 'forecast horizon': Lorenz + Poincaré + Mandelbrot + Hurst)")
 NEEDS["saussure"] = ("covered", "applied: the passport flags metaphors and the echo check compares meanings, not spellings")
 NEEDS["peirce"] = ("covered", "applied: hosts say where the facts stop and the passport keeps statements, forecasts and questions apart from events")
 NEEDS["duhem"] = ("covered", "the Leamer sensor already shows which model choice moves an index", None, "leamer")
@@ -2831,7 +2832,7 @@ NEEDS["ramsey_f"] = ("covered", "applied: the forecast game scores agents by the
 NEEDS["whitehead"] = ("covered", "applied: every sensor states its method and what it leaves out; hosts say where the facts stop")
 NEEDS["schumpeter"] = ("covered", "the Leamer sensor already shows how far an index depends on the model choices", None, "leamer")
 NEEDS["fisher_i"] = ("covered", "applied: Orb Studio gives no forecasts; the forecast game scores confident misses by the Brier rule")
-NEEDS["keynes"] = ("needs_history", "bridge 'published radar moves the market' (Rosenthal + Bush + Keynes's beauty contest)", "2026-12-21")
+NEEDS["keynes"] = ('covered', 'the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026', None, 'granger')
 NEEDS["spearman"] = ("covered", "the track record sensor already reports radar noise next to any link with prices", None, "trackrecord")
 NEEDS["neurath"] = ("covered", "applied: the method resolves rule conflicts one at a time, the more cautious rule wins")
 NEEDS["eddington"] = ("covered", "the Lyberg sensor already reports which regions and languages the feeds cannot see", None, "lyberg")
@@ -2839,12 +2840,12 @@ NEEDS["whorf"] = ("needs_idea", "a small list of state words that hide danger (e
 NEEDS["wittgenstein"] = ("covered", "applied: the passport flags metaphors and the echo check compares meanings across wordings")
 NEEDS["borel"] = ("covered", "applied: the passport asks for stronger evidence for extraordinary claims (Hume, Laplace)")
 NEEDS["reichenbach"] = ("needs_history", "bridge 'who leads whom' (Granger + Salmon + Reichenbach): a common driver of radar and prices (e.g. the same news) must be ruled out", "2026-12-14")
-NEEDS["von_neumann"] = ("needs_history", "bridge 'published radar moves the market' (Rosenthal + Keynes + von Neumann): reactions to a published signal", "2026-12-21")
+NEEDS["von_neumann"] = ('covered', 'the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026', None, 'granger')
 NEEDS["bowley"] = ("covered", "the Lyberg sensor already reports who the feeds cannot see", None, "lyberg")
 NEEDS["mises_r"] = ("covered", "the track record sensor already refuses conclusions from a few coincidences", None, "trackrecord")
 NEEDS["thorndike"] = ("needs_idea", "flag headlines whose claim rests on a name's reputation; no word rule yet")
 NEEDS["buehler"] = ("covered", "the Searle sensor and the passport already separate what a headline reports from what it demands or threatens", None, "searle")
-NEEDS["wiener"] = ("needs_history", "bridge 'published radar moves the market' (Rosenthal + Keynes + von Neumann + Wiener feedback)", "2026-12-21")
+NEEDS["wiener"] = ('covered', 'the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026', None, 'granger')
 NEEDS["carnap"] = ("covered", "applied: hosts say where the facts stop and check_headline reports all outlets found, not a chosen few")
 NEEDS["fisher_r"] = ("covered", "the track record sensor fixed its buckets and threshold before collecting results", None, "trackrecord")
 NEEDS["allport"] = ("covered", "the Kasperson sensor and the passport already flag stories that spread wider than their first source", None, "kasperson")
@@ -2855,7 +2856,7 @@ NEEDS["piaget"] = ("covered", "applied: hosts say when a fact does not fit and k
 NEEDS["goedel"] = ("covered", "the Rabin sensor re-checks published headlines against outside sources", None, "rabin")
 NEEDS["savage"] = ("covered", "the Howard sensor already weighs the value of more information", None, "howard")
 NEEDS["frisch"] = ("covered", "the Simpson and Halpern sensors already separate what moved an index", None, "halpern")
-NEEDS["phillips_w"] = ("needs_history", "bridge 'published radar moves the market' (Rosenthal + Keynes + Wiener + Phillips: a link breaks once people act on it)", "2026-12-21")
+NEEDS["phillips_w"] = ('covered', 'the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026', None, 'granger')
 NEEDS["snedecor"] = ("covered", "the track record sensor already compares changes with the radar's ordinary noise", None, "trackrecord")
 NEEDS["wedderburn_r"] = ("covered", "the Leamer sensor already gives bounds instead of one assumed model", None, "leamer")
 NEEDS["lippmann"] = ("covered", "applied with Osgood: the news passport flags loaded framings in headlines (field tone)")
@@ -2874,7 +2875,7 @@ NEEDS["hempel"] = ("covered", "check_headline counts independent voices, not rep
 NEEDS["goodman"] = ("covered", "the Leamer sensor shows how far conclusions depend on the chosen model", None, "leamer")
 NEEDS["church"] = ("covered", "applied: hosts say plainly when something cannot be known yet")
 NEEDS["asch"] = ("covered", "check_headline already merges echoes and counts independent outlets", None, "frankfurt")
-NEEDS["campbell_dt"] = ("needs_history", "bridge 'published radar moves the market' (Campbell + Phillips + Rosenthal: an indicator that becomes a target drifts)", "2026-12-21")
+NEEDS["campbell_dt"] = ('needs_idea', 'checked 28.12.2026: the forecast game has 12 answers from 12 players, too few to see whether a score changes answers')
 NEEDS["olson_m"] = ("needs_idea", "say whose concentrated gain and whose spread-out cost a decision has; no measurable form yet")
 NEEDS["minsky_h"] = ("covered", "the Pareto sensor warns that calm stretches may hide rare big jumps", None, "pareto")
 NEEDS["vickrey"] = ("covered", "applied: the forecast game scores by the Brier rule, so the honest probability is the best answer")
@@ -2907,7 +2908,7 @@ NEEDS["schaie"] = ('covered', 'the Simpson sensor already separates change withi
 NEEDS["kintsch"] = ('covered', 'applied: hosts keep several working hypotheses (Chamberlin rule)')
 NEEDS["vroom"] = ('covered', "the Cohen sensor and Mooers' law: a check is shown with the effect it can detect", None, 'cohen')
 NEEDS["parducci"] = ("covered", "applied: /api/v1/radars gives each radar level as a percentile of its own 30-day half-hourly values (level_vs_30d)")
-NEEDS["baron_r"] = ('needs_history', "bridge 'who leads whom' (Baron + Reichenbach + Granger: carrier vs condition)", '2026-12-14')
+NEEDS["baron_r"] = ('needs_idea', 'checked 28.12.2026: no radar-price link was found, so there is nothing to split into carrier and condition')
 NEEDS["bregman"] = ('covered', 'the echo check and first_source already separate independent outlets from copies', None, 'kasperson')
 NEEDS["markova_i"] = ('covered', 'the Harman sensor waits 72 hours for replies and corrections', None, 'harman')
 NEEDS["shulman"] = ('covered', "applied: rule 'smoothness ≠ understanding' (Weizenbaum) in the host prompts")
@@ -2919,7 +2920,7 @@ NEEDS["mandler_j"] = ('covered', 'the Kasperson sensor and the quote-out-of-cont
 NEEDS["smallwood"] = ("covered", "applied: host rule — answer the question in the first sentence, come back if you drift (Grok, David, round table)")
 NEEDS["das_jp"] = ("covered", "sensor mach: principal components of the hourly changes of the eight radars (first-component share, components for 80 %, effective dimensions); bridges how_many_numbers and one_number_or_several", None, "mach")
 NEEDS["collins_am"] = ('needs_idea', "bridge 'similar context ≠ same meaning' (Collins + Harris + Kilgarriff)")
-NEEDS["deci"] = ('needs_history', "bridge 'the reward changes the answer' (Deci + Campbell + Burkov): does scoring change agents' answers in the forecast game", '2026-12-21')
+NEEDS["deci"] = ('needs_idea', 'checked 28.12.2026: the forecast game has 12 answers from 12 players, too few to see whether a score changes answers')
 NEEDS["klahr"] = ('covered', "applied: Fisher rule 'state the test before the data' in the track record and forecast game", None, 'trackrecord')
 NEEDS["goldberg_l"] = ("covered", "sensor mach: principal components of the hourly changes of the eight radars (first-component share, components for 80 %, effective dimensions); bridges how_many_numbers and one_number_or_several", None, "mach")
 
@@ -2999,7 +3000,7 @@ NEEDS["ishikawa"] = ('covered', 'applied: several working hypotheses rule for th
 NEEDS["taguchi"] = ('covered', 'applied: level_vs_30d shows where a radar sits in its own 30-day range')
 NEEDS["shingo"] = ('covered', 'applied: first-source line of the news passport')
 NEEDS["nelson_ls"] = ('covered', 'applied: run_vs_mean in /api/v1/radars — half-hours in a row on one side of the 30-day mean against past runs')
-NEEDS["akao"] = ('needs_history', 'with the Campbell-law bridge: does a published metric drift from what it was meant to show', '2026-12-21')
+NEEDS["akao"] = ('needs_idea', 'checked 28.12.2026: the forecast game has 12 answers from 12 players, too few to see whether a score changes answers')
 
 NEEDS["bradford_sc"] = ('covered', 'applied: /api/v1/bradford — outlet zones of the radar headlines and the stories only the tail carried')
 NEEDS["ranganathan"] = ('needs_idea', 'facets for stories (place, actor, kind of event) instead of one radar each')
@@ -3033,7 +3034,7 @@ NEEDS["kucera"] = ('covered', "Bradford: share of core outlets; Lyberg: coverage
 NEEDS["yule_gu"] = ('covered', "Bradford sensor: how concentrated the outlets behind the headlines are (core and tail)", None, "bradford")
 NEEDS["benford_f"] = ('covered', "the Newcomb sensor already tests the first-digit law (Newcomb 1881, Benford 1938)", None, "newcomb")
 NEEDS["austin_jl"] = ('covered', "the Austin sensor (/api/v1/austin) counts promises in radar headlines that gave no date and, after 14 days, still have no report that anything happened; the Searle sensor separates the speech acts", None, "austin")
-NEEDS["hurst_he"] = ("needs_history", "Hurst exponent over the radar index history, water level and grid frequency; needs long enough records; joins the bridge 'forecast horizon' (Lorenz, Poincare, Mandelbrot)", "2026-12-14")
+NEEDS["hurst_he"] = ("covered", "the horizon line on every radar already says for how many hours a reading holds (bridge 'forecast horizon': Lorenz + Poincaré + Mandelbrot + Hurst)")
 NEEDS["richter_cf"] = ("covered", "the Stanley Cohen sensor gives amplitude_vs_m5 and energy_vs_m5 for every matched USGS quake (10 times amplitude, about 32 times energy per magnitude step) and the log_step rule; bridge log_step", None, "cohen_s")
 NEEDS["knight_fh"] = ("needs_idea", "risk vs uncertainty: no number yet that says how many of our indices rest on too short a record")
 NEEDS["stigler_gj"] = ('covered', "the Howard sensor already answers whether to retell now or wait for more outlets; the curve of new facts per publication read is not defined on our data", None, "howard")
@@ -3069,7 +3070,7 @@ NEEDS["kornai_j"] = ("needs_idea", "who pays for a wrong alarm: a number for how
 NEEDS["myrdal_g"] = ("covered", "sensor myrdal: autocorrelation of hourly radar changes (lags 1, 2, 4 h) with a rounding correction: spiral, bounce or random steps per radar; bridge spiral_or_bounce", None, "myrdal")
 NEEDS["kantorovich_l"] = ("needs_idea", "name the bottleneck sensor of an index: which single sensor's outage moves the index most; the Halpern sensor does it for headlines, not for sensors")
 NEEDS["maturana_h"] = ("covered", "the Rabin sensor already re-checks random published headlines against outside sources", None, "rabin")
-NEEDS['janis_il'] = ('needs_history', "bridge 'same story pull' (Janis + Hotelling + Schmidt + Asch): share of radar stories carried by at least 80% of outlets, per week; needs weeks of history", '2026-12-07')
+NEEDS['janis_il'] = ('covered', 'the Howard sensor already reports how many stories start in 3+ outlets, and the Schmidt sensor whether outlets joined at once or one after another', None, 'howard')
 NEEDS['boudon_r'] = ('needs_idea', 'count follow-up headlines about an opposite or unintended effect after a rule or measure headline; no open source tied to our data yet')
 NEEDS['downs_a'] = ('needs_idea', "price of checking: a number for how long or how costly it is to verify one published figure against a primary source; joins the 'cheap to say, dear to check' bridge, not defined yet")
 NEEDS['becker_gs'] = ('needs_idea', "reader's time: seconds to read an answer against how often the reader asks again; we log no second questions yet")
@@ -3078,8 +3079,8 @@ NEEDS['demsetz_h'] = ('needs_idea', 'name the realistic alternative next to ever
 NEEDS['williamson_oe'] = ('needs_idea', "cost of verifying a claim per outlet: time to a primary source; joins the 'cheap to say, dear to check' bridge, not defined yet")
 NEEDS['north_dc'] = ('needs_idea', 'gap between a rule headline and a measured change: days from announcement to a first change in the open number it should move; no source tied to our data yet')
 NEEDS['baudrillard_j'] = ('needs_idea', 'share of radar headlines whose text cites another headline or report rather than an event or a number; text count over radar_life, not defined yet')
-NEEDS['chandler_ad'] = ('needs_history', "bridge 'growth outruns control' (Chandler + Penrose + Ashby): rank correlation of outlet count with freshness lag per 30-minute cycle; radar_cycle logging started 25.11", '2026-12-09')
-NEEDS['penrose_e'] = ('needs_history', "bridge 'growth outruns control' (Chandler + Penrose + Ashby): null share and freshness lag against outlet count; radar_cycle logging started 25.11", '2026-12-09')
+NEEDS["chandler_ad"] = ('needs_idea', 'checked 28.12.2026 on 33 days of radar cycles: more outlets do not make the radars noticeably slower; another measure is needed')
+NEEDS["penrose_e"] = ('needs_idea', 'checked 28.12.2026 on 33 days of radar cycles: more outlets do not make the radars noticeably slower; another measure is needed')
 NEEDS['richardson_gb'] = ('needs_idea', "how many independent outlets it takes to confirm one promise or threat; joins the 'cheap to say, dear to check' bridge, not defined yet")
 NEEDS['sraffa_p'] = ('needs_idea', 'distance of the normalised radar index from raw readings of the base physical sensors; needs a fixed reference set, not defined yet')
 NEEDS["kaldor_n"] = ("covered", "sensor myrdal: autocorrelation of hourly radar changes (lags 1, 2, 4 h) with a rounding correction: spiral, bounce or random steps per radar; bridge spiral_or_bounce", None, "myrdal")
@@ -3087,17 +3088,17 @@ NEEDS['lerner_a'] = ('needs_idea', 'gap between price jumps in headlines and the
 NEEDS['koopmans_t'] = ('needs_idea', 'share of sharp radar jumps with no support in speech acts or physical sensors; the radar jump rule exists, the support check is not defined yet')
 NEEDS['wold_h'] = ('needs_idea', 'time between a published demand or threat and a move in the open price or grid number; needs a list of dated claims, not defined yet')
 NEEDS['simon_j'] = ('needs_idea', 'speed of return of prices and the radar index to baseline after a panic headline; needs flagged panic events, not defined yet')
-NEEDS['allais_m'] = ('needs_idea', "behaviour of the radar index when outlet agreement nears 100%; waits for the 'same story pull' history")
+NEEDS['allais_m'] = ('needs_idea', "behaviour of the radar index when outlet agreement nears 100%; agreement near 100% never occurred in 30 days of data, another measure is needed")
 NEEDS['hicks_jr'] = ('needs_idea', 'reaction-time gap between fast sensors (grid frequency) and slow price indicators; the Polyak lag idea is related, not defined yet')
 NEEDS['turner_v'] = ('needs_idea', "burst of nulls at a sharp radar turn; there is no 'unclassified' speech act (searle.js calls everything without a rule an event), so the share of silent passport stories (Ashby sensor) is the nearest number")
 NEEDS['aron_r'] = ('needs_idea', 'difference in speech-act type between first headlines and the digest 24 hours later; needs both stored, not defined yet')
 NEEDS['thom_r'] = ('needs_idea', 'share of radar jumps (shift of 10 points or more held for 2 hours) preceded by a steady drift in the hour before; computable from ix_hist, not defined yet')
-NEEDS['haken_h'] = ('needs_history', "bridge 'same story pull' (Hotelling + Schmidt + Asch + Janis + Haken): speed at which outlets line up behind one story; needs weeks of history", '2026-12-07')
+NEEDS['haken_h'] = ('covered', 'the Howard sensor already reports how many stories start in 3+ outlets, and the Schmidt sensor whether outlets joined at once or one after another', None, 'howard')
 NEEDS['dahrendorf_r'] = ('needs_idea', 'share of threat and demand headlines per day against the previous week after a quiet stretch; the speech-act count over radar_life is possible, not defined yet')
 NEEDS['coser_la'] = ('needs_idea', 'spread of wording across outlets after an outside shock; no wording-spread number yet')
 NEEDS['sartori_g'] = ('needs_idea', 'headlines under one general tag against how well they track the physical sensors; no tag list tied to our data yet')
 NEEDS['dahl_ra'] = ('covered', 'the Bradford sensor already shows how much of the coverage a few outlets carry', None, 'bradford')
-NEEDS['weaver_w'] = ('needs_history', "bridge 'growth outruns control' (Chandler + Penrose + Weaver + Ashby): null share against number of outlets and streams per cycle; radar_cycle logging started 25.11", '2026-12-09')
+NEEDS["weaver_w"] = ('needs_idea', 'checked 28.12.2026 on 33 days of radar cycles: more outlets do not make the radars noticeably slower; another measure is needed')
 NEEDS['planck_m'] = ('needs_idea', 'age of the readings still repeated in headlines after a base sensor updated; no list of retired readings yet')
 NEEDS['schutz_a'] = ('needs_idea', 'difference in the top headlines of local and federal outlets over 30 minutes; needs a local or federal tag per outlet, not defined yet')
 NEEDS['mead_gh'] = ('needs_idea', 'share of threat and promise headlines followed within an hour by a reply story from another outlet; needs story matching and the speech act per headline, not defined yet')
@@ -3122,11 +3123,11 @@ NEEDS['hood_c'] = ('covered', "host rule 'how could the reward or ban be gamed' 
 NEEDS['duesenberry_js'] = ('needs_idea', 'ratio of the fall time to the rise time of a radar index after a shock; computable from ix_hist (30-minute points), thresholds not defined yet')
 NEEDS['leibenstein_h'] = ('covered', 'the Schmidt sensor already shows whether outlets join a story as a chain or a wave', None, 'schmidt')
 NEEDS['overton_jp'] = ('needs_idea', "the window is a range of acceptable positions; we have no measure of acceptability, only headlines; the later claim that extreme demands shift the range is not Overton's own and is not used")
-NEEDS['anderson_b'] = ('needs_history', 'synchrony of radar-index jumps across independent outlets within one 30-minute window; overlaps the waiting bridge same_story_pull (share of stories carried by at least 80% of outlets)', '2026-12-07')
+NEEDS['anderson_b'] = ('covered', 'the Howard sensor already reports how many stories start in 3+ outlets, and the Schmidt sensor whether outlets joined at once or one after another', None, 'howard')
 NEEDS['parfit_d'] = ('covered', 'sensor parfit: per radar, days that moved 10+ points with no single half-hour step of 10, and the share of the move from small steps (30 days of ix_hist); bridge small_steps_large_sum', None, 'parfit')
 NEEDS['fuller_ll'] = ('covered', 'the promises sensor tracks the last of his eight tests (action matches the stated rule); the other seven are a checklist for rules an agent is handed', None, 'promises')
 NEEDS['hobsbawm_e'] = ('needs_idea', "share of headlines that call a thing 'traditional' or 'usual' while our own series show it began recently; needs a phrase list and a series with a start date, not defined yet")
-NEEDS['prior_an'] = ('needs_history', 'median gap between the first sighting of a measured event (measured_events, Scheler sensor) and the first matching headline, and the share of those headlines in the present tense', '2026-12-09')
+NEEDS["prior_an"] = ('needs_idea', 'checked 28.12.2026: none of 41 measured weather events got a matching headline on our radars; needs a kind of event that our outlets do report')
 NEEDS['manne_hg'] = ('needs_history', 'how long a price sensor leads the first headline on the same topic; belongs to the waiting bridge who_leads_whom (Granger)', '2026-12-14')
 NEEDS['waismann_f'] = ('needs_idea', "share of headlines the speech-act line cannot place, per day; check what the passport returns for unplaced headlines before counting")
 NEEDS['hart_hla'] = ('needs_idea', 'which of the passport lines are core (clear word rule) and which are penumbra (judgement); a labelled list for the method page first, no live number yet')
@@ -3415,3 +3416,4 @@ NEEDS["lynch_na"] = ("covered", "applied: line slow_or_dead")
 NEEDS["bienayme_ij"] = ("covered", "sensor mach: principal components of the hourly changes of the eight radars (first-component share, components for 80 %, effective dimensions); bridges how_many_numbers and one_number_or_several", None, "mach")
 NEEDS["chauvenet_w"] = ("needs_source", "bridge outlier_needs_n: stored raw readings of grid frequency / water level / magnitude per 30 min")
 NEEDS["peirce_b"] = ("needs_source", "bridge outlier_needs_n: stored raw readings of grid frequency / water level / magnitude per 30 min")
+NEEDS['vinge_v'] = ('needs_idea', 'per radar: share of the last 24 h of 30-minute index readings outside the range of the previous 30 days; joins the outside-the-fitted-range bridge; not computed yet')

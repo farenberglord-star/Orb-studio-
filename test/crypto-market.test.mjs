@@ -79,6 +79,24 @@ test("ETF table: brackets are minus, the total column, an unfinished row is skip
 test("XRP and the passport reference: missing sources are marked, the reference never claims an effect", () => {
   const t = CM.parseTicker({ result: { XXRPZEUR: { c: ["0.71"], v: ["1", "1000"], p: ["0.7", "0.72"], l: ["0.6", "0.7"], h: ["0.7", "0.8"] } } }); assert.equal(t.volume_24h_quote, 720);
   const x = CM.xrpReport({ eur: t, news: [{ headline: "Ripple and SEC settle", source: "a", first_ts: NOW, n_max: 3 }, { headline: "Ripple effects of tariffs", first_ts: NOW }, { headline: "Bitcoin up", first_ts: NOW }] }, NOW);
-  assert.equal(x.news.about_sec, 1); assert.equal(x.news.count, 1); assert.equal(x.network.status, "not_read"); assert.equal(x.large_transfers.status, "not_connected"); assert.equal(CM.xrpReport({}).ok, false);
+  assert.equal(x.news.about_sec, 1); assert.equal(x.news.count, 1); assert.equal(x.network.status, "not_connected"); assert.equal(x.large_transfers.status, "not_connected"); assert.equal(CM.xrpReport({}).ok, false);
   const r = CM.referenceOf({ xrp: x }, NOW); assert.equal(r.xrp.news_7d, 1); assert.equal(r.macro.status, "unavailable"); assert.match(r.note, /none of these fields changes the regime/);
+});
+
+test("licences: Coin Metrics and Farside stay off without permission; stablecoin supply still works", () => {
+  assert.equal(CM.licensed("coinmetrics"), false); assert.equal(CM.licensed("farside"), false); assert.equal(CM.licensed("nobody"), false);
+  const a = [...Array(40)].map((_, i) => ({ date: String((NOW - (39 - i) * DAY) / 1000), totalCirculatingUSD: { peggedUSD: 100 + i } })), r = CM.flowsReport(null, a, NOW);
+  assert.equal(r.ok, true); assert.equal(r.btc.status, "not_connected"); assert.equal(r.stablecoins_supply.supply, "growing"); assert.ok(!("exchange_flows" in CM.referenceOf({ flows: r }, NOW))); assert.ok(!("bitcoin_etf" in CM.referenceOf({}, NOW)));
+  const w = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8"); assert.match(w, /licensed\("coinmetrics"\) \? cmJson\(CM\.flowsUrl/); assert.match(w, /licensed\("coinmetrics"\) \? cmJson\(CM\.XRP_CHAIN_URL/);
+});
+test("open interest in dollars is freed of the price move; large venues exclude Kraken; an old copy is not used", () => {
+  assert.equal(CM.coinChange({ unit: "USD", change_24h_pct: -2.5 }, -5), 2.63); assert.equal(CM.coinChange({ unit: "USD", change_24h_pct: -2.5 }, null), null); assert.equal(CM.coinChange({ unit: "coins", change_24h_pct: 4 }, null), 4);
+  const v = (c, unit, f) => ({ funding_8h_pct: f, open_interest: { change_24h_pct: c, unit } });
+  const d = CM.fundingReport({ BTC: { kraken_futures: v(21, "coins", 0.09), bybit: v(2, "coins", 0.01), okx: v(0, "USD", 0.02) } }, NOW, { BTC: 0 }), b = CM.bigVenues(d, "BTC", NOW);
+  assert.equal(b.oi_change_24h_pct, 1); assert.equal(b.funding_8h_pct, 0.015); assert.deepEqual(Object.keys(b.oi_venues), ["bybit", "okx"]); assert.equal(CM.bigVenues(d, "BTC", NOW + 4 * H), null); assert.equal(CM.bigVenues(null), null);
+});
+test("order book: cost of an order, a book that ends early is a lower bound and never free", () => {
+  const j = { result: { XXRPZEUR: { asks: [["2.01", "100", 1], ["2.02", "10000", 1]], bids: [["1.99", "100", 1], ["1.98", "1000", 1]] } } }, r = CM.depthReport(j, NOW);
+  assert.equal(r.mid_eur, 2); assert.equal(r.spread_pct, 1); const c = r.market_order_cost_pct; assert.equal(c[0].order_eur, 500); assert.ok(c[0].buy > 0.5 && c[0].buy < 1); assert.equal(c[3].sell, null); assert.equal(r.within_1_pct.buy_side.complete, true); assert.equal(r.within_0_5_pct.buy_side.eur, 199);
+  assert.equal(CM.depthReport({ error: ["x"] }).ok, false); assert.equal(CM.depthReport({ result: { a: { asks: [["1", "1"]], bids: [["2", "1"]] } } }).ok, false);
 });

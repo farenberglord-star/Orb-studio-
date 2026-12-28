@@ -43,3 +43,15 @@ export function marketEventCheck(status, now = Date.now(), decisions = RATE_DECI
     say_ru: say.map((x) => x.ru).join("; ") + (level === "calm" ? `; решений по ставке в ближайшие ${AHEAD_H} ч нет` : ""),
     say_en: say.map((x) => x.en).join("; ") + (level === "calm" ? `; no rate decision within ${AHEAD_H} h` : "") };
 }
+
+// Инфляция (CPI) и занятость (Employment Situation) США — только справка, на режим не влияют (задача #39, 28.12.2026).
+// Официальный календарь BLS: bls.gov/schedule/2027/home.htm, сверено 28.12.2026. Выход в 08:30 по Вашингтону. Продлевать раз в год вместе со ставками.
+const CPI = ["01-13", "02-11", "03-10", "04-13", "05-12", "06-10", "07-14", "08-11", "09-14", "10-14", "11-10", "12-10"], JOBS = ["01-08", "02-05", "03-05", "04-02", "05-07", "06-04", "07-02", "08-06", "09-03", "10-08", "11-05", "12-03"];
+const usSummer = (d) => d >= "03-14" && d < "11-07"; // летнее время США в 2027 году
+const rel = (kind, a) => a.map((d) => ({ kind, at: `2027-${d}T${usSummer(d) ? "12" : "13"}:30:00.000Z` }));
+export const US_RELEASES = [...rel("cpi", CPI), ...rel("jobs", JOBS)].sort((a, b) => (a.at < b.at ? -1 : 1));
+export function releaseCalendar(now = Date.now(), list = US_RELEASES) {
+  const next = (k) => { const x = list.find((r) => r.kind === k && Date.parse(r.at) > now); return x ? { at: x.at, in_hours: Math.round((Date.parse(x.at) - now) / H) } : null; }, cpi = next("cpi"), jobs = next("jobs");
+  if (!cpi || !jobs) return { ok: false, status: "calendar_ended", next_cpi: cpi, next_jobs: jobs, note: "The stored schedule has run out and must be extended. This does not mean that nothing is planned." };
+  return { ok: true, status: "read", next_cpi: cpi, next_jobs: jobs, within_12h: Math.min(cpi.in_hours, jobs.in_hours) <= 12, note: "US consumer price index and monthly jobs report, 08:30 Washington time, given in UTC. Prices often move sharply in the minutes after a release. For reading only: it does not change the passport regime. The agency can move a date." };
+}

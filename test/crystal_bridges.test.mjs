@@ -12,7 +12,7 @@ test("every bridge points to real cards, sensors or Time Machine entries", () =>
   for (const b of CRYSTAL_BRIDGES) {
     assert.ok(!seen.has(b.id), "duplicate " + b.id); seen.add(b.id); assert.ok(CRYSTAL_ZONES.includes(b.zone), b.id);
     for (const k of b.cards) assert.ok(ids.has(k), b.id + ": unknown card " + k);
-    if (b.status === "waiting") assert.match(b.until, /^2026-\d\d-\d\d$/);
+    if (b.status === "waiting") assert.match(b.until, /^20\d\d-\d\d-\d\d$/);
   }
   const r = bridgesReport(); assert.equal(r.working, r.counts.sensor + r.counts.line + r.counts.covered + r.counts.rule); assert.ok(r.working_pct > 50);
 });

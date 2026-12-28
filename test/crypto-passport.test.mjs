@@ -130,3 +130,16 @@ test("usual level: median without the last day; the reference block changes noth
   const p = cryptoPassport({ ...base(), reference: { macro: { status: "unavailable" } } }), q = cryptoPassport(base());
   assert.equal(p.regime, q.regime); assert.deepEqual(p.checks, q.checks); assert.ok(p.reference); assert.equal(q.reference, undefined);
 });
+
+test("derivatives: median of large venues; Kraken only when they are silent; one venue — the higher of the two (28.12.2026)", () => {
+  const get = (o) => cryptoPassport({ ...base(), ...o }).checks.find((x) => x.id === "derivatives"), kr = { oi_btc: 1900, ts: NOW - 24 * 3600e3 }; // Kraken +21 %
+  const m = (oi, venues, f = 0.01) => ({ oi_change_24h_pct: oi, oi_venues: venues, funding_8h_pct: f });
+  assert.equal(get({ oiPast: kr }).level, "nervous"); assert.equal(get({ oiPast: kr }).value.basis, "kraken_futures_only");
+  assert.equal(get({ oiPast: kr, market: m(1, { okx: 0, bybit: 2 }) }).level, "calm"); assert.equal(get({ oiPast: kr, market: m(1, { okx: 1 }) }).level, "nervous");
+  assert.equal(get({ market: m(12, { okx: 12, bybit: 12 }, 0.03) }).level, "nervous"); assert.equal(get({ market: m(12, { okx: 12, bybit: 12 }, -0.05) }).level, "storm");
+  assert.equal(get({ oiPast: null, market: m(1, { okx: 0, bybit: 2 }) }).level, "calm"); assert.equal(get({ oiPast: null }).level, "nervous");
+});
+test("USDT stands next to USDC: the worse decides, unread is nervous, an old copy without the field changes nothing", () => {
+  const lv = (usdt) => { const b = base(); if (usdt !== undefined) b.sensors.usdc.usdt = usdt; return cryptoPassport(b).checks.find((x) => x.id === "stablecoin_peg").level; };
+  assert.equal(lv(undefined), "calm"); assert.equal(lv({ peg_deviation_pct: -0.03 }), "calm"); assert.equal(lv({ peg_deviation_pct: -0.2 }), "nervous"); assert.equal(lv({ peg_deviation_pct: 0.9 }), "storm"); assert.equal(lv(null), "nervous");
+});

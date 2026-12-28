@@ -7549,9 +7549,8 @@ export const CRYSTALS = [
 },
 "rule": "Where small changes in the input can swing the result, do not extend the trend far ahead.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'horizon and tails' (Lorenz + Mandelbrot + Poincaré): how far ahead the radar still tells anything",
-"not_before": "2026-12-14"
+"code": "covered",
+"note": "the horizon line on every radar already says for how many hours a reading holds (bridge 'forecast horizon': Lorenz + Poincaré + Mandelbrot + Hurst)"
 }
 },
 {
@@ -8162,9 +8161,9 @@ export const CRYSTALS = [
 },
 "rule": "A price can reflect what people expect others to think; do not read it as the value of the thing.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'published radar moves the market' (Rosenthal + Bush + Keynes's beauty contest)",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026",
+"covered_by": "granger"
 }
 },
 {
@@ -8310,9 +8309,9 @@ export const CRYSTALS = [
 },
 "rule": "When others will react, judge an action by their best response, not by its first effect.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'published radar moves the market' (Rosenthal + Keynes + von Neumann): reactions to a published signal",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026",
+"covered_by": "granger"
 }
 },
 {
@@ -8404,9 +8403,9 @@ export const CRYSTALS = [
 },
 "rule": "When your output can come back as input (a published signal that moves what it measures), say so and watch for runaway loops.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'published radar moves the market' (Rosenthal + Keynes + von Neumann + Wiener feedback)",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026",
+"covered_by": "granger"
 }
 },
 {
@@ -8611,9 +8610,9 @@ export const CRYSTALS = [
 },
 "rule": "A relationship found in past data can vanish once people start acting on it; say so before relying on it.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'published radar moves the market' (Rosenthal + Keynes + Wiener + Phillips: a link breaks once people act on it)",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026",
+"covered_by": "granger"
 }
 },
 {
@@ -8965,9 +8964,8 @@ export const CRYSTALS = [
 },
 "rule": "When a number becomes a target, expect it to drift from what it was meant to measure.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'published radar moves the market' (Campbell + Phillips + Rosenthal: an indicator that becomes a target drifts)",
-"not_before": "2026-12-21"
+"code": "needs_idea",
+"note": "checked 28.12.2026: the forecast game has 12 answers from 12 players, too few to see whether a score changes answers"
 }
 },
 {
@@ -9543,9 +9541,8 @@ export const CRYSTALS = [
 },
 "rule": "Say whether a factor carries an effect or only changes when the effect appears; do not call a condition a cause.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'who leads whom' (Baron + Reichenbach + Granger: carrier vs condition)",
-"not_before": "2026-12-14"
+"code": "needs_idea",
+"note": "checked 28.12.2026: no radar-price link was found, so there is nothing to split into carrier and condition"
 }
 },
 {
@@ -9766,9 +9763,8 @@ export const CRYSTALS = [
 },
 "rule": "When points or rankings are attached to answers, check whether they changed what is being answered.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'the reward changes the answer' (Deci + Campbell + Burkov): does scoring change agents' answers in the forecast game",
-"not_before": "2026-12-21"
+"code": "needs_idea",
+"note": "checked 28.12.2026: the forecast game has 12 answers from 12 players, too few to see whether a score changes answers"
 }
 },
 {
@@ -11088,9 +11084,8 @@ export const CRYSTALS = [
 },
 "rule": "Do not let a convenient internal metric stand in for what people actually need.",
 "needs": {
-"code": "needs_history",
-"note": "with the Campbell-law bridge: does a published metric drift from what it was meant to show",
-"not_before": "2026-12-21"
+"code": "needs_idea",
+"note": "checked 28.12.2026: the forecast game has 12 answers from 12 players, too few to see whether a score changes answers"
 }
 },
 {
@@ -11599,9 +11594,8 @@ export const CRYSTALS = [
 },
 "rule": "Before treating each new value as independent of the past, check whether the series remembers: a long run on one side may be the normal behaviour of this series.",
 "needs": {
-"code": "needs_history",
-"note": "Hurst exponent over the radar index history, water level and grid frequency; needs long enough records; joins the bridge 'forecast horizon' (Lorenz, Poincare, Mandelbrot)",
-"not_before": "2026-12-14"
+"code": "covered",
+"note": "the horizon line on every radar already says for how many hours a reading holds (bridge 'forecast horizon': Lorenz + Poincaré + Mandelbrot + Hurst)"
 }
 },
 {
@@ -12302,9 +12296,9 @@ export const CRYSTALS = [
 },
 "rule": "Agreement among many sources can come from cohesion, not from checking; ask whether they checked or copied.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'same story pull' (Janis + Hotelling + Schmidt + Asch): share of radar stories carried by at least 80% of outlets, per week; needs weeks of history",
-"not_before": "2026-12-07"
+"code": "covered",
+"note": "the Howard sensor already reports how many stories start in 3+ outlets, and the Schmidt sensor whether outlets joined at once or one after another",
+"covered_by": "howard"
 }
 },
 {
@@ -12465,9 +12459,8 @@ export const CRYSTALS = [
 },
 "rule": "When you add sources or tasks, say what you changed in how they are coordinated.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'growth outruns control' (Chandler + Penrose + Ashby): rank correlation of outlet count with freshness lag per 30-minute cycle; radar_cycle logging started 25.11",
-"not_before": "2026-12-09"
+"code": "needs_idea",
+"note": "checked 28.12.2026 on 33 days of radar cycles: more outlets do not make the radars noticeably slower; another measure is needed"
 }
 },
 {
@@ -12484,9 +12477,8 @@ export const CRYSTALS = [
 },
 "rule": "A system that adds inputs faster than it can absorb them shows gaps; flag the gaps.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'growth outruns control' (Chandler + Penrose + Ashby): null share and freshness lag against outlet count; radar_cycle logging started 25.11",
-"not_before": "2026-12-09"
+"code": "needs_idea",
+"note": "checked 28.12.2026 on 33 days of radar cycles: more outlets do not make the radars noticeably slower; another measure is needed"
 }
 },
 {
@@ -12631,7 +12623,7 @@ export const CRYSTALS = [
 "rule": "'Almost certain' and 'certain' are not neighbours for a reader; state the remaining doubt in plain numbers.",
 "needs": {
 "code": "needs_idea",
-"note": "behaviour of the radar index when outlet agreement nears 100%; waits for the 'same story pull' history"
+"note": "behaviour of the radar index when outlet agreement nears 100%; agreement near 100% never occurred in 30 days of data, another measure is needed"
 }
 },
 {
@@ -12720,9 +12712,9 @@ export const CRYSTALS = [
 },
 "rule": "When many sources suddenly say the same thing, ask what one thing they are following.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'same story pull' (Hotelling + Schmidt + Asch + Janis + Haken): speed at which outlets line up behind one story; needs weeks of history",
-"not_before": "2026-12-07"
+"code": "covered",
+"note": "the Howard sensor already reports how many stories start in 3+ outlets, and the Schmidt sensor whether outlets joined at once or one after another",
+"covered_by": "howard"
 }
 },
 {
@@ -12812,9 +12804,8 @@ export const CRYSTALS = [
 },
 "rule": "Say whether many interacting streams are averaged or understood; an average hides the interaction.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'growth outruns control' (Chandler + Penrose + Weaver + Ashby): null share against number of outlets and streams per cycle; radar_cycle logging started 25.11",
-"not_before": "2026-12-09"
+"code": "needs_idea",
+"note": "checked 28.12.2026 on 33 days of radar cycles: more outlets do not make the radars noticeably slower; another measure is needed"
 }
 },
 {
@@ -13269,9 +13260,9 @@ export const CRYSTALS = [
 },
 "rule": "Many people reading the same item at the same moment look like one shared opinion; check whether they react alike or only read alike.",
 "needs": {
-"code": "needs_history",
-"note": "synchrony of radar-index jumps across independent outlets within one 30-minute window; overlaps the waiting bridge same_story_pull (share of stories carried by at least 80% of outlets)",
-"not_before": "2026-12-07"
+"code": "covered",
+"note": "the Howard sensor already reports how many stories start in 3+ outlets, and the Schmidt sensor whether outlets joined at once or one after another",
+"covered_by": "howard"
 }
 },
 {
@@ -13344,9 +13335,8 @@ export const CRYSTALS = [
 },
 "rule": "A statement without a time has no truth value yet; ask 'as of when' before asking 'is it true'.",
 "needs": {
-"code": "needs_history",
-"note": "median gap between the first sighting of a measured event (measured_events, Scheler sensor) and the first matching headline, and the share of those headlines in the present tense",
-"not_before": "2026-12-09"
+"code": "needs_idea",
+"note": "checked 28.12.2026: none of 41 measured weather events got a matching headline on our radars; needs a kind of event that our outlets do report"
 }
 },
 {
@@ -16023,7 +16013,7 @@ export const CRYSTALS = [
 "name": "Fred J. Damerau",
 "name_ru": "Фред Дж. Дамерау",
 "years": "1931–2009",
-"wiki": "https://en.wikipedia.org/wiki/Fred_J._Damerau",
+"wiki": "https://en.wikipedia.org/wiki/Frederick_J._Damerau",
 "zone": "stale_data",
 "idea": {
 "en": "'A technique for computer detection and correction of spelling errors' (Communications of the ACM, 1964): most misspellings are one insertion, deletion, substitution or swap of two neighbouring letters away from the right word.",
@@ -16275,7 +16265,7 @@ export const CRYSTALS = [
 "name": "Pyotr Bogatyrev",
 "name_ru": "Пётр Богатырёв",
 "years": "1893–1971",
-"wiki": "https://en.wikipedia.org/wiki/Pyotr_Bogatyrev",
+"wiki": "https://ru.wikipedia.org/wiki/%D0%91%D0%BE%D0%B3%D0%B0%D1%82%D1%8B%D1%80%D1%91%D0%B2,_%D0%9F%D1%91%D1%82%D1%80_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D1%8C%D0%B5%D0%B2%D0%B8%D1%87",
 "zone": "stale_data",
 "idea": {
 "en": "'Folklore as a Special Form of Creation' (1929, with R. Jakobson): a work of folklore exists only after the community has adopted and sanctioned it, so each retelling is shaped by what the community accepts.",
@@ -17034,7 +17024,7 @@ export const CRYSTALS = [
 "name": "Raja Parasuraman",
 "name_ru": "Раджа Парасураман",
 "years": "1950–2015",
-"wiki": "https://en.wikipedia.org/wiki/Raja_Parasuraman",
+"wiki": "https://humanfactors.gmu.edu/articles/8945",
 "zone": "side_effects",
 "idea": {
 "en": "Humans and Automation: Use, Misuse, Disuse, Abuse (with Riley, 1997): people trust a reliable aid and stop watching it, so the rare failure is the one they miss.",
@@ -18537,6 +18527,24 @@ export const CRYSTALS = [
 "needs": {
 "code": "needs_source",
 "note": "bridge outlier_needs_n: stored raw readings of grid frequency / water level / magnitude per 30 min"
+}
+},
+{
+"id": "vinge_v",
+"name": "Vernor Vinge",
+"name_ru": "Вернор Виндж",
+"years": "1944–2024",
+"wiki": "https://en.wikipedia.org/wiki/Vernor_Vinge",
+"zone": "own_limits",
+"idea": {
+"en": "'The Coming Technological Singularity' (NASA VISION-21 symposium, 1993): there may be a point past which the old models have to be dropped, so extending the trend says nothing about the other side. He also keeps apart a machine that is intelligent by itself and people strengthened by networks and interfaces. His own time window (2005–2030) is a guess, not a result.",
+"ru": "«The Coming Technological Singularity» (симпозиум NASA VISION-21, 1993): возможна точка, за которой прежние модели приходится отбросить, и продолженный тренд ничего не говорит о том, что за ней. Он также различает машину, разумную саму по себе, и людей, усиленных сетями и интерфейсами. Названный им срок (2005–2030) — предположение, а не результат.",
+"de": "„The Coming Technological Singularity“ (NASA-Symposium VISION-21, 1993): Hinter einem möglichen Umbruchpunkt gelten die alten Modelle nicht mehr; ein verlängerter Trend sagt dort nichts aus. Er trennt die von sich aus intelligente Maschine von Menschen, die durch Netze und Schnittstellen verstärkt werden. Sein Zeitfenster (2005–2030) ist eine Vermutung."
+},
+"rule": "Do not carry a trend across a change of regime: say where the old model stops, and past that line say unknown instead of a number.",
+"needs": {
+"code": "needs_idea",
+"note": "per radar: share of the last 24 h of 30-minute index readings outside the range of the previous 30 days; joins the outside-the-fitted-range bridge; not computed yet"
 }
 }
 ];

@@ -31,6 +31,7 @@ export function cryptoRelevant(x) {
 
 // Обзоры и подборки («итоги недели», «главные истории года») пересказывают старые взломы — это не новое событие
 const ROUNDUP = /\b(digest|roundup|recap|week in review|year in review|biggest stories|top stories|newsletter|explained|what to know)\b/i;
+export const FUNDING_STORM_8H = 0.05; // % за 8 часов (решение владельца 28.12.2026: 0,03–0,05); до этого порог был 0,01 % за час = 0,08 % за 8 ч
 export const HACKS_RISE = 20; // пунктов выше обычного уровня; рабочее допущение
 export function graveHeadlines(radar, now = Date.now()) { // тяжёлые заголовки за 24 ч, которым нужно подтверждение
   const feed = (radar && radar.feed) || [], ver = (radar && radar.verify) || [];
@@ -43,7 +44,7 @@ export function hacksUsualOf(rows, now = Date.now()) {
   return { median: n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2, days, readings: n };
 }
 
-export function cryptoPassport({ radar, sensors, anomalies, noise, radarHist, streaks, scan, scanConfigured = false, oiPast = null, krakenStatus, hacksUsual = null, graveVoices = null, reference = null, now = Date.now() } = {}) {
+export function cryptoPassport({ radar, sensors, anomalies, noise, radarHist, streaks, scan, scanConfigured = false, oiPast = null, krakenStatus, hacksUsual = null, graveVoices = null, reference = null, market = null, now = Date.now() } = {}) {
   const checks = [], add = (id, level, value, ru, en) => checks.push({ id, level, value, say_ru: ru, say_en: en });
   const s = sensors || {};
   // 1. волатильность BTC/ETH/XRP за 24 ч против 30 дней и всплески за 6 ч
@@ -78,26 +79,31 @@ export function cryptoPassport({ radar, sensors, anomalies, noise, radarHist, st
   if (!radar || !radar.fac) add("hacks_regulators", "nervous", null, "факторы радара не прочитаны — считаем «нервно»", "radar factors not read — counted as nervous");
   else { const lv = hot > 80 && graveNow.length ? "storm" : grave.length || (high && unchecked.length) || (fac["Неплатёжеспособность"] || 0) >= 60 ? "nervous" : "calm", us = usual == null ? "?" : Math.round(usual);
     add("hacks_regulators", lv, { hacks: fac["Взломы"] ?? null, regulators: fac["Регуляторы"] ?? null, insolvency: fac["Неплатёжеспособность"] ?? null, usual_level: usual, usual_from_days: hacksUsual ? hacksUsual.days ?? null : null, above_usual: rise,
-      confirmed_grave_headlines: grave.length, confirmed: grave.slice(0, 3).map((x) => ({ headline: x.title, source: x.source, outlets: Math.max(x.n || 0, x.wide || 0) })), not_checked: unchecked.length },
+      confirmed_grave_headlines: grave.length, own_feeds_grave_6h: graveNow.length, confirmed: grave.slice(0, 3).map((x) => ({ headline: x.title, source: x.source, outlets: Math.max(x.n || 0, x.wide || 0) })), not_checked: unchecked.length },
       `взломы ${fac["Взломы"] ?? "?"}, регуляторы ${fac["Регуляторы"] ?? "?"} (обычно ${us}); подтверждённых тяжёлых новостей за сутки: ${grave.length}${unchecked.length ? `, не проверено: ${unchecked.length}` : ""}`,
       `hacks ${fac["Взломы"] ?? "?"}, regulators ${fac["Регуляторы"] ?? "?"} (usually ${us}); confirmed grave headlines in 24 h: ${grave.length}${unchecked.length ? `, not checked: ${unchecked.length}` : ""}`); }
-  // 4. деривативы Kraken Futures BTC: рост открытого интереса и сильный фандинг
-  // С 23.12.2026 (отчёт Grokbot, «да» владельца): change_24h_pct у Kraken — изменение ЦЕНЫ, а не открытого интереса.
-  // Настоящее изменение ОИ = сейчас против записи паспорта ~24 ч назад (oiPast из D1 crypto_passport, 22–26 ч); нет истории — «нервно».
+  // 4. деривативы BTC: рост открытого интереса и сильный фандинг
+  // С 28.12.2026 (задача #39, «да» владельца): медиана крупных бирж (Binance, Bybit, OKX; изменение в монетах, без движения цены). Kraken Futures мал и стал запасным:
+  // нет ни одной крупной — считаем по нему; ответила только одна — берём более осторожное из неё и Kraken. Фандинг приведён к 8 часам (у Kraken ставка за час).
+  // Kraken: change_24h_pct — изменение ЦЕНЫ (23.12.2026), поэтому ОИ сравниваем с записью паспорта 22–26 ч назад (oiPast).
   const d = (s.derivatives && !s.derivatives.stale ? s.derivatives : {}), oiNow = Number.isFinite(+d.open_interest_btc) && +d.open_interest_btc > 0 ? +d.open_interest_btc : null;
-  const fu = Number.isFinite(+d.funding_relative_pct) ? +d.funding_relative_pct : null, price24 = Number.isFinite(+d.change_24h_pct) ? r2(+d.change_24h_pct) : null;
+  const kr8 = d.funding_relative_pct != null && Number.isFinite(+d.funding_relative_pct) ? +d.funding_relative_pct * 8 : null, price24 = Number.isFinite(+d.change_24h_pct) ? r2(+d.change_24h_pct) : null;
   const pastOk = oiPast && Number.isFinite(+oiPast.oi_btc) && +oiPast.oi_btc > 0 && Number.isFinite(+oiPast.ts) && now - +oiPast.ts >= 22 * 3600e3 && now - +oiPast.ts <= 26 * 3600e3;
-  const oi = oiNow != null && pastOk ? ((oiNow - +oiPast.oi_btc) / +oiPast.oi_btc) * 100 : null;
-  if (oiNow == null) add("derivatives", "nervous", null, "деривативы не прочитаны — считаем «нервно»", "derivatives not read — counted as nervous");
-  else if (oi == null) add("derivatives", "nervous", { open_interest_btc: oiNow, open_interest_24h_ago_btc: null, funding_relative_pct: fu, price_change_24h_pct: price24 },
-    "открытый интерес BTC прочитан, но записи за сутки назад нет — считаем «нервно»", "BTC open interest read, but no reading from 24 h ago — counted as nervous");
-  else { const lv = oi > 10 && fu != null && Math.abs(fu) >= 0.01 ? "storm" : oi >= 5 ? "nervous" : "calm";
-    add("derivatives", lv, { open_interest_change_24h_pct: r2(oi), open_interest_btc: oiNow, open_interest_24h_ago_btc: +oiPast.oi_btc, funding_relative_pct: fu, price_change_24h_pct: price24 },
-      `открытый интерес BTC ${oi >= 0 ? "+" : ""}${r2(oi)} % за 24 ч`, `BTC open interest ${oi >= 0 ? "+" : ""}${r2(oi)}% in 24 h`); }
-  // 5. привязка USDC
-  const u = s.usdc || {}, dev = Number.isFinite(+u.peg_deviation_pct) ? Math.abs(+u.peg_deviation_pct) : null;
-  if (dev == null) add("stablecoin_peg", "nervous", null, "привязка USDC не прочитана — считаем «нервно»", "USDC peg not read — counted as nervous");
-  else { const lv = dev > 0.5 ? "storm" : dev > 0.1 ? "nervous" : "calm"; add("stablecoin_peg", lv, { usdc_peg_deviation_pct: r2(u.peg_deviation_pct) }, `USDC отклонение от доллара ${r2(u.peg_deviation_pct)} %`, `USDC peg deviation ${r2(u.peg_deviation_pct)}%`); }
+  const krOi = oiNow != null && pastOk ? ((oiNow - +oiPast.oi_btc) / +oiPast.oi_btc) * 100 : null;
+  const nBig = market && market.oi_change_24h_pct != null ? Object.keys(market.oi_venues || {}).length : 0, bigOi = nBig ? +market.oi_change_24h_pct : null;
+  const oi = nBig >= 2 ? bigOi : nBig === 1 ? (krOi == null ? bigOi : Math.max(bigOi, krOi)) : krOi, basis = nBig >= 2 ? "median_of_large_venues" : nBig === 1 ? "one_large_venue_and_kraken" : "kraken_futures_only";
+  const f8 = market && market.funding_8h_pct != null ? +market.funding_8h_pct : kr8;
+  const dv = { open_interest_change_24h_pct: r2(oi), basis, venues: { ...((market && market.oi_venues) || {}), ...(krOi == null ? {} : { kraken_futures: r2(krOi) }) }, funding_8h_pct: f8 == null ? null : +f8.toFixed(5), funding_basis: market && market.funding_8h_pct != null ? "median_of_large_venues" : kr8 != null ? "kraken_futures_only" : null, open_interest_btc: oiNow, open_interest_24h_ago_btc: pastOk ? +oiPast.oi_btc : null, price_change_24h_pct: price24 };
+  if (oi == null && oiNow == null) add("derivatives", "nervous", null, "деривативы не прочитаны — считаем «нервно»", "derivatives not read — counted as nervous");
+  else if (oi == null) add("derivatives", "nervous", dv, "открытый интерес BTC прочитан, но записи за сутки назад нет — считаем «нервно»", "BTC open interest read, but no reading from 24 h ago — counted as nervous");
+  else { const lv = oi > 10 && f8 != null && Math.abs(f8) >= FUNDING_STORM_8H ? "storm" : oi >= 5 ? "nervous" : "calm", n = nBig >= 2 ? [`медиана ${nBig} крупных бирж`, `median of ${nBig} large venues`] : nBig === 1 ? ["одна крупная биржа и Kraken, взято большее", "one large venue and Kraken, the higher one"] : ["только Kraken Futures", "Kraken Futures only"];
+    add("derivatives", lv, dv, `открытый интерес BTC ${oi >= 0 ? "+" : ""}${r2(oi)} % за 24 ч (${n[0]})`, `BTC open interest ${oi >= 0 ? "+" : ""}${r2(oi)}% in 24 h (${n[1]})`); }
+  // 5. привязка USDC и USDT (USDT — с 28.12.2026, задача #39): худшая из двух; usdt undefined — вызов или старая копия без этого поля
+  const u = s.usdc || {}, pd = (x) => (x != null && Number.isFinite(+x) ? Math.abs(+x) : null), dev = pd(u.peg_deviation_pct), hasT = u.usdt !== undefined, devT = hasT ? pd(u.usdt && u.usdt.peg_deviation_pct) : null;
+  const pegLv = (x) => (x == null ? "nervous" : x > 0.5 ? "storm" : x > 0.1 ? "nervous" : "calm"), t2 = hasT && devT != null ? r2(u.usdt.peg_deviation_pct) : null;
+  if (dev == null && devT == null) add("stablecoin_peg", "nervous", null, "привязка стейблкоинов не прочитана — считаем «нервно»", "stablecoin peg not read — counted as nervous");
+  else add("stablecoin_peg", worst([pegLv(dev), ...(hasT ? [pegLv(devT)] : [])]), { usdc_peg_deviation_pct: dev == null ? null : r2(u.peg_deviation_pct), ...(hasT ? { usdt_peg_deviation_pct: t2 } : {}) },
+    `отклонение от доллара: USDC ${dev == null ? "не прочитан" : r2(u.peg_deviation_pct) + " %"}${hasT ? `, USDT ${devT == null ? "не прочитан" : t2 + " %"}` : ""}`, `deviation from the dollar: USDC ${dev == null ? "not read" : r2(u.peg_deviation_pct) + "%"}${hasT ? `, USDT ${devT == null ? "not read" : t2 + "%"}` : ""}`);
   // 6. детектор аномалий: резкие сдвиги показаний датчиков
   // С 23.12.2026 («да» владельца): только сигналы, касающиеся крипты; падение тревоги радара, энергия, газ и т. п. не в счёт
   const sig = ((anomalies && anomalies.signals) || []).filter(cryptoRelevant);
@@ -118,7 +124,7 @@ export function cryptoPassport({ radar, sensors, anomalies, noise, radarHist, st
     checks, ...(reference ? { reference } : {}), top_crypto_headlines: top, ruin: ruinTable(streaks || {}),
     rule: "Regime = the worst of the checks (six sensor checks, the exchange status with the rate-decision calendar, plus the event scan from n8n if it is configured); an unread check counts as nervous (the more cautious rule wins). The passport changes only the size of a new trade and the order type, never the direction.",
     not_a_signal: "Not a buy or sell signal and not a forecast. Whether the crypto radar leads prices is not yet measurable (see /api/v1/cohen, /api/v1/trackrecord). Not financial advice.",
-    thresholds: { volatility: "calm < 1.3× the 30-day level, nervous 1.3–2×, storm > 2× or a spike (z ≥ 4) in the last 6 h", radar: `only a rise counts (a falling radar is calm): calm within the usual 24-h rise, nervous above it, storm only if a large rise (> p90) held for the last 2 hours`, hacks_regulators: `the word factor alone never makes it nervous: nervous when a grave headline of the last 24 h is confirmed by 3+ outlets, or when its confirmation could not be read while the factor is ${HACKS_RISE}+ points above its usual level (median of 7–30 days), or when the insolvency factor is 60+; storm when the factor is > 80 and 3+ outlets in our own feeds confirm it within 6 h`, derivatives: "BTC open interest now against the passport record 22–26 h ago (not the price change): calm < +5%/24 h, nervous +5–10%, storm > +10% with |funding| ≥ 0.01; no reading from a day ago counts as nervous", stablecoin_peg: "calm ≤ 0.1%, nervous 0.1–0.5%, storm > 0.5%", anomalies: "only crypto-related value_* signals count (crypto spike, stablecoin depeg, market stress, crypto radar rising, crypto radar alarm factor): calm none, nervous one, storm two or more", exchange_and_rates: "Kraken SystemStatus: online calm, post_only nervous, cancel_only or maintenance storm, not read for an hour nervous; a Fed or ECB rate decision is nervous from 12 h before to 2 h after; it can only lower the size", event_scan: "level set twice a day by the n8n risk scanner by fixed rules (Kraken status incident, central bank decision or major macro release within 12 h, confirmed large hack); it holds until its own end time; a scan older than 14 h counts as nervous; it can only lower the size, never raise it", assumption: "Factor, derivatives and stablecoin thresholds are working assumptions, to be reviewed against the trade journal after four weeks." },
+    thresholds: { volatility: "calm < 1.3× the 30-day level, nervous 1.3–2×, storm > 2× or a spike (z ≥ 4) in the last 6 h", radar: `only a rise counts (a falling radar is calm): calm within the usual 24-h rise, nervous above it, storm only if a large rise (> p90) held for the last 2 hours`, hacks_regulators: `the word factor alone never makes it nervous: nervous when a grave headline of the last 24 h is confirmed by 3+ outlets, or when its confirmation could not be read while the factor is ${HACKS_RISE}+ points above its usual level (median of 7–30 days), or when the insolvency factor is 60+; storm when the factor is > 80 and 3+ outlets in our own feeds confirm it within 6 h`, derivatives: `BTC open interest in coins, 24 h change, median of Binance, Bybit and OKX (Kraken Futures only when none of them answered; with one of them the higher of the two): calm < +5%, nervous +5–10%, storm > +10% with funding of ${FUNDING_STORM_8H}% or more per 8 h either way; no reading counts as nervous`, stablecoin_peg: "the worse of USDC and USDT against the dollar: calm ≤ 0.1%, nervous 0.1–0.5%, storm > 0.5%", anomalies: "only crypto-related value_* signals count (crypto spike, stablecoin depeg, market stress, crypto radar rising, crypto radar alarm factor): calm none, nervous one, storm two or more", exchange_and_rates: "Kraken SystemStatus: online calm, post_only nervous, cancel_only or maintenance storm, not read for an hour nervous; a Fed or ECB rate decision is nervous from 12 h before to 2 h after; it can only lower the size", event_scan: "level set twice a day by the n8n risk scanner by fixed rules (Kraken status incident, central bank decision or major macro release within 12 h, confirmed large hack); it holds until its own end time; a scan older than 14 h counts as nervous; it can only lower the size, never raise it", assumption: "Factor, derivatives and stablecoin thresholds are working assumptions, to be reviewed against the trade journal after four weeks." },
     sources: { radar: "https://orbstudio.org/api/v1/radar/crypto", sensors: "https://orbstudio.org/api/v1/sensors", anomalies: "https://orbstudio.org/api/v1/anomalies", noise: "https://orbstudio.org/api/v1/trackrecord" },
   };
 }
