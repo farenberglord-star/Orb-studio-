@@ -18528,6 +18528,24 @@ export const CRYSTALS = [
 "code": "needs_source",
 "note": "bridge outlier_needs_n: stored raw readings of grid frequency / water level / magnitude per 30 min"
 }
+},
+{
+"id": "vinge_v",
+"name": "Vernor Vinge",
+"name_ru": "Вернор Виндж",
+"years": "1944–2024",
+"wiki": "https://en.wikipedia.org/wiki/Vernor_Vinge",
+"zone": "own_limits",
+"idea": {
+"en": "'The Coming Technological Singularity' (NASA VISION-21 symposium, 1993): there may be a point past which the old models have to be dropped, so extending the trend says nothing about the other side. He also keeps apart a machine that is intelligent by itself and people strengthened by networks and interfaces. His own time window (2005–2030) is a guess, not a result.",
+"ru": "«The Coming Technological Singularity» (симпозиум NASA VISION-21, 1993): возможна точка, за которой прежние модели приходится отбросить, и продолженный тренд ничего не говорит о том, что за ней. Он также различает машину, разумную саму по себе, и людей, усиленных сетями и интерфейсами. Названный им срок (2005–2030) — предположение, а не результат.",
+"de": "„The Coming Technological Singularity“ (NASA-Symposium VISION-21, 1993): Hinter einem möglichen Umbruchpunkt gelten die alten Modelle nicht mehr; ein verlängerter Trend sagt dort nichts aus. Er trennt die von sich aus intelligente Maschine von Menschen, die durch Netze und Schnittstellen verstärkt werden. Sein Zeitfenster (2005–2030) ist eine Vermutung."
+},
+"rule": "Do not carry a trend across a change of regime: say where the old model stops, and past that line say unknown instead of a number.",
+"needs": {
+"code": "needs_idea",
+"note": "per radar: share of the last 24 h of 30-minute index readings outside the range of the previous 30 days; joins the outside-the-fitted-range bridge; not computed yet"
+}
 }
 ];
 // Ответ API/MCP: карточки ожидающих учёных + учёные с живыми датчиками (из реестра SCIENTISTS)
