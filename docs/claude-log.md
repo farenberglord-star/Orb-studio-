@@ -1184,3 +1184,8 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Обратно в idea с причиной в `needs`: growth_outruns_control, carrier_or_condition, present_tense_past_event, reward_changes_answer, proxy_not_need, stale_apparent_vs_real, who_knows_this_topic, gravity_of_flows (сайт не копит историю перетоков, само не созреет).
 - waiting: только bias_or_noise, до 14.01.2027 (baird_cross_log с 24.12, 5 дней).
 - Не разобрано: у карточек salmon_w, reichenbach, bertalanffy, manne_hg, walras, kahn_r, rittel_h ещё стоят декабрьские даты, хотя мостики who_leads_whom и spill_over уже работают.
+
+## 28.12.2026 — крипто-паспорт за 34 дня и теневой вариант («да» владельца)
+- 1635 записей с 24.11: calm 0, nervous 887, storm 748. До правок 23.12 storm 52 % времени, после — 9 %. hacks_regulators «нервно» 93 % времени: порог 60, медиана фактора 89, связи с волатильностью следующих суток нет (ранговая корреляция −0,09).
+- Прогон месяца по правилам от 23.12 (без деривативов: их старые записи негодны): неспокойные сутки (≥ 1,3× обычной) после storm 35 %, после nervous 8 %. С порогом «подтверждённая тяжёлая новость» calm 64 % времени; из 14 всплесков 6 начались бы в calm, то есть при полном размере.
+- Решение: порог не менять, две недели сравнивать в тени. Разбор 12.01.2027.

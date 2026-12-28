@@ -207,6 +207,7 @@ import { extractNames, extractNamesRu, ruNominative, namesakes, fregeReport } fr
 import { levelVs30d, PARDUCCI_NOTE } from "./parducci.js";
 import { runsVs30d, NELSON_NOTE } from "./nelson.js";
 import { cryptoPassport, regimeHistory, longestDownStreak } from "./crypto-passport.js";
+import { shadowReport, SHADOW_FROM } from "./shadow-passport.js";
 import { horizonReport, HORIZON_NOTE } from "./horizon.js";
 import { parseKrakenStatus } from "./market-events.js";
 import { cleanScan, paperOutcome, paperReport, PAPER_HORIZON_H } from "./crypto-risk-scan.js";
@@ -2423,6 +2424,12 @@ async function paperResolve(env) { // через 24 ч сверяем бумаж
 async function paperSignalsNow(env) {
   let rows = []; try { rows = (await env.DB.prepare("SELECT ts, direction, confidence, by_model AS by, price_at, price_after, change_pct, actual FROM paper_signals ORDER BY ts").all()).results || []; } catch {}
   return paperReport(rows);
+}
+async function shadowPassportNow(env) { // теневой паспорт: сравнение порога новостей по записанным строкам, действующий паспорт не трогает
+  const c = await sharedGet(env, "crypto-shadow-v1", 25 * 60e3).catch(() => null); if (c) return c;
+  const V = (id, f) => `(SELECT json_extract(j.value, '$.value.${f}') FROM json_each(p.body, '$.checks') j WHERE json_extract(j.value, '$.id') = '${id}')`;
+  const rows = ((await env.DB.prepare(`SELECT p.ts, p.regime, (SELECT json_group_array(json_object('id', json_extract(j.value, '$.id'), 'level', json_extract(j.value, '$.level'))) FROM json_each(p.body, '$.checks') j) AS checks, ${V("hacks_regulators", "confirmed_grave_headlines")} AS grave, ${V("volatility", "max_24h_vs_30d")} AS vol, ${V("volatility", "spikes_last_6h")} AS spikes FROM crypto_passport p WHERE p.ts > ?1 ORDER BY p.ts`).bind(Date.parse(SHADOW_FROM) - 3600e3).all()).results || []).map((r) => ({ ...r, checks: JSON.parse(r.checks) }));
+  const r = shadowReport(rows); if (rows.length) await sharedPut(env, "crypto-shadow-v1", r).catch(() => {}); return r;
 }
 async function cryptoPassportRecord(env, ctx) { // сохраняем паспорт на сервере (D1) раз в получас — история режимов для журнала
   const p = await cryptoPassportNow(env, ctx, true);
@@ -5793,6 +5800,7 @@ async function handleApi(url, request, env, ctx) {
     const pp = await cryptoPassportNow(env, ctx, true).catch(() => null);
     return json({ ok: true, level: r.scan.level, test: r.scan.test, until: r.scan.until ? new Date(r.scan.until).toISOString() : null, paper, passport_regime: pp && pp.regime, passport_size_pct: pp && pp.new_trade_size_pct_of_plan }, H);
   }
+  if (p === "/api/v1/crypto-passport/shadow") return json(await shadowPassportNow(env), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/paper-signals") return json(await paperSignalsNow(env), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/frege") return json(await fregeNow(env, { name: url.searchParams.get("name") }), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/harman") return json(await harmanNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
