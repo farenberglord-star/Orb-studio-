@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseAcer, summarize as acerSum, searchAcer, kindOf } from "../src/acer.js";
@@ -58,4 +59,10 @@ test("METR: named is not assessed; not_found is not proof", () => {
 test("METR: a 4 MB feed is parsed quickly", () => {
   const big = "<rss>" + Array.from({ length: 40 }, (_, i) => `<item><title>T${i}</title><link>https://metr.org/blog/2026-01-${String(i % 28 + 1).padStart(2, "0")}-p${i}/</link><content:encoded><![CDATA[${"<p>Claude agent text</p> ".repeat(4200)}]]></content:encoded></item>`).join("") + "</rss>";
   const t = performance.now(), n = parseMetr(big).length; assert.equal(n, 40); assert.ok(performance.now() - t < 1500);
+});
+
+test("ACER feed arrives through n8n: the site takes only a parsed feed behind the token, a fresh copy goes first", () => {
+  const w = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8"), b = w.slice(w.indexOf('p === "/api/v1/acer-feed"'), w.indexOf('p === "/api/v1/danube-feed"'));
+  assert.ok(b.indexOf("timingSafeEqual") > 0 && b.indexOf("timingSafeEqual") < b.indexOf("sharedPut")); assert.ok(b.indexOf("422") < b.indexOf("sharedPut"));
+  assert.match(w, /const fed = await acerFed\(env, 40 \* 3600e3\); if \(fed\) return/); assert.doesNotMatch(w, /acerData\(\)/);
 });

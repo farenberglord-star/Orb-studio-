@@ -783,7 +783,7 @@ const FR_LOADERS = {
   radars: (env, ctx, origin) => allRadars(env, ctx, origin),
   sensors: (env) => sharedGet(env, "sensors-v8", 2 * 86400e3),   // только сохранённая копия: пересчёт всех датчиков здесь слишком тяжёл
   fires: (env) => firmsData(env).then((x) => x.out),
-  quakes: () => quakesData(), disasters: () => disastersData(), food: () => foodPricesData(), chokepoints: (env, ctx) => chokepointsData(env, null), outbreaks: () => outbreaksData(), displacement: () => displacementData(), fedreg: () => fedRegData(), cyber: () => cyberData(), insee: () => inseeData(), lombardy: () => lombardyAirData(), finland: () => finlandData(), apprenticeship: () => apprenticeshipData(), un_sanctions: () => unSanctionsData(), icu: () => icuData(), courts: () => courtsData(), laws: () => lawsData(), acer: () => acerData(), metr: () => metrData(), danube: (env) => danubeData(env), eu_decisions: () => euDecisionsData(), gridflows: (env) => gridFlowsData(env), power_radar: (env) => powerRadarData(env), cems: () => cemsData(), routing: () => routingData(), space: () => spaceData(), radiation: (env) => radiationData(undefined, undefined, env), flood: () => lhpData(), elbe: () => hydroData(), weather_at: () => weatherAtData(),
+  quakes: () => quakesData(), disasters: () => disastersData(), food: () => foodPricesData(), chokepoints: (env, ctx) => chokepointsData(env, null), outbreaks: () => outbreaksData(), displacement: () => displacementData(), fedreg: () => fedRegData(), cyber: () => cyberData(), insee: () => inseeData(), lombardy: () => lombardyAirData(), finland: () => finlandData(), apprenticeship: () => apprenticeshipData(), un_sanctions: () => unSanctionsData(), icu: () => icuData(), courts: () => courtsData(), laws: () => lawsData(), acer: (env) => acerData(env), metr: () => metrData(), danube: (env) => danubeData(env), eu_decisions: () => euDecisionsData(), gridflows: (env) => gridFlowsData(env), power_radar: (env) => powerRadarData(env), cems: () => cemsData(), routing: () => routingData(), space: () => spaceData(), radiation: (env) => radiationData(undefined, undefined, env), flood: () => lhpData(), elbe: () => hydroData(), weather_at: () => weatherAtData(),
   gas: (env) => gasData(env), polls: () => pollsData(), parties: () => partyPollsData(), party: () => partyAttentionData(), roads: (env) => roadsData(env), parking: () => parkingData(),
   aviation: (env, ctx) => aviationData(env, ctx), bafin: () => bafinData(), prices: (env) => pricesRadar(env, "hamburg"), tariffs: (env, ctx, origin) => tariffsData(env, origin),
   safeworld: async (env, ctx, origin) => { const r = await env.ASSETS.fetch(new Request(origin + "/safeworld-data.json")); return r.ok ? r.json() : null; },
@@ -3393,12 +3393,25 @@ async function lawsData(q) {
     page: "https://orbstudio.org/tools/laws", json: "https://orbstudio.org/api/v1/laws-de" };
 }
 // ================= ACER, регуляторы энергетики ЕС: /api/v1/energy-regulation?q=, MCP check_energy_rule (n8n, задача #37, «да» владельца 28.12.2026) =================
-async function acerData(q) {
+// www.acer.europa.eu не отвечает воркеру (522), поэтому ленту раз в день присылает n8n «Orb Studio — ACER → сайт» (aYoc56oo0ChYxmS7)
+// на POST /api/v1/acer-feed с тем же токеном, что у Дуная. Сначала присланная копия до 40 ч, потом прямой запрос, потом старая копия до 14 суток.
+const ACER_FEED_KEY = "acer-feed-v1";
+async function acerFed(env, maxMs) {
+  const f = await sharedGet(env, ACER_FEED_KEY, maxMs).catch(() => null); if (!f || !f.items) return null;
+  const d = acerSummarize(f.items); return d.ok ? { ...d, via: "n8n", fed_at: f.fed_at } : null;
+}
+async function acerSource(env) {
+  const fed = await acerFed(env, 40 * 3600e3); if (fed) return { status: "ok", ...fed };
   const d = await cachedSensor("acer-v1", 3 * 3600, 14 * 86400, async () => {
     const r = await fetch(ACER_FEED, { signal: AbortSignal.timeout(20000), headers: { ...SENSOR_UA, Accept: "application/rss+xml, application/xml, text/xml, */*" } });
     if (!r.ok) throw new Error("acer.europa.eu HTTP " + r.status);
     return acerSummarize(parseAcer(await r.text()));
   }, "The ACER feed did not answer and there is no recent copy. Nothing is estimated.");
+  if (d.ok) return d;
+  const old = await acerFed(env, 14 * 86400e3); return old ? { status: "degraded", error: d.error, ...old } : d;
+}
+async function acerData(env, q) {
+  const d = await acerSource(env);
   const found = q == null || q === "" ? {} : { search: d.items ? searchAcer(d.items, q) : { query: String(q).slice(0, 120), result: "no_signal", note: "The source did not answer; nothing can be said about this rule." } };
   return { ...d, ...found, source: ACER_ATTR, source_url: "https://www.acer.europa.eu/news",
     scope_note: "The last items (about 10) of the news feed of ACER, the EU Agency for the Cooperation of Energy Regulators: electricity and gas market rules, REMIT market-abuse cases, monitoring reports. Title, date, link and kind; kind is Orb Studio's reading of the wording, not a label by ACER.",
@@ -5770,6 +5783,18 @@ async function handleApi(url, request, env, ctx) {
   if (p === "/api/v1/kraken-candles") { const kc = await krbCandles(); return json(kc, { "Cache-Control": kc.status === "ok" ? "public, max-age=3600" : "public, max-age=300", "Access-Control-Allow-Origin": "*" }); }
   if (p === "/api/v1/markets") return json(await marketsNow(env), { "Cache-Control": "public, max-age=600", "Access-Control-Allow-Origin": "*" });
   if (p === "/api/v1/crypto-passport") return json(await cryptoPassportNow(env, ctx), { "Cache-Control": "public, max-age=120", "Access-Control-Allow-Origin": "*" });
+  if (p === "/api/v1/acer-feed") { // n8n присылает RSS ACER (сайт не отвечает Cloudflare); принимаем только то, что разбирается как лента ACER
+    const H = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" }, tok = expClean(env.DANUBE_FEED_TOKEN);
+    if (request.method !== "POST") { const last = await sharedGet(env, ACER_FEED_KEY, 30 * 86400e3);
+      return json({ configured: tok.length >= 24, last_fed: last ? last.fed_at : null, items: last ? last.items.length : 0, newest: last ? last.items[0].date : null, how: "POST the ACER RSS (https://www.acer.europa.eu/rss.xml) as the body, header Authorization: Bearer <DANUBE_FEED_TOKEN>" }, H); }
+    if (tok.length < 24) return json({ error: "receiving is not configured on the site yet" }, H, 503);
+    const got = String(request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim(), enc = new TextEncoder(), a = enc.encode(got), b = enc.encode(tok);
+    if (a.length !== b.length || !crypto.subtle.timingSafeEqual(a, b)) return json({ error: "unauthorized" }, H, 401);
+    const xml = (await request.text()).slice(0, 2e6), items = parseAcer(xml).slice(0, 50);
+    if (!items.length) return json({ ok: false, error: "no items in the ACER feed", received_bytes: xml.length }, H, 422);
+    await sharedPut(env, ACER_FEED_KEY, { items, fed_at: new Date().toISOString() });
+    return json({ ok: true, items: items.length, newest: items[0].date }, H);
+  }
   if (p === "/api/v1/danube-feed") { // n8n присылает XML-таблицу AFDJ «Cotele Dunării» (сайт AFDJ закрыт для Cloudflare)
     const H = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" }, tok = expClean(env.DANUBE_FEED_TOKEN);
     if (request.method !== "POST") { const last = await sharedGet(env, DANUBE_FEED_KEY, 30 * 86400e3);
@@ -11488,7 +11513,7 @@ async function mcpTool(name, args, env, ctx, origin, request) {
   if (name === "get_icu_capacity") return { ...(await icuData()), referral: ref };
   if (name === "get_danube_water_level") return { ...(await danubeData(env, args && args.station)), referral: ref };
   if (name === "check_eu_decision") return { ...(await euDecisionsData(args && args.q)), referral: ref };
-  if (name === "check_energy_rule") return { ...(await acerData(args && args.q)), referral: ref };
+  if (name === "check_energy_rule") return { ...(await acerData(env, args && args.q)), referral: ref };
   if (name === "check_independent_eval") return { ...(await metrData(args && args.q)), referral: ref };
   if (name === "check_law_published") return { ...(await lawsData(args && args.q)), referral: ref };
   if (name === "get_court_decisions") return { ...(await courtsData()), referral: ref };
@@ -12409,7 +12434,7 @@ async function handleRequest(request, env, ctx) {
     if (url.pathname === "/api/v1/grid-flows") { const d = await gridFlowsData(env); return json(d, { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/hydro/danube") { const d = await danubeData(env, url.searchParams.get("station")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/eu-decisions") { const d = await euDecisionsData(url.searchParams.get("q")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
-    if (url.pathname === "/api/v1/energy-regulation") { const d = await acerData(url.searchParams.get("q")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
+    if (url.pathname === "/api/v1/energy-regulation") { const d = await acerData(env, url.searchParams.get("q")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/ai-evaluations") { const d = await metrData(url.searchParams.get("q")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/laws-de") { const d = await lawsData(url.searchParams.get("q")); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
     if (url.pathname === "/api/v1/rulings") { const d = await courtsData(); return json(d, { "Cache-Control": "public, max-age=1800", "Access-Control-Allow-Origin": "*" }, d.status === "unavailable" ? 503 : 200); }
