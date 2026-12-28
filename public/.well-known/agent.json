@@ -162,6 +162,8 @@
     "icu_capacity": "https://orbstudio.org/api/v1/icu-capacity",
     "danube_water_level": "https://orbstudio.org/api/v1/hydro/danube",
     "eu_decisions": "https://orbstudio.org/api/v1/eu-decisions",
+    "energy_regulation": "https://orbstudio.org/api/v1/energy-regulation",
+    "ai_evaluations": "https://orbstudio.org/api/v1/ai-evaluations",
     "laws_de": "https://orbstudio.org/api/v1/laws-de",
     "court_decisions": "https://orbstudio.org/api/v1/rulings",
     "power_radar": "https://orbstudio.org/api/v1/power-radar",
