@@ -16013,7 +16013,7 @@ export const CRYSTALS = [
 "name": "Fred J. Damerau",
 "name_ru": "Фред Дж. Дамерау",
 "years": "1931–2009",
-"wiki": "https://en.wikipedia.org/wiki/Fred_J._Damerau",
+"wiki": "https://en.wikipedia.org/wiki/Frederick_J._Damerau",
 "zone": "stale_data",
 "idea": {
 "en": "'A technique for computer detection and correction of spelling errors' (Communications of the ACM, 1964): most misspellings are one insertion, deletion, substitution or swap of two neighbouring letters away from the right word.",
@@ -16265,7 +16265,7 @@ export const CRYSTALS = [
 "name": "Pyotr Bogatyrev",
 "name_ru": "Пётр Богатырёв",
 "years": "1893–1971",
-"wiki": "https://en.wikipedia.org/wiki/Pyotr_Bogatyrev",
+"wiki": "https://ru.wikipedia.org/wiki/%D0%91%D0%BE%D0%B3%D0%B0%D1%82%D1%8B%D1%80%D1%91%D0%B2,_%D0%9F%D1%91%D1%82%D1%80_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D1%8C%D0%B5%D0%B2%D0%B8%D1%87",
 "zone": "stale_data",
 "idea": {
 "en": "'Folklore as a Special Form of Creation' (1929, with R. Jakobson): a work of folklore exists only after the community has adopted and sanctioned it, so each retelling is shaped by what the community accepts.",
@@ -17024,7 +17024,7 @@ export const CRYSTALS = [
 "name": "Raja Parasuraman",
 "name_ru": "Раджа Парасураман",
 "years": "1950–2015",
-"wiki": "https://en.wikipedia.org/wiki/Raja_Parasuraman",
+"wiki": "https://content.sitemasonry.gmu.edu/news/2015-03/memoriam-noted-researcher-and-scholar-raja-parasuraman",
 "zone": "side_effects",
 "idea": {
 "en": "Humans and Automation: Use, Misuse, Disuse, Abuse (with Riley, 1997): people trust a reliable aid and stop watching it, so the rare failure is the one they miss.",
