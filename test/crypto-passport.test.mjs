@@ -141,5 +141,5 @@ test("derivatives: median of large venues; Kraken only when they are silent; one
 });
 test("USDT stands next to USDC: the worse decides, unread is nervous, an old copy without the field changes nothing", () => {
   const lv = (usdt) => { const b = base(); if (usdt !== undefined) b.sensors.usdc.usdt = usdt; return cryptoPassport(b).checks.find((x) => x.id === "stablecoin_peg").level; };
-  assert.equal(lv(undefined), "calm"); assert.equal(lv({ peg_deviation_pct: -0.03 }), "calm"); assert.equal(lv({ peg_deviation_pct: -0.2 }), "nervous"); assert.equal(lv({ peg_deviation_pct: 0.9 }), "storm"); assert.equal(lv(null), "nervous");
+  assert.equal(lv(undefined), "calm"); assert.equal(lv({ peg_deviation_pct: -0.03 }), "calm"); assert.equal(lv({ peg_deviation_pct: -0.104 }), "calm"); assert.equal(lv({ peg_deviation_pct: -0.2 }), "calm"); assert.equal(lv({ peg_deviation_pct: -0.21 }), "nervous"); assert.equal(lv({ peg_deviation_pct: 0.9 }), "storm"); assert.equal(lv(null), "nervous");
 });
