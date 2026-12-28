@@ -1178,3 +1178,9 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - `src/horizon.js`, поле `horizon` в /api/v1/radars, /api/v1/radar/:id, get_radars, get_radar. Мера: последний час, где догадка «останется как сейчас» точнее догадки «вернётся к среднему за 30 дней» (hourly, ix_hist). Вместо показателя Хёрста: он < 0,5 у всех радаров (мерцание получасовых шагов) и агенту ничего не говорит.
 - На данных 28.12: geo 4 ч, crypto 7, justice 7, politics 12, budget 14, web 14, economy 20, energy 22. Неустойчивы budget (4–17) и justice (2–20): поэтому рядом range_hours по половинам месяца.
 - Проверка остальных 13 мостиков со сроком сделана в чате, статусы пока не менялись: ждут отдельного «да».
+
+## 28.12.2026 — ревизия мостиков со сроком («да» владельца)
+- line: stop_wait_inspection_paradox (уже работал). covered: story_spread_decay (Ховард), independent_voices (проверка заголовка), radar_moves_market (Грейнджер: связи не найдено; отсутствие влияния публикации это не доказывает).
+- Обратно в idea с причиной в `needs`: growth_outruns_control, carrier_or_condition, present_tense_past_event, reward_changes_answer, proxy_not_need, stale_apparent_vs_real, who_knows_this_topic, gravity_of_flows (сайт не копит историю перетоков, само не созреет).
+- waiting: только bias_or_noise, до 14.01.2027 (baird_cross_log с 24.12, 5 дней).
+- Не разобрано: у карточек salmon_w, reichenbach, bertalanffy, manne_hg, walras, kahn_r, rittel_h ещё стоят декабрьские даты, хотя мостики who_leads_whom и spill_over уже работают.

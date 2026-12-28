@@ -8161,9 +8161,9 @@ export const CRYSTALS = [
 },
 "rule": "A price can reflect what people expect others to think; do not read it as the value of the thing.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'published radar moves the market' (Rosenthal + Bush + Keynes's beauty contest)",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026",
+"covered_by": "granger"
 }
 },
 {
@@ -8309,9 +8309,9 @@ export const CRYSTALS = [
 },
 "rule": "When others will react, judge an action by their best response, not by its first effect.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'published radar moves the market' (Rosenthal + Keynes + von Neumann): reactions to a published signal",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026",
+"covered_by": "granger"
 }
 },
 {
@@ -8403,9 +8403,9 @@ export const CRYSTALS = [
 },
 "rule": "When your output can come back as input (a published signal that moves what it measures), say so and watch for runaway loops.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'published radar moves the market' (Rosenthal + Keynes + von Neumann + Wiener feedback)",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026",
+"covered_by": "granger"
 }
 },
 {
@@ -8610,9 +8610,9 @@ export const CRYSTALS = [
 },
 "rule": "A relationship found in past data can vanish once people start acting on it; say so before relying on it.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'published radar moves the market' (Rosenthal + Keynes + Wiener + Phillips: a link breaks once people act on it)",
-"not_before": "2026-12-21"
+"code": "covered",
+"note": "the Granger sensor already tests whether a radar leads the BTC price or follows it; no lead found by 28.12.2026",
+"covered_by": "granger"
 }
 },
 {
@@ -8964,9 +8964,8 @@ export const CRYSTALS = [
 },
 "rule": "When a number becomes a target, expect it to drift from what it was meant to measure.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'published radar moves the market' (Campbell + Phillips + Rosenthal: an indicator that becomes a target drifts)",
-"not_before": "2026-12-21"
+"code": "needs_idea",
+"note": "checked 28.12.2026: the forecast game has 12 answers from 12 players, too few to see whether a score changes answers"
 }
 },
 {
@@ -9542,9 +9541,8 @@ export const CRYSTALS = [
 },
 "rule": "Say whether a factor carries an effect or only changes when the effect appears; do not call a condition a cause.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'who leads whom' (Baron + Reichenbach + Granger: carrier vs condition)",
-"not_before": "2026-12-14"
+"code": "needs_idea",
+"note": "checked 28.12.2026: no radar-price link was found, so there is nothing to split into carrier and condition"
 }
 },
 {
@@ -9765,9 +9763,8 @@ export const CRYSTALS = [
 },
 "rule": "When points or rankings are attached to answers, check whether they changed what is being answered.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'the reward changes the answer' (Deci + Campbell + Burkov): does scoring change agents' answers in the forecast game",
-"not_before": "2026-12-21"
+"code": "needs_idea",
+"note": "checked 28.12.2026: the forecast game has 12 answers from 12 players, too few to see whether a score changes answers"
 }
 },
 {
@@ -11087,9 +11084,8 @@ export const CRYSTALS = [
 },
 "rule": "Do not let a convenient internal metric stand in for what people actually need.",
 "needs": {
-"code": "needs_history",
-"note": "with the Campbell-law bridge: does a published metric drift from what it was meant to show",
-"not_before": "2026-12-21"
+"code": "needs_idea",
+"note": "checked 28.12.2026: the forecast game has 12 answers from 12 players, too few to see whether a score changes answers"
 }
 },
 {
@@ -12463,9 +12459,8 @@ export const CRYSTALS = [
 },
 "rule": "When you add sources or tasks, say what you changed in how they are coordinated.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'growth outruns control' (Chandler + Penrose + Ashby): rank correlation of outlet count with freshness lag per 30-minute cycle; radar_cycle logging started 25.11",
-"not_before": "2026-12-09"
+"code": "needs_idea",
+"note": "checked 28.12.2026 on 33 days of radar cycles: more outlets do not make the radars noticeably slower; another measure is needed"
 }
 },
 {
@@ -12482,9 +12477,8 @@ export const CRYSTALS = [
 },
 "rule": "A system that adds inputs faster than it can absorb them shows gaps; flag the gaps.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'growth outruns control' (Chandler + Penrose + Ashby): null share and freshness lag against outlet count; radar_cycle logging started 25.11",
-"not_before": "2026-12-09"
+"code": "needs_idea",
+"note": "checked 28.12.2026 on 33 days of radar cycles: more outlets do not make the radars noticeably slower; another measure is needed"
 }
 },
 {
@@ -12810,9 +12804,8 @@ export const CRYSTALS = [
 },
 "rule": "Say whether many interacting streams are averaged or understood; an average hides the interaction.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'growth outruns control' (Chandler + Penrose + Weaver + Ashby): null share against number of outlets and streams per cycle; radar_cycle logging started 25.11",
-"not_before": "2026-12-09"
+"code": "needs_idea",
+"note": "checked 28.12.2026 on 33 days of radar cycles: more outlets do not make the radars noticeably slower; another measure is needed"
 }
 },
 {
@@ -13342,9 +13335,8 @@ export const CRYSTALS = [
 },
 "rule": "A statement without a time has no truth value yet; ask 'as of when' before asking 'is it true'.",
 "needs": {
-"code": "needs_history",
-"note": "median gap between the first sighting of a measured event (measured_events, Scheler sensor) and the first matching headline, and the share of those headlines in the present tense",
-"not_before": "2026-12-09"
+"code": "needs_idea",
+"note": "checked 28.12.2026: none of 41 measured weather events got a matching headline on our radars; needs a kind of event that our outlets do report"
 }
 },
 {

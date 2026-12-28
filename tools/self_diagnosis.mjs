@@ -23,7 +23,7 @@ export function diagnose(now = Date.now()) {
     if (bseen.has(b.id)) H("unique_bridge", b.id); bseen.add(b.id);
     for (const k of b.cards) if (!known.has(k)) H("bridge_card_exists", b.id + " → " + k);
     if (b.cards.length < 2 || b.cards.length > 6) big.push(b.id + "=" + b.cards.length);
-    if (b.status === "waiting" && !/^2026-\d\d-\d\d$/.test(String(b.until || ""))) H("waiting_has_date", b.id);
+    if (b.status === "waiting" && !/^20\d\d-\d\d-\d\d$/.test(String(b.until || ""))) H("waiting_has_date", b.id);
     if (b.status === "waiting" && b.until && Date.parse(b.until) < now) S("waiting_overdue", b.id + " ждал до " + b.until);
     if (["sensor", "line", "covered"].includes(b.status) && !b.number && !b.sensor) noNumber.push(b.id);
     if (b.status === "sensor" && b.sensor && !sensorIds.has(b.sensor) && !worker.includes('name: "get_' + b.sensor + '"')) H("bridge_sensor_exists", b.id + " → " + b.sensor);
