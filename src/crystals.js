@@ -12302,9 +12302,9 @@ export const CRYSTALS = [
 },
 "rule": "Agreement among many sources can come from cohesion, not from checking; ask whether they checked or copied.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'same story pull' (Janis + Hotelling + Schmidt + Asch): share of radar stories carried by at least 80% of outlets, per week; needs weeks of history",
-"not_before": "2026-12-07"
+"code": "covered",
+"note": "the Howard sensor already reports how many stories start in 3+ outlets, and the Schmidt sensor whether outlets joined at once or one after another",
+"covered_by": "howard"
 }
 },
 {
@@ -12631,7 +12631,7 @@ export const CRYSTALS = [
 "rule": "'Almost certain' and 'certain' are not neighbours for a reader; state the remaining doubt in plain numbers.",
 "needs": {
 "code": "needs_idea",
-"note": "behaviour of the radar index when outlet agreement nears 100%; waits for the 'same story pull' history"
+"note": "behaviour of the radar index when outlet agreement nears 100%; agreement near 100% never occurred in 30 days of data, another measure is needed"
 }
 },
 {
@@ -12720,9 +12720,9 @@ export const CRYSTALS = [
 },
 "rule": "When many sources suddenly say the same thing, ask what one thing they are following.",
 "needs": {
-"code": "needs_history",
-"note": "bridge 'same story pull' (Hotelling + Schmidt + Asch + Janis + Haken): speed at which outlets line up behind one story; needs weeks of history",
-"not_before": "2026-12-07"
+"code": "covered",
+"note": "the Howard sensor already reports how many stories start in 3+ outlets, and the Schmidt sensor whether outlets joined at once or one after another",
+"covered_by": "howard"
 }
 },
 {
@@ -13269,9 +13269,9 @@ export const CRYSTALS = [
 },
 "rule": "Many people reading the same item at the same moment look like one shared opinion; check whether they react alike or only read alike.",
 "needs": {
-"code": "needs_history",
-"note": "synchrony of radar-index jumps across independent outlets within one 30-minute window; overlaps the waiting bridge same_story_pull (share of stories carried by at least 80% of outlets)",
-"not_before": "2026-12-07"
+"code": "covered",
+"note": "the Howard sensor already reports how many stories start in 3+ outlets, and the Schmidt sensor whether outlets joined at once or one after another",
+"covered_by": "howard"
 }
 },
 {

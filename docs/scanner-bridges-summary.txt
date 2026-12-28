@@ -54,7 +54,7 @@ log_step | sensor | richter_cf,cohen_s
 extra_pass | covered | stigler_gj,raiffa,coase,howard
 purpose_vs_use | idea | beer_s,meadows_d,campbell_dt
 moving_bar | idea | cyert_rm,campbell_dt,march_jg
-same_story_pull | waiting | hotelling_h,schmidt_j,asch,janis_il,haken_h,sherif_m,leibenstein_h,anderson_b
+same_story_pull | covered | hotelling_h,schmidt_j,asch,janis_il,haken_h,sherif_m,leibenstein_h,anderson_b
 enough_variety | sensor | ashby_wr,beer_s,luhmann
 cheap_to_say_dear_to_check | idea | baumol_w,coase,mooers,downs_a,williamson_oe,richardson_gb,wieser_f,barzel_y
 metric_resolution | idea | morgenstern_o,rivlin_a,solow_r,bateson_g
