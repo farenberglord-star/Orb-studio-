@@ -89,7 +89,7 @@ export function bigVenues(d, coin = "BTC", now = Date.now()) {
 }
 
 // ---------- 2. Ликвидации за 24 ч (OKX: единственная биржа, где список открыт обычным запросом) ----------
-export const LIQ_PAGES = { BTC: 8, ETH: 6, XRP: 3 };
+export const LIQ_PAGES = { BTC: 60, ETH: 60, XRP: 20 }; // на превью 28.12.2026: 800 записей BTC — это 11,5 ч, 600 ETH — 8,4 ч; обычно хватает первых 20–25 страниц
 export const liqUrl = (c, after) => `https://www.okx.com/api/v5/public/liquidation-orders?instType=SWAP&uly=${c}-USDT&state=filled&limit=100${after ? `&after=${after}` : ""}`;
 export const instUrl = (c) => `https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=${c}-USDT-SWAP`;
 export const parseCtVal = (j) => { const x = j && Array.isArray(j.data) && j.data[0], v = x && num(x.ctVal); return v > 0 ? v * (num(x.ctMult) || 1) : null; };

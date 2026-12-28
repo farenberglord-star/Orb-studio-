@@ -3,7 +3,7 @@
 // S-1 подают не только для IPO (допэмиссии, перепродажа акций, фонды), поэтому это «заявки», а не «IPO». Поправки S-1/A и F-1/A не считаем.
 export const SEC_URL = "https://efts.sec.gov/LATEST/search-index";
 export const SEC_ATTR = "U.S. SEC, EDGAR full-text search (forms S-1 and F-1). Company names, forms, dates and links only.";
-export const SEC_DAYS = 120, SEC_MAX_PAGES = 12;
+export const SEC_DAYS = 120, SEC_MAX_PAGES = 30;
 const DAY = 864e5, ymd = (t) => new Date(t).toISOString().slice(0, 10);
 const COIN = /\b(crypto\w*|bitcoin|btc|ethereum|ether|solana|xrp|ripple|stablecoins?|digital assets?|blockchain|defi|token\w*|hyperliquid|dogecoin|litecoin|avalanche|cardano|chainlink|near fund|coinbase|kraken|payward|circle internet|tether|gemini space|bitgo|consensys|ledger|bitmine|bitfufu|bitdeer|hashrate|web3|coin)\b/i;
 export const isCryptoFiler = (name) => COIN.test(String(name || ""));
@@ -36,9 +36,9 @@ export async function secCollect(getJson, { now = Date.now(), pause = 300 } = {}
   const from = ymd(now - (SEC_DAYS - 1) * DAY), to = ymd(now), items = []; let total = null, read = 0;
   for (let p = 0; p < SEC_MAX_PAGES; p++) {
     if (p) await new Promise((r) => setTimeout(r, pause));
-    let pg = null; try { pg = parseSecPage(await getJson(secPageUrl(from, to, p * 100))); } catch (e) { if (!p) throw e; }
+    let pg = null; for (let t = 0; t < 3 && !pg; t++) { if (t) await new Promise((r) => setTimeout(r, pause * 4)); try { pg = parseSecPage(await getJson(secPageUrl(from, to, p * 100))); } catch (e) { if (!p && t === 2) throw e; } } // поиск EDGAR иногда отвечает 500
     if (!pg) break;
     total = pg.total; read += pg.raw; items.push(...pg.items); if (!pg.raw || (total != null && read >= total)) break;
   }
-  return secSummary(items, { now, complete: total != null && read >= total });
+  return { ...secSummary(items, { now, complete: total != null && read >= total }), records_read: read, records_total: total };
 }

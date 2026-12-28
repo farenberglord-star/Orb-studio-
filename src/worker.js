@@ -3434,20 +3434,22 @@ async function acerData(env, q) {
 // ================= Рынок криптовалют, Совет ЕС, SEC (задачи #38 и #39, 28.12.2026) =================
 // Копия — в D1: свежая до ttl, при сбое источника последняя сохранённая (degraded) до keep, иначе unavailable. Воркер не падает.
 const CMX = {
-  funding: { key: "cm-funding-v2", ttl: 30 * 60e3, keep: 2 * 864e5 }, liq: { key: "cm-liq-v1", ttl: 60 * 60e3, keep: 2 * 864e5 }, flows: { key: "cm-flows-v1", ttl: 6 * 3600e3, keep: 7 * 864e5 },
+  funding: { key: "cm-funding-v3", ttl: 30 * 60e3, keep: 2 * 864e5 }, liq: { key: "cm-liq-v2", ttl: 60 * 60e3, keep: 2 * 864e5 }, flows: { key: "cm-flows-v1", ttl: 6 * 3600e3, keep: 7 * 864e5 },
   macro: { key: "cm-macro-v1", ttl: 6 * 3600e3, keep: 7 * 864e5 }, etf: { key: "cm-etf-v1", ttl: 6 * 3600e3, keep: 7 * 864e5 }, xrp: { key: "cm-xrp-v1", ttl: 30 * 60e3, keep: 2 * 864e5 },
   book: { key: "cm-xrp-book-v1", ttl: 2 * 60e3, cron: 30 * 60e3, keep: 2 * 3600e3 }, // стакан быстро стареет: по запросу свежий, крон — раз в полчаса
-  council: { key: "eu-council-v1", ttl: 3 * 3600e3, keep: 14 * 864e5 }, sec: { key: "sec-ipo-v1", ttl: 12 * 3600e3, keep: 14 * 864e5 },
+  council: { key: "eu-council-v1", ttl: 3 * 3600e3, keep: 14 * 864e5 }, sec: { key: "sec-ipo-v2", ttl: 12 * 3600e3, keep: 14 * 864e5 },
 };
 const cmJson = (u) => sensorsFetchJson(u, 10000);
 async function cmText(u, accept = "text/csv, text/html, */*", ua = SENSOR_UA["User-Agent"]) { const r = await fetch(u, { signal: AbortSignal.timeout(20000), headers: { "User-Agent": ua, Accept: accept } }); if (!r.ok) throw new Error(new URL(u).hostname + " HTTP " + r.status); return r.text(); }
 const CMX_LOAD = {
   funding: async (env) => {
-    const U = CM.FUNDING_URLS, ok = (u) => cmJson(u).catch(() => null), sn = await sharedGet(env, "sensors-v8", 3 * 3600e3), info = await ok(U.binance_info()), per = {};
-    await Promise.all(CM.COINS.map(async (c) => { const [br, bo, y, yo, or, oo] = await Promise.all([U.binance_rate(c), U.binance_oi(c), U.bybit(c), U.bybit_oi(c), U.okx_rate(c), U.okx_oi(c)].map(ok));
+    const U = CM.FUNDING_URLS, errs = new Set(), ok = (u) => cmJson(u).catch((e) => { const m = String((e && e.message) || e), h = new URL(u); errs.add(`${h.hostname}${h.pathname}: ${(m.match(/ (\d{3})$/) || [])[1] || String((e && e.name) || "error")}`); return null; }), wait = (ms) => new Promise((r) => setTimeout(r, ms)), sn = await sharedGet(env, "sensors-v8", 3 * 3600e3), info = await ok(U.binance_info()), per = {};
+    await Promise.all(CM.COINS.map(async (c) => { const [br, bo, y, yo, or] = await Promise.all([U.binance_rate(c), U.binance_oi(c), U.bybit(c), U.bybit_oi(c), U.okx_rate(c)].map(ok)); let oo = null;
+      for (let i = 0; i < 3 && !oo; i++) { await wait(CM.COINS.indexOf(c) * 700 + i * 2500); oo = await ok(U.okx_oi(c)); if (oo && !(Array.isArray(oo.data) && oo.data.length)) { errs.add(`okx open interest ${c}: code ${String(oo.code).slice(0, 8)}`); oo = null; } } // у статистики OKX низкий лимит запросов: по очереди, до трёх попыток
       per[c] = { kraken_futures: CM.parseKrakenFut(sn, c), binance: CM.parseBinance(br, bo, info, c + "USDT"), bybit: CM.parseBybit(y, yo), okx: CM.parseOkx(or, oo) }; }));
     const vc = (sn && sn.volatility && !sn.volatility.stale && sn.volatility.coins) || {}; // цена за сутки: OKX отдаёт ОИ в долларах, пересчитываем в монеты
-    return CM.fundingReport(per, Date.now(), Object.fromEntries(CM.COINS.map((c) => [c, vc[c] ? vc[c].move_24h_pct : null])));
+    const rep = CM.fundingReport(per, Date.now(), Object.fromEntries(CM.COINS.map((c) => [c, vc[c] ? vc[c].move_24h_pct : null])));
+    return errs.size ? { ...rep, source_errors: [...errs].slice(0, 12) } : rep;
   },
   liq: async (env) => {
     const coins = {}, hist0 = (await sharedGet(env, "cm-liq-hist-v1", 40 * 864e5)) || [];
