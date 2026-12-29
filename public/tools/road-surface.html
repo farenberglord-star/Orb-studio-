@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Какая сейчас дорога Берлин – Гамбург? Температура асфальта и мостов · Orb Studio</title>
+<meta name="description" content="Температура самой дороги и её состояние на A10, A24 и A1 между Берлином и Гамбургом: замеры дорожных станций DWD каждые 15 минут, мосты отдельно. Где станция молчит, написано «данных нет».">
+<link rel="canonical" href="https://orbstudio.org/tools/road-surface">
+<link rel="alternate" type="application/json" href="/api/v1/road-surface">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#9aa8c6;--holo:#6fe6ff;--ok:#4fd8a4;--cold:#ffc857;--ice:#ff5d7a;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.5}a{color:var(--holo)}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.eyebrow{font-size:13px;color:var(--dim)}
+h1{font-size:clamp(25px,6vw,34px);line-height:1.15;margin:10px 0 0;text-wrap:balance}h2{font-size:18px;margin:0 0 8px}p{margin:4px 0}
+.lang{display:flex;gap:6px}.lang button{background:#0f1a30;color:var(--fg);border:1px solid var(--line);border-radius:8px;min-width:44px;min-height:40px;cursor:pointer}.lang button.on{border-color:var(--holo);color:var(--holo)}
+.now{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.big{font-size:clamp(52px,15vw,84px);font-weight:750;line-height:1;font-variant-numeric:tabular-nums;color:var(--ok);text-shadow:0 0 28px color-mix(in srgb,currentColor 45%,transparent)}
+.big.cold{color:var(--cold)}.big.ice{color:var(--ice)}.big.none{color:var(--dim);font-size:32px}.now .say{font-size:18px;margin-top:10px}.now .gap{color:var(--cold)}
+.dim{color:var(--dim)}.small{font-size:14px}
+.shield{display:inline-block;background:#0b4ea2;color:#fff;border:2px solid #fff;outline:2px solid #0b4ea2;border-radius:6px;font-weight:700;padding:2px 10px;margin:22px 0 10px 4px}
+.shield.side{background:#33415e;outline-color:#33415e}
+ol.way{list-style:none;margin:0;padding:0;position:relative}
+ol.way::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:6px;border-radius:3px;background:repeating-linear-gradient(#223458 0 14px,#0f1a30 14px 24px)}
+ol.way li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:10px 0 10px 40px;border-bottom:1px solid var(--line)}
+ol.way li::before{content:"";position:absolute;left:4px;top:17px;width:16px;height:16px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok);border:3px solid var(--bg)}
+li.cold::before{background:var(--cold)!important;box-shadow:0 0 12px var(--cold)!important}li.ice::before{background:var(--ice)!important;box-shadow:0 0 12px var(--ice)!important}
+li.part::before{background:var(--holo)!important;box-shadow:none!important}li.no::before{background:var(--bg)!important;border:3px solid var(--dim)!important;box-shadow:none!important}
+.nm{font-weight:600;overflow-wrap:anywhere}.t{font-size:24px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}li.no .t,li.part .t{font-size:16px;font-weight:600;color:var(--dim)}
+li small{font-size:14px;color:var(--dim)}li small:last-child{text-align:right}.br{color:var(--holo);font-weight:600}
+.share-x{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid currentColor;border-radius:999px;font-size:14px;text-decoration:none}
+.pstrip{display:flex;flex-wrap:wrap;gap:6px 14px}.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--dim)}
+</style>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
+</head>
+<body><main class="wrap">
+<header><div class="top"><span class="eyebrow">A10 · A24 · A1</span><div class="lang"><button data-l="ru">RU</button><button data-l="de">DE</button><button data-l="en">EN</button></div></div>
+<h1 data-i="h1"></h1></header>
+<section class="now" aria-live="polite"><div class="big none" id="big">…</div><p id="where" class="dim"></p><p class="say" id="say"></p><p class="gap" id="gap"></p></section>
+<section id="list"></section>
+<section><h2 data-i="how"></h2><p data-i="how1"></p><p data-i="how2"></p><p data-i="how3"></p>
+<p class="dim small"><span data-i="src"></span> <a href="https://opendata.dwd.de/weather/weather_reports/road_weather_stations/">Deutscher Wetterdienst</a>.</p></section>
+<section><h2 data-i="ag"></h2><p>JSON: <a href="/api/v1/road-surface">/api/v1/road-surface</a> · MCP: <code>get_road_surface</code></p></section>
+<p><a class="share-x" id="share" target="_blank" rel="noopener">𝕏</a></p>
+<div class="orb-partners" data-from="road-surface"><p class="pstrip"><a href="/go/kraken?from=road-surface" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=road-surface" target="_blank" rel="sponsored noopener">Starlink ↗</a></p></div>
+<div class="foot"><span>Orb Studio</span><span><span data-i="views"></span>: <span id="vc">—</span></span></div>
+</main>
+<script>
+const T = {
+ ru: { h1: "Какая сейчас дорога Берлин – Гамбург?", how: "Как читать", how1: "Цифра справа — температура самой дороги, не воздуха. Датчик стоит в одной точке: лёд в ста метрах от него он не увидит.", how2: "«Данных нет» значит, что станция молчит. Это не «сухо» и не «льда нет».", how3: "Состояние «лёд» и «иней» показываем так, как сообщила станция. На настоящем морозе мы его ещё не проверяли. За рулём решают дорога, знаки и твои глаза.", src: "Замеры каждые 15 минут, отфильтрованы и округлены. Источник:", ag: "Для ИИ-агентов", views: "Просмотров", share: "Поделиться в X",
+  coldest: (n, r, t) => `самая холодная дорога: ${n}, ${r}, в ${t}`, bridge: "мост", side: "Рядом с маршрутом", west: "западное кольцо", air: "воздух", nodata: "данных нет", notemp: "температуры нет", odd: "станция противоречит сама себе", old: "нет связи с источником, попробуй позже",
+  c: { dry: "сухо", moist: "влажно", wet: "мокро", not_dry: "не сухо", rime: "иней", snow: "снег", ice: "лёд", glaze: "гололёд" },
+  v: { measured_roads_above_3c: "Там, где есть замер, дорога теплее +3 °C.", road_near_zero: "Есть участки около нуля. На мостах дорога остывает раньше.", road_at_or_below_zero: "Есть дорога на нуле или ниже. Где мокро, возможен лёд.", winter_surface_reported: "Станции сообщают о зимней дороге:", no_road_temperature: "Температуры дороги сейчас не даёт ни одна станция." },
+  gap: (n, all, b) => `Молчат ${n} из ${all} станций` + (b.length ? `, среди них мосты: ${b.join(", ")}.` : ".") },
+ de: { h1: "Wie ist die Straße Berlin – Hamburg gerade?", how: "So liest man es", how1: "Die Zahl rechts ist die Temperatur der Fahrbahn selbst, nicht der Luft. Ein Sensor steht an einer Stelle: Eis hundert Meter weiter sieht er nicht.", how2: "«Keine Daten» heißt: Die Station schweigt. Das bedeutet weder «trocken» noch «eisfrei».", how3: "«Eis» und «Reif» zeigen wir so, wie die Station es meldet. Bei echtem Frost konnten wir das noch nicht prüfen. Am Steuer zählen Straße, Schilder und die eigenen Augen.", src: "Messwerte alle 15 Minuten, gefiltert und gerundet. Quelle:", ag: "Für KI-Agenten", views: "Aufrufe", share: "Auf X teilen",
+  coldest: (n, r, t) => `kälteste Fahrbahn: ${n}, ${r}, um ${t}`, bridge: "Brücke", side: "Neben der Strecke", west: "westlicher Ring", air: "Luft", nodata: "keine Daten", notemp: "keine Temperatur", odd: "Station widerspricht sich selbst", old: "keine Verbindung zur Quelle, bitte später versuchen",
+  c: { dry: "trocken", moist: "feucht", wet: "nass", not_dry: "nicht trocken", rime: "Reif", snow: "Schnee", ice: "Eis", glaze: "Glatteis" },
+  v: { measured_roads_above_3c: "Wo gemessen wird, ist die Fahrbahn wärmer als +3 °C.", road_near_zero: "Einige Stellen liegen nahe null. Brücken kühlen zuerst aus.", road_at_or_below_zero: "Es gibt Fahrbahn bei null Grad oder darunter. Wo es nass ist, kann Eis sein.", winter_surface_reported: "Stationen melden winterliche Fahrbahn:", no_road_temperature: "Gerade liefert keine Station eine Fahrbahntemperatur." },
+  gap: (n, all, b) => `${n} von ${all} Stationen schweigen` + (b.length ? `, darunter die Brücken ${b.join(", ")}.` : ".") },
+ en: { h1: "What is the road like from Berlin to Hamburg right now?", how: "How to read it", how1: "The number on the right is the temperature of the road itself, not the air. A sensor sits at one spot: it cannot see ice a hundred metres away.", how2: "“No data” means the station is silent. It does not mean dry or free of ice.", how3: "“Ice” and “rime” are shown as the station reports them. We have not been able to check them in real frost yet. At the wheel, trust the road, the signs and your own eyes.", src: "Readings every 15 minutes, filtered and rounded. Source:", ag: "For AI agents", views: "Views", share: "Share on X",
+  coldest: (n, r, t) => `coldest road: ${n}, ${r}, at ${t}`, bridge: "bridge", side: "Next to the route", west: "western ring", air: "air", nodata: "no data", notemp: "no temperature", odd: "station contradicts itself", old: "no connection to the source, please try later",
+  c: { dry: "dry", moist: "moist", wet: "wet", not_dry: "not dry", rime: "rime", snow: "snow", ice: "ice", glaze: "glaze" },
+  v: { measured_roads_above_3c: "Where it is measured, the road is warmer than +3 °C.", road_near_zero: "Some spots are close to zero. Bridges cool down first.", road_at_or_below_zero: "Some road is at zero or below. Where it is wet, there may be ice.", winter_surface_reported: "Stations report a winter road:", no_road_temperature: "No station is giving a road temperature right now." },
+  gap: (n, all, b) => `${n} of ${all} stations are silent` + (b.length ? `, including the bridges ${b.join(", ")}.` : ".") } };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), $ = (id) => document.getElementById(id);
+let L = (navigator.language || "en").slice(0, 2); if (!T[L]) L = "en"; try { const q = new URLSearchParams(location.search).get("lang"); if (T[q]) L = q; } catch {}
+let D = null, failed = false;
+const deg = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toLocaleString(L, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " °C";
+const clock = (iso) => new Date(iso).toLocaleTimeString(L, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Berlin" });
+const WINTER = ["rime", "snow", "ice", "glaze"], stale = (s) => !s.measured_at || Date.now() - Date.parse(s.measured_at) > 75 * 6e4;
+const kind = (s) => s.status === "no_data" || stale(s) ? "no" : WINTER.includes(s.condition) || (s.road_c != null && s.road_c <= 0) ? "ice" : s.road_c == null ? "part" : s.road_c <= 3 ? "cold" : "";
+function draw() {
+  const t = T[L]; document.documentElement.lang = L; document.title = t.h1 + " · Orb Studio";
+  document.querySelectorAll("[data-i]").forEach((e) => { if (typeof t[e.dataset.i] === "string") e.textContent = t[e.dataset.i]; });
+  document.querySelectorAll(".lang button").forEach((b) => { b.classList.toggle("on", b.dataset.l === L); b.setAttribute("aria-pressed", b.dataset.l === L); });
+  $("share").textContent = t.share; $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(T.en.h1) + "&url=" + encodeURIComponent("https://orbstudio.org/tools/road-surface?lang=en");
+  const dead = !D || D.ok === false || !D.stations || D.stations.every((s) => kind(s) === "no");
+  if (dead) { if (D || failed) { $("big").className = "big none"; $("big").textContent = t.nodata; $("where").textContent = t.old; $("say").textContent = $("gap").textContent = $("list").innerHTML = ""; } return; }
+  const st = D.stations, w = st.filter((s) => s.road_c != null && kind(s) !== "no").sort((a, b) => a.road_c - b.road_c)[0], ice = st.filter((s) => kind(s) !== "no" && WINTER.includes(s.condition)), no = st.filter((s) => kind(s) === "no");
+  const v = ice.length ? "winter_surface_reported" : !w ? "no_road_temperature" : w.road_c <= 0 ? "road_at_or_below_zero" : w.road_c <= 3 ? "road_near_zero" : "measured_roads_above_3c";
+  $("big").className = "big " + (!w ? "none" : ice.length || w.road_c <= 0 ? "ice" : w.road_c <= 3 ? "cold" : ""); $("big").textContent = w ? deg(w.road_c) : t.notemp;
+  $("where").textContent = w ? t.coldest(w.name, w.road, clock(w.measured_at)) : "";
+  $("say").textContent = t.v[v] + (ice.length ? " " + ice.map((s) => s.name + " (" + t.c[s.condition] + ")").join(", ") + "." : "");
+  $("gap").textContent = no.length ? t.gap(no.length, st.length, no.filter((s) => s.bridge).map((s) => s.name)) : "";
+  let html = "", g = null;
+  for (const s of st) {
+    const k = kind(s), side = s.beside_route && s.road !== "A10", key = side ? "side" : s.road;
+    if (key !== g) { html += (g ? "</ol>" : "") + `<div class="shield${side ? " side" : ""}">${side ? t.side : esc(s.road)}</div><ol class="way">`; g = key; }
+    const tag = [s.bridge ? `<span class="br">${t.bridge}</span>` : "", s.name === "Havelkanal" ? t.west : "", k !== "no" && s.air_c != null ? t.air + " " + deg(s.air_c) : ""].filter(Boolean).join(" · ");
+    html += `<li class="${k}"><span class="nm">${esc(s.name)}</span><span class="t">${k === "no" ? t.nodata : s.road_c == null ? t.notemp : deg(s.road_c)}</span><small>${tag}${s.note ? " · " + t.odd : ""}</small><small>${k === "no" ? "" : (s.condition ? t.c[s.condition] + ", " : "") + clock(s.measured_at)}</small></li>`;
+  }
+  $("list").innerHTML = html + "</ol>";
+}
+document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => { L = b.dataset.l; draw(); }));
+const load = () => fetch("/api/v1/road-surface").then((r) => r.json()).then((d) => { D = d; draw(); }).catch(() => { failed = true; draw(); });
+draw(); load(); setInterval(() => { if (!document.hidden) load(); }, 5 * 6e4); document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+try { const first = !sessionStorage.getItem("orbCounted_road-surface"); if (first) sessionStorage.setItem("orbCounted_road-surface", "1");
+  (first ? fetch("/api/v1/hit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: "road-surface", lang: L, auto: !!navigator.webdriver }) }) : fetch("/api/v1/stats?page=road-surface"))
+    .then((r) => r.json()).then((s) => { if (s && s.page_total != null) $("vc").textContent = s.page_total; }).catch(() => {}); } catch (e) {}
+</script>
+<script src="/backnav.js" defer></script>
+</body></html>

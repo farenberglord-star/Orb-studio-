@@ -51,6 +51,8 @@ export const CATALOG = [
     name: { ru: "Перетоки электричества через границы ФРГ", de: "Stromflüsse über Deutschlands Grenzen", en: "Electricity flows across Germany's borders" }, get: (d) => d && d.ok !== false && newest((d.borders || []).map((b) => b.latest_at)) },
   { id: "court_decisions", src: "courts", endpoint: "/api/v1/rulings", expect_h: 14 * 24, kind: "event", source: "Rechtsinformationsportal des Bundes, Court of Justice of the EU",
     name: { ru: "Решения судов ФРГ и Суда ЕС", de: "Gerichtsentscheidungen (Bund, EuGH)", en: "Court decisions (German federal courts, EU Court)" }, get: (d) => d && d.ok !== false && d.germany_federal_courts && d.germany_federal_courts.newest_decision_date },
+  { id: "road_surface", src: "road_surface", endpoint: "/api/v1/road-surface", expect_h: 1, kind: "measure", source: "Deutscher Wetterdienst (SWIS)",
+    name: { ru: "Дорога сейчас: Берлин – Гамбург", de: "Straße jetzt: Berlin – Hamburg", en: "Road surface: Berlin – Hamburg" }, get: (d) => d && d.ok !== false && d.as_of },
   { id: "law_gazette", src: "laws", endpoint: "/api/v1/laws-de", expect_h: 14 * 24, kind: "event", source: "Bundesgesetzblatt Teil I (recht.bund.de)",
     name: { ru: "Новые законы ФРГ (вестник законов)", de: "Neue Gesetze (Bundesgesetzblatt)", en: "New German laws (Federal Law Gazette)" }, get: (d) => d && d.ok !== false && d.newest },
   { id: "energy_regulation", src: "acer", endpoint: "/api/v1/energy-regulation", expect_h: 21 * 24, kind: "event", source: "ACER (EU energy regulators)",
