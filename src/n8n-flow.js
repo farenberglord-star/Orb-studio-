@@ -14,7 +14,7 @@ export const N8N_STAGES = [
   ["mem", ["База: seen_sources", "База: seen_queries", "Слияние баз", "1b. Собрать seen_sources"]],
   ["q", ["2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "2b. Разбор запросов"]],
   ["g", ["2h. Exa: запросы", "2i. Exa поиск", "2j. Итоги Exa", "3. Gemini + Поиск", "3a. Был поиск?", "3r. Gemini: повтор", "3b. Разбор Gemini + дедуп"]],
-  ["f", ["4. DeepSeek: Фильтр", "4b. Разбор фильтра"]],
+  ["f", ["4. DeepSeek: Фильтр", "4f. Mistral: запасной фильтр", "4g. Mistral: ответ фильтра", "4b. Разбор фильтра"]],
   ["u", ["4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "5. Проверка URL", "5b. Оценка ответа URL", "5c. Собрать для Claude"]],
   ["v", ["6. Claude: Вердикт", "6b. Разбор вердикта"]],
   ["sw", ["7. Switch: Вердикт"]],
@@ -28,7 +28,9 @@ const SUMMARY_NODE = "7c. Сводка отчёта";
 // Необязательные узлы: этап готов и без них (повтор Gemini идёт только без поиска, старое имя таймера — для прошлых запусков).
 // «3. Gemini + Поиск» с 24.12.2026 выключен намеренно: ищет Exa, Gemini только пишет запросы.
 const GEMINI_SEARCH = "3. Gemini + Поиск";
-const OPTIONAL = new Set([GEMINI_SEARCH, "1. Cron (00:00)", "Запуск по слову", "2h. Exa: запросы", "2i. Exa поиск", "2j. Итоги Exa", "7a. Публикация", "7a. Публикация (выкл. в тесте)", "2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
+// Запасной фильтр Mistral (с 29.12.2026, версия 349cd1b3): идёт только при ошибке узла DeepSeek; отработал — этап f не ошибка.
+const DEEPSEEK_FILTER = "4. DeepSeek: Фильтр", MISTRAL_FILTER = "4f. Mistral: запасной фильтр", MISTRAL_PARSE = "4g. Mistral: ответ фильтра";
+const OPTIONAL = new Set([GEMINI_SEARCH, MISTRAL_FILTER, MISTRAL_PARSE, "1. Cron (00:00)", "Запуск по слову", "2h. Exa: запросы", "2i. Exa поиск", "2j. Итоги Exa", "7a. Публикация", "7a. Публикация (выкл. в тесте)", "2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
 const STAT_KEYS = ["queries", "gemini_found", "grounded", "search_retried", "memory_only", "dup_seen", "fresh", "deepseek_passed", "deepseek_rejected", "url_verified", "url_failed", "claude_ok", "claude_maybe", "claude_no", "exa_found", "exa_fresh"];
 
 const num = (x) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.round(x)) : null);
@@ -42,7 +44,9 @@ export function flowStages(runData, finished, publishOn = false) {
   let lastDone = -1;
   N8N_STAGES.forEach(([id, nodes], i) => {
     const runs = nodes.map((n) => (Array.isArray(rd[n]) ? rd[n] : null));
-    const err = runs.some((r) => r && r.some((x) => x && (x.error || x.executionStatus === "error")));
+    const bad = (r) => r && r.some((x) => x && (x.error || x.executionStatus === "error"));
+    const saved = id === "f" && filterBy(rd) === "mistral"; // DeepSeek упал, но Mistral отфильтровал: сбой DeepSeek этап не роняет
+    const err = runs.some((r, k) => bad(r) && !(saved && nodes[k] === DEEPSEEK_FILTER));
     const any = runs.some(Boolean), req = nodes.filter((n) => !OPTIONAL.has(n));
     const all = req.length ? req.every((n) => Array.isArray(rd[n]) || Array.isArray(rd[RENAMED[n]])) : any;
     out[id] = err ? "error" : all ? "done" : any ? "running" : "idle";
@@ -59,6 +63,12 @@ export function flowStages(runData, finished, publishOn = false) {
   return out;
 }
 
+// Кто отфильтровал находки: mistral — запасной фильтр отработал без ошибки (оба его узла), deepseek — основной, null — этап не дошёл.
+export function filterBy(runData) {
+  const rd = runData && typeof runData === "object" ? runData : {}, ok = (n) => Array.isArray(rd[n]) && !rd[n].some((x) => x && (x.error || x.executionStatus === "error"));
+  if (ok(MISTRAL_FILTER) && ok(MISTRAL_PARSE)) return "mistral";
+  return Array.isArray(rd[DEEPSEEK_FILTER]) ? "deepseek" : null;
+}
 // Счётчики итога из узла «7c. Сводка отчёта» (json.summary.stats) — только числа и да/нет.
 export function flowStats(runData) {
   try {
@@ -74,9 +84,10 @@ export function flowStats(runData) {
 }
 
 // Самодиагностика: что в запуске пошло не так, простыми словами (ru/de/en).
-export function flowDiagnosis(stats, status) {
+export function flowDiagnosis(stats, status, filter = null) {
   const d = [];
   if (status === "error" || status === "crashed") d.push({ level: "bad", id: "run_error" });
+  if (filter === "mistral") d.push({ level: "warn", id: "fallback_filter" }); // DeepSeek упал, отсеяла Mistral
   if (!stats) return d;
   if (stats.grounded === false) d.push({ level: "bad", id: "no_google" });
   if (stats.grounded === null && !stats.exa_found) d.push({ level: "bad", id: "no_finds" }); // единственный поисковик ничего не принёс
@@ -125,9 +136,10 @@ export function flowReport(wf, execs, detail, at) {
       seconds: last.startedAt && last.stoppedAt ? Math.round((Date.parse(last.stoppedAt) - Date.parse(last.startedAt)) / 1000) : null } : null,
     stages: rd ? flowStages(rd, !running, publishOn) : null,
     planner: rd ? (rd["2. Запросы: Grok"] ? "grok" : rd["2. Запросы: Gemini"] ? "gemini" : rd["2. DeepSeek: Запросы"] ? "deepseek" : null) : null,
-    stats, diagnosis: flowDiagnosis(stats, status),
+    filter: rd ? filterBy(rd) : null,
+    stats, diagnosis: flowDiagnosis(stats, status, rd ? filterBy(rd) : null),
     recent: list.slice(0, 10).map((e) => ({ status: STATUS.has(e.status) ? e.status : null, started_at: iso(e.startedAt), stopped_at: iso(e.stoppedAt) })),
-    note: "Read-only summary of the n8n relay: Gemini or Grok writes search queries, Exa searches the web, DeepSeek filters, Grok looks for direct links, the relay checks links, Claude gives the verdict. No prompts, candidate links or node data are exposed. Publication node creates a GitHub issue \"new bridge\" for each approved find (proposal only; nothing goes on the site without the owner).",
+    note: "Read-only summary of the n8n relay: Gemini or Grok writes search queries, Exa searches the web, DeepSeek filters (Mistral Nano as a fallback when DeepSeek fails; field filter), Grok looks for direct links, the relay checks links, Claude gives the verdict. No prompts, candidate links or node data are exposed. Publication node creates a GitHub issue \"new bridge\" for each approved find (proposal only; nothing goes on the site without the owner).",
   };
 }
 

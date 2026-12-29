@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { flowStages, flowStats, flowReport, slimRunData, n8nFlowData, N8N_STAGES } from "../src/n8n-flow.js";
+import { flowStages, flowStats, flowReport, slimRunData, n8nFlowData, N8N_STAGES, filterBy } from "../src/n8n-flow.js";
 
 const ok = () => [{ executionStatus: "success", data: { main: [[{ json: { secret: "PROMPT TEXT", url: "https://x.example" } }]] } }];
 function fullRun() {
   const rd = {};
-  for (const [id, nodes] of N8N_STAGES) if (id !== "p") for (const n of nodes) rd[n] = ok();
+  for (const [id, nodes] of N8N_STAGES) if (id !== "p") for (const n of nodes) if (!/^4[fg]\. Mistral/.test(n)) rd[n] = ok(); // запасной фильтр в обычном прогоне не идёт
   rd["7c. Сводка отчёта"] = [{ executionStatus: "success", data: { main: [[{ json: { text: "secret text", summary: { stats: { queries: 20, gemini_found: 21, grounded: false, dup_seen: 0, fresh: 21, deepseek_passed: 13, deepseek_rejected: 8, url_verified: 1, url_failed: 12, claude_ok: 0, claude_maybe: 0, claude_no: 1 }, approved: [], queries: ["q1"] } } }]] } }];
   return rd;
 }
@@ -106,4 +106,16 @@ test("n8n flow: the error-handler run does not hide the failed relay run", async
     assert.equal(r.run.id, "171"); assert.equal(r.stages.r, "error"); assert.equal(r.stages.v, "done"); assert.equal(r.recent.length, 1);
     assert.ok(r.diagnosis.some((d) => d.id === "run_error"));
   } finally { globalThis.fetch = orig; }
+});
+
+test("n8n flow: Mistral fallback filter — optional in a normal run, saves stage f when DeepSeek fails", () => {
+  const normal = fullRun();
+  assert.equal(flowStages(normal, true).f, "done"); assert.equal(filterBy(normal), "deepseek");
+  const fb = fullRun(); fb["4. DeepSeek: Фильтр"] = [{ executionStatus: "error", error: { message: "402" } }]; fb["4f. Mistral: запасной фильтр"] = ok(); fb["4g. Mistral: ответ фильтра"] = ok();
+  assert.equal(filterBy(fb), "mistral"); assert.equal(flowStages(fb, true).f, "done");
+  const r = flowReport({ active: true }, [{ id: "9", status: "success", mode: "trigger", startedAt: "2026-12-29T23:00:00Z", stoppedAt: "2026-12-29T23:02:00Z" }], { data: { resultData: { runData: fb } } }, Date.parse("2026-12-29T23:05:00Z"));
+  assert.equal(r.filter, "mistral"); assert.ok(r.diagnosis.some((x) => x.id === "fallback_filter" && x.level === "warn"));
+  const both = fullRun(); both["4. DeepSeek: Фильтр"] = [{ executionStatus: "error", error: true }]; both["4f. Mistral: запасной фильтр"] = [{ executionStatus: "error", error: true }];
+  assert.equal(filterBy(both), "deepseek"); assert.equal(flowStages(both, false).f, "error");
+  const slim = slimRunData(fb); assert.ok(slim["4f. Mistral: запасной фильтр"] && slim["4g. Mistral: ответ фильтра"]); assert.equal(filterBy(slim), "mistral");
 });

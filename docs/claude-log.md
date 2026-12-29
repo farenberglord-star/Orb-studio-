@@ -1228,3 +1228,7 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Не внедрены (по заданию): BGH, BFH, BSG — уже в /api/v1/rulings; EMSA — реже раза в неделю; EESC — решения ЕС уже в eu-council / eu-decisions; Europol — в RSS нет дат.
 - Из облака Claude bank.gov.ua недоступен (прокси), форма ответа — по заданию; ответ из Cloudflare проверить после выкладки, если не отвечает — приём через n8n, как у danube-feed.
 - 29.12.2026, «да» владельца на эфир: курс НБУ (EUR и USD, дата действия курса словами, изменение за день) — строка блока «Рынок и сеть» на /sensors и тема money радио-новостей с датчиков (SENSOR_TOPICS.money + "nbu", подписи SENS_W ru/de/en, единицы словами для голоса). Подкаст не тронут (в нём только новости).
+
+## 29.12.2026 — датчик эстафеты понимает запасной фильтр Mistral 5 Nano (n8n версия 349cd1b3)
+- `src/n8n-flow.js`: узлы «4f. Mistral: запасной фильтр» и «4g. Mistral: ответ фильтра» в этапе f и в OPTIONAL (обычный прогон без них — готов). `filterBy()` → mistral, если оба узла Mistral отработали без ошибки; тогда ошибка DeepSeek этап f не роняет, в отчёте `filter: "mistral"` и предупреждение `fallback_filter`. Оба упали — этап f ошибка, как раньше. slimRunData сохраняет новые узлы (они в N8N_STAGES).
+- `public/flow.js`: на схеме в блоке фильтра «Mistral» вместо «DeepSeek», строка журнала «{fl}: …», самодиагностика fallback_filter на RU/DE/EN. Тест в test/n8n-flow.test.mjs. Правило про основу для правок эстафеты — в CLAUDE.md.
