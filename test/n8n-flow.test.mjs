@@ -82,3 +82,16 @@ test("n8n flow: Gemini search node switched off, Exa searches — no false «no 
   assert.equal(scheduleHours({ nodes: [] }), 12);
   assert.ok(flowDiagnosis({ grounded: null, exa_found: 0 }, "success").some((d) => d.id === "no_finds"));
 });
+
+test("n8n flow: report stage is done under the new node name and under the old one, not without either; a failed send is an error", () => {
+  const NEW = "8. Grok Bot: Отчёт", OLD = "8. Telegram: Отчёт";
+  for (const [keep, drop] of [[NEW, OLD], [OLD, NEW]]) {
+    const rd = fullRun(); delete rd[drop];
+    assert.equal(flowStages(rd, true).r, "done");
+    assert.equal(flowStages(slimRunData(rd), true).r, "done"); // запуск из кэша
+    rd[keep] = [{ executionStatus: "error", error: { message: "x" } }];
+    assert.equal(flowStages(rd, true).r, "error");
+  }
+  const none = fullRun(); delete none[NEW]; delete none[OLD];
+  assert.notEqual(flowStages(none, true).r, "done");
+});

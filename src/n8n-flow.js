@@ -20,8 +20,10 @@ export const N8N_STAGES = [
   ["sw", ["7. Switch: Вердикт"]],
   ["p", ["7a. Публикация", "7a. Публикация (выкл. в тесте)"]],
   ["m2", ["7b. Обновить seen_sources"]],
-  ["r", ["7c. Сводка отчёта", "8. Telegram: Отчёт"]],
+  ["r", ["7c. Сводка отчёта", "8. Grok Bot: Отчёт", "8. Telegram: Отчёт"]],
 ];
+// Узел сменил имя: этапу нужно любое из имён (новое — «Отчёт в чат Grok Bot» с 29.12.2026, старое — для прошлых запусков).
+const RENAMED = { "8. Grok Bot: Отчёт": "8. Telegram: Отчёт", "8. Telegram: Отчёт": "8. Grok Bot: Отчёт" };
 const SUMMARY_NODE = "7c. Сводка отчёта";
 // Необязательные узлы: этап готов и без них (повтор Gemini идёт только без поиска, старое имя таймера — для прошлых запусков).
 // «3. Gemini + Поиск» с 24.12.2026 выключен намеренно: ищет Exa, Gemini только пишет запросы.
@@ -42,7 +44,7 @@ export function flowStages(runData, finished, publishOn = false) {
     const runs = nodes.map((n) => (Array.isArray(rd[n]) ? rd[n] : null));
     const err = runs.some((r) => r && r.some((x) => x && (x.error || x.executionStatus === "error")));
     const any = runs.some(Boolean), req = nodes.filter((n) => !OPTIONAL.has(n));
-    const all = req.length ? req.every((n) => Array.isArray(rd[n])) : any;
+    const all = req.length ? req.every((n) => Array.isArray(rd[n]) || Array.isArray(rd[RENAMED[n]])) : any;
     out[id] = err ? "error" : all ? "done" : any ? "running" : "idle";
     if (out[id] === "done") lastDone = i;
   });
