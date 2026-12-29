@@ -73,6 +73,8 @@ export const CATALOG = [
     name: { ru: "Независимые оценки ИИ-агентов (METR)", de: "Unabhängige Bewertungen von KI-Agenten (METR)", en: "Independent AI agent evaluations (METR)" }, get: (d) => d && d.ok !== false && d.newest },
   { id: "danube", src: "danube", endpoint: "/api/v1/hydro/danube", expect_h: 30, kind: "measure", source: "AFDJ Galați, Cotele Dunării",
     name: { ru: "Уровень Дуная (посты Румынии)", de: "Donau-Pegel (Rumänien)", en: "Danube water level (Romanian gauges)" }, get: (d) => d && d.ok !== false && d.measured_at },
+  { id: "fx_nbu", src: "fx_nbu", endpoint: "/api/v1/fx/nbu", expect_h: 4 * 24, kind: "measure", source: "National Bank of Ukraine",
+    name: { ru: "Официальные курсы НБУ (гривна)", de: "Offizielle Kurse der NBU (Hrywnja)", en: "Official NBU rates (hryvnia)" }, get: (d) => d && d.ok !== false && d.effective_date },
   { id: "eu_decisions", src: "eu_decisions", endpoint: "/api/v1/eu-decisions", expect_h: 21 * 24, kind: "event", source: "Publications Office of the EU (Cellar, Official Journal)",
     name: { ru: "Решения ЕС (Официальный журнал)", de: "EU-Beschlüsse (Amtsblatt der EU)", en: "EU decisions (Official Journal)" }, get: (d) => d && d.ok !== false && d.newest },
   { id: "un_sanctions", src: "un_sanctions", endpoint: "/api/v1/un-sanctions", expect_h: 7 * 24, kind: "event", source: "UN Security Council Consolidated List",
