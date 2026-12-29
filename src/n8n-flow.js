@@ -141,7 +141,8 @@ export async function n8nFlowData(env, deps) {
   if (!env || !env.N8N_API_KEY || !env.N8N_BASE_URL) return { status: "unavailable", reason: "not_configured" };
   try {
     const [wf, ex] = await Promise.all([api(env, "/workflows/" + encodeURIComponent(wfId)).catch(() => null), api(env, "/executions?workflowId=" + encodeURIComponent(wfId) + "&limit=10")]);
-    const execs = ex && Array.isArray(ex.data) ? ex.data : [];
+    // Запуск обработчика сбоя (mode "error", узлы E1–E2) — не прогон эстафеты: иначе он закрывал бы собой упавший запуск.
+    const execs = (ex && Array.isArray(ex.data) ? ex.data : []).filter((e) => e && e.mode !== "error");
     let detail = null;
     const last = execs[0];
     if (last) {

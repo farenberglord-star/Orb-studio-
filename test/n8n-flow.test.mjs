@@ -95,3 +95,15 @@ test("n8n flow: report stage is done under the new node name and under the old o
   const none = fullRun(); delete none[NEW]; delete none[OLD];
   assert.notEqual(flowStages(none, true).r, "done");
 });
+
+test("n8n flow: the error-handler run does not hide the failed relay run", async () => {
+  const orig = globalThis.fetch; const rd = fullRun();
+  delete rd["8. Grok Bot: Отчёт"]; rd["8. Telegram: Отчёт"] = [{ executionStatus: "error", error: { message: "message is too long" } }];
+  const list = [{ id: "172", status: "success", mode: "error", startedAt: "2026-12-28T23:02:14Z", stoppedAt: "2026-12-28T23:02:15Z" }, { id: "171", status: "error", mode: "trigger", startedAt: "2026-12-28T23:00:53Z", stoppedAt: "2026-12-28T23:02:14Z" }];
+  globalThis.fetch = async (u) => new Response(JSON.stringify(/executions\?/.test(u) ? { data: list } : /executions\/171/.test(u) ? { data: { resultData: { runData: rd } } } : { active: true, nodes: [] }));
+  try {
+    const r = await n8nFlowData({ N8N_API_KEY: "k", N8N_BASE_URL: "https://n.example" }, { sharedGet: async () => null, sharedPut: async () => {} });
+    assert.equal(r.run.id, "171"); assert.equal(r.stages.r, "error"); assert.equal(r.stages.v, "done"); assert.equal(r.recent.length, 1);
+    assert.ok(r.diagnosis.some((d) => d.id === "run_error"));
+  } finally { globalThis.fetch = orig; }
+});
