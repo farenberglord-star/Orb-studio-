@@ -78,6 +78,7 @@ import { urls as prUrls, parseSeries as prParse, summarize as prSummarize, ATTRI
 import { flowUrl as gfFlowUrl, parseFlows as gfParse, summarize as gfSummarize, dueLegs as gfDueLegs, legsToFlows as gfLegsToFlows, ATTRIBUTION as GF_ATTR } from "./entsoe.js"; // перетоки через границы Германии (ENTSO-E, ключ ENTSOE_TOKEN, 12.12.2026)
 import { CELLAR, cellarQuery, countQuery, expectedCount, isComplete, mergeActs, parseCellar, summarize as euSummarize, searchActs, lists as euLists, WINDOW_DAYS as EU_WINDOW, ATTRIBUTION as EU_ACTS_ATTR } from "./eu-decisions.js"; // решения ЕС (Cellar, вместо задачи #34, 27.12.2026)
 import { AFDJ_XML, parseAfdj, summarize as danubeSummarize, select as danubeSelect, AGENT_RULE as DANUBE_RULE, ATTRIBUTION as DANUBE_ATTR } from "./danube.js"; // уровень Дуная, румынские посты AFDJ («да» владельца 27.12.2026)
+import { VIEW_COOKIE, VIEW_COOKIE_MAX_S, viewedRecently } from "./click-honesty.js"; // честный счёт кликов по баннерам (29.12.2026)
 import { NBU_JSON, NBU_PAGE, nbuUrl, parseNbu, summarize as nbuSummarize, select as nbuSelect, AGENT_RULE as NBU_RULE, ATTRIBUTION as NBU_ATTR } from "./fx-regional.js"; // официальные курсы НБУ к гривне (задание владельца 29.12.2026; BNR не подключён: robots.txt закрыт)
 import { ACER_FEED, parseAcer, summarize as acerSummarize, searchAcer, ATTRIBUTION as ACER_ATTR } from "./acer.js"; // регуляторы энергетики ЕС (n8n, задача #37, 28.12.2026)
 import { METR_FEED, parseMetr, summarize as metrSummarize, searchMetr, ATTRIBUTION as METR_ATTR } from "./metr.js"; // независимые оценки ИИ-агентов (n8n, задача #36, 28.12.2026)
@@ -6091,12 +6092,16 @@ async function handleApi(url, request, env, ctx) {
 // Честный подсчёт реферальных кликов: «человек» = обычный браузер, переход как документ И по действию пользователя
 // (Sec-Fetch-User: ?1 — браузер ставит его только при настоящем клике). Ссылки из скрытых текстовых версий страниц,
 // ответов MCP и API — это чтение роботами, а не клик по баннеру.
+// С 29.12.2026: робот с обычным браузером (Sec-Fetch-User ставит и он) обходил все ссылки /go/…?from=… — около 20 «человеческих» кликов
+// на каждой странице, даже на тех, что люди не открывали. Теперь «человек» — только если этот браузер за последние сутки отправил
+// просмотр страницы (/api/v1/hit ставит cookie orb_v); без него клик — «unconfirmed» (не человек и не названный робот).
 function clickLabel(request, from) {
-  const who = classifyAgent(request.headers.get("user-agent"));
+  const ua = request.headers.get("user-agent") || "", who = classifyAgent(ua);
   if (who) return "agent:" + who;
+  if (/HeadlessChrome|Playwright|Puppeteer|PhantomJS|Lighthouse|Selenium|webdriver/i.test(ua)) return "agent:Headless browser";
   if (/^(machine-|mcp|api-|agent-card)|-api$/.test(from)) return "agent:Link in text";
   const dest = request.headers.get("sec-fetch-dest"), user = request.headers.get("sec-fetch-user");
-  if (dest === "document" && user === "?1") return "human";
+  if (dest === "document" && user === "?1") return viewedRecently(request) ? "human" : "unconfirmed";
   return dest === "document" ? "agent:Browser-like" : "agent:Unverified";
 }
   if (p === "/go/tiktok") {
@@ -12795,8 +12800,10 @@ async function handleRequest(request, env, ctx) {
       // студия: язык слушателя в name (ru/de/en); браузеры-роботы (проверки Playwright, Lighthouse) людьми не считаем
       const hl = /^(studio|roundtable)/.test(page) && ["ru", "de", "en"].includes(body.lang) ? body.lang : "";
       const robot = body.auto === true || /HeadlessChrome|Playwright|Puppeteer|PhantomJS|Lighthouse|Selenium|webdriver/i.test(request.headers.get("user-agent") || "");
-      if (!robot && !classifyAgent(request.headers.get("user-agent")) && !isOwner(request)) await recordHit(env, page, "view", hl);
-      return json(await readStats(env, page), { "Cache-Control": "no-store" });
+      const human = !robot && !classifyAgent(request.headers.get("user-agent")) && !isOwner(request);
+      if (human) await recordHit(env, page, "view", hl);
+      // метка «этот браузер открыл страницу» для честного счёта кликов по баннерам (clickLabel); только время, без идентификатора
+      return json(await readStats(env, page), { "Cache-Control": "no-store", ...(human ? { "Set-Cookie": `${VIEW_COOKIE}=${Math.floor(Date.now() / 1000)}; Path=/; Max-Age=${VIEW_COOKIE_MAX_S}; Secure; HttpOnly; SameSite=Lax` } : {}) });
     }
     if (url.pathname === "/api/v1/anomalies") {
       const live = await anomalyDetect(env).catch((e) => ({ enabled: false, error: String(e).slice(0, 120) }));
@@ -12823,7 +12830,10 @@ async function handleRequest(request, env, ctx) {
     }
     if (url.pathname === "/api/v1/stats") {
       const page = (url.searchParams.get("page") || "home").slice(0, 20);
-      return json(await readStats(env, PAGES.has(page) ? page : "home"), { "Cache-Control": "no-store" });
+      // повторный заход: страница уже засчитана и шлёт только чтение счётчика — метку просмотра обновляем, если это скрипт нашей страницы в обычном браузере
+      const ua = request.headers.get("user-agent") || "", ownPage = request.headers.get("sec-fetch-site") === "same-origin" && request.headers.get("sec-fetch-mode") === "cors";
+      const mark = ownPage && !classifyAgent(ua) && !/HeadlessChrome|Playwright|Puppeteer|PhantomJS|Lighthouse|Selenium|webdriver/i.test(ua) && !isOwner(request);
+      return json(await readStats(env, PAGES.has(page) ? page : "home"), { "Cache-Control": "no-store", ...(mark ? { "Set-Cookie": `${VIEW_COOKIE}=${Math.floor(Date.now() / 1000)}; Path=/; Max-Age=${VIEW_COOKIE_MAX_S}; Secure; HttpOnly; SameSite=Lax` } : {}) });
     }
     if (url.pathname === "/openapi.json" || url.pathname === "/api/v1/openapi.json" || url.pathname === "/.well-known/openapi.json") {
       return new Response(JSON.stringify(openApiSpec(url.origin), null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=3600" } });
