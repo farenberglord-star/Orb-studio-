@@ -12150,7 +12150,7 @@ async function sensorsMachine(env, ctx, radars, lang = "ru") {
   const to = (p, ms) => Promise.race([p.catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);
   // последние сохранённые данные (до 2 суток) — сразу; свежие подтягиваются в фоне и попадут в следующий показ
   ctx.waitUntil(sensorsData(env, ctx).catch(() => null)); ctx.waitUntil(roadsData(env).catch(() => null));
-  const [sn, rd, pr] = await Promise.all([to(sharedGet(env, "sensors-v8", 2 * 86400e3), 800), to(sharedGet(env, "roads-hh-v1", 2 * 86400e3), 800), to(pricesRadar(env, "hamburg"), 1200)]);
+  const [sn, rd, pr, nb] = await Promise.all([to(sharedGet(env, "sensors-v8", 2 * 86400e3), 800), to(sharedGet(env, "roads-hh-v1", 2 * 86400e3), 800), to(pricesRadar(env, "hamburg"), 1200), to(nbuData("EUR,USD"), 1500)]); // nb: курс НБУ для радио («да» владельца на эфир 29.12.2026)
   const e = (x) => String(x == null ? "" : x).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
   const nf = (n, d = 0) => (typeof n === "number" ? n.toLocaleString(W.loc, { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
   const at = new Date().toLocaleString(W.loc, { timeZone: "Europe/Berlin", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
@@ -12190,6 +12190,10 @@ async function sensorsMachine(env, ctx, radars, lang = "ru") {
       r.push(`<li>${W.power} ${nf(pw.now_eur_mwh, 0)} €/MWh = ${nf(pw.now_ct_kwh, 1)} ct/kWh${pw.today ? `, ${W.today} ${nf(pw.today.min_eur_mwh, 0)}–${nf(pw.today.max_eur_mwh, 0)} €/MWh` : ""}${pw.cheapest_3h ? `, ${W.cheapest} ${hm(pw.cheapest_3h.from)}–${hm(pw.cheapest_3h.to)} (${nf(pw.cheapest_3h.avg_eur_mwh, 0)} €/MWh)` : ""}${pw.renewables ? `, ${W.windSun} ${pw.renewables.renewable_share_pct} %` : ""}</li>`);
       chips.power = `${nf(pw.now_ct_kwh, 1)} ct/kWh ${W.exch}${pw.renewables ? ` · ${W.res} ${pw.renewables.renewable_share_pct} %` : ""}`; }
     if (st && st.total_usd) { r.push(`<li>${W.stables}: ${nf(st.total_usd / 1e9, 1)} ${W.bn}, ${W.week} ${sg(st.change_7d_pct)}${nf(st.change_7d_pct, 2)} %</li>`); chips.stables = `${nf(st.total_usd / 1e9, 1)} ${W.bn} · ${W.week} ${sg(st.change_7d_pct)}${nf(st.change_7d_pct, 2)} %`; }
+    if (nb && nb.ok !== false && (nb.currencies || []).length) { // официальный курс НБУ: дата действия курса словами, единицы словами (радио говорит их вслух)
+      const nf4 = (n) => n.toLocaleString(W.loc, { minimumFractionDigits: 2, maximumFractionDigits: 4 }), day = new Date(nb.effective_date + "T12:00:00Z").toLocaleDateString(W.loc, { timeZone: "UTC", day: "numeric", month: "long" });
+      const parts = nb.currencies.filter((x) => W.uahPer(x.cc)).map((x) => `${nf4(x.rate_uah)} ${W.uahPer(x.cc)}${typeof x.change_pct === "number" ? ` (${W.dayCh} ${sg(x.change_pct)}${nf(x.change_pct, 2)} %)` : ""}`);
+      if (parts.length) { r.push(`<li>${W.nbu} ${W.nbuFor} ${e(day)}: ${parts.map(e).join(", ")}</li>`); chips.nbu = `UAH: ${parts[0]}`; } }
     if (r.length) li.push(`<h3>${W.marketH}</h3><ul>${r.join("")}</ul>`);
   }
   li.push(`<p>${W.etf}</p>`);

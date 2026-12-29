@@ -39,3 +39,9 @@ test("fx nbu: currency filter, unknown currency is named", () => {
   assert.equal(select(d, "all"), d);
   assert.match(AGENT_RULE, /effective_date/); assert.match(AGENT_RULE, /not the price at an exchange office/);
 });
+test("fx nbu: radio money topic takes the NBU line from the sensors page", async () => {
+  const { sensorFacts, SENSOR_TOPICS } = await import("../src/radio.js"), { SENS_W } = await import("../src/sensors_i18n.js");
+  assert.ok(SENSOR_TOPICS.money.includes("nbu"));
+  for (const l of ["ru", "de", "en"]) { const W = SENS_W[l], line = `${W.nbu} ${W.nbuFor} 29: 48,029 ${W.uahPer("EUR")} (${W.dayCh} +0,20 %)`;
+    assert.deepEqual(sensorFacts(`<ul><li>${line}</li></ul>`, W).money, [line]); assert.equal(typeof W.uahPer("USD"), "string"); }
+});

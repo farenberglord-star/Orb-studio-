@@ -326,7 +326,7 @@ export function regionalInterviews(ep, lang) {
 
 // ---- Новости с датчиков: Давид рассказывает то, что сняли датчики Orb Studio (открытые данные), между треками ----
 // Темы и строки датчиков, из которых они собираются. Автобанов здесь нет: лицензия на данные о пробках не подтверждена.
-export const SENSOR_TOPICS = { money: ["power", "ecb", "infl"], world: ["net", "sanc"], crypto: ["perp", "btcNet", "stables"] };
+export const SENSOR_TOPICS = { money: ["power", "ecb", "infl", "nbu"], world: ["net", "sanc"], crypto: ["perp", "btcNet", "stables"] };
 export const SENSOR_MS = 4 * 3600e3;
 // Строки фактов по темам: берём готовые строки блока датчиков (тот же текст, что на странице /sensors) и раскладываем по началу строки
 export function sensorFacts(html, W) {
