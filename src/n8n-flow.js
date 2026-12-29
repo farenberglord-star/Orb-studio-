@@ -9,12 +9,14 @@ export const N8N_FLOW_TTL_IDLE_MS = 60e3;   // цепочка стоит: обн
 export const N8N_FLOW_TTL_RUN_MS = 8e3;     // идёт запуск: чаще, чтобы этапы загорались вживую
 
 // Этапы датчика ↔ узлы n8n (имена узлов как в цепочке).
+// Ранняя проверка ссылок без ИИ (с 29.12.2026): до отбора восьми; в старых запусках этих узлов нет, поэтому они необязательные.
+const EARLY_CHECK = ["3c. Список страниц", "3d. robots.txt (рано)", "3e. Сито robots (рано)", "3f. Открыть страницу", "3g. Метки данных"];
 export const N8N_STAGES = [
   ["trg", ["1. Cron (00:00)", "Запуск по слову", "1. Cron (12 ч)", "1. Cron (20 мин)"]],
   ["mem", ["База: seen_sources", "База: seen_queries", "Слияние баз", "1b. Собрать seen_sources"]],
   ["q", ["2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "2b. Разбор запросов"]],
   ["g", ["2h. Exa: запросы", "2i. Exa поиск", "2j. Итоги Exa", "3. Gemini + Поиск", "3a. Был поиск?", "3r. Gemini: повтор", "3b. Разбор Gemini + дедуп"]],
-  ["f", ["4. DeepSeek: Фильтр", "4f. Mistral: запасной фильтр", "4g. Mistral: ответ фильтра", "4b. Разбор фильтра"]],
+  ["f", [...EARLY_CHECK, "4. DeepSeek: Фильтр", "4f. Mistral: запасной фильтр", "4g. Mistral: ответ фильтра", "4b. Разбор фильтра"]],
   ["u", ["4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "5. Проверка URL", "5b. Оценка ответа URL", "5c. Собрать для Claude"]],
   ["v", ["6. Claude: Вердикт", "6b. Разбор вердикта"]],
   ["sw", ["7. Switch: Вердикт"]],
@@ -30,7 +32,7 @@ const SUMMARY_NODE = "7c. Сводка отчёта";
 const GEMINI_SEARCH = "3. Gemini + Поиск";
 // Запасной фильтр Mistral (с 29.12.2026, версия 349cd1b3): идёт только при ошибке узла DeepSeek; отработал — этап f не ошибка.
 const DEEPSEEK_FILTER = "4. DeepSeek: Фильтр", MISTRAL_FILTER = "4f. Mistral: запасной фильтр", MISTRAL_PARSE = "4g. Mistral: ответ фильтра";
-const OPTIONAL = new Set([GEMINI_SEARCH, MISTRAL_FILTER, MISTRAL_PARSE, "1. Cron (00:00)", "Запуск по слову", "2h. Exa: запросы", "2i. Exa поиск", "2j. Итоги Exa", "7a. Публикация", "7a. Публикация (выкл. в тесте)", "2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
+const OPTIONAL = new Set([GEMINI_SEARCH, ...EARLY_CHECK, MISTRAL_FILTER, MISTRAL_PARSE, "1. Cron (00:00)", "Запуск по слову", "2h. Exa: запросы", "2i. Exa поиск", "2j. Итоги Exa", "7a. Публикация", "7a. Публикация (выкл. в тесте)", "2a. Чья очередь", "2a. Ход Grok?", "2. Запросы: Gemini", "2. Запросы: Grok", "2. DeepSeek: Запросы", "4c. Есть кандидаты?", "4d. Grok: прямые ссылки", "4e. Ссылки от Grok", "3r. Gemini: повтор", "3a. Был поиск?", "1. Cron (20 мин)", "1. Cron (12 ч)"]);
 const STAT_KEYS = ["queries", "gemini_found", "grounded", "search_retried", "memory_only", "dup_seen", "fresh", "deepseek_passed", "deepseek_rejected", "url_verified", "url_failed", "claude_ok", "claude_maybe", "claude_no", "exa_found", "exa_fresh"];
 
 const num = (x) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.round(x)) : null);
@@ -139,7 +141,7 @@ export function flowReport(wf, execs, detail, at) {
     filter: rd ? filterBy(rd) : null,
     stats, diagnosis: flowDiagnosis(stats, status, rd ? filterBy(rd) : null),
     recent: list.slice(0, 10).map((e) => ({ status: STATUS.has(e.status) ? e.status : null, started_at: iso(e.startedAt), stopped_at: iso(e.stoppedAt) })),
-    note: "Read-only summary of the n8n relay: Gemini or Grok writes search queries, Exa searches the web, DeepSeek filters (Mistral Nano as a fallback when DeepSeek fails; field filter), Grok looks for direct links, the relay checks links, Claude gives the verdict. No prompts, candidate links or node data are exposed. Publication node creates a GitHub issue \"new bridge\" for each approved find (proposal only; nothing goes on the site without the owner).",
+    note: "Read-only summary of the n8n relay: Gemini or Grok writes search queries, Exa searches the web, a no-AI check looks for live data on each page, DeepSeek filters (Mistral Nano as a fallback when DeepSeek fails; field filter), Grok looks for direct links, the relay checks links, Claude gives the verdict. No prompts, candidate links or node data are exposed. Publication node creates a GitHub issue \"new bridge\" for each approved find (proposal only; nothing goes on the site without the owner).",
   };
 }
 

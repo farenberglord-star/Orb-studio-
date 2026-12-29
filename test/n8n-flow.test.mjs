@@ -119,3 +119,12 @@ test("n8n flow: Mistral fallback filter — optional in a normal run, saves stag
   assert.equal(filterBy(both), "deepseek"); assert.equal(flowStages(both, false).f, "error");
   const slim = slimRunData(fb); assert.ok(slim["4f. Mistral: запасной фильтр"] && slim["4g. Mistral: ответ фильтра"]); assert.equal(filterBy(slim), "mistral");
 });
+
+test("n8n flow: early link check (3c–3g) belongs to the filter stage and is optional for older runs", () => {
+  const early = N8N_STAGES.find(([id]) => id === "f")[1].filter((n) => /^3[c-g]\. /.test(n));
+  assert.equal(early.length, 5);
+  const old = fullRun(); for (const n of early) delete old[n];
+  assert.equal(flowStages(old, true).f, "done");
+  const bad = fullRun(); bad["3g. Метки данных"] = [{ executionStatus: "error", error: { message: "x" } }];
+  assert.equal(flowStages(bad, true).f, "error");
+});
