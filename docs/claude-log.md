@@ -1252,4 +1252,4 @@ get_pollen_germany (/api/v1/pollen?region=hamburg; DWD s31fg.json, GeoNutzV, к�
 - Карточка на главной (ru/de/en): `public/road-card.js`, `#surfC`.
 
 ## 01.01.2027 — партнёрская ссылка CHECK24 на C24 Bank (/tariffs, ru/de/en)
-- Текстовый блок с пометкой «Anzeige» под карточками, переход через `/go/check24`. Свой баннер и логотип нельзя без согласия CHECK24 (AGB § 9, штраф § 11). До выкладки нужен Impressum (AGB § 5.1).
+- Текстовый блок с пометкой «Anzeige» под карточками, переход через `/go/check24`. Свой баннер и логотип нельзя без согласия CHECK24 (AGB § 9, штраф § 11). Impressum (AGB § 5.1): `/impressum`, ссылка внизу всех страниц через backnav.js, на главных — в HTML.

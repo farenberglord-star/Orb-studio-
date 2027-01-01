@@ -7,6 +7,11 @@
     var p = location.pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "") || "/";
     if (/^\/(ru|de|en)?$/.test(p) || p === "/" || /^\/admin/.test(p)) return;
     if (document.getElementById("orb-back")) return;
+    // Ссылка на Impressum внизу каждой страницы (01.01.2027); на главных она стоит в HTML.
+    if (p !== "/impressum" && !document.getElementById("orb-imp")) {
+      var im = document.createElement("p"); im.id = "orb-imp"; im.style.cssText = "margin:0;padding:18px 16px 76px;text-align:center;font:13px/1.5 system-ui,sans-serif";
+      im.innerHTML = '<a href="/impressum" style="color:#9fb0cf">Impressum</a>'; document.body.appendChild(im);
+    }
     var L = String(document.documentElement.lang || "ru").slice(0, 2).toLowerCase();
     var T = { ru: ["Назад", "Главная"], de: ["Zurück", "Start"], en: ["Back", "Home"], ro: ["Înapoi", "Acasă"], tr: ["Geri", "Ana sayfa"], ja: ["戻る", "ホーム"] }[L] || ["Back", "Home"];
     var home = { de: "/de/", en: "/en/" }[L] || "/";

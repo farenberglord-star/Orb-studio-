@@ -1297,5 +1297,6 @@ load();setInterval(function(){if(!document.hidden)load()},300000);
 /* ядро «говорит», пока звучит эфир (голос браузера громкость не отдаёт — огибающая речи) */
 setInterval(function(){var on=(typeof talking!=='undefined'&&talking)||(window.speechSynthesis&&speechSynthesis.speaking);if(on){var t=performance.now()/1000;OrbCore3D.speak(Math.min(1,Math.max(0,Math.sin(t*9.1)*.5+Math.sin(t*23.7)*.3+Math.sin(t*2.3)*.4)))}},60);})});</script>
 
+<p id="orb-imp" style="margin:0;padding:18px 16px 40px;text-align:center;font:13px/1.5 system-ui,sans-serif"><a href="/impressum" style="color:#9fb0cf">Impressum</a></p>
 </body>
 </html>
