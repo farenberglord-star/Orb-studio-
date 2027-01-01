@@ -2,6 +2,7 @@
 // самое дешёвое и самое дорогое окно в 3 часа, сравнение с сегодня. Данные — датчик power из /api/v1/sensors
 // (Energy-Charts / SMARD, CC BY 4.0). Страница собирается на сервере целиком: поисковик и агент видят цифры без JavaScript.
 // Цель — люди из поиска («Strompreis morgen», «günstigste Stunden Strom»), а не только агенты.
+import { CHECK24, energyAdHtml } from "./check24.js";
 
 const TZ = "Europe/Berlin";
 const DAY_FMT = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }); // один форматтер: в датчике сотни точек
@@ -61,7 +62,7 @@ const FAQ = [
   ["Woher kommen die Daten?", "Von Energy-Charts (Fraunhofer ISE) mit Daten der Bundesnetzagentur | SMARD.de, Lizenz CC BY 4.0. Orb Studio rechnet daraus Stundenmittel und Fenster und aktualisiert die Seite alle 5 Minuten."],
 ];
 
-export function strompreisHtml(m, origin = "https://orbstudio.org", updated = new Date()) {
+export function strompreisHtml(m, origin = "https://orbstudio.org", updated = new Date(), links = CHECK24) {
   const url = origin + "/de/strompreis-morgen";
   const title = m && m.mode === "tomorrow" ? `Strompreis morgen, ${m.day_label}: günstigste Stunden · Orb Studio` : "Strompreis morgen und heute: günstigste Stunden an der Börse · Orb Studio";
   let desc = "Börsenstrompreis Deutschland (Day-Ahead DE-LU) für morgen nach Stunden: günstigstes und teuerstes 3-Stunden-Fenster in ct/kWh, alle 5 Minuten aktualisiert.";
@@ -88,6 +89,7 @@ export function strompreisHtml(m, origin = "https://orbstudio.org", updated = ne
       parts.push(`<section class="card"><h2>Alle Stunden ${m.mode === "tomorrow" ? "morgen" : "heute"}</h2><table><thead><tr><th>Uhrzeit</th><th class="n">ct/kWh</th><th class="n">€/MWh</th><th></th></tr></thead><tbody>${rows}</tbody></table><p class="dim small">Grün: günstigstes 3-Stunden-Fenster, rot: teuerstes. Stundenmittel aus Viertelstundenpreisen.</p></section>`);
     }
   }
+  parts.push(energyAdHtml(links));
   parts.push(`<section class="card"><h2>Häufige Fragen</h2>${FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>`);
   parts.push(`<footer class="dim small">Aktualisiert: ${esc(updated.toLocaleString("de-DE", { timeZone: TZ }))} (Berlin). Quelle: <a href="https://www.energy-charts.info" rel="noopener">Energy-Charts (Fraunhofer ISE)</a>, Daten Bundesnetzagentur | SMARD.de, CC BY 4.0. Maschinenlesbar: <a href="/api/v1/sensors">/api/v1/sensors</a> (Block power). Alle Sensoren: <a href="/de/sensors">orbstudio.org/de/sensors</a>. Kein Tarifvergleich und keine Beratung.</footer>`);
   const ld = { "@context": "https://schema.org", "@graph": [

@@ -19,6 +19,7 @@ import { rqHandle, rqFind, rqTick, rqSubmit } from "./rt-requests.js";
 import { langDecision } from "./langredir.js";
 import { radarJumpSignals } from "./radar-jump.js";
 import { hourlyFromPoints, strompreisModel, strompreisHtml } from "./strompreis.js";
+import { check24Target } from "./check24.js";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import { radarI18n, headlinesDe, HL_DE_NOTE } from "./radar-i18n.js";
 import qrcodeGen from "qrcode-generator";
@@ -6147,10 +6148,11 @@ function clickLabel(request, from) {
   }
 
   if (p === "/go/check24") {
-    // Партнёрская ссылка CHECK24 на C24 Bank (pid владельца), с 01.01.2027.
+    // Партнёрские ссылки CHECK24 (src/check24.js); ?p=strom|gas, без p — C24 Bank.
     const from = (url.searchParams.get("from") || "unknown").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "unknown";
-    const target = env.CHECK24_URL || "https://a.check24.net/misc/click.php?pid=1183329&aid=18&deep=c24bank&cat=14";
-    if (!isOwner(request)) ctx.waitUntil(recordHit(env, from, "check24", clickLabel(request, from)));
+    const prod = url.searchParams.get("p") || "", target = check24Target(prod);
+    if (!target) return Response.redirect(url.origin + "/", 302);
+    if (!isOwner(request)) ctx.waitUntil(recordHit(env, from, prod ? "check24-" + prod : "check24", clickLabel(request, from)));
     return Response.redirect(target, 302);
   }
 
