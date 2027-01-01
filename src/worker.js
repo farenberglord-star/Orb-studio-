@@ -6146,6 +6146,14 @@ function clickLabel(request, from) {
     return Response.redirect(target, 302);
   }
 
+  if (p === "/go/check24") {
+    // Партнёрская ссылка CHECK24 на C24 Bank (pid владельца), с 01.01.2027.
+    const from = (url.searchParams.get("from") || "unknown").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "unknown";
+    const target = env.CHECK24_URL || "https://a.check24.net/misc/click.php?pid=1183329&aid=18&deep=c24bank&cat=14";
+    if (!isOwner(request)) ctx.waitUntil(recordHit(env, from, "check24", clickLabel(request, from)));
+    return Response.redirect(target, 302);
+  }
+
   if (p === "/go/kraken") {
     const from = (url.searchParams.get("from") || "unknown").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "unknown";
     const target = env.KRAKEN_URL || `https://geoquant-orb.pages.dev/go/kraken?from=${from.startsWith("studio") ? "" : "studio-"}${encodeURIComponent(from)}`;
