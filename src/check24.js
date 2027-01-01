@@ -2,8 +2,8 @@
 // Свой баннер и логотип нельзя без согласия CHECK24 (AGB § 9): только текст с пометкой «Anzeige». null — ссылки ещё нет, кнопка не показывается.
 export const CHECK24 = {
   c24bank: "https://a.check24.net/misc/click.php?pid=1183329&aid=18&deep=c24bank&cat=14",
-  strom: null,
-  gas: null,
+  strom: "https://a.check24.net/misc/click.php?pid=1183329&aid=18&deep=stromanbieter-wechseln&cat=1",
+  gas: "https://a.check24.net/misc/click.php?pid=1183329&aid=18&deep=gasanbieter-wechseln&cat=3",
 };
 export const check24Target = (p, links = CHECK24) => (Object.hasOwn(links, p || "c24bank") && links[p || "c24bank"]) || null;
 
