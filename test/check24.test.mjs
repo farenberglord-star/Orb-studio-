@@ -14,7 +14,7 @@ const R = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 test("energie pages: every CHECK24 button is marked as an ad, opens in a new tab and is sponsored; no forms, frames or direct partner URLs", () => {
   for (const f of ["public/energie.html", "public/de/energie.html", "public/en/energie.html"]) {
     const h = R(f), a = h.match(/<a [^>]*\/go\/check24[^>]*>/g);
-    assert.ok(a.length >= 2, f);
+    assert.equal(a.length, 3, f);
     for (const x of a) { assert.match(x, /rel="sponsored nofollow noopener"/); assert.match(x, /target="_blank"/); }
     assert.equal((h.match(/class="ad"/g) || []).length, a.length);
     assert.doesNotMatch(h, /<form|<iframe|<input|check24\.net/);

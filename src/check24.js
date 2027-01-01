@@ -3,7 +3,7 @@
 export const CHECK24 = {
   c24bank: "https://a.check24.net/misc/click.php?pid=1183329&aid=18&deep=c24bank&cat=14",
   strom: "https://a.check24.net/misc/click.php?pid=1183329&aid=18&deep=stromanbieter-wechseln&cat=1",
-  oeko: null, // Ökostrom: ждёт ссылку владельца; потом OEKO = True в tools/energie_pages.py
+  oeko: "https://a.check24.net/misc/click.php?pid=1183329&aid=18&deep=oekostrom&cat=5",
   gas: "https://a.check24.net/misc/click.php?pid=1183329&aid=18&deep=gasanbieter-wechseln&cat=3",
 };
 export const check24Target = (p, links = CHECK24) => (Object.hasOwn(links, p || "c24bank") && links[p || "c24bank"]) || null;

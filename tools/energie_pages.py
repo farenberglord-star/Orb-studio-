@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Раздел «Экология и энергия» (задание владельца 01.01.2027): public/energie.html, public/de/energie.html, public/en/energie.html.
 Живые данные — public/energie.js. Кнопки CHECK24 — только через /go/check24 (src/check24.js). Меню берём у страницы ground.
-Запуск: python3 tools/energie_pages.py. Ссылка Ökostrom: вписать в src/check24.js (oeko) и поставить OEKO = True."""
+Запуск: python3 tools/energie_pages.py. OEKO = False прячет кнопку Ökostrom."""
 import os, re, json, html
 ROOT = os.path.join(os.path.dirname(__file__), "..", "public")
-OEKO = False
+OEKO = True
 T = {
  "de": dict(path="/de/energie", title="Strom, Gas und Ökostrom: aktuelle Daten und Tarifvergleich · Orb Studio",
   desc="Börsenstrompreis, Anteil erneuerbarer Energien und Füllstand der deutschen Gasspeicher mit Quelle und Uhrzeit. Dazu kurz erklärt: Strom, Gas, Ökostrom und wann sich ein Tarifvergleich lohnt.",
