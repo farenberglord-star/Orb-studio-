@@ -360,6 +360,22 @@ const UNIT_WORDS = {
   ru: [[/\bEH\s*\/\s*s\b/g, "эксахэшей в секунду"], [/\bsat\s*\/\s*v?B(?:yte)?\b/gi, "сатоши за виртуальный байт"]],
 };
 export const unitsToWords = (t, lang) => (UNIT_WORDS[lang] || UNIT_WORDS.en).reduce((x, [re, w]) => x.replace(re, w), String(t || ""));
+// Дата из строки датчика стоит как «2026-12-31», а вслух её говорят «31.12.2026» или «1. Januar»: это та же дата, а не новое число.
+// Из-за этого 01.01.2027 тема «деньги и энергия» выпала из эфира. К виду строки приводятся только даты, которые в строках есть; чужая дата по-прежнему отклоняется.
+const MONTHS = { en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  de: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+  ru: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"] };
+export function datesAsInLines(t, lines, lang) {
+  let x = String(t || "");
+  for (const [iso, y, m, d] of [...new Set((lines || []).join(" ").match(/(?<![\d-])\d{4}-\d{2}-\d{2}(?![\d-])/g) || [])].map((v) => [v, ...v.split("-")])) {
+    const name = (MONTHS[lang] || MONTHS.en)[+m - 1]; if (!name) continue;
+    const D = "0?" + +d, M = "0?" + +m;
+    x = x.replace(new RegExp(`(?<![\\d.,])${D}\\.\\s?${M}\\.\\s?${y}(?!\\d)`, "g"), iso)
+      .replace(new RegExp(`(?<![\\d.,])${D}(?:\\.|st|nd|rd|th)?\\s+(?:of\\s+)?${name}(?!\\p{L})(?:,?\\s+${y}(?!\\d))?`, "giu"), iso)
+      .replace(new RegExp(`(?<!\\p{L})${name}\\s+${D}(?:st|nd|rd|th)?(?![\\d.,]*\\d)(?:,?\\s+${y}(?!\\d))?`, "giu"), iso);
+  }
+  return x;
+}
 // Проверка рассказа: нужный язык и длина, ни одного числа, которого нет в строках датчиков, без прогнозов и советов. Не прошёл — темы в эфире нет.
 // Почему рассказ не прошёл (null — прошёл). Причина сохраняется в выпуске, чтобы отказ можно было разобрать, а не гадать.
 export function sensorStoryProblem(t, lines, lang) {
@@ -367,7 +383,7 @@ export function sensorStoryProblem(t, lines, lang) {
   const bad = SENSOR_BAD.exec(t); if (bad) return "forecast_or_advice_word: " + bad[0].slice(0, 30);
   const unit = /[€$%]\s*\/|\/\s*(?:MWh|kWh|vB|s)\b/i.exec(t); if (unit) return "unit_not_in_words: " + unit[0];
   if (lang === "ru" ? cyrShare(t) < RU_SHARE : cyrShare(t) > 0.1) return "wrong_language";
-  const allowed = new Set(numTokens((lines || []).join(" "))), used = numTokens(t), extra = used.filter((n) => !allowed.has(n));
+  const allowed = new Set(numTokens((lines || []).join(" "))), used = numTokens(datesAsInLines(t, lines, lang)), extra = used.filter((n) => !allowed.has(n));
   if (extra.length) return "number_not_in_sensor_lines: " + extra.slice(0, 4).join(" ");
   if (new Set(used).size < Math.min(2, allowed.size)) return "no_sensor_numbers";
   return null;

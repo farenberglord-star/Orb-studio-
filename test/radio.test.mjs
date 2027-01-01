@@ -515,6 +515,18 @@ test("tolerant radio: a small slip never cancels a talk or hides why a story was
   const w = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8"); assert.match(w, /not_aired: rejected/); assert.match(w, /"radio-sens-v2"/);
 });
 
+test("a date from the sensor line may be spoken in the usual form; any other date or number is still rejected", async () => {
+  const { sensorStoryProblem, datesAsInLines } = await import("../src/radio.js");
+  const pad = " Der Einlagensatz ist der Zins, den Banken bekommen, wenn sie ihr Geld über Nacht bei der Zentralbank parken, und der Wechselkurs sagt, wie viele Dollar man für einen Euro bekommt. Beides zusammen gibt ein ruhiges Bild davon, was Geld gerade kostet, ganz ohne Fachsprache und ohne Eile.";
+  const say = (d) => "Von den Sensoren von Orb Studio: Der Einlagensatz der EZB liegt bei 2,75 Prozent, der Kurs des Euro zum Dollar war am " + d + " bei 1,0585." + pad;
+  const L = (iso) => ["EZB: Einlagensatz 2,75 %, Kurs EUR/USD 1,0585 am " + iso];
+  for (const d of ["31.12.2026", "31. 12. 2026", "31. Dezember 2026", "31. Dezember", "2026-12-31"]) assert.equal(sensorStoryProblem(say(d), L("2026-12-31"), "de"), null, d);
+  for (const d of ["1.1.2027", "01.01.2027", "1. Januar 2027"]) assert.equal(sensorStoryProblem(say(d), L("2027-01-01"), "de"), null, d);
+  for (const d of ["30.12.2026", "31.12.2025", "12.31.2026", "30. Dezember 2026"]) assert.match(sensorStoryProblem(say(d), L("2026-12-31"), "de") || "", /^number_not_in_sensor_lines/, d);
+  assert.match(sensorStoryProblem(say("31.12.2026").replace("2,75", "2,95"), L("2026-12-31"), "de"), /^number_not_in_sensor_lines: 2,95/);
+  assert.equal(datesAsInLines("on January 1, 2027", ["on 2027-01-01"], "en"), "on 2027-01-01"); assert.equal(datesAsInLines("1 января 2027 года", ["на 2027-01-01"], "ru"), "2027-01-01 года");
+});
+
 test("voice budget: robots and checks never start speech synthesis; the radio skips unvoiced speech instead of going silent", () => {
   const w = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8"), js = readFileSync(new URL("../public/radio.js", import.meta.url), "utf8");
   assert.match(w, /function quietVoice\(request, url\) \{ return url\.searchParams\.get\("voice"\) === "0" \|\| !!classifyAgent\(request\.headers\.get\("user-agent"\)\); \}/);
