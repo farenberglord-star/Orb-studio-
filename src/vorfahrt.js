@@ -2,6 +2,7 @@
 // автобаны Гамбурга сейчас (Autobahn GmbH), запас на дорогу (парадокс инспекции по нашим снимкам пробок),
 // официальные предупреждения DWD для Гамбурга и Нижней Саксонии, закат и конец гражданских сумерек.
 // Ничего не прогнозирует; это запись того, что опубликовано сейчас.
+import { PARTNERS_HEAD, partnersBlock } from "./partners-block.js";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const TZ = "Europe/Berlin";
 export const VF_FAQ = [
@@ -75,9 +76,11 @@ h1{font-size:26px;letter-spacing:.04em;margin:4px 0 0}h2{font-size:16px;letter-s
 table{width:100%;border-collapse:collapse;font-size:14px}th{color:var(--dim);font-weight:400;text-align:left;padding:5px 6px}td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}.dim{color:var(--dim)}.small{font-size:12px}
 </style>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+${PARTNERS_HEAD}
 </head>
 <body><main class="wrap">
 ${p.join("\n")}
+${partnersBlock("vorfahrt", "de")}
 </main><script src="/backnav.js" defer></script></body>
 </html>`;
 }

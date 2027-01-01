@@ -2,6 +2,7 @@
 // самое дешёвое и самое дорогое окно в 3 часа, сравнение с сегодня. Данные — датчик power из /api/v1/sensors
 // (Energy-Charts / SMARD, CC BY 4.0). Страница собирается на сервере целиком: поисковик и агент видят цифры без JavaScript.
 // Цель — люди из поиска («Strompreis morgen», «günstigste Stunden Strom»), а не только агенты.
+import { PARTNERS_HEAD, partnersBlock } from "./partners-block.js";
 import { CHECK24, energyAdHtml } from "./check24.js";
 
 const TZ = "Europe/Berlin";
@@ -128,10 +129,12 @@ tr.good td{color:var(--up)}tr.good .bar i{background:var(--up);opacity:1}tr.bad 
 @media (max-width:480px){.bar{width:28%}td,th{padding:4px 3px}}
 </style>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+${PARTNERS_HEAD}
 </head>
 <body><main class="wrap">
 <nav class="small"><a href="/de/">Orb Studio</a> › <a href="/de/sensors">Sensoren</a> › Strompreis morgen</nav>
 ${parts.join("\n")}
+${partnersBlock("strompreis", "de")}
 </main><script src="/backnav.js" defer></script></body>
 </html>`;
 }

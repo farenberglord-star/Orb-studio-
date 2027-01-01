@@ -80,6 +80,7 @@
 
 ## Страницы для людей
 - Убирая блок со страницы, ищи его id в скриптах (`grep -rn '"<id>"' public/*.js`): обращение к несуществующему элементу без `if (el)` роняет весь скрипт (13.12.2026 так остановились студия, круглый стол и радио).
+- **Баннеры Kraken, Starlink, Klarna — на каждой новой странице для людей, всегда, без напоминания** (правило владельца, повторено 01.01.2027 после пропуска на /de/strompreis-morgen и трёх других серверных страницах). Статическая: `<link rel="stylesheet" href="/partners.css">`, `<script src="/partners.js" defer></script>` и `<div class="orb-partners" data-from="метка" data-lang="ru|de|en">` с запасными ссылками pstrip. Серверная (src/*.js): `PARTNERS_HEAD` перед `</head>` и `partnersBlock("метка", "de")` перед `</main>` из `src/partners-block.js`. Проверяет `test/partners.test.mjs`; без баннеров только admin, robot, tools/inbox, impressum.
 - Возврат на всех страницах — только плавающее окошко «← Назад · ⌂ Главная» (`<script src="/backnav.js" defer></script>` перед `</body>`), правило владельца от 13.12.2026. Своих полос «На главную», ссылок «← Orb Studio» и т. п. не добавлять.
 - Отдельную страницу делаем только для датчика, который люди сами ищут в поиске, и только с «да» владельца. Кандидаты: Gasspeicher Füllstand, Polarlicht heute, Wasserstand Elbe/Sturmflut, Stau Elbtunnel A7. Уже есть: /de/strompreis-morgen.
 

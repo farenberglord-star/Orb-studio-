@@ -1,6 +1,7 @@
 // Страница «Hat heute geöffnet? Feiertag heute» (/de/feiertag-heute): праздничный ли сегодня день в каждой земле Германии, воскресенье ли,
 // ближайший праздник. Праздники считаются по правилам (src/place.js), без обращения к сети; страница собирается на сервере целиком.
 // Цель — люди из поиска («Feiertag heute Hamburg», «Hat heute geöffnet»), а не только агенты. Только по-немецки.
+import { PARTNERS_HEAD, partnersBlock } from "./partners-block.js";
 import { holidayInfo } from "./place.js";
 
 const TZ = "Europe/Berlin";
@@ -75,9 +76,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{color:var(--dim);fon
 tr.bad td{color:var(--hot)}.dim{color:var(--dim)}.small{font-size:12px}
 </style>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+${PARTNERS_HEAD}
 </head>
 <body><main class="wrap">
 ${parts.join("\n")}
+${partnersBlock("feiertag", "de")}
 </main><script src="/backnav.js" defer></script></body>
 </html>`;
 }

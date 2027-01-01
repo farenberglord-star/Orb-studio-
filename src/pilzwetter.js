@@ -2,6 +2,7 @@
 // миколога, который применял принципы биогеографии к грибам. Измерения: дождь и температура за 21 день, DWD через Bright Sky
 // (станция рядом с центром Гамбурга). Рядом — народные правила грибников из открытых источников, как у датчика «Крейк»: примета против замера.
 // Никогда не определяем грибы и не говорим, что их можно есть. Не прогноз.
+import { PARTNERS_HEAD, partnersBlock } from "./partners-block.js";
 export const REICHERT = {
   name: "Israel Reichert", years: "1891–1975",
   idea: "Plant pathologist and mycologist; applied biogeographical principles to fungi and worked on rusts and smuts of field and fruit crops.",
@@ -107,9 +108,11 @@ h1{font-size:26px;letter-spacing:.04em;margin:4px 0 0}h2{font-size:16px;letter-s
 table{width:100%;border-collapse:collapse;font-size:14px}th{color:var(--dim);font-weight:400;text-align:left;padding:5px 6px}td{padding:5px 6px;border-top:1px solid var(--line)}.dim{color:var(--dim)}.small{font-size:12px}
 </style>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+${PARTNERS_HEAD}
 </head>
 <body><main class="wrap">
 ${parts.join("\n")}
+${partnersBlock("pilzwetter", "de")}
 </main><script src="/backnav.js" defer></script></body>
 </html>`;
 }
