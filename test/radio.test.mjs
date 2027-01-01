@@ -527,6 +527,12 @@ test("a date from the sensor line may be spoken in the usual form; any other dat
   assert.equal(datesAsInLines("on January 1, 2027", ["on 2027-01-01"], "en"), "on 2027-01-01"); assert.equal(datesAsInLines("1 января 2027 года", ["на 2027-01-01"], "ru"), "2027-01-01 года");
 });
 
+test("the cheapest hours of electricity are named as the hours still ahead, not as the cheapest of the day", async () => {
+  const { sensorSystem } = await import("../src/radio.js"), i = readFileSync(new URL("../src/sensors_i18n.js", import.meta.url), "utf8");
+  for (const x of ["из предстоящих", "ab jetzt", "from now on"]) assert.ok(i.includes(x), x);
+  assert.match(sensorSystem("de"), /hours still ahead, not of the whole day/);
+});
+
 test("voice budget: robots and checks never start speech synthesis; the radio skips unvoiced speech instead of going silent", () => {
   const w = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8"), js = readFileSync(new URL("../public/radio.js", import.meta.url), "utf8");
   assert.match(w, /function quietVoice\(request, url\) \{ return url\.searchParams\.get\("voice"\) === "0" \|\| !!classifyAgent\(request\.headers\.get\("user-agent"\)\); \}/);

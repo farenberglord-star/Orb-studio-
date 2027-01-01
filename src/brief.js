@@ -87,7 +87,7 @@ export function buildBrief({ radars = [], sensors = null, quakes = null, counts 
     L.push("- " + join([`now ${fmt(p.now_eur_mwh)} EUR/MWh`, p.today && num(p.today.min_eur_mwh) != null ? `today ${fmt(p.today.min_eur_mwh)}–${fmt(p.today.max_eur_mwh)}, avg ${fmt(p.today.avg_eur_mwh)}` : null,
       p.today && p.today.negative_quarter_hours ? `${p.today.negative_quarter_hours} negative quarter-hours` : null,
       p.renewables && num(p.renewables.renewable_share_pct) != null ? `renewables ${p.renewables.renewable_share_pct} %` : null,
-      p.cheapest_3h ? `cheapest 3 h from ${hm(p.cheapest_3h.from)}` : null]));
+      p.cheapest_3h ? `cheapest 3 h still ahead: from ${hm(p.cheapest_3h.from)}` : null]));
   }
 
   // сети
