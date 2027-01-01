@@ -11,7 +11,7 @@ T = [
  "Kraken, Kraken Börse, Kraken Pro, Kraken Empfehlungscode, Kraken Erfahrungen, Bitcoin kaufen Euro, Krypto-Börse MiCA, Nachrichten-Radar, KI-Moderator, Starlink",
  "Kraken, Kraken exchange, Kraken Pro, Kraken referral code, buy bitcoin with euro, MiCA crypto exchange, news radar, AI news anchor, Starlink"),
 # --- навигация и эфир ---
-("Эфир", "Sendung", "Broadcast"), ("Главная", "Start", "Home"), ("Мир сейчас", "Welt jetzt", "World now"), ("С земли", "Vom Boden", "On the ground"), ("Рубка", "Brücke", "Bridge"), ("Радар", "Radar", "Radar"), ("Ведущие", "Moderator", "Anchor"), ("Агентам", "Für Agenten", "For agents"),
+("Эфир", "Sendung", "Broadcast"), ("Главная", "Start", "Home"), ("Мир сейчас", "Welt jetzt", "World now"), ("С земли", "Vom Boden", "On the ground"), ("Энергия", "Energie", "Energy"), ("Рубка", "Brücke", "Bridge"), ("Радар", "Radar", "Radar"), ("Ведущие", "Moderator", "Anchor"), ("Агентам", "Für Agenten", "For agents"),
 ("Почёт 🏆", "Ehrentafel 🏆", "Hall of fame 🏆"), ("Музыка 🎵", "Musik 🎵", "Music 🎵"), ("Скрипка 🎻", "Geige 🎻", "Violin 🎻"), ("Художник 🎨", "Maler 🎨", "Painter 🎨"), ("Инструменты 🧰", "Werkzeuge 🧰", "Tools 🧰"), ("Цены 🧾", "Preise 🧾", "Prices 🧾"), ("Качество 🔬", "Qualität 🔬", "Quality 🔬"), ("Индексы 👻", "Indizes 👻", "Indices 👻"),
 ("CAM 1 · ГОЛО-СЛОЙ ACTIVE", "CAM 1 · HOLO-LAYER ACTIVE", "CAM 1 · HOLO LAYER ACTIVE"),
 ("ПРИМЕР", "BEISPIEL", "EXAMPLE"), ("ДЕМО-ДАННЫЕ", "DEMO-DATEN", "DEMO DATA"),

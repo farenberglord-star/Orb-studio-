@@ -55,6 +55,9 @@
   <url><loc>https://orbstudio.org/followups</loc><lastmod>2026-11-20</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://orbstudio.org/archive</loc><lastmod>2026-11-20</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://orbstudio.org/radar</loc><lastmod>2026-11-20</lastmod><changefreq>hourly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://orbstudio.org/de/energie</loc><lastmod>2027-01-01</lastmod><changefreq>hourly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://orbstudio.org/ru/energie</loc><lastmod>2027-01-01</lastmod><changefreq>hourly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://orbstudio.org/en/energie</loc><lastmod>2027-01-01</lastmod><changefreq>hourly</changefreq><priority>0.5</priority></url>
   <url><loc>https://orbstudio.org/tariffs</loc><lastmod>2026-11-20</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://orbstudio.org/about</loc><lastmod>2026-11-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://orbstudio.org/de/about</loc><lastmod>2026-11-20</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>

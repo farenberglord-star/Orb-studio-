@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strom, Gas und Ökostrom: aktuelle Daten und Tarifvergleich · Orb Studio</title>
+<meta name="description" content="Börsenstrompreis, Anteil erneuerbarer Energien und Füllstand der deutschen Gasspeicher mit Quelle und Uhrzeit. Dazu kurz erklärt: Strom, Gas, Ökostrom und wann sich ein Tarifvergleich lohnt.">
+<link rel="canonical" href="https://orbstudio.org/de/energie">
+<link rel="alternate" hreflang="ru" href="https://orbstudio.org/ru/energie">
+<link rel="alternate" hreflang="de" href="https://orbstudio.org/de/energie">
+<link rel="alternate" hreflang="en" href="https://orbstudio.org/en/energie">
+<link rel="alternate" hreflang="x-default" href="https://orbstudio.org/de/energie">
+<meta property="og:url" content="https://orbstudio.org/de/energie">
+<meta property="og:site_name" content="Orb Studio">
+<meta property="og:title" content="Strom, Gas und Ökostrom: aktuelle Daten und Tarifvergleich · Orb Studio">
+<meta property="og:description" content="Börsenstrompreis, Anteil erneuerbarer Energien und Füllstand der deutschen Gasspeicher mit Quelle und Uhrzeit. Dazu kurz erklärt: Strom, Gas, Ökostrom und wann sich ein Tarifvergleich lohnt.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--line:#1b2944;--fg:#e4ebf8;--dim:#93a2c0;--holo:#6fe6ff;--up:#4fd8a4;--warm:#ffb547;--display:"Chakra Petch",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font-family:var(--body);margin:0;line-height:1.55}a{color:var(--holo)}
+.wrap{max-width:1000px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 28px}
+.eyebrow{font:11px/1.4 var(--mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+h1{font-family:var(--display);font-size:clamp(25px,6vw,36px);letter-spacing:.03em;line-height:1.15;margin:6px 0 6px}.lead{color:var(--dim);margin:0;max-width:62ch}
+h2{font-family:var(--display);font-size:19px;letter-spacing:.03em;margin:30px 0 10px;color:var(--holo)}h3{font-size:18px;margin:0 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}
+.tile .k{font-size:13px;color:var(--dim)}.tile .v{font:700 clamp(19px,5.4vw,26px)/1.2 var(--display);margin:4px 0;font-variant-numeric:tabular-nums}.tile .v.no{color:var(--dim);font-size:18px}.tile .s{font-size:12.5px;color:var(--dim);overflow-wrap:anywhere}
+.cards{display:grid;gap:12px}.ec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column}.ec p{margin:0 0 14px;color:#c3cfe6}
+.ec .foot{margin-top:auto}.ec .ad{font:600 12px/1.4 var(--mono);color:var(--warm);margin:0 0 7px}
+.btn{display:block;text-align:center;padding:12px 14px;border:1px solid var(--holo);border-radius:10px;font-weight:600;text-decoration:none}.btn:hover,.btn:focus-visible{background:rgba(111,230,255,.1)}
+.soon{display:block;text-align:center;padding:12px 14px;border:1px dashed #3a4a6b;border-radius:10px;color:var(--dim)}
+.tips{margin:0;padding-left:20px;color:#c3cfe6}.tips li{margin:4px 0}.small{font-size:13px;color:var(--dim)}
+@media (min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}.cards{grid-template-columns:repeat(3,1fr)}}
+</style>
+<!--orb-nav-css--><style>
+@view-transition{navigation:auto}
+.onav{position:sticky;top:0;z-index:50;background:rgba(5,8,16,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid rgba(120,160,220,.16);padding-top:env(safe-area-inset-top,0px)}
+.onav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.onav-brand{font:700 14px/1 "Chakra Petch",system-ui,sans-serif;letter-spacing:.14em;color:#e8f1ff;text-decoration:none;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.onav-brand i{width:11px;height:11px;border-radius:50%;background:#5fe3ff;box-shadow:0 0 12px #5fe3ff;display:inline-block}
+.onav-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;min-width:0;flex:1;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);padding:0 14px}
+.onav-tabs::-webkit-scrollbar{display:none}
+.onav-tabs a{font:12px/1 "JetBrains Mono",ui-monospace,monospace;white-space:nowrap;text-decoration:none;color:#8b9bb8;padding:8px 11px;border-radius:7px;border:1px solid transparent;scroll-snap-align:center;flex-shrink:0}
+.onav-tabs a:hover,.onav-tabs a:focus-visible{color:#e8f1ff;border-color:rgba(120,160,220,.3);outline:none}
+.onav-tabs a.on{color:#5fe3ff;border-color:rgba(95,227,255,.45);background:rgba(95,227,255,.07)}
+.onav-lang{display:flex;gap:2px;flex-shrink:0;border:1px solid rgba(120,160,220,.22);border-radius:8px;padding:2px}
+.onav-lang a{font:700 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-decoration:none;color:#8b9bb8;padding:6px 7px;border-radius:6px}
+.onav-lang a:hover,.onav-lang a:focus-visible{color:#e8f1ff;outline:none}
+.onav-lang a.on{color:#05080f;background:#5fe3ff}
+@media (max-width:560px){.onav-brand span{display:none}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+</style>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script><!--/orb-nav-css-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Strom, Gas und Ökostrom: aktuelle Daten und Tarifvergleich · Orb Studio", "url": "https://orbstudio.org/de/energie", "inLanguage": "de", "description": "Börsenstrompreis, Anteil erneuerbarer Energien und Füllstand der deutschen Gasspeicher mit Quelle und Uhrzeit. Dazu kurz erklärt: Strom, Gas, Ökostrom und wann sich ein Tarifvergleich lohnt."}</script>
+<link rel="stylesheet" href="/partners.css">
+<script src="/partners.js" defer></script>
+</head>
+<body><!--orb-nav--><header class="onav"><div class="onav-in"><a class="onav-brand" href="/" aria-label="Orb Studio – Startseite"><i></i><span>ORB STUDIO</span></a><nav class="onav-tabs" aria-label="Bereiche von Orb Studio"><a href="/">Start</a><a href="/world">Welt jetzt</a><a href="/ground">Vom Boden</a><a href="/energie" class="on" aria-current="page">Energie</a><a href="/air">Sendung</a><a href="/deck">Brücke</a><a href="/for-agents">Für Agenten</a></nav><!--orb-lang--><div class="onav-lang" role="group" aria-label="Language / Sprache / Язык"><a href="/ru/energie" hreflang="ru" lang="ru">RU</a><a href="/de/energie" hreflang="de" lang="de" class="on" aria-current="true">DE</a><a href="/en/energie" hreflang="en" lang="en">EN</a></div><!--/orb-lang--></div></header><script>(function(){var a=document.querySelector(".onav-tabs a.on");if(a)a.scrollIntoView({block:"nearest",inline:"center"})})()</script><!--/orb-nav-->
+<main class="wrap">
+<header><div class="eyebrow">Orb Studio · Umwelt und Energie</div><h1>Umwelt und Energie</h1><p class="lead">Was Strom gerade an der Börse kostet, wie viel davon aus Wind und Sonne kommt und wie voll die Gasspeicher sind.</p></header>
+<h2>Jetzt in Deutschland</h2>
+<div class="tiles" aria-live="polite"><div class="tile"><div class="k">Strom an der Börse</div><div class="v no" id="e0">wird geladen …</div><div class="s" id="s0"></div></div><div class="tile"><div class="k">Günstigste 3 Stunden</div><div class="v no" id="e1">wird geladen …</div><div class="s" id="s1"></div></div><div class="tile"><div class="k">Erneuerbare</div><div class="v no" id="e2">wird geladen …</div><div class="s" id="s2"></div></div><div class="tile"><div class="k">Gasspeicher</div><div class="v no" id="e3">wird geladen …</div><div class="s" id="s3"></div></div></div>
+<noscript><p class="small">Die Zahlen brauchen JavaScript. Rohdaten: <a href="/api/v1/power-radar">/api/v1/power-radar</a>, <a href="/api/v1/gas/storage">/api/v1/gas/storage</a></p></noscript>
+<p class="small"><a href="/de/strompreis-morgen">Alle Stunden ansehen →</a></p>
+<h2>Das Wichtigste zu Ihrem Tarif</h2>
+<div class="cards"><article class="ec" id="c-strom"><h3>Strom</h3><p>Der Börsenpreis ist nur ein Teil Ihrer Rechnung. Dazu kommen Netzentgelte, Steuern, Umlagen und die Marge des Anbieters. Wer noch nie gewechselt hat, ist meist in der Grundversorgung. Ein Vergleich zeigt, ob es an Ihrer Adresse etwas Günstigeres gibt.</p><div class="foot"><p class="ad">Anzeige · Partnerlink</p><a class="btn" href="/go/check24?p=strom&amp;from=energie" target="_blank" rel="sponsored nofollow noopener">Strompreise vergleichen ↗</a></div></article><article class="ec" id="c-gas"><h3>Gas</h3><p>Gas wird vor allem zum Heizen und für warmes Wasser gebraucht. Entscheidend ist der Preis pro Kilowattstunde und Ihr Jahresverbrauch. Den finden Sie auf der letzten Abrechnung.</p><div class="foot"><p class="ad">Anzeige · Partnerlink</p><a class="btn" href="/go/check24?p=gas&amp;from=energie" target="_blank" rel="sponsored nofollow noopener">Gaspreise vergleichen ↗</a></div></article><article class="ec" id="c-oeko"><h3>Ökostrom</h3><p>Aus der Steckdose kommt überall derselbe Strommix. Mit einem Ökostromtarif weist der Anbieter nach, dass Ihre Menge aus erneuerbaren Quellen stammt. Gütesiegel wie „Grüner Strom“ oder „ok-power“ verlangen zusätzlich, dass der Ausbau gefördert wird.</p><div class="foot"><span class="soon">Vergleich folgt</span></div></article></div>
+<p class="small">Die drei Vergleiche sind Partnerlinks zu CHECK24. Wenn Sie darüber einen Antrag stellen, kann Orb Studio eine Provision erhalten. Den Antrag stellen Sie direkt bei CHECK24, wir erheben dafür keine Daten. Keine Energieberatung.</p>
+<h2>Vor dem Wechsel prüfen</h2>
+<ul class="tips"><li>Jahresverbrauch in kWh von der letzten Abrechnung nehmen.</li><li>Auf Laufzeit, Kündigungsfrist und Dauer der Preisgarantie achten.</li><li>Den Preis im zweiten Jahr ansehen: Ein Bonus gilt oft nur im ersten.</li></ul>
+<p class="small" style="margin-top:24px">Quellen: <a href="https://transparency.entsoe.eu" target="_blank" rel="noopener">ENTSO-E</a> · <a href="https://www.energy-charts.info" target="_blank" rel="noopener">Energy-Charts (Fraunhofer ISE)</a>, Bundesnetzagentur | SMARD.de, CC BY 4.0 · <a href="https://agsi.gie.eu" target="_blank" rel="noopener">GIE AGSI+</a><br>Für Agenten: <a href="/api/v1/power-radar">/api/v1/power-radar</a> · <a href="/api/v1/gas/storage">/api/v1/gas/storage</a></p>
+</main>
+<div class="orb-partners" data-from="energie" data-lang="de"><p class="pstrip"><a href="/go/kraken?from=energie" target="_blank" rel="sponsored noopener">Kraken ↗</a> <a href="/go/starlink?from=energie" target="_blank" rel="sponsored noopener">Starlink ↗</a> <a href="/go/klarna?from=energie" target="_blank" rel="sponsored noopener">Klarna ↗</a></p></div>
+<script src="/energie.js" defer></script>
+<script src="/backnav.js" defer></script>
+</body>
+</html>

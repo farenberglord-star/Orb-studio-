@@ -7,13 +7,13 @@ ROOT = os.path.join(os.path.dirname(__file__), "..", "public")
 # Новое меню с 19.11.2026: главная и пять разделов по порядку анализа (страницы-входы собирает tools/hubs.py).
 # (адрес, подпись, страница-файл)
 NAV = [
-    ("/", "Главная", "home"), ("/world", "Мир сейчас", "world"), ("/ground", "С земли", "ground"),
+    ("/", "Главная", "home"), ("/world", "Мир сейчас", "world"), ("/ground", "С земли", "ground"), ("/energie", "Энергия", "energie"),
     ("/air", "Эфир", "air"), ("/deck", "Рубка", "deck"), ("/for-agents", "Агентам", "for-agents"),
 ]
 # в каком разделе меню подсвечивать страницу
 SECTION = {
     "world": "world", "sensors": "world", "radar": "world", "archive": "world", "indices": "world", "route": "world", 
-    "ground": "ground", "prices": "ground", "places": "ground", "quality": "ground", "tariffs": "ground",
+    "ground": "ground", "prices": "ground", "places": "ground", "quality": "ground", "tariffs": "ground", "energie": "energie",
     "air": "air", "studio": "air", "podcast": "air", "live": "air", "interviews": "air", "music": "air", "violin": "air", "canvas": "air", "orbi": "air", "orb7": "air",
     "deck": "deck", "bridge": "deck", "followups": "deck",
     "for-agents": "for-agents", "hall": "for-agents", "tools": "for-agents", "tools/court": "for-agents", "tools/clips": "for-agents",
