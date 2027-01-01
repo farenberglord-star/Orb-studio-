@@ -640,11 +640,11 @@ async function loadMarket(){
     $('oMacro').innerHTML=`ECB deposit rate <b>${fmt(e.deposit_rate_pct.value,2)} %</b> · official EUR/USD rate <b>${fmt(e.eurusd.value,4)}</b> on ${dd(e.eurusd.date)}${inf?` · euro-area inflation <b>${fmt(inf.hicp_annual_pct,1)} %</b> for ${esc(inf.period)} (Eurostat)`:''}${stl(e)}`;}
   const nt=d.internet;
   if(nt){let RN=null;try{RN=new Intl.DisplayNames(['ru'],{type:'region'})}catch(x){}const cn=c=>{try{return RN?RN.of(c):c}catch(x){return c}};
-    setSensor('internet',`outages: ${nt.outages_24h} countries · blocks: ${nt.confirmed_block_countries} countries`,Date.parse(d.updated),(nt.outages||[]).map(o=>o.cc).join()+'|'+(nt.blocks||[]).map(b=>b.cc+b.confirmed).join());
+    setSensor('internet',`outages: ${nt.outages_24h==null?'no data':nt.outages_24h+' countries'} · blocks: ${nt.confirmed_block_countries==null?'no data':nt.confirmed_block_countries+' countries'}`,Date.parse(d.updated),(nt.outages||[]).map(o=>o.cc).join()+'|'+(nt.blocks||[]).map(b=>b.cc+b.confirmed).join());
     const ou=(nt.outages||[]).slice(0,4).map(o=>`<div style="margin-top:3px">📉 <b>${esc(cn(o.cc)||o.country)}</b> · ${o.ongoing?'<b class="up">on air now</b>':'was'} · ${o.hours>=48?fmt(o.hours/24,0)+' d':fmt(o.hours,1)+' h'}</div>`).join('');
     const bl=(nt.blocks||[]).slice(0,5).map(b=>`${esc(cn(b.cc))} ${fmt(b.confirmed)} of ${fmt(b.measurements)}`).join(' · ');
     const ap=(nt.apps_suspected||[]).slice(0,4).map(a=>`${esc(a.app)} – ${esc(cn(a.cc))} (${a.anomaly_share_pct}% anomalies)`).join(' · ');
-    $('oNet').innerHTML=`<div>Internet outages: <b>${nt.outages_24h} countries</b> in 24 h</div>${ou}`+(bl?`<div style="margin-top:6px">Confirmed website blocks: ${bl}</div>`:'')+(ap?`<div style="margin-top:4px;color:var(--dim);font-size:12px">Suspected messenger blocking: ${ap}</div>`:'')+
+    $('oNet').innerHTML=`<div>Internet outages: ${nt.outages_24h==null?'<b>no data right now</b>, the source did not answer':`<b>${nt.outages_24h} countries</b> in 24 h`}</div>${ou}`+(bl?`<div style="margin-top:6px">Confirmed website blocks: ${bl}</div>`:'')+(ap?`<div style="margin-top:4px;color:var(--dim);font-size:12px">Suspected messenger blocking: ${ap}</div>`:'')+
       `<div style="margin-top:4px;color:var(--dim);font-size:12px">OONI is measured by volunteers: few measurements do not mean “no blocking”.</div>${stl(nt)}`;}
   const sc=d.sanctions;
   if(sc){const u=sc.uk_ships,o=sc.us_ofac,dm=x=>x?x.slice(8,10)+'.'+x.slice(5,7)+'.'+x.slice(0,4):'';

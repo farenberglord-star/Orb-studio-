@@ -640,11 +640,11 @@ async function loadMarket(){
     $('oMacro').innerHTML=`Депозитная ставка ЕЦБ <b>${fmt(e.deposit_rate_pct.value,2)} %</b> · официальный курс EUR/USD <b>${fmt(e.eurusd.value,4)}</b> на ${dd(e.eurusd.date)}${inf?` · инфляция еврозоны <b>${fmt(inf.hicp_annual_pct,1)} %</b> за ${esc(inf.period)} (Eurostat)`:''}${stl(e)}`;}
   const nt=d.internet;
   if(nt){let RN=null;try{RN=new Intl.DisplayNames(['ru'],{type:'region'})}catch(x){}const cn=c=>{try{return RN?RN.of(c):c}catch(x){return c}};
-    setSensor('internet',`сбоев: ${nt.outages_24h} стран · блокировки: ${nt.confirmed_block_countries} стран`,Date.parse(d.updated),(nt.outages||[]).map(o=>o.cc).join()+'|'+(nt.blocks||[]).map(b=>b.cc+b.confirmed).join());
+    setSensor('internet',`сбоев: ${nt.outages_24h==null?'нет данных':nt.outages_24h+' стран'} · блокировки: ${nt.confirmed_block_countries==null?'нет данных':nt.confirmed_block_countries+' стран'}`,Date.parse(d.updated),(nt.outages||[]).map(o=>o.cc).join()+'|'+(nt.blocks||[]).map(b=>b.cc+b.confirmed).join());
     const ou=(nt.outages||[]).slice(0,4).map(o=>`<div style="margin-top:3px">📉 <b>${esc(cn(o.cc)||o.country)}</b> · ${o.ongoing?'<b class="up">идёт сейчас</b>':'был'} · ${o.hours>=48?fmt(o.hours/24,0)+' дн.':fmt(o.hours,1)+' ч'}</div>`).join('');
     const bl=(nt.blocks||[]).slice(0,5).map(b=>`${esc(cn(b.cc))} ${fmt(b.confirmed)} из ${fmt(b.measurements)}`).join(' · ');
     const ap=(nt.apps_suspected||[]).slice(0,4).map(a=>`${esc(a.app)} — ${esc(cn(a.cc))} (${a.anomaly_share_pct}% аномалий)`).join(' · ');
-    $('oNet').innerHTML=`<div>Сбои интернета: <b>${nt.outages_24h} стран</b> за сутки</div>${ou}`+(bl?`<div style="margin-top:6px">Подтверждённые блокировки сайтов: ${bl}</div>`:'')+(ap?`<div style="margin-top:4px;color:var(--dim);font-size:12px">Подозрения на блокировку мессенджеров: ${ap}</div>`:'')+
+    $('oNet').innerHTML=`<div>Сбои интернета: ${nt.outages_24h==null?'<b>сейчас нет данных</b>, источник не ответил':`<b>${nt.outages_24h} стран</b> за сутки`}</div>${ou}`+(bl?`<div style="margin-top:6px">Подтверждённые блокировки сайтов: ${bl}</div>`:'')+(ap?`<div style="margin-top:4px;color:var(--dim);font-size:12px">Подозрения на блокировку мессенджеров: ${ap}</div>`:'')+
       `<div style="margin-top:4px;color:var(--dim);font-size:12px">OONI измеряют добровольцы: мало измерений — не значит «нет блокировок».</div>${stl(nt)}`;}
   const sc=d.sanctions;
   if(sc){const u=sc.uk_ships,o=sc.us_ofac,dm=x=>x?x.slice(8,10)+'.'+x.slice(5,7)+'.'+x.slice(0,4):'';

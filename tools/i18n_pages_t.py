@@ -431,6 +431,8 @@ PAGES["guests"] = [
 
 # --- этап 1: /sensors (индексы фрагментов взяты из выгрузки; русский текст — точная копия исходника) ---
 PAGES["sensors"] = [
+ ("сбоев: ${nt.outages_24h==null?'нет данных':nt.outages_24h+' стран'} · блокировки: ${nt.confirmed_block_countries==null?'нет данных':nt.confirmed_block_countries+' стран'}", "Ausfälle: ${nt.outages_24h==null?'keine Daten':nt.outages_24h+' Länder'} · Sperren: ${nt.confirmed_block_countries==null?'keine Daten':nt.confirmed_block_countries+' Länder'}", "outages: ${nt.outages_24h==null?'no data':nt.outages_24h+' countries'} · blocks: ${nt.confirmed_block_countries==null?'no data':nt.confirmed_block_countries+' countries'}"),
+ ("${nt.outages_24h==null?'<b>сейчас нет данных</b>, источник не ответил':`<b>${nt.outages_24h} стран</b> за сутки`}", "${nt.outages_24h==null?'<b>derzeit keine Daten</b>, die Quelle hat nicht geantwortet':`<b>${nt.outages_24h} Länder</b> in 24 h`}", "${nt.outages_24h==null?'<b>no data right now</b>, the source did not answer':`<b>${nt.outages_24h} countries</b> in 24 h`}"),
  ('Все датчики списком', 'Alle Sensoren als Liste', 'All sensors as a list'),
  ('🚢 Ормуз и узкие места', '🚢 Hormus und Meerengen', '🚢 Hormuz and chokepoints'),
  ('Морские узкие места · IMF PortWatch (спутниковый AIS, раз в неделю)', 'Meerengen · IMF PortWatch (Satelliten-AIS, wöchentlich)', 'Maritime chokepoints · IMF PortWatch (satellite AIS, weekly)'),

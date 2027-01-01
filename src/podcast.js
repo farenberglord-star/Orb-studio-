@@ -115,10 +115,10 @@ const SEG = {
   },
   internet(n) {
     const q = { en: "Is the internet holding up around the world?", ru: "Как с интернетом в мире?" }, refs = [{ sensor: "internet", url: `${O}/api/v1/sensors` }];
-    if (!n || !Number.isFinite(+n.outages_24h)) return line("internet", q, miss("Internet:", "Интернет:"), refs);
+    if (!n || n.outages_24h == null || !Number.isFinite(+n.outages_24h)) return line("internet", q, miss("Internet:", "Интернет:"), refs);
     const top = (n.outages || []).slice(0, 3).map((o) => `${o.country}${o.ongoing ? " (ongoing)" : ""}`).join(", ");
     const topRu = (n.outages || []).slice(0, 3).map((o) => `${o.country}${o.ongoing ? " (продолжается)" : ""}`).join(", ");
-    return line("internet", q, { en: `${n.outages_24h} countries with network-level outages in the last 24 h${top ? `, strongest: ${top}` : ""}; confirmed web blocking in ${n.confirmed_block_countries} countries (IODA, OONI).`, ru: `Стран со сбоями на уровне сети за сутки: ${n.outages_24h}${topRu ? `, сильнейшие: ${topRu}` : ""}; подтверждённая блокировка сайтов в ${n.confirmed_block_countries} странах (IODA, OONI).` }, refs);
+    return line("internet", q, { en: `${n.outages_24h} countries with network-level outages in the last 24 h${top ? `, strongest: ${top}` : ""}; ${n.confirmed_block_countries == null ? "no data on web blocking right now" : `confirmed web blocking in ${n.confirmed_block_countries} countries`} (IODA, OONI).`, ru: `Стран со сбоями на уровне сети за сутки: ${n.outages_24h}${topRu ? `, сильнейшие: ${topRu}` : ""}; ${n.confirmed_block_countries == null ? "о блокировке сайтов сейчас нет данных" : `подтверждённая блокировка сайтов в ${n.confirmed_block_countries} странах`} (IODA, OONI).` }, refs);
   },
   stablecoins(s) {
     const q = { en: "How large is the stablecoin supply?", ru: "Каков объём стейблкоинов?" }, refs = [{ sensor: "stablecoins", url: `${O}/api/v1/sensors` }];

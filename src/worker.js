@@ -23,6 +23,7 @@ import { check24Target } from "./check24.js";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import { radarI18n, headlinesDe, HL_DE_NOTE } from "./radar-i18n.js";
 import qrcodeGen from "qrcode-generator";
+import { internetCounts, internetLine, hasOutageData, hasBlockData } from "./internet.js";
 import { EmoRelay } from "./emo-relay.js";
 import EMO_PRESETS from "../public/robot/presets.json";
 import VIDEO_CHECKS from "../public/data/video-checks.json";
@@ -1620,7 +1621,7 @@ async function duoMenu(env, ctx, origin) {
     const d = sens.derivatives || {}; if (d.mark_usd) m.push({ id: "btc-futures", kind: "sensor", title: "Bitcoin futures on Kraken", reading: `mark price ${Math.round(d.mark_usd)} USD, open interest ${d.open_interest_btc} BTC, funding ${d.funding_relative_pct}`, source: "Kraken Futures" });
     const st = sens.stablecoins || {}; if (st.total_usd) m.push({ id: "stablecoins", kind: "sensor", title: "Stablecoin supply", reading: `${Math.round(st.total_usd / 1e9)} billion USD, ${st.change_7d_pct}% in 7 days`, source: "DefiLlama" });
     const inf = sens.inflation || {}; if (inf.hicp_annual_pct != null) m.push({ id: "inflation", kind: "sensor", title: "Euro area inflation", reading: `${inf.hicp_annual_pct}% a year (${inf.period})`, source: "Eurostat HICP" });
-    const net = sens.internet || {}; if (net.outages_24h != null) m.push({ id: "internet", kind: "sensor", title: "Internet outages and blocking", reading: `${net.outages_24h} outages in 24 h, confirmed blocking in ${net.confirmed_block_countries} of ${net.countries_measured} measured countries`, source: "IODA / OONI" });
+    const net = sens.internet || {}; if (net.outages_24h != null) m.push({ id: "internet", kind: "sensor", title: "Internet outages and blocking", reading: `${net.outages_24h} outages in 24 h, ${net.confirmed_block_countries == null ? "no data on blocking" : `confirmed blocking in ${net.confirmed_block_countries} of ${net.countries_measured} measured countries`}`, source: "IODA / OONI" });
     for (const a of ((sens.attention || {}).surges || []).slice(0, 2)) m.push({ id: "attention:" + String(a.article).slice(0, 40), kind: "sensor", title: `Wikipedia attention: ${a.article}`, reading: `${a.ratio} times the usual daily views`, source: "Wikimedia pageviews" });
   }
   return m.slice(0, 24);
@@ -7414,8 +7415,8 @@ function violinRules(dg, day) {
   notes.push([toP(0), 4, "pp", "legato"]);
   const mapping = [
     { sensor: "volatility_spikes_24h", value: String(spikes), choice: `tempo ${bpm} BPM${spikes > 3 ? ", short staccato notes" : ", long bows"}` },
-    { sensor: "btc_24h_pct / euro_inflation_pct / internet_outage_countries", value: `${btc}% / ${infl}% / ${outages}`, choice: minor ? "minor mode" : "major mode" },
-    { sensor: "internet_outage_countries", value: String(outages), choice: outages > 4 ? "wide leaps" : "stepwise melody" },
+    { sensor: "btc_24h_pct / euro_inflation_pct / internet_outage_countries", value: `${btc}% / ${infl}% / ${dg.internet_outage_countries == null ? "no data" : outages}`, choice: minor ? "minor mode" : "major mode" },
+    { sensor: "internet_outage_countries", value: dg.internet_outage_countries == null ? "no data" : String(outages), choice: outages > 4 ? "wide leaps" : "stepwise melody" },
   ];
   return violinClean({ title: `${root} ${minor ? "moll" : "dur"} · датчики`, key: `${root} ${minor ? "minor" : "major"}`, meter: "4/4", bpm, mood: minor ? "tense, searching" : "calm, open",
     notes, mapping, about_ru: "Пьеса по правилам без ИИ: темп задают всплески волатильности, лад — движение биткоина, инфляция и сбои интернета.", about_en: "Rule-based piece without AI: volatility spikes set the tempo; BTC move, inflation and internet outages choose the mode." }, "rules");
@@ -8291,7 +8292,7 @@ async function sensorsCompute(prev, env) {
         sensorsFetchJson(`https://api.ooni.io/api/v1/aggregation?since=${d1}&until=${d0}&axis_x=probe_cc&test_name=web_connectivity`, 15000).catch(() => null),
         sensorsFetchJson(`https://api.ooni.io/api/v1/aggregation?since=${d1}&until=${d0}&axis_x=probe_cc&test_name=signal`, 12000).catch(() => null),
         sensorsFetchJson(`https://api.ooni.io/api/v1/aggregation?since=${d1}&until=${d0}&axis_x=probe_cc&test_name=whatsapp`, 12000).catch(() => null)]);
-      if (!ev && !wc) throw new Error("no internet sources");
+      if (!hasOutageData(ev) && !hasBlockData(wc)) throw new Error("no internet sources");
       // IODA: сбой, который шёл в последние 24 часа; по стране — самое сильное событие
       const byC = new Map();
       for (const x of (ev && ev.data) || []) {
@@ -8310,8 +8311,8 @@ async function sensorsCompute(prev, env) {
       return { source: "IODA (Georgia Tech) — internet outages; OONI — network interference measurements by volunteers", source_url: "https://ioda.inetintel.cc.gatech.edu",
         note: "Outages: strongest network-level IODA outage events (BGP routing or active probing; Google traffic-only signals are excluded) per country active in the last 24 hours (ongoing = still active within the last hour). Blocks: OONI web tests with confirmed blocking (blockpage fingerprint) in the last 24 hours. App 'suspected' = 30%+ anomalies in Signal/WhatsApp tests (anomalies can also be network errors). Few measurements = no visibility, not 'no blocking'.",
         at: new Date(now * 1000).toISOString(), window: { from: new Date((now - 86400) * 1000).toISOString(), to: new Date(now * 1000).toISOString(), note: "IODA events and OONI measurements in the 24 hours up to 'at' (the moment Orb Studio asked). OONI volunteers upload with a delay, so the last hours are thinner." },
-        outages_24h: outages.length, outages: outages.slice(0, 8), confirmed_block_countries: blocks.length, blocks: blocks.slice(0, 10),
-        apps_suspected: [...apps(sg, "Signal"), ...apps(wa, "WhatsApp")].slice(0, 8), countries_measured: rows(wc).length };
+        ...internetCounts(ev, wc, outages, blocks), // источник промолчал — null, а не 0
+        apps_suspected: [...apps(sg, "Signal"), ...apps(wa, "WhatsApp")].slice(0, 8), countries_measured: rows(wc).length || null };
     },
     sanctions: async () => {
       const [uk, us] = await Promise.all([sanctionsUk(env).catch(() => null), sanctionsOfac().catch(() => null)]);
@@ -12223,7 +12224,7 @@ async function sensorsMachine(env, ctx, radars, lang = "ru") {
     const ni = sn.internet;
     let rn = null; try { rn = new Intl.DisplayNames([lang], { type: "region" }); } catch (x) {}
     const cn = (cc, fb) => { try { return (rn && rn.of(cc)) || fb || cc; } catch (x) { return fb || cc; } };
-    if (ni) { r.push(`<li>${W.net} ${ni.outages_24h} ${W.countries}${ni.outages && ni.outages[0] ? ` (${W.worst}: ${ni.outages.slice(0, 3).map((o) => e(cn(o.cc, o.country))).join(", ")})` : ""}; ${W.blocks} ${ni.confirmed_block_countries} ${W.countries}${ni.blocks && ni.blocks[0] ? `, ${W.most}: ${ni.blocks.slice(0, 3).map((b) => e(cn(b.cc))).join(", ")}` : ""} (IODA, OONI)</li>`);
+    if (ni) { r.push(`<li>${internetLine(W, ni, (cc, fb) => e(cn(cc, fb)))}</li>`);
       chips.internet = W.chipNet(ni.outages_24h, ni.confirmed_block_countries); }
     const sc = sn.sanctions;
     if (sc) { const u = sc.uk_ships, o = sc.us_ofac;

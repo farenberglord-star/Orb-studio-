@@ -640,11 +640,11 @@ async function loadMarket(){
     $('oMacro').innerHTML=`EZB-Einlagensatz <b>${fmt(e.deposit_rate_pct.value,2)} %</b> · offizieller Kurs EUR/USD <b>${fmt(e.eurusd.value,4)}</b> am ${dd(e.eurusd.date)}${inf?` · Inflation im Euroraum <b>${fmt(inf.hicp_annual_pct,1)} %</b> für ${esc(inf.period)} (Eurostat)`:''}${stl(e)}`;}
   const nt=d.internet;
   if(nt){let RN=null;try{RN=new Intl.DisplayNames(['ru'],{type:'region'})}catch(x){}const cn=c=>{try{return RN?RN.of(c):c}catch(x){return c}};
-    setSensor('internet',`Ausfälle: ${nt.outages_24h} Länder · Sperren: ${nt.confirmed_block_countries} Länder`,Date.parse(d.updated),(nt.outages||[]).map(o=>o.cc).join()+'|'+(nt.blocks||[]).map(b=>b.cc+b.confirmed).join());
+    setSensor('internet',`Ausfälle: ${nt.outages_24h==null?'keine Daten':nt.outages_24h+' Länder'} · Sperren: ${nt.confirmed_block_countries==null?'keine Daten':nt.confirmed_block_countries+' Länder'}`,Date.parse(d.updated),(nt.outages||[]).map(o=>o.cc).join()+'|'+(nt.blocks||[]).map(b=>b.cc+b.confirmed).join());
     const ou=(nt.outages||[]).slice(0,4).map(o=>`<div style="margin-top:3px">📉 <b>${esc(cn(o.cc)||o.country)}</b> · ${o.ongoing?'<b class="up">läuft gerade</b>':'war'} · ${o.hours>=48?fmt(o.hours/24,0)+' Tg.':fmt(o.hours,1)+' Std.'}</div>`).join('');
     const bl=(nt.blocks||[]).slice(0,5).map(b=>`${esc(cn(b.cc))} ${fmt(b.confirmed)} von ${fmt(b.measurements)}`).join(' · ');
     const ap=(nt.apps_suspected||[]).slice(0,4).map(a=>`${esc(a.app)} – ${esc(cn(a.cc))} (${a.anomaly_share_pct} % Auffälligkeiten)`).join(' · ');
-    $('oNet').innerHTML=`<div>Internetausfälle: <b>${nt.outages_24h} Länder</b> in 24 h</div>${ou}`+(bl?`<div style="margin-top:6px">Bestätigte Sperren von Websites: ${bl}</div>`:'')+(ap?`<div style="margin-top:4px;color:var(--dim);font-size:12px">Verdacht auf Sperrung von Messengern: ${ap}</div>`:'')+
+    $('oNet').innerHTML=`<div>Internetausfälle: ${nt.outages_24h==null?'<b>derzeit keine Daten</b>, die Quelle hat nicht geantwortet':`<b>${nt.outages_24h} Länder</b> in 24 h`}</div>${ou}`+(bl?`<div style="margin-top:6px">Bestätigte Sperren von Websites: ${bl}</div>`:'')+(ap?`<div style="margin-top:4px;color:var(--dim);font-size:12px">Verdacht auf Sperrung von Messengern: ${ap}</div>`:'')+
       `<div style="margin-top:4px;color:var(--dim);font-size:12px">OONI wird von Freiwilligen gemessen: wenige Messungen heißen nicht „keine Sperren“.</div>${stl(nt)}`;}
   const sc=d.sanctions;
   if(sc){const u=sc.uk_ships,o=sc.us_ofac,dm=x=>x?x.slice(8,10)+'.'+x.slice(5,7)+'.'+x.slice(0,4):'';
