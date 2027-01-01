@@ -15,7 +15,7 @@ T = {
          ("gas","Gas","Gas wird vor allem zum Heizen und für warmes Wasser gebraucht. Entscheidend ist der Preis pro Kilowattstunde und Ihr Jahresverbrauch. Den finden Sie auf der letzten Abrechnung.","Gaspreise vergleichen"),
          ("oeko","Ökostrom","Aus der Steckdose kommt überall derselbe Strommix. Mit einem Ökostromtarif weist der Anbieter nach, dass Ihre Menge aus erneuerbaren Quellen stammt. Gütesiegel wie „Grüner Strom“ oder „ok-power“ verlangen zusätzlich, dass der Ausbau gefördert wird.","Ökostrom-Tarife vergleichen")],
   tips_h="Vor dem Wechsel prüfen", tips=["Jahresverbrauch in kWh von der letzten Abrechnung nehmen.","Auf Laufzeit, Kündigungsfrist und Dauer der Preisgarantie achten.","Den Preis im zweiten Jahr ansehen: Ein Bonus gilt oft nur im ersten."],
-  disc="Die drei Vergleiche sind Partnerlinks zu CHECK24. Wenn Sie darüber einen Antrag stellen, kann Orb Studio eine Provision erhalten. Den Antrag stellen Sie direkt bei CHECK24, wir erheben dafür keine Daten. Keine Energieberatung.",
+  disc="Die Vergleiche sind Partnerlinks zu CHECK24. Wenn Sie darüber einen Antrag stellen, kann Orb Studio eine Provision erhalten. Den Antrag stellen Sie direkt bei CHECK24, wir erheben dafür keine Daten. Keine Energieberatung.",
   src="Quellen", api="Für Agenten"),
  "ru": dict(path="/energie", title="Электричество, газ и зелёная энергия: живые данные и сравнение тарифов · Orb Studio",
   desc="Биржевая цена электричества в Германии, доля ветра и солнца, заполненность газовых хранилищ с источником и временем. И простое объяснение: Strom, Gas, Ökostrom и зачем сравнивать тарифы.",
@@ -26,7 +26,7 @@ T = {
          ("gas","Gas — газ","Газ нужен в основном для отопления и горячей воды. Важны цена за киловатт-час и ваш расход за год. Расход написан в последнем годовом счёте.","Сравнить цены на газ"),
          ("oeko","Ökostrom — зелёное электричество","Из розетки у всех идёт одна и та же смесь. В тарифе Ökostrom поставщик подтверждает, что ваш объём получен из возобновляемых источников. Знаки «Grüner Strom» и «ok-power» требуют ещё и поддержки новых станций.","Сравнить тарифы Ökostrom")],
   tips_h="Что проверить перед сменой", tips=["Возьмите расход за год в кВт·ч из последнего счёта.","Посмотрите срок договора, срок отказа и сколько держится гарантия цены.","Проверьте цену второго года: бонус часто действует только в первый."],
-  disc="Три сравнения — партнёрские ссылки на CHECK24 (сайт на немецком). Если вы подадите там заявку, Orb Studio может получить вознаграждение. Заявку вы оформляете прямо на CHECK24, мы для этого данных не собираем. Это не консультация по энергии.",
+  disc="Сравнения — это партнёрские ссылки на CHECK24 (сайт на немецком). Если вы подадите там заявку, Orb Studio может получить вознаграждение. Заявку вы оформляете прямо на CHECK24, мы для этого данных не собираем. Это не консультация по энергии.",
   src="Источники", api="Для агентов"),
  "en": dict(path="/en/energie", title="Electricity, gas and green power in Germany: live data and tariff comparison · Orb Studio",
   desc="German exchange electricity price, share of renewables and gas storage level with source and time. Plus a short guide to electricity, gas and green tariffs in Germany.",
@@ -37,7 +37,7 @@ T = {
          ("gas","Gas","Gas is mostly used for heating and hot water. What counts is the price per kilowatt-hour and your yearly use, which is on your last annual bill.","Compare gas prices"),
          ("oeko","Green electricity (Ökostrom)","Every socket delivers the same mix. With a green tariff the supplier proves that your amount came from renewable sources. Labels such as “Grüner Strom” or “ok-power” also require support for new plants.","Compare green tariffs")],
   tips_h="Check before you switch", tips=["Take your yearly use in kWh from the last bill.","Look at contract length, notice period and how long the price is guaranteed.","Check the second-year price: a bonus often covers only the first year."],
-  disc="The three comparisons are partner links to CHECK24 (in German). If you apply there, Orb Studio may receive a commission. You apply directly on CHECK24; we collect no data for it. Not energy advice.",
+  disc="The comparisons are partner links to CHECK24 (in German). If you apply there, Orb Studio may receive a commission. You apply directly on CHECK24; we collect no data for it. Not energy advice.",
   src="Sources", api="For agents"),
 }
 CSS = """<style>
