@@ -210,6 +210,8 @@ import { draftSetting } from "./draft-setting.js";
 import { measureClaim } from "./measure.js";
 import { extractNames, extractNamesRu, ruNominative, namesakes, fregeReport } from "./frege.js";
 import { levelVs30d, PARDUCCI_NOTE } from "./parducci.js";
+import { escalationReport } from "./escalation.js"; // «Эскалация» (испытание, 02.01.2027)
+import { itemTime, keepFirstSeen } from "./feed-time.js"; // время публикации: pubDate, dc:date, первое появление
 import { runsVs30d, NELSON_NOTE } from "./nelson.js";
 import { cryptoPassport, regimeHistory, longestDownStreak, graveHeadlines, hacksUsualOf } from "./crypto-passport.js";
 import { isOwnClient, OWN_CLIENTS } from "./own-clients.js"; // наши виджеты: не интерес агентов (задача #38)
@@ -269,7 +271,7 @@ const RADARS = [
       "https://kyivindependent.com/news-archive/rss/",
       "https://www.scmp.com/rss/91/feed",
       "https://feeds.bbci.co.uk/news/world/rss.xml",
-      gnews("Russia OR China OR Pentagon when:1d"),
+      "https://www.aljazeera.com/xml/rss/all.xml", // с 02.01.2027 вместо Google News (Россия, Китай, Пентагон): тот с 12.12 почти не отвечал. Финансируется Катаром
       // «Люберг» показал дыры охвата (22.11.2026): не было Латинской Америки и заголовков на русском
       "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml",
       "https://www.theguardian.com/world/americas/rss",
@@ -319,7 +321,7 @@ const RADARS = [
       "https://rss.dw.com/rdf/rss-en-all",
       gnews("European Commission OR European Parliament when:2d"),
       // 05.12.2026: радар политики реагировал позже остальных — прямые ленты (раз в 10 мин) вместо ожидания часового Google News
-      "https://www.politico.eu/feed/",
+      "https://www.euronews.com/rss?level=theme&name=news", // с 02.01.2027 вместо Politico: её лента с 24.12 отвечает ошибкой
       "https://www.tagesschau.de/index~rss2.xml",
     ],
     factors: {
@@ -495,7 +497,7 @@ async function fetchFeed(url, env, fc) {
     fc.budget--;
     const out = {};
     if (st) st.fetched++;
-    const items = await withSlot(() => fetchFeedNow(url, out));
+    const items = keepFirstSeen(await withSlot(() => fetchFeedNow(url, out)), c && c.items);
     const day = new Date().toISOString().slice(0, 10), wasSuspect = !!(bo && bo.n);
     if (wasSuspect) { const d = (fc.suspect[day] ||= { recovered: 0, confirmed: 0, by: {} }), h = (() => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } })();
       const b = (d.by[h] ||= { recovered: 0, confirmed: 0 }); if (items.length) { d.recovered++; b.recovered++; } else { d.confirmed++; b.confirmed++; } fc.journalChanged = true; }
@@ -546,10 +548,10 @@ async function fetchFeedOnce(url, out) {
       if (!source && url.includes("news.google.com") && / - [^-]+$/.test(title)) source = title.split(" - ").pop(); // только Google News: «Заголовок - Издание»
       if (source && title.endsWith(" - " + source)) title = title.slice(0, -(source.length + 3));
       if (!source) source = new URL(url).hostname.replace(/^www\.|^feeds\./, "");
-      const raw = Date.parse(tag(b, "pubDate")), pub = raw || Date.now();
+      const raw = itemTime((t) => tag(b, t)), pub = raw || Date.now();
       if (out) { const now = Date.now(), k = String(stripInvisible(source) || "?").slice(0, 40), c = ((out.clock ||= {})[k] ||= { n: 0, future: 0, no_time: 0, max_ahead_min: 0 }); c.n++;   // «часы изданий» (Лэмпорт): время в ленте позже нашего чтения
         if (!raw) c.no_time++; else if (raw > now + 5 * 60e3) { c.future++; c.max_ahead_min = Math.max(c.max_ahead_min, Math.round((raw - now) / 60e3)); } }
-      return { title: stripInvisible(title).replace(/\s+/g, " ").trim(), source: stripInvisible(source), url: tag(b, "link"), ts: pub };
+      return { title: stripInvisible(title).replace(/\s+/g, " ").trim(), source: stripInvisible(source), url: tag(b, "link"), ts: pub, ...(raw ? {} : { no_time: 1 }) };
     }).filter((x) => x.title);
   } catch (e) { if (out) out.reason = failReason(e); return []; }
 }
@@ -2470,12 +2472,17 @@ async function reissNow(env) { // «Одна новость на трёх язы
   let rows = []; try { rows = (await env.DB.prepare("SELECT k, radar, source, headline, first_ts FROM radar_life WHERE first_ts > ?1 ORDER BY first_ts DESC LIMIT 800").bind(Date.now() - 2 * 864e5).all()).results || []; } catch {}
   const r = reissReport(rows); if (rows.length) await sharedPut(env, "reiss-v1", r).catch(() => {}); return r;
 }
+async function escalationNow(env) { // «Эскалация» (испытание): резкий рост сюжетов об ударах по одной стране; индекс Гео-радара не меняет
+  const c = await sharedGet(env, "escalation-v1", 10 * 60e3).catch(() => null); if (c) return c;
+  let rows = null; try { rows = (await env.DB.prepare("SELECT headline, source, first_ts, last_ts FROM radar_life WHERE radar = 'geo' AND last_ts > ?1 ORDER BY first_ts").bind(Date.now() - 17 * 864e5).all()).results || []; } catch {}
+  const r = escalationReport(rows || []); if (rows && rows.length) await sharedPut(env, "escalation-v1", r).catch(() => {}); return r;
+}
 async function levelsNow(env) { // «Мерка зависит от набора» (Пардуччи): место каждого радара среди своих 30 дней
-  const c = await sharedGet(env, "levels-v2", 30 * 60e3).catch(() => null); if (c) return c;
+  const c = await sharedGet(env, "levels-v3", 30 * 60e3).catch(() => null); if (c) return c;
   let rows = []; try { rows = (await env.DB.prepare("SELECT ts, c, g, k, b, p, e, n, j, w FROM ix_hist WHERE ts > ?1 ORDER BY ts").bind(Date.now() - 30 * 864e5).all()).results || []; } catch {}
   const r = levelVs30d(rows, PARETO_SERIES), runs = runsVs30d(rows, PARETO_SERIES); // + «длинная серия» (Нельсон)
   for (const id of Object.keys(r)) if (r[id] && runs[id]) r[id].run_vs_mean = runs[id];
-  if (rows.length) await sharedPut(env, "levels-v2", r).catch(() => {}); return r;
+  if (rows.length) await sharedPut(env, "levels-v3", r).catch(() => {}); return r;
 }
 async function horizonNow(env) { // «Горизонт прогноза»: сколько часов показание каждого радара ещё годится (30 дней, пересчёт раз в 6 ч)
   const c = await sharedGet(env, "horizon-v1", 6 * 3600e3).catch(() => null); if (c) return c.radars;
@@ -5292,6 +5299,7 @@ async function handleExperiment(url, request, env, ctx) {
 const OA_Q = (name, desc, extra = {}) => ({ name, in: "query", required: false, description: desc, schema: { type: "string", ...extra } });
 const OA_P = (name, desc, extra = {}) => ({ name, in: "path", required: true, description: desc, schema: { type: "string", ...extra } });
 const OA_GET = [
+  ["/api/v1/escalation", "getEscalation", "Trial: sharp rise in new geo-radar stories about strikes on one place within 6 hours, against that place's own two-week background. Says whether the stories are mostly threats or strikes, since when, how many outlets. Separate from the risk index.", []],
   ["/api/v1/radars", "getRadars", "All news radars: risk index 0–100 and 24h change for geopolitics, politics, economy, household budget, crypto, energy and the open web.", []],
   ["/api/v1/radar/{id}", "getRadar", "One radar with ranked headlines (source, time, weight, link).", [OA_P("id", "Radar id", { enum: ["geo", "politics", "economy", "budget", "crypto", "energy", "justice", "web"] }), OA_Q("lang", "de adds title_de, a machine German translation of each headline (original stays in title)", { enum: ["de"] })]],
   ["/api/v1/trends", "getTrends", "What people search, read and post about right now: Google Trends (DE, US, GB), most-read Wikipedia articles (en, de, ru) and X trends (world, DE, US) when connected. Attention, not confirmed news.", []],
@@ -6220,6 +6228,8 @@ function clickLabel(request, from) {
     return json({ ...(await impulses(env, ctx, origin, n)), referral: referral(env, "api-impulses") }, { "Cache-Control": "public, max-age=300" });
   }
 
+  if (p === "/api/v1/escalation") return json(await escalationNow(env), { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" });
+
   if (p === "/api/v1/radars") {
     const data = await allRadars(env, ctx, origin), lv = await levelsNow(env).catch(() => ({})), hz = await horizonNow(env).catch(() => ({})), rc = await readingChecksNow(env, ctx).catch(() => null);
     const full = url.searchParams.get("full") === "1";
@@ -6227,7 +6237,7 @@ function clickLabel(request, from) {
       generated_at: new Date().toISOString(),
       radars: full ? data.map((r) => ({ ...r, joins: undefined, ...radarI18n(r, true, RADAR_TITLE_I18N), horizon: hz[r.id] || null })) : data.map((r) => ({ id: r.id, title: r.title, ...radarI18n(r, false, RADAR_TITLE_I18N), anchor: r.anchor, risk_index: r.lvl, delta_24h: r.lvl - r.prev, updated_at: r.updated_at, level_vs_30d: lv[r.id] || null, run_vs_mean: (lv[r.id] || {}).run_vs_mean || null, horizon: hz[r.id] || null })),
       horizon_note: HORIZON_NOTE,
-      level_vs_30d_note: PARDUCCI_NOTE, consensus_vs_30d: lv.consensus || null, run_vs_mean_note: NELSON_NOTE,
+      escalation: await escalationNow(env).catch(() => null), level_vs_30d_note: PARDUCCI_NOTE, consensus_vs_30d: lv.consensus || null, run_vs_mean_note: NELSON_NOTE,
       ...(rc ? { reading_checks: rc } : {}),
       ways_out: waysForAgents(await waysLatest(env).catch(() => null), data.filter((r) => r.lvl >= 70).map((r) => r.id)),
       disclaimer: "Indicator, not advice. No orders are sent.",
@@ -6244,7 +6254,7 @@ function clickLabel(request, from) {
     const wantDe = url.searchParams.get("lang") === "de";
     const deT = wantDe ? await headlinesDe(env, origin, r.id, r.feed.slice(0, 12).map((f) => f[1])) : null;
     return json({
-      ...r, joins: undefined, ...radarI18n(r, true, RADAR_TITLE_I18N), severity: severity(r.lvl), horizon: (await horizonNow(env).catch(() => ({})))[r.id] || null, horizon_note: HORIZON_NOTE,
+      ...r, joins: undefined, ...radarI18n(r, true, RADAR_TITLE_I18N), severity: severity(r.lvl), ...(r.id === "geo" ? { escalation: await escalationNow(env).catch(() => null) } : {}), horizon: (await horizonNow(env).catch(() => ({})))[r.id] || null, horizon_note: HORIZON_NOTE,
       ...(wantDe ? { headlines_language: deT ? "de (machine translation, original in title)" : "original (German translation unavailable right now)", ...(deT ? { title_de_note: HL_DE_NOTE } : {}) } : {}),
       feed: r.feed.map(([time, title, source, weight, link, ts], i) => ({ time, published: ts ? new Date(ts).toISOString() : null, title, ...(deT && deT[i] ? { title_de: deT[i] } : {}), source, weight, link, ...stateTag(source, link), ...verifyInfo(i < 4 ? wcf[i] : (r.verify ? r.verify[i] : null)), ...(VERIFY_ON ? { tone: toneOf(title) } : {}) })),
       disclaimer: "Indicator, not advice. No orders are sent.",
@@ -11522,7 +11532,7 @@ async function mcpTool(name, args, env, ctx, origin, request) {
   ref.url = "https://orbstudio.org" + ref.url;
   if (name === "get_radars") {
     const data = await allRadars(env, ctx, origin), rc = await readingChecksNow(env, ctx).catch(() => null), hz = await horizonNow(env).catch(() => ({}));
-    return { generated_at: new Date().toISOString(), horizon_note: HORIZON_NOTE,
+    return { generated_at: new Date().toISOString(), escalation: await escalationNow(env).catch(() => null), horizon_note: HORIZON_NOTE,
       ...(rc && rc.global.length ? { read_first: rc.global } : {}),
       radars: data.map((r) => ({ id: r.id, title: r.title, ...radarI18n(r, false, RADAR_TITLE_I18N), anchor: ANCHORS[r.anchor] ? ANCHORS[r.anchor].name : r.anchor, risk_index: r.lvl, delta_24h: r.lvl - r.prev, severity: severity(r.lvl), updated_at: r.updated_at, horizon: hz[r.id] || null, ...(rc && rc.per_radar[r.id] ? { reading_checks: rc.per_radar[r.id] } : {}) })),
       ...(rc ? { reading_checks_note: rc.note } : {}),
