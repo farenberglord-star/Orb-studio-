@@ -210,6 +210,7 @@ import { draftSetting } from "./draft-setting.js";
 import { measureClaim } from "./measure.js";
 import { extractNames, extractNamesRu, ruNominative, namesakes, fregeReport } from "./frege.js";
 import { levelVs30d, PARDUCCI_NOTE } from "./parducci.js";
+import { energyShadow } from "./energy-war.js"; // теневой расчёт «Энергии»: остановки поставок (02.01.2027)
 import { escalationReport } from "./escalation.js"; // «Эскалация» (испытание, 02.01.2027)
 import { itemTime, keepFirstSeen } from "./feed-time.js"; // время публикации: pubDate, dc:date, первое появление
 import { runsVs30d, NELSON_NOTE } from "./nelson.js";
@@ -556,6 +557,22 @@ async function fetchFeedOnce(url, out) {
   } catch (e) { if (out) out.reason = failReason(e); return []; }
 }
 // Журнал исходов лент: строка на 30-минутный слот, счётчики складываются (feed_log)
+// Тень «Энергии» (02.01.2027, «да» владельца): раз в полчаса пишет старый и теневой индекс рядом в D1 energy_shadow. Наружу не отдаётся.
+// Новых запросов к лентам нет: берём копии, которые радары уже прочли.
+async function energyShadowWrite(env, fc, data) {
+  if (!env || !env.DB || !fc || !fc.map) return;
+  try {
+    const now = Date.now(), slot = Math.floor(now / 18e5), def = RADARS.find((d) => d.id === "energy"), cur = (data || []).find((r) => r.id === "energy"); if (!def || !cur || !cur.feed.length) return;
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS energy_shadow (slot INTEGER PRIMARY KEY, ts INTEGER NOT NULL, old INTEGER, shadow INTEGER, stops INTEGER, hits INTEGER, body TEXT)").run();
+    if (await env.DB.prepare("SELECT slot FROM energy_shadow WHERE slot = ?1").bind(slot).first()) return;
+    const upd = new Map(fc.writes), of = (u) => upd.get(feedKey(u)) || (fc.map.get(feedKey(u)) && now - fc.map.get(feedKey(u)).ts < 48 * 3600e3 ? fc.map.get(feedKey(u)).items : []) || [];
+    const own = def.feeds.flatMap(of).filter((i) => now - i.ts < 72 * 3600e3 && def.filter.test(i.title)).map((i) => ({ ...i, ...scoreItem(i.title, def.factors) }));
+    const extra = [...new Set(RADARS.filter((d) => d.id !== "energy").flatMap((d) => d.feeds))].filter((u) => !def.feeds.includes(u)).flatMap(of);
+    const s = energyShadow({ own, extra, old: cur.lvl, factors: def.factors, same: (a, b) => sameStory(sigOf(a), sigOf(b)), now });
+    await env.DB.prepare("INSERT OR IGNORE INTO energy_shadow (slot, ts, old, shadow, stops, hits, body) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)").bind(slot, now, s.old, s.shadow, s.stops, s.hits, JSON.stringify({ places: s.places, from_other_feeds: s.from_other_feeds, top: s.top })).run();
+    if (slot % 48 === 0) await env.DB.prepare("DELETE FROM energy_shadow WHERE ts < ?1").bind(now - 60 * 864e5).run();
+  } catch (e) {}
+}
 let feedLogReady = false, feedUrlReady = false;
 async function feedLogWrite(env, fc, data) {
   if (!env || !env.DB || !fc || !fc.st) return;
@@ -727,6 +744,7 @@ async function allRadars(env, ctx, origin) {
       let data = await Promise.all(RADARS.map((d) => buildRadar(d, env, fc)));
       await saveFeedCache(env, fc);
       await feedLogWrite(env, fc, data);
+      await energyShadowWrite(env, fc, data); // тень: только запись в D1, на сайт и в индекс не идёт
       // если лента радара не ответила вовремя, оставляем его прошлые заголовки, а не пустой радар
       if (data.some((r) => !r.feed.length)) {
         const prevResp = await cache.match(stale);
