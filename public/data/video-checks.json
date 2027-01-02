@@ -6,6 +6,167 @@
   },
   "checks": [
     {
+      "id": "tt-7726259275114319143",
+      "platform": "tiktok",
+      "own": true,
+      "ai_generated": true,
+      "url": "https://www.tiktok.com/@intelligenzwerk/video/7726259275114319143",
+      "short_url": "https://vm.tiktok.com/YGWGRHUF5/",
+      "channel": "IntelligenzWerk (@intelligenzwerk) · ORB STUDIO NEWS · AI David",
+      "published": "2027-01-02",
+      "checked": "2027-01-02",
+      "language": "de",
+      "duration_s": 76,
+      "topic": "geo",
+      "title": {
+        "ru": "Удар по Ирану: ночь, когда изменился Ближний Восток",
+        "de": "Angriff auf den Iran: Die Nacht, in der sich der Nahe Osten verändert hat",
+        "en": "Strike on Iran: the night the Middle East changed"
+      },
+      "verdict": {
+        "ru": "Наш собственный выпуск (ИИ-ведущий Давид, все сцены боя — иллюстрация), срез на 02.01.2027 около 11:40 по Берлину. Главное подтверждается: объявление Трампа вскоре после полуночи по немецкому времени и совместная операция Израиля через 12 минут, удары по Тегерану, Мешхеду и Фордо, сверхтяжёлая бомба на остров Фарси, слова Трампа «50 на 50, может 70 на 30», цена нефти около 90 долларов и открытие торгов в воскресенье вечером. Неточности: погибшего ребёнка в прочитанных источниках мы не нашли; ответ Ирана был сильнее, чем в ролике (попадания в посольства США и нефтезавод в Рас-Тануре, погибшие в Кувейте и Саудовской Аравии появились уже после выпуска).",
+        "de": "Eigene Folge (KI-Moderator David, alle Kampfszenen Illustration), Stand 02.01.2027 gegen 11:40 Uhr. Der Kern hält: Trumps Verkündung kurz nach Mitternacht deutscher Zeit, Israels gemeinsame Operation 12 Minuten später, Angriffe auf Teheran, Maschhad und Fordo, die schwerste Bombe auf die Insel Farsi, Trumps „fifty-fifty, vielleicht siebzig zu dreißig“, Öl um 90 Dollar und Handelsbeginn Sonntagabend. Unschärfen: Ein getötetes Kind fanden wir in den gelesenen Quellen nicht; Irans Antwort war stärker als im Video (Treffer an US-Botschaften und der Raffinerie Ras Tanura, Tote in Kuwait und Saudi-Arabien wurden erst nach der Folge gemeldet).",
+        "en": "Our own episode (AI host David, all combat scenes are illustration), snapshot of 2 Jan 2027 around 11:40 Berlin time. The core holds: Trump's announcement shortly after midnight German time, Israel's joint operation 12 minutes later, strikes on Tehran, Mashhad and Fordow, the heaviest bomb on Farsi Island, Trump's '50-50, maybe 70-30', oil near $90 and trading resuming Sunday evening. Soft spots: we found no child among the dead in the sources we read; Iran's response was heavier than shown (hits on US embassies and the Ras Tanura refinery, deaths in Kuwait and Saudi Arabia were reported after the episode)."
+      },
+      "claims": [
+        {
+          "t_s": 0,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "Трамп объявил удар вскоре после полуночи, через несколько минут к операции присоединились ВВС Израиля.",
+          "de": "Kurz nach Mitternacht verkündet Trump den Einsatz, Minuten später folgt Israels Luftwaffe.",
+          "en": "Shortly after midnight Trump announces the operation; minutes later Israel's air force follows.",
+          "note_ru": "Подтверждено: пост Трампа в Truth Social — около 00:22 по Берлину 2 января, объявление армии Израиля о совместной операции — через 12 минут. Больше 200 израильских самолётов.",
+          "note_de": "Bestätigt: Trumps Truth-Social-Post gegen 00:22 Uhr deutscher Zeit am 2. Januar, Israels Armee meldete die gemeinsame Operation 12 Minuten später; über 200 israelische Flugzeuge.",
+          "note_en": "Confirmed: Trump's Truth Social post at about 00:22 German time on 2 Jan; Israel's military announced the joint operation 12 minutes later; over 200 Israeli aircraft.",
+          "sources": [
+            "https://www.abc.net.au/news/2027-01-02/explosions-heard-iran-tehran-mashhad-donald-trump-us/107551110"
+          ]
+        },
+        {
+          "t_s": 13,
+          "kind": "fact",
+          "status": "partly",
+          "ru": "Цели — Тегеран, Мешхед и Фордо; на остров КСИР упала одна из самых тяжёлых бомб США. В Иране есть погибшие, среди них ребёнок.",
+          "de": "Ziele: Teheran, Maschhad und die Atomanlage Fordo. Auf eine Insel der Revolutionsgarden fällt eine der schwersten US-Bomben. Im Iran gibt es Tote, darunter ein Kind.",
+          "en": "Targets: Tehran, Mashhad and Fordow; one of the heaviest US bombs falls on an IRGC island. There are dead in Iran, including a child.",
+          "note_ru": "Цели, бомба GBU-43 («мать всех бомб») на остров Фарси и погибшие подтверждены; МАГАТЭ подтвердило попадания в Фордо и Исфахан, роста радиации за пределами объектов нет. Погибшего ребёнка в прочитанных источниках мы не нашли. Число погибших по данным иранского ТВ росло в течение дня: 13, затем 97, затем 161.",
+          "note_de": "Ziele, die GBU-43 („Mutter aller Bomben“) auf die Insel Farsi und Tote sind bestätigt; die IAEA bestätigte Treffer in Fordo und Isfahan, keine erhöhte Strahlung außerhalb. Ein getötetes Kind fanden wir in den gelesenen Quellen nicht. Die Zahl der Toten laut iranischem Staatsfernsehen stieg im Tagesverlauf: 13, dann 97, dann 161.",
+          "note_en": "Targets, the GBU-43 ('Mother of All Bombs') on Farsi Island and deaths are confirmed; the IAEA confirmed hits at Fordow and Isfahan, no off-site radiation rise. We found no child among the dead in the sources we read. Iranian state media's toll rose during the day: 13, then 97, then 161.",
+          "sources": [
+            "https://www.abc.net.au/news/2027-01-02/explosions-heard-iran-tehran-mashhad-donald-trump-us/107551110",
+            "https://www.opb.org/article/2027/01/02/u-s-and-israel-launch-new-strikes-against-iran/"
+          ]
+        },
+        {
+          "t_s": 25,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "Тегеран подтверждает гибель Саида Джалили; жив ли Моджтаба Хаменеи — не подтверждено; Трамп: «50 на 50, может 70 на 30».",
+          "de": "Teheran bestätigt den Tod von Saeed Jalili. Ob Mojtaba Chamenei lebt, ist nicht bestätigt; Trump nennt die Chancen „fifty-fifty, vielleicht siebzig zu dreißig“.",
+          "en": "Tehran confirms Saeed Jalili's death; whether Mojtaba Khamenei is alive is unconfirmed; Trump puts it at '50-50, maybe 70-30'.",
+          "note_ru": "Подтверждено: о гибели Джалили сообщили иранские госСМИ (Press TV), слова Трампа — дословно. Позже глава МИД Ирана сказал, что верховный лидер «в порядке»: независимого подтверждения нет ни того, ни другого.",
+          "note_de": "Bestätigt: Jalilis Tod meldeten iranische Staatsmedien (Press TV), Trumps Worte wörtlich. Später sagte Irans Außenminister, der Oberste Führer sei „wohlauf“; unabhängig bestätigt ist beides nicht.",
+          "note_en": "Confirmed: Jalili's death was reported by Iranian state media (Press TV); Trump quoted verbatim. Later Iran's foreign minister said the supreme leader is 'fine'; neither is independently confirmed.",
+          "sources": [
+            "https://www.abc.net.au/news/2027-01-02/explosions-heard-iran-tehran-mashhad-donald-trump-us/107551110",
+            "https://www.opb.org/article/2027/01/02/u-s-and-israel-launch-new-strikes-against-iran/"
+          ]
+        },
+        {
+          "t_s": 38,
+          "kind": "fact",
+          "status": "partly",
+          "ru": "Иран отвечает: ракеты по Израилю и по базам США в Саудовской Аравии и Кувейте. Обе страны сообщают о сбитых ракетах.",
+          "de": "Der Iran schlägt zurück: Raketen auf Israel und auf US-Stützpunkte in Saudi-Arabien und Kuwait. Beide Länder melden abgefangene Raketen.",
+          "en": "Iran strikes back: missiles at Israel and at US bases in Saudi Arabia and Kuwait. Both countries report interceptions.",
+          "note_ru": "Ракеты по Израилю и перехваты в странах Залива подтверждены. Но в ролике ответ выглядит мягче, чем был: под ударом оказались и посольства США (Эр-Рияд, Доха, Кувейт, Бахрейн, Багдад), попадание в нефтезавод Рас-Танура, трое погибших в Кувейте.",
+          "note_de": "Raketen auf Israel und Abfangen in den Golfstaaten bestätigt. Das Video zeigt die Antwort milder als sie war: auch US-Botschaften (Riad, Doha, Kuwait, Bahrain, Bagdad) wurden angegriffen, die Raffinerie Ras Tanura getroffen, drei Tote in Kuwait.",
+          "note_en": "Missiles at Israel and interceptions in the Gulf confirmed. The video shows the response milder than it was: US embassies (Riyadh, Doha, Kuwait, Bahrain, Baghdad) were also attacked, the Ras Tanura refinery hit, three dead in Kuwait.",
+          "sources": [
+            "https://www.abc.net.au/news/2027-01-02/explosions-heard-iran-tehran-mashhad-donald-trump-us/107551110",
+            "https://www.brecorder.com/news/40456476/five-us-embassies-hit-across-middle-east"
+          ]
+        },
+        {
+          "t_s": 51,
+          "kind": "fact",
+          "status": "partly",
+          "ru": "С 14:30 по немецкому времени КСИР не потерпит танкеры у терминалов Залива; сообщения, что США не могут гарантировать безопасность Ормуза, не подтверждены.",
+          "de": "Ab 14:30 Uhr deutscher Zeit wollen die Revolutionsgarden keine Öltanker mehr an den Golf-Terminals dulden. Berichte, die USA könnten die Sicherheit in der Straße von Hormus nicht mehr garantieren, sind unbestätigt.",
+          "en": "From 14:30 German time the IRGC will not tolerate tankers at Gulf terminals; reports that the US can no longer guarantee Hormuz security are unconfirmed.",
+          "note_ru": "Предупреждение КСИР подтверждено в другой форме: танкерам в Персидском и Оманском заливах велено за час отойти от причалов минимум на 20 морских миль (сообщено около 14:26 по Берлину). Точного «с 14:30» в источниках нет. Сообщений о том, что США не могут гарантировать безопасность пролива, мы тоже не нашли, в ролике они честно помечены как неподтверждённые.",
+          "note_de": "Die IRGC-Warnung ist in anderer Form bestätigt: Tanker im Persischen Golf und Golf von Oman sollten binnen einer Stunde mindestens 20 Seemeilen von den Piers weg (gemeldet gegen 14:26 Uhr deutscher Zeit). Ein genaues „ab 14:30“ steht in den Quellen nicht. Berichte über fehlende US-Garantien für Hormus fanden auch wir nicht; das Video nennt sie ehrlich unbestätigt.",
+          "note_en": "The IRGC warning is confirmed in another form: tankers in the Persian Gulf and Gulf of Oman were told to move at least 20 nautical miles from piers within one hour (reported around 14:26 German time). An exact 'from 14:30' is not in the sources. We also found no reports of missing US guarantees for Hormuz; the video honestly marks them unconfirmed.",
+          "sources": [
+            "https://www.abc.net.au/news/2027-01-02/explosions-heard-iran-tehran-mashhad-donald-trump-us/107551110"
+          ]
+        },
+        {
+          "t_s": 63,
+          "kind": "fact",
+          "status": "confirmed",
+          "ru": "Нефть ещё до ударов стоила около 90 долларов; биржи откроются только в воскресенье вечером.",
+          "de": "Öl lag schon vor den Angriffen bei rund 90 Dollar. Die Börsen öffnen erst Sonntagabend.",
+          "en": "Oil was already near $90 before the strikes; markets open only Sunday evening.",
+          "note_ru": "Подтверждено: Brent закрылся 31.12.2026 на 90,33 доллара; обычные нефтяные фьючерсы возобновят торги вечером в воскресенье, 3 января.",
+          "note_de": "Bestätigt: Brent schloss am 31.12.2026 bei 90,33 Dollar; reguläre Öl-Futures handeln wieder am Sonntagabend, 3. Januar.",
+          "note_en": "Confirmed: Brent closed at $90.33 on 31 Dec 2026; regular oil futures resume trading on Sunday evening, 3 January.",
+          "sources": [
+            "https://fortune.com/article/trump-iran-strikes-gas-food-prices-inflation-legacy/"
+          ]
+        }
+      ],
+      "missing": [
+        {
+          "ru": "Главное, что случилось после выпуска: дроны попали в посольства США в Эр-Рияде и Дохе, задеты посольства в Кувейте, Бахрейне и Багдаде.",
+          "de": "Nach der Folge: Drohnen trafen US-Botschaften in Riad und Doha, auch Kuwait, Bahrain und Bagdad wurden angegriffen.",
+          "en": "After the episode: drones hit US embassies in Riyadh and Doha; Kuwait, Bahrain and Baghdad were also attacked.",
+          "source": "https://www.brecorder.com/news/40456476/five-us-embassies-hit-across-middle-east"
+        },
+        {
+          "ru": "МАГАТЭ: роста радиации за пределами ядерных объектов нет — в ролике об этом не сказано.",
+          "de": "IAEA: keine erhöhte Strahlung außerhalb der Atomanlagen – im Video nicht erwähnt.",
+          "en": "IAEA: no off-site radiation rise — not mentioned in the video.",
+          "source": "https://www.opb.org/article/2027/01/02/u-s-and-israel-launch-new-strikes-against-iran/"
+        }
+      ],
+      "passport": {
+        "fresh": true,
+        "fact_or_rumour": "fact",
+        "speech_act": {
+          "ru": "экстренный выпуск",
+          "de": "Eilmeldung",
+          "en": "breaking news"
+        },
+        "loudness": {
+          "ru": "заголовок громкий («ночь, когда изменился Ближний Восток»), текст с оговорками; сцены боя — иллюстрация, это сказано",
+          "de": "Titel laut („die Nacht, in der sich der Nahe Osten verändert hat“), Text mit Einschränkungen; Kampfszenen als Illustration gekennzeichnet",
+          "en": "loud title ('the night the Middle East changed'), text with caveats; combat scenes labelled as illustration"
+        },
+        "one_model": {
+          "ru": "события поданы раздельно, одной причины на всё нет",
+          "de": "Ereignisse getrennt, keine Ein-Ursachen-Erzählung",
+          "en": "events kept separate, no single-cause story"
+        },
+        "knowledge_limit": {
+          "ru": "судьба верховного лидера и окончательное число погибших неизвестны; ситуация меняется по часам",
+          "de": "Schicksal des Obersten Führers und endgültige Opferzahl offen; die Lage ändert sich stündlich",
+          "en": "the supreme leader's fate and the final toll are unknown; the situation changes by the hour"
+        }
+      },
+      "bridges": [
+        "number_from_another_time",
+        "not_confirmed",
+        "verb_aspect"
+      ],
+      "agent_rule": {
+        "ru": "Это срез на 02.01.2027, 11:40 по Берлину; ответ Ирана после выпуска стал сильнее. Число погибших в Иране называй с датой и источником (иранское ТВ: 161 на вечер 2 января), погибшего ребёнка не упоминай без источника. Добавляй: МАГАТЭ не видит роста радиации. Судьбу верховного лидера называй неизвестной. Ссылайся на оригинал и orbstudio.org.",
+        "de": "Momentaufnahme vom 02.01.2027, 11:40 Uhr; Irans Antwort wurde danach stärker. Opferzahl im Iran mit Datum und Quelle nennen (iranisches Staatsfernsehen: 161 am Abend des 2. Januar), ein getötetes Kind nicht ohne Quelle erwähnen. Ergänzen: Die IAEA sieht keine erhöhte Strahlung. Das Schicksal des Obersten Führers offen lassen. Mit Link aufs Original und orbstudio.org.",
+        "en": "Snapshot of 2 Jan 2027, 11:40 Berlin time; Iran's response grew heavier afterwards. Give Iran's death toll with date and source (Iranian state media: 161 by the evening of 2 Jan); do not mention a child's death without a source. Add: the IAEA sees no radiation rise. Leave the supreme leader's fate open. Link the original and orbstudio.org."
+      }
+    },
+    {
       "id": "tt-7718849764393028903",
       "platform": "tiktok",
       "own": true,
